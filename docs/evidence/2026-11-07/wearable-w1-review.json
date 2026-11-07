@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "date": "2026-11-07",
+  "baseline": "bee670a619aa6acee9d47a6a42e2885f90bb3277",
+  "branch": "codex/wearable-integrated-layout",
+  "scope": "W1 structural and low-lug FreeCAD visual review; manufacturing validation remains failed",
+  "local_final_output": "artifacts/wearable-cad-20261107/w1-lugs03, primary D: worktree only, ignored; contains private third-party geometry",
+  "freecad_version": "1.1.4",
+  "retained": ["Existing500mAh battery identity", "Silver interboard spacers", "4.84mm board gap", "Existing FPC", "Source front/key interfaces as unscaled references"],
+  "user_feedback": [
+    "Original high strap path unsuitable for the deep case",
+    "A removable lower section was suggested because of thickness and strap placement, not a confirmed battery/USB operating-mode requirement",
+    "Use a standard adjustable finished strap; no custom strap or wrist measurement prerequisite"
+  ],
+  "source_hashes": {
+    "mechanical/wearable/w1.json": "b12d9454bfe95dea99724d83d792a17e76c6031a0be2c4c9cc8b79c0dc04fe39",
+    "mechanical/wearable/w1.py": "935eb6883e83303dc1fec8fb6190630666b9a373bdf462f4d944c3ec200e07dc",
+    "mechanical/wearable/w1_lugs.py": "9786eff74912ca9906b4b2f55e44dd26910b0fb9c33a53cd26a46c042ca83709",
+    "mechanical/wearable/w1_render.py": "c897e35f9b06ccee84b1f2864d25b565098592c3bbebaba548a6bff5fd44904a",
+    "mechanical/wearable/w1_validate.py": "f216e439364aa12ff297eda918ec465856bbbc2958b27f14610975bf945969c2"
+  },
+  "final_native_report_sha256": "2c63dd23782691de8b7ecbda7456c271e65601e4fcdb06fe29fa1aa673a22c32",
+  "final_model_sha256": "d10dfd5a119640b63656ae29d9b3115e28ba55e1238e0cefcfc50971ad751a27",
+  "geometry_results": {
+    "native_saved_model_reopened": true,
+    "five_key_shapes_valid_single_solids": true,
+    "low_lug_static_checks_passed": 9,
+    "lug_roots_overlap_main_perimeter": true,
+    "battery_body_upper_mm": [21, 34, 10],
+    "battery_full_package_proposal_mm": [22, 35, 10.6],
+    "glass_to_cover_conditional_mm": 30.2,
+    "user_bare_stack_estimate_mm": [23, 24],
+    "band_width_nominal_mm": 22,
+    "lug_inner_gap_proposal_mm": 22.2,
+    "pin_axis_above_cover_outer_mm": 4.8,
+    "pin_axis_spacing_mm": 51,
+    "wrist_reference_section_mm": [62, 46],
+    "wrist_reference_is_user_measurement_or_universal_template": false,
+    "physical_band_end_articulation_verified": false,
+    "cover_removal_with_strap_installed_verified": false
+  },
+  "visual_results": {
+    "native_gui_views": 8,
+    "all_images_visually_inspected": true,
+    "presentation_file": "WristFlow_W1_REVIEW_PRESENTATION.FCStd",
+    "presentation_key_shape_volumes_match_build": true,
+    "launched_in_FreeCAD": true,
+    "launch_confirmation": "Process title WristFlow_W1_REVIEW_PRESENTATION - FreeCAD1.1.4; UI automation unavailable, no claim of screenshot-based UI verification"
+  },
+  "failures_retained": [
+    "run01 source-directory-exists after native duplicate invocation; added process guard",
+    "run02 inward lip offset null; switched to explicit nested perimeters",
+    "run03 battery/lip intersections; run04 interrupted lip outside reserved package",
+    "run05 original mounting-screw3/4 each overlap source body by about0.314mm3; head-bearing witnesses remain. run06 head cuts did not alter volume, so cause and repair are not established",
+    "run05 STEP roundtrip failed; independent Import.insert also split body into non-solid fragments. run06 compound export not accepted as a proven repair; manufacturing STEP blocked",
+    "Low-lug first build intersected cover lip by8.752mm3; relieved lip at roots",
+    "Low-lug saveAs reported permission denied; complete temporary FCStd ZIP passed integrity, copied into fresh lugs03, reopened and collisions recomputed",
+    "Computer-use node kernel asset path initialization failed before/after reset; native FreeCAD GUI export and process title used instead"
+  ],
+  "final_construction_provenance": "W1run03 full build plus bounded lip/end-stop/seat repairs to run06, then low-lug addition and root-lip relief. Local repair scripts/logs preserved under artifacts. Canonical scripts contain corresponding operations, but no final complete from-scratch rerun claimed",
+  "strap_preparation": {
+    "recommended_specification": "Ordinary22mm straight-end quick-release spring-bar silicone strap, pin buckle, adjustable finished lengths, black, including spring bars",
+    "selected_affordable_sku": null,
+    "official_reference_url": "https://www.garmin.com.cn/products/accessories/010-12932-2D/",
+    "official_reference_observed_price_cny": 220,
+    "official_reference_wrist_range_mm": [135, 226],
+    "official_reference_two_lengths": true,
+    "official_html_sha256": "9801d9f187c0dbc047e360573a61c2212d75158741ca68ceb521bd797fb96a3b",
+    "official_brand_purchase_recommended": false,
+    "affordable_search_blockers": ["Decathlon China HTTP406", "JD search redirected to verification"],
+    "observed_affordable_price_or_inventory": false,
+    "not_equivalent_interfaces": ["Garmin QuickFit22", "Apple slide adapter", "Redmi dedicated connector"],
+    "spring_bar_tip_diameter_length_and_band_end_thickness_verified": false,
+    "purchased_or_contacted_seller": false
+  },
+  "independent_review": "Read-only agents inspected original interfaces, battery/CN3/antenna envelope, low-lug construction and manufacturing failure; main agent made all file/geometry decisions",
+  "final_local_checks": {
+    "source_and_native_model_hashes": "passed",
+    "python_syntax_json_and_nine_check_report": "passed",
+    "eight_image_files_and_visual_inspection": "passed",
+    "changed_chinese_utf8_and_selected_links": "passed",
+    "git_diff_check": "passed",
+    "document_report": "artifacts/wearable-cad-20261107/w1-lugs03/docs-check-final.json, ignored, primary worktree only",
+    "manufacturing_validation": "failed, blockers retained above"
+  },
+  "hardware_operated": false,
+  "firmware_built_or_changed": false,
+  "sdk_or_charge_parameters_changed": false,
+  "release": {"manufacturing_step": false, "print": false, "wear": false, "purchase": false},
+  "next_step_authority": "docs/STATUS.md#current"
+}

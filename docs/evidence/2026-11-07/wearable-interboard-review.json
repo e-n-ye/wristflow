@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "date": "2026-11-07",
+  "baseline": "bee670a619aa6acee9d47a6a42e2885f90bb3277",
+  "branch": "codex/wearable-integrated-layout",
+  "scope": "Existing-cell placement observations, candidate source contact planes and interboard spacer necessity review; no new housing or hardware modification",
+  "review_resolution": {
+    "date": "2026-11-07",
+    "user_confirmed_actual_silver_spacers_soldered": true,
+    "user_judgment": "The thickness reduction is not worth solder rework",
+    "decision": "Retain current silver spacers, interboard gap and FPC; prioritize long-term wear with existing hardware and the existing500mAh battery. Address excessive thickness later through custom-board design",
+    "shorter_spacer_rework_study_closed": true,
+    "next_design_focus": "Reliable wearable enclosure/support, battery retention and insulation, cable access, strap retention and staged wear validation",
+    "custom_pcb_started_or_authorized_now": false,
+    "old_a0_or_k500_shape_automatically_accepted": false,
+    "document_validation_report": "artifacts/wearable-cad-20261107/interboard-study/stage-priority-docs-check.json, ignored, primary worktree only"
+  },
+  "local_artifacts": "artifacts/wearable-cad-20261107/interboard-study and contact-run02, primary D: worktree only, ignored; no redistribution of photos/vendor models",
+  "user_inputs": {
+    "existing_500mAh_still_preferred": true,
+    "central_placement_photo_sha256": "a7cdfcd55c10fcd027b0cff9bc64d9baa290aaa7d2d915988e087c53c75cd30b",
+    "central_placement_photo_bytes": 232755,
+    "side_photo_sha256": "7da2eea2272edd3ba26957f084509358e7f00ab11d0a6f689f04bddb3807c167",
+    "side_photo_bytes": 158469,
+    "observed_orientation": "Cell long axis along board long axis, unlike the former K500 orientation; no pixel-to-mm registration",
+    "user_reported_cell_outer_surface_above_gold_post_ends": true,
+    "glass_front_to_cell_outer_surface_estimate_mm": [23, 24],
+    "estimate_is_measurement_or_guaranteed_bounds": false,
+    "finished_case_thickness_or_user_acceptance_established": false,
+    "user_temporarily_cannot_measure": true,
+    "new_question": "Whether the silver spacer between the two PCBs is necessary; review authorized, physical removal not authorized"
+  },
+  "official_reference": {
+    "version": "V1.2, not verified equivalent to user's reported V1.1",
+    "epro_sha256": "61065a6b55fedf6b9a67f69013560476748bb5ac7dd4841563924a358f760a96",
+    "epro_bytes": 20092174,
+    "source_url_authority": "docs/evidence/2026-11-03/wearable-dimension-baseline.json:v12_design_reference.source_url",
+    "download_and_hash_verification_passed": true,
+    "screen_pcb_member": "PCB/02fa6060c7804795b5aa9827d746b691.epcb",
+    "core_pcb_member": "PCB/e4947da8b8a84953a988023242fbea49.epcb",
+    "spacer_device": "SMTWE2055MTJ / C2928184",
+    "spacer_device_source": "project.json:23035-23061",
+    "screen_spacer_placements": "screen PCB:1050-1081, M1-M4 on BOTTOM",
+    "spacer_mounting": "Surface-mount solder footprint, M2 internal thread plus locating end, not a screw threaded into PCB",
+    "spacer_pad_nets": "All four pad segments on every spacer are GND; screen PCB:1054-1057,1062-1065,1070-1073,1078-1081",
+    "spacer_footprint_source": "FOOTPRINT/77ca0a315c974fb6a75adfecd83f28e6.efoo:164-167,177",
+    "fpc_ground_design": "screen FPC1 pin1 GND at1018; core FPC1 pin22 GND at4083; mounting pads23/24 also GND",
+    "fpc_ground_is_verified_actual_continuity": false,
+    "screen_bottom_components": 15,
+    "core_bottom_components": 95,
+    "complete_facing_component_height_and_overlap_map_verified": false
+  },
+  "pdfs": [
+    {"name": "SMTWE2055MTJ drawing", "file": "spacer.pdf", "url": "https://atta.szlcsc.com/upload/public/pdf/source/20211216/3B98FC86D2861FAB61F136C7AD792648.pdf", "sha256": "9e56613fe20da93549666731dc5dc94e85bdad8fb0fa1a2e1e4448d8e9624c16", "visual_pages": [1], "dimensions": "M2x0.4, OD4.35+/-0.10, shoulder5.50+/-0.10, locating end OD2.80+/-0.10 length1.40+/-0.10mm; library dimensions are not actual V1.1 gap"},
+    {"name": "AFH34-S22FIA-1H connector", "file": "fpc-connector.pdf", "url": "https://atta.szlcsc.com/upload/public/pdf/source/20220815/7D7DE7AF64D38F9F159F8B104D5F304C.pdf", "sha256": "f4861c3fefce658f8eef87c49afe5644c3d13591b8e40beb0e1f7b3f5991da6c", "visual_pages": [1, 2], "height_mm": "1.00+/-0.10", "complete_fpc_bend_envelope_known": false}
+  ],
+  "conditional_arithmetic": {
+    "basis": "Only if previous11.32mm board stack,8.92mm cell and new23-24mm estimate share the same datums",
+    "cell_bottom_above_core_rear_difference_estimate_mm": [2.76, 3.76],
+    "difference_is_measured_component_height": false,
+    "existing_interboard_clear_gap_mm": 4.84,
+    "reduction_formula": "4.84 - achievable_new_gap, if the display-to-screen-PCB stack and cell-to-core-PCB stack each stay unchanged",
+    "illustrative_new_gaps_mm": [3, 2],
+    "illustrative_reductions_mm": [1.84, 2.84],
+    "illustrations_are_approved_dimensions": false,
+    "zero_gap_feasible": false
+  },
+  "source_contact_probe": {
+    "freecad": "1.1.4",
+    "command": "FreeCADCmd.exe artifacts/wearable-cad-20261107/probe_contact_planes.py, explicit local paths; source parsing only",
+    "process_exit_code": 0,
+    "structured_status": "ok",
+    "script_sha256": "e4cec564c19b4973763c731898fa53502ab22717cca1a4eef48ff3b1ac0f37fd",
+    "report_sha256": "da9e83286998ffd8ee683f2078b3c9fee1935aed7549979079c75c6063924de8",
+    "bar_positive_z_face_mm": 7.2,
+    "bar_face_areas_mm2": [138.7928165, 157.0583083],
+    "candidate_core_rear_z_mm": 1.2188288,
+    "candidate_difference_from_old_post_top_datum_mm": 0.0776558,
+    "actual_mounting_contact_verified": false,
+    "flat_side_placement_reference": "For continuous V1.2 PCB within the generous original shell outer rectangle, central inscribed PCB rectangle and9.5mm-radius cell circle exclude a flat same-Z cell clear of PCB. Does not exclude the user's rear-stacked placement, V1.1 differences or arbitrary3D arrangements."
+  },
+  "limitations": [
+    "User confirms actual spacers are soldered; exact V1.1 part identity and ground behavior remain unknown",
+    "No achieved smaller gap, replacement mounting or grounding design, or FPC clearance verified",
+    "No promise that spacer change alone reaches commercial-watch thickness",
+    "Cell package, strain relief, retention, insulation, antenna clearance, mass and finished wear shape remain unresolved"
+  ],
+  "failures_or_diagnostics_retained": [
+    "First core component parse stopped on an empty JSONL line; retained screen list, then parsed core with blank lines skipped",
+    "Poppler connector drawing render reported missing Symbol/ArialUnicode display fonts; relevant dimension graphics/numbers visually readable"
+  ],
+  "local_verification": {
+    "source_photo_pdf_and_probe_hashes": "passed",
+    "json_inventory_counts_and_decimal_arithmetic": "passed",
+    "selected_document_check_report": "artifacts/wearable-cad-20261107/interboard-study/docs-check-final.json, ignored, primary worktree only",
+    "selected_document_check_passed": true,
+    "git_diff_check_passed": true,
+    "independent_readonly_review": "Spacers/GND/FPC/estimate boundaries checked; clarified relative stack condition and included TF-card access as a minimum-gap constraint"
+  },
+  "hardware_operated": false,
+  "device_disassembled_or_modified": false,
+  "firmware_built_or_changed": false,
+  "sdk_or_charge_parameters_changed": false,
+  "release": {"print": false, "wear": false, "charge": false, "purchase": false},
+  "next_step_authority": "docs/STATUS.md#current"
+}

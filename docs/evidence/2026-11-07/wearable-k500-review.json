@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "date": "2026-11-07",
+  "baseline": "bee670a619aa6acee9d47a6a42e2885f90bb3277",
+  "branch": "codex/wearable-integrated-layout",
+  "scope": "Continuation evidence repair, existing 500mAh priority, conditional envelope checks and rejected thick form; not assembly or wear validation",
+  "product_review": "User rejected the K500 deepened form as too thick; do not continue it as the main wearable design",
+  "decisions": [
+    "Prefer retaining the existing 500mAh battery; a smaller battery was an alternative prompted by dissatisfaction with earlier shape, not an accepted capacity reduction",
+    "A0 external box and K500 same-section deepening have not met the wearable form goal",
+    "Normal-current measurement and seven-day runtime are not prerequisites for this enclosure-design round",
+    "No new battery, speaker, PCB, purchase, printing or device-operation authorization"
+  ],
+  "local_worktree_artifacts": "artifacts/wearable-cad-20261107/k500-run01 (ignored, primary D: worktree only; includes third-party geometry, not redistributed)",
+  "input_snapshot": "artifacts/wearable-cad-20261107/continuation-input-snapshot (seven pre-existing changed/untracked files preserved before edits)",
+  "freecad_version": "1.1.4, native Python 3.11",
+  "source_archive_sha256": "372d87a7eff8da21a43e03fbbbdf357bfda6cadfb12104ec2991ba3a65788773",
+  "source_hashes": {
+    "mechanical/wearable/proposal-500.json": "919ec5fff529f4333cefd8fee2462a37ecd7baab3c4b75677a9c81c74b0b64c5",
+    "mechanical/wearable/proposal_s1.py": "07e1f59536022234e8a5090b3886bef24056d05cb0d4e0d7d040c81e26e11ec7",
+    "mechanical/wearable/render_s1.py": "85899b4dbe1a12a469dffa86a294922559f52a6deca3f89a6df1e333a15536f9"
+  },
+  "artifact_hashes_relative_to_local_output": {
+    "proposal-report.json": "c15b16b6cac01d5a9d330c306cc607ed3096a6f747861250d4e93475ad219247",
+    "visual-report.json": "5481ff97dfd6f867caaaf1fcdbf5208aa04383409454e448d00d1157a909285b",
+    "WristFlow_K500_CONCEPT_NOT_FOR_PRINTING.FCStd": "ecad5b585d1a524d8b044b031799a675e22c238978544d083da1ffeaee031681",
+    "k500-review.png": "50f05b745b23410154b95a7a22342e4766f7b318da311b90d96c1134fe1b281e",
+    "thickness-breakdown.png": "9b9333ebc3b79b13e6e40070076fd46158f6206203a07aa644fa6351db7256d2"
+  },
+  "presentation_version": "k500-review.png predates rejection and is superseded for the active recommendation; thickness-breakdown.png explains the rejected direct-stack route without implying an accepted design",
+  "commands": [
+    {"command": "python mechanical/wearable/proposal_s1.py --spec mechanical/wearable/proposal-500.json --freecadcmd '<local FreeCAD>/bin/FreeCADCmd.exe' --source-zip '<local hash-locked ZIP>' --out artifacts/wearable-cad-20261107/k500-run01", "exit_code": 0, "structured_status": "ok"},
+    {"command": "python mechanical/wearable/render_s1.py --freecad '<local FreeCAD>/bin/FreeCAD.exe' --out artifacts/wearable-cad-20261107/k500-run01", "exit_code": 0, "structured_status": "ok"}
+  ],
+  "native_results": {
+    "valid_single_solids": 5,
+    "limited_envelope_checks_passed": 9,
+    "native_saved_model_reopened": true,
+    "model_glass_to_lid_matches_formula": true,
+    "four_view_directions_recorded_and_images_visually_inspected": true,
+    "source_front_bbox_xy_mm": [41.604387, 48.015797],
+    "extended_cap_section_bbox_xy_mm": [41.146054, 47.581306],
+    "battery_body_only_mm": [34, 21, 10],
+    "conditional_thickness_global_4_78_mm": 29.3,
+    "conditional_thickness_local_estimate_2_mm": 26.52,
+    "conditional_local_2_and_measured_battery_8_92_mm": 25.44,
+    "direct_rear_stack_board_and_measured_cell_only_mm": 20.24,
+    "reference_glass_front_above_frame_mm": 2.023826,
+    "all_values_are_finished_thickness_bounds": false
+  },
+  "failures_preserved": [
+    "S1 run01 render failed: mixed integer/float RGB tuple; first two images were front views, without a complete visual report",
+    "S1 run01 glass graphic front was 1.901173mm below the thickness formula datum; corrected model marks the same conditional glass-front Z",
+    "Bundled Python did not have PyMuPDF; existing Poppler rendered speaker PDF instead, without installing dependencies"
+  ],
+  "reference_pdf_review": [
+    {"name": "EEMB LP452030, historical S1 comparison only", "sha256": "9db7fa59c7b75b24ce779a50218dc61a399e3ed9958e26af866aa0011dfcace0", "url": "https://eemb.oss-accelerate.aliyuncs.com//uploads/20230322/38f025b805d6fc71341fcbf1aade8419.pdf", "visual_pages": [3, 4], "protected_pack_selected": false},
+    {"name": "Same Sky CMS-151125-18SP-X8, unselected compact alternative", "sha256": "414a57e63d5d4eb4ee1a5455a32c9bffeeab7e03c4484904f2239f0e8699524f", "url": "https://www.sameskydevices.com/product/resource/cms-151125-18sp-x8.pdf", "visual_pages": [1, 2], "speaker_selected": false}
+  ],
+  "not_verified": [
+    "Actual V1.1 mounting/contact Z and glass geometry; complete board/components, FPC, connectors and lead envelopes",
+    "Replacement supports, cover fastening, cell retention and installed battery package",
+    "True sealed acoustic chamber, output limits, RF clearance, strap retention and whole-device mass",
+    "Normal-load current, peaks, thermal behavior, runtime and wear acceptance",
+    "STEP manufacturing validity or a parameter-linked assembly; this model is only a rebuilt envelope study"
+  ],
+  "hardware_operated": false,
+  "firmware_built_or_changed": false,
+  "sdk_or_charge_parameters_changed": false,
+  "local_verification": {
+    "python_ast_and_json": "passed",
+    "recorded_source_and_artifact_hashes": "passed",
+    "decimal_thickness_arithmetic": "passed",
+    "selected_document_check_report": "artifacts/wearable-cad-20261107/k500-run01/docs-check-final.json (ignored, primary worktree only)",
+    "selected_document_check_passed": true,
+    "git_diff_check_passed": true,
+    "firmware_compilation_or_hardware_verification_claimed": false
+  },
+  "release": {"print": false, "wear": false, "charge": false, "purchase": false},
+  "next_step_authority": "docs/STATUS.md#current"
+}
