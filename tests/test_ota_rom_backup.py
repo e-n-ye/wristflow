@@ -1,5 +1,6 @@
 """No device: UART fixtures, owned-reader failures and actual host process cleanup."""
 import json
+import hashlib
 import os
 from pathlib import Path
 import re
@@ -112,6 +113,16 @@ class BackupTests(unittest.TestCase):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 lab.command("tool", value)
 
+    def test_final_runtime_hash_matches_complete_uart(self):
+        result, _, _, _ = self.exercise()
+        self.assertTrue(result["passed"])
+        for phase in ("before", "after"):
+            root = self.root / "run"
+            records = json.loads((root / (phase + "-records.json")).read_text(encoding="utf-8"))
+            raw = (root / (phase + "-uart.bin")).read_bytes()
+            self.assertEqual(records["capture_sha256"], hashlib.sha256(raw).hexdigest())
+            self.assertEqual(decoder.decode_capture(raw, records["token"]), records)
+
     def test_bad_or_unsolicited_baseline_never_launches(self):
         for scenario in ("bad-baseline", "unsolicited-boot", "cancel-before", "close-failure"):
             with self.subTest(scenario=scenario):
@@ -177,6 +188,7 @@ class BackupTests(unittest.TestCase):
     def test_unexpected_second_boot_requires_recovery(self):
         result, _, _, _ = self.exercise(after_boot=3)
         self.assertFalse(result["passed"] or result["application_recovery_passed"])
+        self.assertTrue(result["backup_pair_passed"])
         self.assertTrue(result["recovery_required"])
 
     def test_cleanup_failure_cannot_report_closed(self):

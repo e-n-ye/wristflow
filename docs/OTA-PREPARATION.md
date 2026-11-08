@@ -226,7 +226,7 @@ Debug及保留断言Release分别通过：journal17071项检查（164个回调�
 用户确认临时常亮已关、屏触时间正常；[本轮证据](evidence/2026-11-08/runtime-preservation.json)和[硬件记录](HARDWARE.md#2026-11-08-长期待机后的运行记录保全)保存事实。此步骤只完成应用记录复制，尚未进入ROM备份。后续ROM窗口仍须独占／超时／停止与恢复适配、事前模拟及具体授权，执行前再取得新鲜前态，不能复用已过时快照作为复位放行。
 
 <a id="rom-backup-adapter-20261108"></a>
-### 11/08 ROM双备份适配与模拟（设备窗口待确认）
+### 11/08 ROM双备份适配与模拟（首版检查点3f4e266）
 
 `scripts/ota_rom_backup.py simulate|capture`复用Console／Journal、PortLease、原runtime快照协议和缓存查询。主适配从应用前态、UART关闭、ROM读取到应用后态连续持有同一端点租约；每次UART打开和ROM启动前重新核工具、原构建完整归档、SDK锁及USB／驱动身份。`runtime_export.request_snapshot`仅抽出原有固定查询顺序和deadline，原独立导出入口行为保持。真实入口要求原固件归档及完整BIN、本轮同板／供电确认与显式`--allow-rom-read-reset`；参数和网页不能代替当次聊天授权。
 
@@ -234,8 +234,23 @@ Debug及保留断言Release分别通过：journal17071项检查（164个回调�
 
 ROM阶段沿用协作页900秒上限，不延长通用Console；32MiB无压缩8N1线速下限约671秒，超时即失败保留，不补第二进程或盲目重试。Windows使用STARTUPINFOEX的JOB_LIST在创建时加入非继承、关闭即终止的Job，明确传递日志／空stdin句柄；挂起创建后才恢复执行。API依据见[微软进程创建属性](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-updateprocthreadattribute)及[Job语义](https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects)。取消／超时先终止并确认本次进程树退出，再释放租约；构造期清理失败也保留所有者并报告资源不确定。失败不由适配器追加RTS、复位、重连、校时或Flash恢复；sftool自身失败时的复位行为仍须实机记录。外部不遵守租约的串口软件仍可能竞争端点。
 
-退出0后先人工确认原程序可用再重开UART，要求恰好一个新增应用boot、已验证saved代次及累计／场景时长不倒退、RTC相对主机经过时间偏差不超过60秒；偏差则失败交接，不能自动校时。两份NOR随后按既有离线检查器逐字节／FTAB／区域SHA核验，所有不完整文件原样保留。机器恢复检查只覆盖这些运行记录与时间条件；显示／触摸／KEY1及常亮退出另由人工确认，设置及所有历史文件没有逐项恢复证明。即使流程通过，`hardware_verified`／`deployment_authorized`／`rom_rescue_verified`仍为false；实际设备结论需独立审阅本轮证据。
+退出0后人工确认原程序可用才重开UART，要求恰好一个新增应用boot、已验证saved代次及累计／场景时长不倒退、RTC相对主机经过时间偏差不超过60秒；偏差则失败交接，不能自动校时。首版把双NOR核验放在后态之后；下述实机遇RTC变化后，独立核双份并修正后续工具：退出0即分别记录逐字节／FTAB／区域SHA结果，继续取得恢复证据，两个结论互不掩盖。所有不完整文件原样保留。机器恢复只覆盖这些运行记录与时间条件；显示／触摸／KEY1及常亮退出另由人工确认，设置及所有历史文件没有逐项恢复证明。`hardware_verified`／`deployment_authorized`／`rom_rescue_verified`仍为false，具体设备结论由证据审阅判断。
 
-最终相关Python61/61通过，其中适配／原生进程16项，含端点变化、未保全／异常启动、取消／超时、单次进程、不一致双份、RTC跳变／保存回退、关闭及构造期清理失败；Windows真实主机子进程测试覆盖正常退出、带空格／中文目录、子孙终止及父进程被强杀。测试没有打开设备。Edge模拟实际点击完成六步，成功页显示4/4；读取阶段确认按钮禁用，取消页显示未完成及资源关闭。首轮发现Console终态误传对象导致`checks.every`异常，已改为验证列表并重演，失败日志不覆盖。首次静态审查发现ctypes结构基类及创建后再加入Job的清理空档，均修正后才运行原生测试。
+首版相关Python61/61通过，其中适配／原生进程16项，含端点变化、未保全／异常启动、取消／超时、单次进程、不一致双份、RTC跳变／保存回退、关闭及构造期清理失败；Windows真实主机子进程测试覆盖正常退出、带空格／中文目录、子孙终止及父进程被强杀。测试没有打开设备。Edge模拟实际点击完成六步，成功页显示4/4；读取阶段确认按钮禁用，取消页显示未完成及资源关闭。首轮发现Console终态误传对象导致`checks.every`异常，已改为验证列表并重演，失败日志不覆盖。首次静态审查发现ctypes结构基类及创建后再加入Job的清理空档，均修正后才运行原生测试。
 
-只改主机工具与文档，未重编boot／loader／Product，SDK锁与分区保持；本轮未枚举或打开COM、复位、读取设备NOR或擦写。完整命令、源码／日志哈希与模拟路径见[适配证据](evidence/2026-11-08/ota-rom-backup-adapter.json)。仍在同一映射实验阶段保存检查点，实际活动及唯一下一步回STATUS。
+以上为设备窗口之前的主机软件证据，保存于`3f4e266`，未重编boot／loader／Product，SDK锁与分区保持；该检查点当时未打开COM或复位。完整命令、源码／日志哈希与模拟路径见[适配证据](evidence/2026-11-08/ota-rom-backup-adapter.json)。随后实机与后续工具修正如下，活动及唯一下一步回STATUS。
+
+<a id="rom-backup-device-20261108"></a>
+### 11/08 ROM双备份与独立校时恢复（实机）
+
+用户确认同固件、USB／电池接线固定、人在旁且屏触正常，明确授权本次ROM复位与双备份；协作页准备动作确认后执行`3f4e266`工具。仍绑定11/03 CycleLog完整归档及COM5／CH340位置1-1.1，禁Modem握手复核。前态boot23／generation159、saved累计752131934ms、当前753343039ms、保存失败0／活动fault0、CycleLog无活动；未持久尾段1211105ms（20:11.105）及原始UART已保全。用户在读取阶段报告按键不能唤醒，此时原应用已暂停；ROM期间观察不作恢复后KEY1故障结论。
+
+一个sftool进程用时709.366秒（11分49.366秒）／退出0，无追加进程或Flash写擦命令。两份各16777216B，逐字节一致，整片SHA256=`9140bb4e1bb700c8a7b1d06f29f510c3f18b13fb6da86e34b7f453fec639ab74`。离线FTAB识别boot长度58496／flags2、执行`0x20020000`；main长度3055760／flags2、8MiB原声明且未跨入候选B。boot／main／FTAB各自实际长度的字节哈希均与11/03归档一致，补足此次固件字节连续性证据，不冒充芯片唯一身份认证。
+
+用户在页面确认原程序返回后，后态boot24／saved代次160、saved累计752133024ms，保存失败0／活动fault0；持久记录未倒退。RTC却回到`2000-01-01 00:00:00 UTC`，原流程按约定报错、关闭全部资源，没有自动校时；原`backup.json`的失败及当时尚未执行的pair判定保持不改，双份由独立`offline-pair-review.json`补验通过。用户随后明确授权校时，复用`device_snapshot startup`仅单发`wf_time 1794146052`并读回`2026-11-08 13:54:12 UTC`（北京时间21:54:12），无第二次复位或Flash操作。末次runtime只读导出CRC重解码一致：boot24／generation160／flags7／累计752348299ms／保存失败0／活动fault0；用户最终确认显示、触摸、KEY1唤醒及时间正常，临时常亮已关。RTC在本次ROM窗口中重置的事实不解释此前14→23的未知重启，也不定位重置具体发生于ROM进入、stub还是退出。
+
+收尾发现原适配在runtime解码后继续向同一UART文件追加缓存查询，`records.capture_sha256`因而只覆盖runtime前缀。已按Journal的response_span定位前缀，两份前缀CRC重解码与原JSON完全一致，整段UART重解码的所有记录内容也一致，仅capture哈希不同；新增`before/after-full-records.json`，不覆盖原件。后续工具明确另存`*-runtime-prefix.json`，串口关闭后重解码整段并生成最终`*-records.json`；同时独立保存双份核验结果，RTC失败也不再掩盖已验证备份。新哈希反例在旧版复现失败，修正后相关Python62/62（ROM适配／原生进程17项），本次实机仍以`3f4e266`执行源保存，不用新代码回填原流程为通过。
+
+完整双备份、原始失败、前后记录、单次校时、末次导出及精确执行源共57文件封装于本机`artifacts/ota-rom-backup-20261108.zip`，4823500B，逐成员读回与ZIP检查通过；SHA256=`26a8f156f05fd0ee0ffe5879b05f2658c4189108ca867d5b2189fe3b4017d67d`。[精简证据](evidence/2026-11-08/ota-rom-backup-device.json)区分原流程失败、独立备份通过、单独校时及人工末态。
+
+**后续建议，未作为部署决定**：保持原FTAB时，可评估将当前31436B新boot前缀原样保留并增加27060B确定尾填充，形成精确58496B候选；相应RAM搬运区间为`[0x20020000,0x2002e480)`，在候选64KiB代码RAM内。SDK公开boot按头长度搬运，不是芯片掩膜ROM实现的直接证明；本次正常旧boot下读Flash也没有验证坏boot强制入口。尚需USB有界报告、固定镜像白名单、可返回的执行路径、真实B映射及复位域证据；当前未制作兼容部署包，不写boot／B／FTAB，正式分区保持候选。

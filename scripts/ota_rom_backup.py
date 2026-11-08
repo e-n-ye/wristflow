@@ -69,7 +69,8 @@ def application(phase, transport, journal, console, identity, *, cycle):
             deadline = time.monotonic() + 60
             request_snapshot(client, nonce, deadline)
             records = decode_capture(path.read_bytes(), nonce)
-            write_json(journal.directory / (phase + "-records.json"), records)
+            # Retain the prefix even if a subsequent status/close fails.
+            write_json(journal.directory / (phase + "-runtime-prefix.json"), records)
             healthy(records)
             for key in ("date", "steps", "pm"):
                 text, marker = QUERIES[key]
@@ -95,6 +96,10 @@ def application(phase, transport, journal, console, identity, *, cycle):
             except BaseException as exc:
                 journal.event("transport_close_failed", phase=phase, error=repr(exc))
                 raise
+    # Cache queries append to the same raw stream. Bind final records to its
+    # complete bytes, while preserving the independently CRC-checked prefix.
+    records = decode_capture(path.read_bytes(), nonce)
+    write_json(journal.directory / (phase + "-records.json"), records)
     result = dict(records=records, replies=replies, closed_ns=time.time_ns(),
                   raw=file_record(path))
     write_json(journal.directory / (phase + "-snapshot.json"), result)
@@ -203,6 +208,14 @@ def run(output, *, binding, identity, transport_factory, process_factory, locks,
                             process = None
                 if report["process_exit"] != 0:
                     raise ValueError("sftool failed; preserve files, no automatic reconnect/reset/retry")
+                try:
+                    pair = review_pair(output / "nor-first.bin", output / "nor-second.bin")
+                except (OSError, ValueError, struct.error) as exc:
+                    pair = dict(passed=False, error=repr(exc), deployment_authorized=False,
+                                rom_rescue_verified=False)
+                pair["simulation"] = simulated
+                write_json(output / "pair-review.json", pair)
+                report["backup_pair_passed"] = pair["passed"]
                 console.prompt("return", "读取进程已退出。确认原程序已返回、屏触正常；若屏幕已熄灭按一次KEY1。"
                     "开启临时常亮供只读后态采集；异常请取消并在聊天说明，程序不追加复位。", timeout)
                 console.stage("return", "complete")
@@ -212,10 +225,8 @@ def run(output, *, binding, identity, transport_factory, process_factory, locks,
                 report["recovery"] = recovery(before, after)
                 report["application_recovery_passed"] = True
                 console.stage("after", "complete")
-                pair = review_pair(output / "nor-first.bin", output / "nor-second.bin")
-                pair["simulation"] = simulated
-                write_json(output / "pair-review.json", pair)
-                report["backup_pair_passed"] = True
+                if not pair["passed"]:
+                    raise ValueError("Backup pair review failed; preserve both files: " + pair["error"])
                 journal.event("lease_releasing", reader_exited=True, uart_closed=True)
             console.prompt("final", "关闭临时常亮，回到表盘，确认显示、触摸、KEY1和时间正常。"
                 "两份文件及前后记录已留存；此步骤不执行校时、Flash恢复写入或下一轮实验。", timeout)
@@ -231,8 +242,8 @@ def run(output, *, binding, identity, transport_factory, process_factory, locks,
                 report["resources_closed"] = False
             # Raw files, including truncated copies, are never deleted or replaced.
             report["files"] = [file_record(output / name) for name in (
-                "before-uart.bin", "before-records.json", "before-snapshot.json", "sftool.log",
-                "nor-first.bin", "nor-second.bin", "after-uart.bin", "after-records.json",
+                "before-uart.bin", "before-runtime-prefix.json", "before-records.json", "before-snapshot.json", "sftool.log",
+                "nor-first.bin", "nor-second.bin", "after-uart.bin", "after-runtime-prefix.json", "after-records.json",
                 "after-snapshot.json", "pair-review.json") if (output / name).is_file()]
         outcome = console.seal(outcome)
         report.update(outcome=outcome, detail=detail, passed=outcome == "passed",

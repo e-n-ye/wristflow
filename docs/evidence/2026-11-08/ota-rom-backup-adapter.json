@@ -2,6 +2,8 @@
   "schema": 1,
   "date": "2026-11-08",
   "working_baseline": "c967d97bd52157b94f3ef86dcf62d91851d07506",
+  "validated_source_commit": "3f4e266fc378de89c1a18b4041186c2b25de9fa1",
+  "subsequent_device_and_host_corrections": "docs/evidence/2026-11-08/ota-rom-backup-device.json",
   "branch": "codex/ota-mapping-experiment",
   "stage_closed": false,
   "scope": "Host-only bounded ROM dual-read adapter, continuous endpoint lease, application pre/post preservation, cancellation and recovery checks. No device operation this iteration.",
