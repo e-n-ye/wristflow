@@ -224,3 +224,18 @@ Debug及保留断言Release分别通过：journal17071项检查（164个回调�
 用户确认11/03后未刷机并要求保全有效记录；在新鲜USB／接线固定／人在旁／显示触摸及常亮条件下，已用11/03完整构建归档绑定现设备完成runtime只读导出及CycleLog状态查询。两会话均关闭，原始UART／CRC重解码一致，累计与saved摘要、最近64项／8事件、未持久尾段1732280ms已存电脑；无重启、保存控制、校时或Flash工具。boot由14增至23，用户补充观察时间重置、怀疑触摸／接触相关掉电，根因仍未知；不把历史累计时长当连续运行或用本次查询定位供电故障。
 
 用户确认临时常亮已关、屏触时间正常；[本轮证据](evidence/2026-11-08/runtime-preservation.json)和[硬件记录](HARDWARE.md#2026-11-08-长期待机后的运行记录保全)保存事实。此步骤只完成应用记录复制，尚未进入ROM备份。后续ROM窗口仍须独占／超时／停止与恢复适配、事前模拟及具体授权，执行前再取得新鲜前态，不能复用已过时快照作为复位放行。
+
+<a id="rom-backup-adapter-20261108"></a>
+### 11/08 ROM双备份适配与模拟（设备窗口待确认）
+
+`scripts/ota_rom_backup.py simulate|capture`复用Console／Journal、PortLease、原runtime快照协议和缓存查询。主适配从应用前态、UART关闭、ROM读取到应用后态连续持有同一端点租约；每次UART打开和ROM启动前重新核工具、原构建完整归档、SDK锁及USB／驱动身份。`runtime_export.request_snapshot`仅抽出原有固定查询顺序和deadline，原独立导出入口行为保持。真实入口要求原固件归档及完整BIN、本轮同板／供电确认与显式`--allow-rom-read-reset`；参数和网页不能代替当次聊天授权。
+
+六步流程为准备确认→新鲜应用前态→自动ROM双读→原程序返回确认→应用后态→关闭常亮及末态确认。前后各最多60秒，只读runtime完整CRC快照、日期、steps／pm缓存及CycleLog状态；记录必须运行、有saved且存储无失败，CycleLog必须无活动／待保存项。前态UART成功关闭且仍在120秒内才可启动ROM。前后原始UART、解码、缓存与事件分别保存，不沿用复位前响应缓冲。读取只生成固定SF32LB52／nor／500000、3次有限连接、`default_reset`／`soft_reset`的单次sftool0.2.5调用，参数仅含两个完整16MiB `read_flash`目标，无自定义stub或写擦入口。
+
+ROM阶段沿用协作页900秒上限，不延长通用Console；32MiB无压缩8N1线速下限约671秒，超时即失败保留，不补第二进程或盲目重试。Windows使用STARTUPINFOEX的JOB_LIST在创建时加入非继承、关闭即终止的Job，明确传递日志／空stdin句柄；挂起创建后才恢复执行。API依据见[微软进程创建属性](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-updateprocthreadattribute)及[Job语义](https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects)。取消／超时先终止并确认本次进程树退出，再释放租约；构造期清理失败也保留所有者并报告资源不确定。失败不由适配器追加RTS、复位、重连、校时或Flash恢复；sftool自身失败时的复位行为仍须实机记录。外部不遵守租约的串口软件仍可能竞争端点。
+
+退出0后先人工确认原程序可用再重开UART，要求恰好一个新增应用boot、已验证saved代次及累计／场景时长不倒退、RTC相对主机经过时间偏差不超过60秒；偏差则失败交接，不能自动校时。两份NOR随后按既有离线检查器逐字节／FTAB／区域SHA核验，所有不完整文件原样保留。机器恢复检查只覆盖这些运行记录与时间条件；显示／触摸／KEY1及常亮退出另由人工确认，设置及所有历史文件没有逐项恢复证明。即使流程通过，`hardware_verified`／`deployment_authorized`／`rom_rescue_verified`仍为false；实际设备结论需独立审阅本轮证据。
+
+最终相关Python61/61通过，其中适配／原生进程16项，含端点变化、未保全／异常启动、取消／超时、单次进程、不一致双份、RTC跳变／保存回退、关闭及构造期清理失败；Windows真实主机子进程测试覆盖正常退出、带空格／中文目录、子孙终止及父进程被强杀。测试没有打开设备。Edge模拟实际点击完成六步，成功页显示4/4；读取阶段确认按钮禁用，取消页显示未完成及资源关闭。首轮发现Console终态误传对象导致`checks.every`异常，已改为验证列表并重演，失败日志不覆盖。首次静态审查发现ctypes结构基类及创建后再加入Job的清理空档，均修正后才运行原生测试。
+
+只改主机工具与文档，未重编boot／loader／Product，SDK锁与分区保持；本轮未枚举或打开COM、复位、读取设备NOR或擦写。完整命令、源码／日志哈希与模拟路径见[适配证据](evidence/2026-11-08/ota-rom-backup-adapter.json)。仍在同一映射实验阶段保存检查点，实际活动及唯一下一步回STATUS。
