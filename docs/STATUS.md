@@ -5,19 +5,19 @@
 
 本区是活动任务和下一步的唯一权威来源；历史命令和计划不构成执行授权。
 
-**目标与本轮**：用户继续授权OTA软件推进，实质取舍先讨论；首版以A/B自动回滚为目标，先验证映射与独立loader再冻结分区。本轮交付[项目自有RAM boot与映射切换软件原型](OTA-PREPARATION.md#ram-boot-20261108)，只做诊断，不启动镜像；SDK锁保持，硬件规划暂停。
+**目标与本轮**：首版OTA继续以A/B自动回滚为目标。当前在同一阶段准备[受控映射实验](OTA-PREPARATION.md#mapping-experiment-preparation-20261108)：最小槽镜像与离线备份核验已成形，实际FTAB／ROM救援、UART观测和执行boot尚未闭合；不为本次更新提前关闭阶段。SDK锁保持，硬件规划暂停。
 
-**工作基线与保存**：包核验／A/B模型由PR208合入`eaba0be`；独立只读loader／journal由[PR209](https://github.com/e-n-ye/wristflow/pull/209)合入`2381d08`。本轮从该干净主线建立`codex/ota-boot-ram-prototype`。外壳研究与规划检查点`b195dc9`／`12bdbb0`继续保留在本地`codex/wearable-integrated-layout`。
+**工作基线与保存**：PR208／209分别合入`eaba0be`／`2381d08`；RAM boot软件原型由[PR210](https://github.com/e-n-ye/wristflow/pull/210)合入`011894c`。从该干净主线建立`codex/ota-mapping-experiment`，当前阶段未关闭、未开PR；按必要检查保存本地检查点，后续证据与执行适配继续累积在此分支。外壳研究分支及`b195dc9`／`12bdbb0`保留。
 
-**容量与路线证据**：普通main3,028,888B；首闭环最终zlib包1,557,077B、擦除预算超现下载区380,928B，历史工具失败保留。A/B两份4MiB、loader384KiB及boot64KiB目前均有链接容量余量，正式分区仍未冻结；本轮没有重新打升级包。
+**容量与路线证据**：普通main3,028,888B，A/B两份4MiB、loader384KiB及boot64KiB仍是候选。最小槽BIN1188B，拟仅占B首4KiB。已核主机生成FTAB按58496B搬运旧boot，新boot31436B；这不是设备FTAB，不能断言只写boot+B即可启动。是否保留FTAB须先核设备长度与flags，正式分区未冻结。
 
-**设备证据边界**：11/03最后CycleLog快照boot14、保存失败0／活动fault0、用户息屏／KEY恢复且采集关闭，是历史末态；11/07未核版本或串口，照片可见BAT插接，不推断今日供电／连续性。未开口／重ARM，旧低压窗口已结束；曲线／软件FULL及旧约200mA口述不等于容量、正常功耗／续航或充电安全。
+**设备证据边界**：用户本轮确认只有原USB串口，未连接SWD；新照片可见BAT红黑线插接、USB口未插线，不能判断是否带电或固件。11/03 boot14／保存失败0／活动fault0仍是历史末态，旧低压窗口已结束。本轮未开端点、复位或擦写；读Flash也会经ROM／RAM stub并中断应用，须另核现场条件。
 
-**软件结果**：新boot拥有entry／早期钩子／错误停止，排除旧镜像选择与配置写回；整体在片内RAM、缓存关闭的前提下归一化alias，只读loader向量并记录结构计划后停住。映射窗口反汇编无调用／PC常量／外部分支；保留的跳转函数没有外部符号引用，认证与试运行准入未绑定。loader、journal及Product行为保持，真实签名、写擦、数据迁移与设备OTA仍待接入。
+**软件结果**：新增独立最小槽探针：A地址链接、候选仅存B，不调用SystemInit／HAL／RTOS；完整向量表、独立低RAM栈和结果区，输出目前只在RAM。离线`ota_backup_review.py`核两份16MiB文件完全一致、锁定格式FTAB、boot搬运长度／向量和现main不跨B，逐区SHA；不提供设备入口或授权。既有boot仍只诊断后停止，尚未产生可部署的USB执行包。
 
-**构建与证据**：RAM boot`20261108-171758-563`成功，BIN31436B，代码RAM占32327/65536B、数据RAM占33880/65536B；不产出FTAB／部署清单。五目标基线、Debug95/95、相关Release4/4、检查器Python9/9通过；结构模型两配置各1130检查。源码／产物及ZIP读回通过，普通Product／UI Demo ELF排除OTA实现；[精简证据](evidence/2026-11-08/ota-boot-ram-prototype.json)。没有设备操作，B执行与真实复位域仍缺证据。
+**构建与证据**：槽探针`20261108-185741-039`通过，BIN1188B／`4b69c59e…`，源码／产物及ZIP读回；ELF入口已绑定Reset_Handler并核向量一致。检查器Python12/12、备份核验8/8；主机已核Product产物拼接fixture解析正确，未冒充设备备份。[准备证据](evidence/2026-11-08/ota-mapping-experiment-preparation.json)。boot、loader和普通Product未改，本轮不重复五目标基线；真实映射与复位域仍待验。
 
-**唯一下一步**：本软件原型审阅／集成后，准备受控A/B映射执行实验评审包：闭合准确boot／loader／最小测试镜像、供电、ROM有线救援、备份恢复及写入区域，再讨论设备部署。当前boot仍依赖有效旧FTAB，未接通loader跳转或生产OTA；普通软件复位不能当成冷启动／外设归零证据。实机执行与恢复成立后再决定正式分区，FS／BLE／settings地址优先保持。
+**唯一下一步**：先取得当前板／版本连续性、供电／接线及人在旁的确认，讨论一次不擦写Flash的前态导出与ROM备份窗口：应用记录先保全，一次sftool会话读取两份完整NOR后回原程序，核FTAB／分区摘要及末态。复位会丢RAM运行态、RTC可能需单独恢复；备份成功不代表坏boot时强制救援已验。后续再按实际FTAB完成USB结果观测与白名单执行boot，讨论准确写入区及部署；当前不写boot／B／FTAB，不采购或改接线。
 
 <a id="history-usable-curve-20261103"></a>
 ## 2026-11-03 新曲线接入结束快照（原current，已由可佩戴准备接续）

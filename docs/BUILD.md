@@ -1,5 +1,9 @@
 # 可复现构建基线
 
+## 2026-11-08 A链接最小槽探针（实验准备检查点）
+
+`pwsh -NoProfile -File scripts/Build-Ota-Slot-Probe.ps1 -Jobs 4`最终`20261108-185741-039`通过，BIN1188B／`4b69c59e…`，15份项目输入／7份产物和完整ZIP读回。自有Reset／向量、代码、栈与结果区经ELF／BIN交叉检查；首版链接入口默认main的缺口已修复并加readelf守卫。检查器Python12/12、离线备份检查8/8；SDK和既有boot／loader／Product源未变，本轮不重复五目标构建。没有设备操作，不产出部署清单；当前探针只留RAM结果，UART观测／可执行boot／ROM救援和实际FTAB仍待闭合。[阶段准备](OTA-PREPARATION.md#mapping-experiment-preparation-20261108)／[精简证据](evidence/2026-11-08/ota-mapping-experiment-preparation.json)，当前只保留同阶段检查点。
+
 ## 2026-11-08 RAM boot与映射切换原型
 
 独立入口`pwsh -NoProfile -File scripts/Build-Ota-Boot.ps1 -Jobs 4`复用官方NO_OS／RAM boot链接脚本及锁定板支持，项目持有entry与策略；最终`20261108-171758-563`成功，BIN31436B／`24f11089…`。代码／常量／向量表全部在`0x20020000`／64KiB，map占32327B；栈／堆／数据在`0x20040000`／64KiB，占33880B。ELF守卫通过：RAM切换函数36条指令、保留的跳转函数41条，无调用／PC常量／窗口外分支；诊断代码无跳转函数的外部符号引用。18份项目输入、7份产物及完整ZIP读回通过。

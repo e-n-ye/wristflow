@@ -1,0 +1,6 @@
+from building import *
+cwd = GetCurrentDir()
+group = DefineGroup('WristFlowOtaSlotProbe', Glob('*.c') + Glob('*.S'), depend=[''],
+                    CPPPATH=[cwd], LINKFLAGS=['-Wl,-e,Reset_Handler'],
+                    LOCAL_CCFLAGS=' -Wall -Wextra -Werror=implicit-function-declaration')
+Return('group')

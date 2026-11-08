@@ -189,3 +189,32 @@ Debug及保留断言Release分别通过：journal17071项检查（164个回调�
 首构建因板级charger配置残留、同名board.h及重复efuse声明失败；修正后官方Flash初始化带来的SD链接依赖暴露，补官方源而不增加可选运行路径。检查器随后分别误分类copy/zero启动表、误把jump自身的IRQ循环当外部引用，均按实际section／符号边界修正并增加回归。只读审查另发现Flash基址未对齐会产生错误alias，以及未来jump需清IRQ／SysTick，已修复并定点复核；最终无新源码／构建阻断。
 
 **设备与接续门槛**：本轮没有设备操作，不能声称清alias、B执行、Boot ROM搬运、真实reset范围或自动回滚已通过。SYSRESETREQ不能仅由源码存在就当成MPI／LCPU／DMA归零，冷启动／无其他Flash使用者仍须实验确认。正式分区不冻结；受控A/B执行实验须先形成准确镜像、写入区、供电、ROM有线救援及备份恢复评审包，再讨论部署。活动顺序只回STATUS。
+
+<a id="mapping-experiment-preparation-20261108"></a>
+## 2026-11-08 受控映射实验准备（阶段未关闭）
+
+用户继续并确认目前只有原USB串口。主机只运行sftool0.2.5的`--help`、`read_flash --help`及`write_flash --help`，未给端口、未接触设备；公开CLI没有RAM load/run。SDK虽有J-Link和串口现场调试桥说明，它们不证明本机已具备调试连接或ROM冷入口RAM执行。此阶段按USB路线准备，不采购或改接线；当前成果作为同阶段检查点保存，UART观测、执行boot与设备准入未齐，不单独关闭／开PR。
+
+### 最小镜像与固定范围
+
+`apps/ota_slot_probe`复用官方SCons／锁定工具链，拥有专用向量、Reset_Handler与极小linker；不使用SDK SystemInit或C运行期初始化。256项向量都指向明确入口／停止处理器，代码／常量链接A=`0x12020000`；候选部署仅B=`0x12420000`首4KiB。栈固定`0x20001000–0x20002000`、结果`0x20003000–0x20003100`，与RAM boot代码／数据区不重叠。没有.data／.bss初始化依赖，不调用HAL、RTOS、擦写、充电或复位；故障处理在结果首字写故障标记后停止。
+
+运行时预期记录真实PC／SP、VTOR／cache／PRIMASK、alias元组及从A视图实际读取的专用marker，完整写结果后最后提交magic。目前仅留RAM，不含UART结果帧或采集适配，所以尚不能用现有USB工具验收B执行，也不是可部署镜像。后续USB适配需有界发送与机器解析，不能原样复用官方无限TXE轮询；将继续评估共享Console／Journal用于实际多步实验，先模拟操作／取消／恢复。当前仅离线准备，没有启用协作设备窗口。
+
+`Build-Ota-Slot-Probe.ps1 -Jobs 4`最终`20261108-185741-039`通过：BIN1188B／SHA`4b69c59e98a491fbfeb6b8f9e30bc639932b516a095295ea341707a17a71d713`，15份项目输入、7份产物及完整ZIP读回通过。SDK大小表与BIN跨度不同，以实际BIN字节计入擦除账单。检查器核1KiB完整向量表、代码／marker地址、低RAM固定区域和无HAL／C运行库依赖；不生成FTAB、bootloader或下载清单。首版SDK链接参数将入口默认为main，虽向量正确仍可能绕过Reset；已显式绑定Reset_Handler、用readelf与向量交叉检查并移除孤立init/fini片段。相关检查器Python12/12（含原boot9项＋新入口3项），备份检查8/8。
+
+### FTAB长度绑定与恢复依据
+
+锁定SDK从实际bootloader BIN长度生成FTAB镜像头，参见[生成代码](../vendor/SiFli-SDK/tools/build/sdk_resource.py#L1648)；官方RAM启动按[img_hdr长度搬运](../vendor/SiFli-SDK/example/boot_loader/project/butterflmicro/board/main.c#L166)。已核主机Product产物的boot头长度58496B，boot执行地址`0x20020000`，新诊断boot31436B。设备表尚未读回：不能据“新boot小于64KiB”断言可保留旧FTAB直接替换；较大镜像可能截断，较小镜像会多搬尾部。保留旧表／制作精确兼容长度镜像／修改FTAB的取舍，须依据设备表、flags及ROM实测单独评审。此时不预先授权写FTAB。
+
+`ota_backup_review.py`只读两份显式16MiB文件，要求路径不同且全部字节一致；识别锁定SDK的普通未加密FTAB、running指针、boot精确长度／RAM向量／PC后至少2B的取指边界，以及当前8MiB main声明长度未跨入候选B。输出全片及连续覆盖所有区域的SHA。未知magic／指针／布局、加密或异常flags拒绝，报告排他创建，不覆盖备份；任何成功报告仍为`deployment_authorized=false`、`rom_rescue_verified=false`。相同文件只证明字节匹配，不证明真实独立读取、设备身份或坏boot救援。
+
+8项主机测试包含损坏／短文件、指针／flags、main跨B、向量及两份备份不一致的拒绝；只读审查发现PC距声明尾部仅1B会被误接受，已加完整2B边界及反例。另以已逐哈希核过的Product FTAB／boot／main在内存拼接主机fixture，解析长度和向量与生成表一致；这个fixture没有保存成设备备份，也不含设备上的设置／日志证据。
+
+### 建议先做的零Flash擦写窗口（待现场条件与授权）
+
+先核当前固件连续性、完整归档、端点及供电，使用已有runtime导出／device_snapshot保全前态；运行期RAM尾段即使导出到电脑，也不能自动注回原固件。随后一个sftool进程可按公开多文件语法读取两个完整NOR文件：`read_flash <first>@0x12000000:0x1000000 <second>@0x12000000:0x1000000`，使用SF32LB52／nor／500000波特、有限连接次数，结束后回原程序。按无压缩8N1线速，仅32MiB数据约11.2分钟，需预留额外协议时间；不是无需复位的应用层只读查询。
+
+本窗口明确不调用write_flash／erase，不改boot／B／FTAB。ROM连接与RAM stub会中断原应用，可能丢失未持久化的RAM状态、改变RTC及启动计数；校时或恢复写入仍须对应授权。串口与sftool须独占同一端点，保留原始日志和两份文件；失败保留现场，不盲重试。复用既有PortLease／Journal及绑定核验，不绕过端点与清理守卫；实际执行适配尚待按确认的当前版本绑定。
+
+两份一致后离线核FTAB与分区摘要，再确认原程序、显示／触摸及保存末态。正常旧boot仍在时能连ROM，不等于坏boot状态的强制下载入口已经验证；具体黄山派V1.1启动／复位操作还需可复现证据。上述缺口未齐前不进入boot/B写入实验，阶段分支保持；[准备证据](evidence/2026-11-08/ota-mapping-experiment-preparation.json)保存本轮版本和边界，唯一活动项回STATUS。
