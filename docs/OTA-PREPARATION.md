@@ -271,3 +271,42 @@ ROM阶段沿用协作页900秒上限，不延长通用Console；32MiB无压缩8N
 全量Debug96/96、相关保留断言Release5/5及Python68/68通过。发送模型覆盖TXE永不就绪／TC不完成／总预算耗尽，白名单逐一拒绝4096个单字节破坏；C生成的真实80B帧与Python逐字节匹配，解析器覆盖协议及上下文反例，恢复切片与兼容填充均有主机检查。最终ZIP76成员逐项读回，476811B／SHA`62c81356…`。首轮SCons宏tuple格式、52时钟枚举及RAM常量nm类型分类失败留在001–003；004先通过，005将实验协议隔离到专用支持目录，006补齐构建SDK提交绑定反例后最终封存。默认诊断产物也独立冻结，避免后续复构建覆盖证据。[精简证据](evidence/2026-11-09/ota-probe-execution-package.json)保存准确源码／产物／命令与失败。
 
 **设备准入仍未成立**：目前只有正常旧boot下ROM双读证据。写入新boot前还需可绕过故障Flash boot的强制ROM入口、复位／无其他Flash使用者条件、原区域有线恢复步骤与新鲜现场确认；不能从编译、模拟帧或字面白名单推导这些硬件结论。本软件包形成后，活动与唯一下一步仍回STATUS，不自动启用Flash写入。
+
+<a id="rom-rescue-plan-20261109"></a>
+## 2026-11-09 强制ROM入口核查与零Flash写入演练契约
+
+本闭环从`07a96af`接续，只核入口机制、证据判据及恢复边界，形成可评审的演练设计。本轮没有枚举／打开COM、运行sftool、复位或写入设备；设备末态仍引用11/08已恢复的原CycleLog固件。下列流程是待实现、待模拟及待现场授权的设计，当前没有真实执行入口；现有`ota_rom_backup.py`不能替代该演练。
+
+### 已核依据与推断边界
+
+- 官方[52串口自动下载设计](https://wiki.sifli.com/hardware/SF32-auto-download.html)说明52通过外部负载开关切芯片电源复位，上电后约2秒可用UART debug接管ROM；[烧录FAQ4](https://docs.sifli.com/projects/solution/7.FAQ/production_line/burn.html)对52给出Sifli_Trace的52X_BOOT流程。56／58的BOOT_MODE管脚方案不直接套到本板，KEY2与ROM入口没有本板证据。黄山派V1.1的具体电源域／负载开关拓扑仍不能由其他版本图纸推定。
+- 读取官方sftool **0.2.5标签固定提交`be2adab37bfb0ef4eb623b7e47e7b8693918b1e1`**，不是master。其[52实现](https://github.com/OpenSiFli/sftool/blob/be2adab37bfb0ef4eb623b7e47e7b8693918b1e1/sftool-lib/src/sf32lb52/mod.rs#L91)先RTS true100ms／false100ms，再UART Enter；随后设置DEMCR的复位捕获、写AIRCR请求复位、重新Enter、halt、清捕获，再下载并启动RAM stub。电脑端这条连接／装载路径不调用原Flash boot；这支持救援路线，但源码不证明本板已经在故障boot条件下接管成功。
+- `--before no_reset`仍会连接并下载stub；`no_reset_no_sync`才跳过装载，[定义](https://github.com/OpenSiFli/sftool/blob/be2adab37bfb0ef4eb623b7e47e7b8693918b1e1/sftool-lib/src/lib.rs#L83)如此。后者不是公开的ROM寄存器观测命令，也不能当成“绝无复位”的保证。原备份调用的`--connect-attempts 3`在52循环中最多执行4次RTS／Enter，末次结果不再接受；此前“有限连接”事实保持，不能据参数值声称只可能3次复位。新演练应限制为一次入口尝试，不沿用该循环。
+- 锁定SDK的[mem_map.h](../vendor/SiFli-SDK/drivers/cmsis/sf32lb52x/mem_map.h#L18)定义HCPU ROM为`[0x00000000,0x00010000)`，并明确bootloader ROM从0开始。没有取得本芯片修订的maskROM Reset_Handler固定地址，应现场读取ROM向量并核PC，不能拿应用的Reset_Handler符号代替。`RESERVE0`是Flash boot／待机恢复钩子；BMR读取、RTC OTA failed状态及PMU reboot均没有足够依据被当作强制maskROM下载开关。
+- Arm的[复位捕获说明](https://arm-software.github.io/CMSIS_5/5.8.0/Pack/html/dbg_debug_sqns.html#dbg_debug_sqns_reset)支持在复位入口截停CPU，也要求适配具体设备。sftool在复位后又发halt，因此单独复现其成功日志不足以区分“复位捕获”与“稍后停住”。演练须在复位后的首次显式halt之前保全捕获状态和PC；否则只能保留较弱的位置观测。
+- SDK [HAL_RCC_Reset_and_Halt_LCPU](../vendor/SiFli-SDK/drivers/hal/bf0_hal_rcc.c#L1686)显式处理LCPU CPUWAIT及复位；[PMU reboot](../vendor/SiFli-SDK/drivers/hal/bf0_hal_pmu.c#L605)还关闭LDO2处理NOR寻址状态。这些操作与HCPU SYSRESETREQ不等价。HCPU停止不能证明LCPU／DMA或其他Flash使用者静止，本轮不关闭该写入准入项。
+
+### 演练设计：先证明截停与退出，不改变Flash内容
+
+复用现有Console／Journal、连续PortLease、完整构建／工具及端点绑定、`ota_rom_backup.application`前后快照逻辑；新增专用UART debug适配，不把原应用文本白名单放宽为任意二进制命令。默认只提供不枚举COM的模拟；真实入口须等协议／清理审查、故障模拟和网页操作均通过后再开放。相对时限使用主机单调时钟；原始收发、每次控制线／寄存器写入意图与实际完成分开记录。
+
+| 步骤 | 拟定动作与边界 | 接受证据／失败处理 |
+|---|---|---|
+| 前态 | 当场核同板同固件、固定USB／电池、人在旁、屏触及临时常亮；最多60秒保全runtime／RTC／缓存与CycleLog，确认无活动及待保存项并关口 | 有saved、存储无失败、CRC完整，RAM尾段另存电脑；距关口超过120秒或绑定改变即不复位 |
+| 入口 | 固定1M／8N1，按官方52节奏只做一次RTS入口脉冲并发Enter；从RTS释放起1900ms内取得完整Enter响应，否则不继续捕获、不重试 | 原始响应及单调时间线；约2秒是官方描述，1900ms是保守的本实验预算，不是芯片时限保证 |
+| 捕获 | 先使能调试并确认HCPU halted；保存调试寄存器、清既有捕获状态并读清旧reset标志，再设置VC_CORERESET，仅一次SYSRESETREQ，重新Enter | 先读DHCSR／DFSR／DEMCR、VTOR、ROM首两字及PC／SP，**不先补halt来制造成功**；AIRCR响应丢失只保留单发意图，以后续读回判断，绝不重发 |
+| 停留 | 捕获成立后，在主机计时不少于2500ms的两端重复读状态、PC／SP及向量 | 必须有新的复位／vector-catch证据、S_HALT及debug使能，PC（去Thumb位）对应现场ROM复位向量且位于64KiB ROM，向量／VTOR相符且两端保持；只落在ROM范围或后补halt均不得通过强判据 |
+| 退出 | 正常路径仅清本次捕获并读回，再关闭halting debug、Exit并关口，等待原程序；具体写值／顺序在实现与模拟中审查 | 不改PC／SP，不从被改的寄存器值推定恢复。若未恢复或通信失败，停止实验；仅当本轮已授权包含该恢复分支，才允许一次退出RTS脉冲，无连接重试／追加SYSRESETREQ；否则关口保留现场并请求该具体动作 |
+| 后态 | 人工确认原程序已返回后重核绑定，最多60秒读取全新runtime与RTC；人工确认显示／触摸／KEY1并关闭临时常亮 | 预期仅一个新增应用boot，saved代次及已保存时长不倒退、保存失败0；RTC变化独立报告，校时仍需单独授权，不自动修复或用后态失败掩盖入口观测 |
+
+拟定ROM自动阶段总上限30秒，命令响应最多1秒、核心寄存器传输有总deadline，不按收到噪声延长；整个协作窗口不超过5分钟，等待人工动作每步最多120秒，各步均取自身上限与全局剩余时间的较小值，不按步骤相加延长总窗。一次入口RTS、一次内部SYSRESETREQ及最多一次有条件的退出RTS是不同动作，授权说明须分别列出；取消、短写、坏帧、失联或超时保留原始流及未恢复状态，停止新增实验动作，只执行已授权且可确认归属的退出步骤。关闭主机串口不等于CPU已恢复。
+
+UART debug操作拟严格白名单：Enter／Exit；只读固定ROM向量及HCPU调试／SCB寄存器；写入仅DHCSR、DEMCR、DFSR清状态、AIRCR单发SYSRESETREQ、DCRSR的PC／SP**读选择**，拒绝DCRDR写、任意RAM／Flash写、Flash控制器／OTP／RTC／BMR／RESERVE0写及任意stub。读取PC也需要向DCRSR写选择器，故应称“零Flash写入”，不称“所有寄存器只读”。协议帧、地址／值和状态顺序在实现中固化；现有官方解析器没有完整校验通道／尾字节，也没有给本演练所需的收包长度／整帧deadline保证，不能原样当成新守卫。
+
+**结论边界**：若上述强判据通过，可记录“本次HCPU在ROM复位入口被截停并退出恢复”，作为绕过Flash boot的现场证据；本次不破坏Flash boot，不声称真实坏boot、LCPU／DMA静止、NOR擦写或恢复写入已验证。若仅UART连接成功、PC快照或原程序返回，分别记录这些较弱事实，不能自动设置`rom_rescue_verified=true`。
+
+### 原区域有线恢复的评审顺序（后续写入窗口专用）
+
+已有006评审包封存原boot64KiB与B首4KiB；恢复前必须重新核这两个文件与双NOR的对应切片及精确哈希，独占ROM／RAM stub并证明所有Flash使用者受控，再核sftool实际擦除粒度和可用的逐区域读回。未来写入实验若获授权，应先写／读回B探针，再最后替换boot，避免半完成B触发执行；恢复则先还原boot并读回，再还原B并读回，全部一致后才退出RAM工具启动原程序。传输失败不启动应用、不追加重试或擦全片，FTAB／A／loader／FS／KVDB不在范围。当前包有恢复文件，但尚无获准的恢复写入入口或经过审查的设备命令；演练成功也不能自动放行这些写入。
+
+官方固定版本源码与本机sftool哈希封存在本机`artifacts/ota-rom-rescue-research-20261109/`；[精简研究证据](evidence/2026-11-09/ota-rom-rescue-plan.json)保存来源、已知事实、设计与未闭合项。本轮仅验证文档／来源快照，没有新增固件构建或硬件结论，阶段分支保持。
