@@ -2,8 +2,18 @@
  * Flash writes, reset, charging or RTOS calls. Output is a fixed RAM record. */
 #include <bf0_hal.h>
 #include <stdint.h>
+#include "uart.h"
 
-enum { WF_OTA_PROBE_MAGIC = 0x57464f54, WF_OTA_PROBE_ID = 0x20261108,
+#ifndef WF_OTA_PROBE_TAG0
+#define WF_OTA_PROBE_TAG0 0u
+#define WF_OTA_PROBE_TAG1 0u
+#define WF_OTA_PROBE_TAG2 0u
+#define WF_OTA_PROBE_TAG3 0u
+#endif
+__attribute__((used)) const uint32_t wf_ota_probe_tag[4]={WF_OTA_PROBE_TAG0,WF_OTA_PROBE_TAG1,WF_OTA_PROBE_TAG2,WF_OTA_PROBE_TAG3};
+
+extern const uint8_t wf_ota_slot_image_end[];
+enum { WF_OTA_SLOT_RAM_MAGIC = 0x57464f54, WF_OTA_PROBE_ID = 0x20261108,
        WF_OTA_PROBE_MARKER = 0x42584950 };
 __attribute__((section(".wf_ota_result"), aligned(8))) volatile uint32_t wf_ota_slot_result[64];
 __attribute__((used)) const uint32_t wf_ota_slot_marker = WF_OTA_PROBE_MARKER;
@@ -28,7 +38,16 @@ __attribute__((noreturn)) void wf_ota_slot_main(void)
     r[11] = (uint32_t)&wf_ota_slot_marker;
     for (unsigned i = 12; i < 64; ++i) r[i] = 0;
     __DSB(); __ISB();
-    r[0] = WF_OTA_PROBE_MAGIC; /* Last store marks the completed RAM snapshot. */
+    r[0] = WF_OTA_SLOT_RAM_MAGIC; /* Last store marks the completed RAM snapshot. */
     __DSB();
+    wf_ota_probe_frame_t frame;
+    wf_ota_probe_frame_init(&frame,WF_OTA_PROBE_EXECUTED,wf_ota_probe_tag);
+    frame.phase=3; frame.status=1; frame.pc=r[2]; frame.sp=r[3]; frame.vtor=r[4];
+    frame.ccr=r[5]; frame.primask=r[6];
+    for (unsigned i=0;i<3;++i) frame.alias[i]=r[7+i];
+    frame.marker=r[10]; frame.marker_address=r[11];
+    frame.image_bytes=(uint32_t)wf_ota_slot_image_end-0x12020000u;
+    /* No clock/pin initialization here: only the qualified boot owns setup. */
+    r[12]=wf_ota_probe_uart_frame(&frame)?1u:0u;
     for (;;) __NOP();
 }

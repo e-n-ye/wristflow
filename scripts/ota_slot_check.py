@@ -23,7 +23,8 @@ def check(elf, binary):
     require(1024 < len(data) <= 4096, 'Fixture outside one 4 KiB erase region')
     symbols = subprocess.check_output(['arm-none-eabi-nm', '-S', str(elf)], text=True, encoding='utf-8')
     found = {}
-    for name in ('Reset_Handler', 'wf_ota_slot_fault', 'wf_ota_slot_main', 'wf_ota_slot_marker'):
+    for name in ('Reset_Handler', 'wf_ota_slot_fault', 'wf_ota_slot_main', 'wf_ota_slot_marker', 'wf_ota_probe_tag',
+                 'wf_ota_probe_uart_frame','wf_ota_probe_send'):
         match = re.search(r'(?m)^([0-9a-f]+) ([0-9a-f]+) [TtRr] ' + name + '$', symbols)
         require(match, 'Missing fixture symbol: ' + name)
         address, size = int(match[1], 16), int(match[2], 16)
@@ -36,6 +37,7 @@ def check(elf, binary):
     check_entry(header, vectors[1])
     marker = found['wf_ota_slot_marker'] - 0x12020000
     require(struct.unpack_from('<I', data, marker)[0] == 0x42584950, 'Wrong fixture marker')
+    tag=struct.unpack_from('<4I',data,found['wf_ota_probe_tag']-0x12020000)
     require(not re.search(r'(?m)^[0-9a-f]+ [0-9a-f]+ [Tt] (?:HAL_\w+|SystemInit|entry|rt_\w+|__aeabi_\w+)$', symbols), 'Runtime or HAL dependency linked')
     sections = subprocess.check_output(['arm-none-eabi-objdump', '-h', str(elf)], text=True, encoding='utf-8')
     seen = set()
@@ -56,7 +58,7 @@ def check(elf, binary):
             'elf_sha256': hashlib.sha256(elf.read_bytes()).hexdigest(), 'linked_address': '0x12020000',
             'candidate_storage': '0x12420000', 'candidate_erase_bytes': 4096, 'symbols': found,
             'initial_sp': hex(vectors[0]), 'reset_pc': hex(vectors[1]), 'ram_result': '0x20003000',
-            'deployable': False, 'hardware_verified': False}
+            'tag':list(tag),'bounded_uart':True,'deployable': False, 'hardware_verified': False}
 
 
 def main():

@@ -9,6 +9,7 @@ SECTIONS {
     .text : { *(.text*) *(.rodata*) } > ROM
     .ARM.extab : { *(.ARM.extab*) } > ROM
     .ARM.exidx : { *(.ARM.exidx*) } > ROM
+    wf_ota_slot_image_end = .;
     .stack (NOLOAD) : { . = ALIGN(8); __StackLimit = .; . += 0x1000; __StackTop = .; } > STACK
     .result (NOLOAD) : { KEEP(*(.wf_ota_result)) } > RESULT
     .data : { *(.data*) } > RESULT AT > ROM
