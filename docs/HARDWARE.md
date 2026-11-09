@@ -1,5 +1,13 @@
 # 黄山派选型复评
 
+## 2026-11-09 HCPU ROM截停与退出回包异常
+
+用户新授权同板同固件／固定USB与BAT／人在旁的零Flash写入窗口，执行源码`99a3eca`。准备首窗超时无设备动作；用户确认临时常亮后新开窗口，一次入口RTS、一次SYSRESETREQ和reset-catch后两端观测符合ROM向量：PC=`0x7D4`／向量`0x7D5`、SP=`0x20001020`、VTOR0，新RESET及VCATCH／HALT／DEBUG成立并保持2.962秒，未在内部复位后补halt。只证明本次HCPU ROM入口截停，不证明LCPU／DMA静止或真实坏boot救援。
+
+退出已清DEMCR并读回0；关闭调试DHCSR写后收到完整D3 ACK，紧跟`SFBL\n`令解析失败，没有DHCSR后读或Exit。工具按当次授权仅用一次退出RTS后关口，原程序返回；boot25→26、saved168→169，已存时长未倒退，保存失败0／活动fault0、累计fault仍3，CycleLog无活动。343.072秒RAM尾段只保全到电脑。RTC回到2000年，演练两项错误独立保留，父退出1／worker0、主机资源及租约关闭。
+
+用户另行授权单次校时；第一条只读日期无响应，未发送校时即关口。用户重新点亮并开启临时常亮后，新窗单发校时／读回通过，北京时间11/09 19:23:57、steps valid1／restored1及原日记录恢复；原应用preferences GC59ms后alarm保存成功，原日志保留。最终用户确认常亮已关、时间／显示／触摸／KEY1正常，主机会话全部关闭，无固件更换或Flash写擦命令。[现场证据](evidence/2026-11-09/ota-rom-capture-exit.json)／[捕获与退出边界](OTA-PREPARATION.md#rom-capture-exit-20261109)。
+
 ## 2026-11-09 ROM入口演练与校时恢复
 
 用户当次确认同板同固件、USB／BAT接线固定、人在旁及屏触正常，授权一次入口RTS／内部SYSRESETREQ和异常时最多一次退出RTS，零Flash写入。首准备页未确认超时，无设备动作；用户确认可操作后新开窗口，绑定11/03原构建归档与COM5。一次入口RTS后取得`SFBL\n`，主机守卫在首次Enter发送前停止；未执行内部SYSRESETREQ、调试halt或ROM上下文观测，无故障boot救援通过结论。清理只发一次Exit并关口，无追加RTS或重试；程序已返回，主机资源／租约关闭。

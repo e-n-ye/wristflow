@@ -5,23 +5,23 @@
 
 本区是活动任务和下一步的唯一权威来源；历史命令和计划不构成执行授权。
 
-**目标与本轮**：首版OTA继续以A/B自动回滚为目标。同一[受控映射阶段](OTA-PREPARATION.md#mapping-experiment-preparation-20261108)已有[固定探针执行软件评审包](OTA-PREPARATION.md#execution-review-20261109)及[真实时钟适配](OTA-PREPARATION.md#rom-rescue-device-20261109)；[首次实机入口](OTA-PREPARATION.md#rom-rescue-device-attempt-20261109)被SFBL守卫拦截后，本轮完成[首次Enter预读及独立错误展示修正](OTA-PREPARATION.md#rom-startup-fix-20261109)。本轮未操作设备，OTA boot／B仍未写入，真实B执行／复位域及ROM捕获无现场结论。SDK锁保持，硬件规划暂停。
+**目标与本轮**：首版OTA继续以A/B自动回滚为目标。同一[受控映射阶段](OTA-PREPARATION.md#mapping-experiment-preparation-20261108)已有[固定探针执行软件评审包](OTA-PREPARATION.md#execution-review-20261109)及[首次Enter修正](OTA-PREPARATION.md#rom-startup-fix-20261109)；本轮[实机HCPU ROM截停](OTA-PREPARATION.md#rom-capture-exit-20261109)及保持判据通过，退出ACK后跟SFBL导致退出确认失败，已独立校时恢复。OTA boot／B仍未写入，真实B执行／复位域、其他Flash使用者及完整救援仍无结论。SDK锁保持，硬件规划暂停。
 
-**工作基线与保存**：PR208／209分别合入`eaba0be`／`2381d08`，RAM boot原型由[PR210](https://github.com/e-n-ye/wristflow/pull/210)合入`011894c`。同一`codex/ota-mapping-experiment`从现场检查点`bef1ef9`接续，阶段未关闭、未开PR；本轮修正验证后保存检查点。外壳研究分支及`b195dc9`／`12bdbb0`保留。
+**工作基线与保存**：PR208／209分别合入`eaba0be`／`2381d08`，RAM boot原型由[PR210](https://github.com/e-n-ye/wristflow/pull/210)合入`011894c`。同一`codex/ota-mapping-experiment`以软件检查点`99a3eca`执行，阶段未关闭、未开PR；本轮同步现场证据及接续。外壳研究分支及`b195dc9`／`12bdbb0`保留。
 
 **容量与路线证据**：原设备实读boot长度58496B／flags2、CycleLog main3,055,760B保持。新探针1684B拟占B首4KiB，固定镜像执行boot34240B，已生成精确58496B兼容候选及原boot64KiB／B首4KiB恢复文件。候选只涉及这两处，FTAB／A／loader／FS／KVDB不在提议写入范围；正式分区未冻结，仍未放行部署。
 
-**设备末态（11/09入口后校时）**：本次一次入口RTS后原程序返回，boot24→25、saved代166→167，已存时长未倒退、保存失败0／活动fault0、CycleLog无活动；71.786秒RAM尾段保全在电脑。RTC回到2000年，另获授权单发校时，回读北京时间18:30:09及steps valid1／restored1、原day／小时mask恢复。用户确认常亮已关、显示／触摸／KEY1正常；全部主机会话关闭，无Flash写擦命令。[本轮证据](evidence/2026-11-09/ota-rom-rescue-device-attempt.json)；11/08[完整双备份](evidence/2026-11-08/ota-rom-backup-device.json)保持历史。
+**设备末态（11/09第二窗后校时）**：本次入口RTS／SYSRESETREQ及一次有条件退出RTS后原程序返回，boot25→26、saved168→169，已存时长未倒退、保存失败0／活动fault0、CycleLog无活动；343.072秒RAM尾段保全在电脑。RTC回到2000年，独立授权的首次只读校时入口无响应、未发校时；用户点亮后新窗单发校时，回读北京时间19:23:57及steps valid1／restored1、原日记录恢复。用户最终确认常亮已关、时间／屏触／KEY1正常；主机会话全关，无Flash写擦命令。[本轮证据](evidence/2026-11-09/ota-rom-capture-exit.json)；[首次窗口](evidence/2026-11-09/ota-rom-rescue-device-attempt.json)及11/08双备份保持历史。
 
-**重启待定位**：此前14→23及触摸／机械接触相关掉电猜测仍未定位，不扩为排障；11/08的23→24及本次24→25／RTC回到2000年发生在已授权窗口，不能解释此前重启来源。累计fault3与重启数不一一对应，保存失败0不能排除瞬时掉电；累计时长仍不作连续待机或续航证明。
+**重启待定位**：此前14→23及触摸／机械接触相关掉电猜测仍未定位，不扩为排障；11/08的23→24及11/09的24→25→26／RTC回到2000年发生在已授权窗口，不能解释此前重启来源。累计fault3与重启数不一一对应，保存失败0不能排除瞬时掉电；累计时长仍不作连续待机或续航证明。
 
 **软件结果**：默认boot仍诊断后停止；显式字面绑定模式才比较固定B镜像的全部字节、映射后复核向量／marker、禁IRQ跳转。80B结果帧含本包tag／CRC与PC／SP／VTOR／alias，发送工作量有界，电脑只接受完整三阶段。探针完成后停住，原Product需明确有线恢复；这是实验软件，不是手机传输、生产认证或自动回滚闭环。
 
 **执行包基线（07a96af）**：软件包`artifacts/ota-execution-probe-20261108-006`两目标通过；默认诊断复构建BIN仍31436B／原SHA，实验路径未链接。Debug96/96、相关Release5/5、Python68/68，C帧与Python逐字节匹配、76成员ZIP读回通过，SHA`62c81356…`。[软件包证据](evidence/2026-11-09/ota-probe-execution-package.json)。SDK／Product／UI Demo源与正式分区未改；该软件包轮没有设备操作，11/08双备份包`26a8f156…`及原始失败／恢复记录继续保留。
 
-**救援准备／现场结果**：保留[现场失败](evidence/2026-11-09/ota-rom-rescue-device-attempt.json)：一次入口RTS、Enter前被`SFBL\n`拦下，无SYSRESETREQ／halt／PC观测，只发Exit并关口。本轮仅首次Enter允许单行完整SFBL，固定1秒／释放后1.9秒期限不续期，旧帧／部分头及其他请求仍严拒；ROM／恢复／清理错误逐项保存展示。新增17项，OTA109＋Console3共112/112；Edge成功4/4、双失败原因及自动取消均通过，两个只读复审无剩余阻断。[修正证据](evidence/2026-11-09/ota-rom-startup-fix.json)。HCPU／LCPU／DMA及真实ACK／ROM捕获仍待现场。
+**救援准备／现场结果**：软件[修正证据](evidence/2026-11-09/ota-rom-startup-fix.json)保留112/112及页面验收。本窗88.886秒／父退出1、worker0：新RESET／VCATCH／HALT／DEBUG成立，PC0x7D4匹配ROM向量0x7D5、SP0x20001020／VTOR0，保持2.962秒，无reset后补halt；HCPU捕获通过。DEMCR清零已读回，DHCSR关闭调试的D3 ACK后跟5B SFBL令严格解析失败，无后读或Exit；按授权退出RTS一次并关口。捕获通过、退出确认失败及RTC恢复分开记录，LCPU／DMA静止和完整救援仍未验。
 
-**唯一下一步**：软件修正已验，取得新的同板同固件、固定USB／BAT、人在旁及屏触正常确认和一次入口RTS、一次SYSRESETREQ、异常时最多一次退出RTS授权后，以新鲜前态启动单次零Flash写入演练，最多5分钟。前次窗口已结束，不自动追加复位；RTC可能重置，校时授权独立。其他Flash使用者／擦除范围及有线恢复写入仍是门槛，不放行OTA boot／B写入，不采购或改接线。
+**唯一下一步**：先核对官方关闭调试／Exit顺序，以本次D3 ACK＋SFBL尾段、分片及旧帧反例修正退出处理，保留独立状态确认、无重试和清理期限；主机模拟通过后再开明确的新现场窗口。本次入口及有条件退出RTS已执行，不追加复位；其他Flash使用者／擦除范围和有线恢复写入仍是门槛，不放行OTA boot／B写入，不采购或改接线。
 
 <a id="history-usable-curve-20261103"></a>
 ## 2026-11-03 新曲线接入结束快照（原current，已由可佩戴准备接续）
