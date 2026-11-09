@@ -36,7 +36,7 @@ PHASES = [("prepare", "窗口准备"), ("bind", "核对构建与端点"), ("befo
 LIMITS = dict(bind=30, before=60, rom=22, after=60, grace=8)
 SCENARIOS = ("success", "no-catch", "exit-fail", "aircr-no-reply", "hang-before",
              "hang-rom", "hang-open", "hang-close", "identity-change", "startup-banner",
-             "startup-old-frame-rtc-fail")
+             "startup-old-frame-rtc-fail", "release-banner", "release-old-frame", "release-readback-fail")
 RETAINED = []  # Do not release a live endpoint lease when process exit is unknown.
 
 
@@ -63,7 +63,7 @@ class FakeSerial:
         assert kwargs["port"] is None and kwargs["timeout"] > 0 and kwargs["write_timeout"] > 0
         self.role, self.scenario = role, scenario
         rom_scenario = "startup-old-frame" if scenario == "startup-old-frame-rtc-fail" else scenario
-        self.peer = Simulation(rom_scenario if rom_scenario in ("success", "no-catch", "exit-fail", "aircr-no-reply", "startup-banner", "startup-old-frame") else "success") if role == "rom" else ApplicationSimulation(fixture)
+        self.peer = Simulation(rom_scenario if rom_scenario in ("success", "no-catch", "exit-fail", "aircr-no-reply", "startup-banner", "startup-old-frame", "release-banner", "release-old-frame", "release-readback-fail") else "success") if role == "rom" else ApplicationSimulation(fixture)
         self.opened, self.port, self.dtr, self._rts = False, None, False, False
     @property
     def rts(self): return self._rts

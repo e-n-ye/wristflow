@@ -101,10 +101,11 @@ class WriteGuard:
 
 class Reply:
     """One expected reply; bounded noise, exact length, no leftover frame reuse."""
-    def __init__(self, code):
+    def __init__(self, code, *, strict_start=False):
         if code not in (0xD1, 0xD2, 0xD3):
             raise ProtocolError("Unsupported reply kind")
         self.code, self.size = code, 6 if code == 0xD2 else 2
+        self.strict_start = strict_start
         self.buffer = bytearray()
         self.received = 0
         self.started = False
@@ -118,6 +119,8 @@ class Reply:
             raise ProtocolError("Response byte limit exceeded")
         self.buffer.extend(chunk)
         if not self.started:
+            if self.strict_start and not (self.buffer.startswith(START) or START.startswith(self.buffer)):
+                raise ProtocolError("Unexpected bytes before independent debug-release readback")
             index = self.buffer.find(START)
             if index < 0:
                 self.buffer[:] = self.buffer[-1:] if self.buffer.endswith(b"\x7e") else b""
@@ -139,3 +142,33 @@ class Reply:
             raise ProtocolError("Unexpected reply kind or terminator")
         self.complete = True
         return struct.unpack_from("<I", payload, 1)[0] if self.code == 0xD2 else True
+
+
+class DebugReleaseReply:
+    """One exact D3 ACK, optionally followed by one observed startup line.
+
+    Only the owned debug-disable transaction uses this parser. A quiet read
+    completes it; incomplete lines keep the caller's original deadline.
+    No byte is carried into a later reply and no leading noise is skipped.
+    """
+    ACK = bytes.fromhex("7e7902001000d306")
+    ALLOWED = (ACK, ACK + b"SFBL\n", ACK + b"SFBL\r\n")
+
+    def __init__(self):
+        self.buffer = bytearray()
+        self.complete = False
+
+    def feed(self, chunk):
+        if self.complete:
+            raise ProtocolError("Reply already consumed")
+        self.buffer.extend(chunk)
+        if not any(value.startswith(self.buffer) for value in self.ALLOWED):
+            raise ProtocolError("Unexpected debug-release ACK or startup tail")
+
+    def quiet(self):
+        if self.complete:
+            raise ProtocolError("Reply already consumed")
+        if bytes(self.buffer) not in self.ALLOWED:
+            return False
+        self.complete = True
+        return True

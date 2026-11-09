@@ -205,6 +205,25 @@ class DeviceTests(unittest.TestCase):
         self.assertTrue((self.root / "run/worker/rom-rx.bin").read_bytes().startswith(b"SFBL\n"))
         self.assert_released()
 
+    def test_release_banner_completes_worker_with_separate_state_readback(self):
+        result = self.exercise("release-banner")
+        self.assertTrue(result["passed"], result)
+        cleaned = result["rom"]["cleanup"]
+        self.assertTrue(cleaned["debug_release_acknowledged"] and cleaned["debug_release_confirmed"])
+        self.assertFalse(cleaned["debug_release_readback"] & (engine.HALT | engine.DEBUG))
+        self.assertFalse(cleaned["exit_reset_attempted"])
+
+    def test_release_old_frame_or_asserted_debug_cannot_pass_worker(self):
+        for scenario in ("release-old-frame", "release-readback-fail"):
+            with self.subTest(scenario=scenario):
+                self.root = Path(self.tmp.name) / scenario; self.root.mkdir()
+                result = self.exercise(scenario)
+                self.assertFalse(result["passed"])
+                self.assertTrue(result["observation_passed"] and result["resources_closed"])
+                self.assertFalse(result["rom"]["cleanup"]["debug_release_confirmed"])
+                self.assertTrue(any(item["phase"] == "rom" for item in result["errors"]))
+        self.assert_released()
+
     def test_rom_and_rtc_failures_are_preserved_independently(self):
         result = self.exercise("startup-old-frame-rtc-fail")
         self.assertFalse(result["passed"] or result["observation_passed"] or result["application_recovery_passed"])

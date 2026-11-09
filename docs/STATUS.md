@@ -5,9 +5,9 @@
 
 本区是活动任务和下一步的唯一权威来源；历史命令和计划不构成执行授权。
 
-**目标与本轮**：首版OTA继续以A/B自动回滚为目标。同一[受控映射阶段](OTA-PREPARATION.md#mapping-experiment-preparation-20261108)已有[固定探针执行软件评审包](OTA-PREPARATION.md#execution-review-20261109)及[首次Enter修正](OTA-PREPARATION.md#rom-startup-fix-20261109)；本轮[实机HCPU ROM截停](OTA-PREPARATION.md#rom-capture-exit-20261109)及保持判据通过，退出ACK后跟SFBL导致退出确认失败，已独立校时恢复。OTA boot／B仍未写入，真实B执行／复位域、其他Flash使用者及完整救援仍无结论。SDK锁保持，硬件规划暂停。
+**目标与本轮**：首版OTA继续以A/B自动回滚为目标。同一[受控映射阶段](OTA-PREPARATION.md#mapping-experiment-preparation-20261108)已有[固定探针执行软件评审包](OTA-PREPARATION.md#execution-review-20261109)及[实机HCPU ROM截停](OTA-PREPARATION.md#rom-capture-exit-20261109)证据；本轮完成[退出ACK＋启动尾段修正](OTA-PREPARATION.md#rom-release-fix-20261109)及主机验收，真实正常退出仍待新窗。OTA boot／B仍未写入，真实B执行／复位域、其他Flash使用者及完整救援仍无结论。SDK锁保持，硬件规划暂停。
 
-**工作基线与保存**：PR208／209分别合入`eaba0be`／`2381d08`，RAM boot原型由[PR210](https://github.com/e-n-ye/wristflow/pull/210)合入`011894c`。同一`codex/ota-mapping-experiment`以软件检查点`99a3eca`执行，阶段未关闭、未开PR；本轮同步现场证据及接续。外壳研究分支及`b195dc9`／`12bdbb0`保留。
+**工作基线与保存**：PR208／209分别合入`eaba0be`／`2381d08`，RAM boot原型由[PR210](https://github.com/e-n-ye/wristflow/pull/210)合入`011894c`。同一`codex/ota-mapping-experiment`从现场记录检查点`2826ed6`接续；本轮源码哈希与主机证据见[修正记录](evidence/2026-11-09/ota-rom-release-fix.json)，阶段未关闭、未开PR。外壳研究分支及`b195dc9`／`12bdbb0`保留。
 
 **容量与路线证据**：原设备实读boot长度58496B／flags2、CycleLog main3,055,760B保持。新探针1684B拟占B首4KiB，固定镜像执行boot34240B，已生成精确58496B兼容候选及原boot64KiB／B首4KiB恢复文件。候选只涉及这两处，FTAB／A／loader／FS／KVDB不在提议写入范围；正式分区未冻结，仍未放行部署。
 
@@ -21,7 +21,9 @@
 
 **救援准备／现场结果**：软件[修正证据](evidence/2026-11-09/ota-rom-startup-fix.json)保留112/112及页面验收。本窗88.886秒／父退出1、worker0：新RESET／VCATCH／HALT／DEBUG成立，PC0x7D4匹配ROM向量0x7D5、SP0x20001020／VTOR0，保持2.962秒，无reset后补halt；HCPU捕获通过。DEMCR清零已读回，DHCSR关闭调试的D3 ACK后跟5B SFBL令严格解析失败，无后读或Exit；按授权退出RTS一次并关口。捕获通过、退出确认失败及RTC恢复分开记录，LCPU／DMA静止和完整救援仍未验。
 
-**唯一下一步**：先核对官方关闭调试／Exit顺序，以本次D3 ACK＋SFBL尾段、分片及旧帧反例修正退出处理，保留独立状态确认、无重试和清理期限；主机模拟通过后再开明确的新现场窗口。本次入口及有条件退出RTS已执行，不追加复位；其他Flash使用者／擦除范围和有线恢复写入仍是门槛，不放行OTA boot／B写入，不采购或改接线。
+**本轮主机结果**：仅所属cleanup单次DHCSR关闭事务可接完整D3 ACK及一个SFBL LF／CRLF，最多14B并等空读；独立DHCSR读回严格拒绝前导文本，HALT／DEBUG清零才确认释放。固定SDK只定义Exit／关口，未定义本项目的关闭顺序或证明关闭后读回可用。相关OTA125/125及成功／失败／取消页面通过，无设备操作或新增固件构建，现场旧失败保持。
+
+**唯一下一步**：取得新鲜现场条件和明确的新复位窗口，按最终适配重验HCPU ROM保持、DHCSR独立释放读回、Exit及原应用／RTC后态。本次旧入口及有条件退出RTS已执行，不追加复位；新窗仍限一次入口RTS、一次SYSRESETREQ及异常时最多一次退出RTS，零Flash写入且校时独立授权。其他Flash使用者／擦除范围和有线恢复写入仍是门槛，不放行OTA boot／B写入，不采购或改接线。
 
 <a id="history-usable-curve-20261103"></a>
 ## 2026-11-03 新曲线接入结束快照（原current，已由可佩戴准备接续）

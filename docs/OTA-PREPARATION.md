@@ -411,3 +411,20 @@ Edge实际点击三会话：带`SFBL`的完整成功页4/4；启动文本后混�
 本机`artifacts/ota-rom-rescue-second-20261109/`保存准备超时、实际ROM442B原流、控制意图与完成、全部应用前后态／CRC、原始双失败报告、独立观测与应用核验及两次校时入口记录；[精简证据](evidence/2026-11-09/ota-rom-capture-exit.json)记录版本、哈希和剩余边界。两个只读复核分别检查了ROM／退出字节及应用／资源，结论与上述分项一致。此轮没有源码变更／新增固件构建或主机回归，只检查受影响文档与证据；SDK锁、原三镜像、11/08双备份和006评审包保持。
 
 **接续边界**：本次入口与有条件退出RTS均已执行，窗口结束。先核对官方关闭调试／Exit顺序，用本次D3 ACK＋`SFBL\n`尾段及旧帧／分片反例修正退出处理，保留独立状态确认、无重试与清理期限，完成主机模拟后再开明确的新现场窗口。当前HCPU ROM捕获已有实证，正常退出确认仍未闭合；OTA boot／B写入、其他Flash使用者／擦除和有线恢复写入仍未放行，活动只回STATUS。
+
+<a id="rom-release-fix-20261109"></a>
+## 2026-11-09 关闭调试ACK与启动尾段主机修正
+
+从`2826ed6`接续，只修改主机适配和回归；未枚举／打开COM、复位、校时或发送Flash写擦命令，没有新增固件构建。上节真实HCPU截停、退出失败及校时恢复证据保持；本轮模拟不改变设备末态，也不自动取得新现场窗口授权。
+
+锁定SDK的[sifli_uart_dap.close](../vendor/SiFli-SDK/tools/sdk_py_actions/sifli_uart_dap.py#L118)只发Exit再关口，没有定义“清DEMCR→关闭DHCSR调试→独立读回→Exit”的顺序；[write32](../vendor/SiFli-SDK/tools/sdk_py_actions/sifli_uart_dap.py#L171)只核D3种类，[发送及接收](../vendor/SiFli-SDK/tools/sdk_py_actions/sifli_uart_dap.py#L231)会清输入缓冲并跳过非帧字节，不能直接替代本实验的原流保留与因果检查。本项目仍保留所属状态清理及独立读回判据；SDK没有证明关闭debug后UART DAP必然不可读，真实可用性仍须新窗口取得。SFBL的目标发送源没有新增独立证据。
+
+新增`DebugReleaseReply`仅用于已拥有调试控制的cleanup、单次`DHCSR=0xA05F0000`精确事务。它从首字节核完整8B D3 ACK，可选紧接一个`SFBL\n`或`SFBL\r\n`，最多14B；分片或半行空读不续期，完整后须一次空读才结束。ACK与尾段各有原流偏移事件，尾段不转作后续响应。首次Enter、其他写／读及所有发送前预读保持原守卫；重复行、旧帧、未知字节和半行超时失败。关闭事务例外资格与写次数在I/O前消耗，不重发。
+
+cleanup分别报告`debug_release_acknowledged`、`debug_release_readback`及`debug_release_confirmed`。完整ACK或SFBL不能单独确认释放；随后单发DHCSR读取，强制帧头严格模式，在响应期也拒绝前导文本；完整合法D2且HALT／DEBUG均清零才confirmed，再发Exit。无读回、状态仍置位或错误仍失败，仅执行当次已授权的最多一次退出RTS，保留原观测并关口。单请求1秒、cleanup最多8秒及ROM总窗30秒保持，剩余清理时间还会进一步截短请求。UART协议没有请求nonce，对发送后迟到且形状完全匹配的旧D2仍不能给出协议层因果保证。
+
+新增13B[真实尾段fixture](../tests/fixtures/ota-rom-release-sfbl-20261109.uart)，与现场442B原流`[429,442)`逐字节一致。新增14项定向及2项worker回归；最终SDK Python3.13.15／pySerial3.5执行`python -X utf8 -m unittest discover -s tests -p 'test_ota*.py' -v`，**125/125通过，79.495秒／退出0**。覆盖全分片、LF／CRLF、无尾段、片间空读、ACK损坏、重复行／旧帧、半行／无响应、迟到ACK／空读、下一预读及读回响应期迟到文本、独立读回失败、取消、单发和剩余250ms清理期限。未更改固件工程、SDK锁或vendor；本变更只影响主机工具，没有对应固件构建目标。
+
+Edge实际点击最终源码三会话：带尾段成功页4/4；DHCSR仍有HALT／DEBUG的反例保留ROM保持成功、ACK已接收但释放失败，页面2/4且应用后态与资源通过；自动ROM阶段确认按钮禁用、取消后worker0／资源关闭且没有伪造后态。独立复审发现普通响应解析会跳过响应期迟到文本，已将独立释放读回收紧并补测；复审最终文件无剩余阻断。首版123项及成功页通过后新增上述收紧；中间一次日志偏移局部编辑误用`Reply.ACK`被定向测试检出并纠正。一次全量进程缺结束记录，保留不完整日志后重跑取得125项最终结果。首批失败／取消页面准备超时、worker未启动，保留原记录并逐个重开验收。
+
+原流、配置／源码绑定、测试日志、页面结果及截图封存在本机`artifacts/ota-rom-release-fix-20261109/`；[精简证据](evidence/2026-11-09/ota-rom-release-fix.json)保存来源、版本、归档哈希及边界。正式映射阶段仍未关闭，不按本轮小修单独创建PR。下一步仅由STATUS指定；新窗应复核同板同固件、固定USB／BAT、人在旁与临时常亮，限一次入口RTS／一次SYSRESETREQ／异常时最多一次退出RTS、总计最多5分钟且不写Flash。RTC仍可能回到2000年，校时继续单独授权。

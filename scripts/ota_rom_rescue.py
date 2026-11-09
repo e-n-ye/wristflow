@@ -41,6 +41,7 @@ class Link:
         self.entry_intent = False
         self.entry_released_at = None
         self.first_enter_attempted = False
+        self.release_reply_attempted = False
         self.exit_sent = False
         self.exit_reset_intent = False
         self.closed = False
@@ -83,8 +84,14 @@ class Link:
         self.clock.sleep(.1)
         self.journal.event("rts_pulse_complete", exit=exit, clock_seconds=self.clock.now())
 
-    def request(self, wire, code, *, deadline=None, startup=False):
+    def request(self, wire, code, *, deadline=None, startup=False, release=False, strict_reply=False):
         self.check()
+        if release and (not self.cleaning or not self.guard.cleaning or not self.guard.owned or
+                        self.guard.counts.get((p.DHCSR, 0xA05F0000)) != 1 or self.release_reply_attempted or code != 0xD3 or
+                        wire != bytes.fromhex("7e790c0010004077f0ed00f0010000005fa0")):
+            raise p.ProtocolError("Startup tail belongs only to the owned debug-disable write")
+        if release:
+            self.release_reply_attempted = True
         if startup:
             if (wire != p.frame(p.ENTER) or code != 0xD1 or self.cleaning or
                     not self.entry_intent or self.entry_released_at is None or
@@ -141,7 +148,7 @@ class Link:
         if code is None:
             # Official Exit has no required ACK. Application recovery is separate.
             return None
-        parser = p.Reply(code)
+        parser = p.DebugReleaseReply() if release else p.Reply(code, strict_start=strict_reply)
         while self.clock.now() < end:
             self.check()
             chunk = self.transport.read(256)
@@ -155,6 +162,15 @@ class Link:
                                        clock_seconds=self.clock.now(), cleanup=self.cleaning)
                     return value
             else:
+                self.check()
+                if self.clock.now() >= end:
+                    raise NoReply("Quiet read arrived after the transaction deadline")
+                if release and parser.quiet():
+                    self.journal.event("rom_response", code=code, start=start, end=start + len(parser.ACK),
+                                       clock_seconds=self.clock.now(), cleanup=self.cleaning)
+                    self.journal.event("rom_debug_release_tail", hex=parser.buffer[len(parser.ACK):].hex(),
+                                       start=start + len(parser.ACK), end=self.raw.tell(), deadline=end)
+                    return True
                 self.clock.sleep(max(0, min(.002, end - self.clock.now())))
         raise NoReply("No complete reply within the fixed request deadline")
 
@@ -163,9 +179,12 @@ class Link:
         return self.request(p.frame(p.ENTER), 0xD1,
                             startup=first)
 
-    def read(self, address, *, deadline=None):
-        return self.request(p.read_word(address), 0xD2, deadline=deadline)
-    def write(self, address, value): return self.request(self.guard.command(address, value), 0xD3)
+    def read(self, address, *, deadline=None, strict_reply=False):
+        return self.request(p.read_word(address), 0xD2, deadline=deadline, strict_reply=strict_reply)
+    def write(self, address, value):
+        wire = self.guard.command(address, value)
+        release = self.cleaning and address == p.DHCSR and value == 0xA05F0000
+        return self.request(wire, 0xD3, release=release)
 
     def close(self):
         self.transport.close()
@@ -246,7 +265,8 @@ def cleanup(link, *, allow_exit_reset):
     link.cleaning = link.guard.cleaning = True
     # Keep exit time available when the experiment itself times out.
     link.deadline = min(link.window_end, link.clock.now() + link.cleanup_seconds)
-    result = dict(debug_release_confirmed=False, exit_sent=False, exit_acknowledged=False,
+    result = dict(debug_release_confirmed=False, debug_release_acknowledged=False,
+                  debug_release_readback=None, exit_sent=False, exit_acknowledged=False,
                   exit_reset_attempted=False, resources_closed=False, errors=[])
     try:
         if link.rts_high:
@@ -262,7 +282,9 @@ def cleanup(link, *, allow_exit_reset):
                 if link.read(p.DEMCR) != link.guard.baseline:
                     raise p.ProtocolError("Reset catch clear not confirmed")
             link.write(p.DHCSR, 0xA05F0000)
-            if link.read(p.DHCSR) & (HALT | DEBUG):
+            result["debug_release_acknowledged"] = True
+            result["debug_release_readback"] = link.read(p.DHCSR, strict_reply=True)
+            if result["debug_release_readback"] & (HALT | DEBUG):
                 raise p.ProtocolError("Debug release not confirmed")
             result["debug_release_confirmed"] = True
         if link.entry_intent:
@@ -387,6 +409,11 @@ class Simulation:
         if self.scenario == "long-ack" and reply[0] == 0xD1: reply += b"\x06"
         self.queue.extend(b"\x7e\x79" + struct.pack("<H", len(reply)) + marker + reply)
         if self.scenario == "extra-frame": self.queue.extend(b"\x7e\x79\x02\x00\x10\x00\xd1\x06")
+        if payload[:2] == b"@w" and logical == p.DHCSR and value == 0xA05F0000:
+            if self.scenario in ("release-banner", "release-old-frame", "release-readback-fail"):
+                self.queue.extend(b"SFBL\n")
+                if self.scenario == "release-old-frame": self.queue.extend(p.DebugReleaseReply.ACK)
+                if self.scenario == "release-readback-fail": self.debug = self.halted = True
         return len(wire)
 
     def close(self):

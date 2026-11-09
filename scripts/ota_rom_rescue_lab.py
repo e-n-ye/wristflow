@@ -23,7 +23,8 @@ PHASES = [("prepare", "模拟前提确认"), ("before", "保全模拟应用前�
 SCENARIOS = ("success", "aircr-no-reply", "no-catch", "stale-catch", "no-reset-flag",
     "pc-outside", "pc-mismatch", "unstable", "vtor", "regrdy", "foreign-debug",
     "no-reply", "short-write", "bad-marker", "bad-terminator", "long-ack",
-    "extra-frame", "exit-fail", "rts-release-fail", "close-fail")
+    "extra-frame", "exit-fail", "rts-release-fail", "close-fail",
+    "release-banner", "release-old-frame", "release-readback-fail")
 SOURCES = ("ota_rom_rescue_lab.py", "ota_rom_rescue.py", "ota_rom_protocol.py", "ota_rom_backup.py",
     "runtime_export.py", "runtime_record_decode.py", "battery_console.py", "battery_lab.py",
     "lab_serial.py", "lab_evidence.py", "device_snapshot.py", "cycle_log_lab.py",
