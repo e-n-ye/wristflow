@@ -440,13 +440,15 @@ ROM318B原流中，新DHCSR=0x02030003／DFSR8／DEMCR1／VTOR0、ROM PC向量0x
 
 本窗清理取得完整独立证据：DEMCR从1恢复0并读回；DHCSR关闭写后的`[293,301)`为精确D3 ACK，`[301,306)`为`SFBL\n`，专用尾段守卫通过；单独发送DHCSR读取，`[306,318)`为合法D2=0x05000000，HALT／DEBUG均为0，`debug_release_confirmed=true`。Exit单发完整write完成，不要求ACK；随后ROM串口关闭。它补足上一窗的正常释放缺口，不能因SP观测总失败丢弃该分项结论。
 
-应用前后原始CRC独立重解码一致，boot26→27、saved170→171、已存总时长835795459→835796550ms，已存分场景均未倒退、保存失败0／活动fault0、累计fault仍3，CycleLog无活动；193872ms RAM尾段仅保全到电脑。RTC由2026-11-09 UTC变为2000-01-01，使恢复判定独立失败；steps暂invalid，原day20766／generation493／小时mask0x3fffff仍在。本窗未发送校时或Flash写擦命令，最终常亮关闭／KEY1及单次校时恢复尚待独立确认。
+应用前后原始CRC独立重解码一致，boot26→27、saved170→171、已存总时长835795459→835796550ms，已存分场景均未倒退、保存失败0／活动fault0、累计fault仍3，CycleLog无活动；193872ms RAM尾段仅保全到电脑。RTC由2026-11-09 UTC变为2000-01-01，使恢复判定独立失败；steps暂invalid，原day20766／generation493／小时mask0x3fffff仍在。原ROM窗口没有校时或Flash写擦命令；后续独立校时如下，原失败保持。
 
 用户指出正确数据可用于继续实验，明确接受不因工具总标志反复演练。**本轮接续决定覆盖“须再完成同窗全通过才继续”的旧下一步**：保留原失败报告，独立采用上一窗2.962秒ROM保持与本窗释放读回／Exit证据，转向其他Flash使用者、精确擦除和原区域有线恢复的离线审查；不把分窗组合改写成单次完整救援通过，不跳过boot／B写入准入与新设备动作授权。
 
 RTC原因按已有[软件reboot与RTS对照](PRODUCT-RUNTIME.md#2026-10-12-rtc-软件重启与-rts-对照)及本轮源码复核判断：Product启动只读RTC，SDK冷启动／备份标记决定NORMAL或SKIP，而`HAL_RTC_Init`不写日期时间；无century标记的年份0解释为2000。首个11/09窗口仅入口RTS、未执行SYSRESETREQ已丢时，内部SYSRESETREQ不是必要条件；RTS关联供电复位路径最符合证据。本板RTC轨及开关实装未测，当前已接BAT，不能套用旧USB-only缺电池解释。该已知有线实验副作用与软件OTA保时、B执行分别验证，不扩成新的供电排障前置。
 
 本机`artifacts/ota-rom-release-device-20261109/`保留原报告、318B ROM流、独立SP／释放及应用CRC核验、执行源与时序；[精简证据](evidence/2026-11-09/ota-rom-release-device.json)保存版本、哈希和用户决定。源码检查、125项旧主机证据、本次设备分项和完整OTA／坏boot恢复的未验范围分开记录；SDK锁、Product／boot／B均未改变，阶段分支保持。
+
+用户随后确认已亮屏，独立授权本次单次校时与日期／步数回验，最多30秒、不复位。复用`device_snapshot.py startup --query date --query steps --seconds 30`及同一原构建／完整ZIP／传输／端点绑定；仅依次发送`show_date`、`wf_time 1794231231`、`show_date`、`wf_steps status`。1.105秒／退出0，回读UTC13:33:51、北京时间2026-11-09 21:33:51，steps valid1／restored1、day20766／generation493／小时mask0x3fffff、verified1／dirty0／failed0，串口关闭。原应用伴随普通alarm保存generation1263，原日志保留；无追加复位或Flash写擦命令，不改变ROM原失败。[独立校时证据](evidence/2026-11-09/ota-rom-release-clock-recovery.json)及本机11成员ZIP已读回一致；无源码变更／新增构建或测试，最终关闭常亮和时间显示／触摸／KEY1仍待操作者确认。
 
 ### 后续写入范围核查（固定官方工具，只读）
 
