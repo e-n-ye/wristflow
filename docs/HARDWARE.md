@@ -4,7 +4,7 @@
 
 用户新确认原板原固件／USB与BAT接线固定／人在旁／屏触与临时常亮，并授权一次入口RTS、一次SYSRESETREQ及异常时最多一次退出RTS；主机执行`ab0a479`。本次只用一次入口RTS及一次SYSRESETREQ，取得新RESET／VCATCH／PC0x7D4、向量PC0x7D5／SP0x20001020／VTOR0。SP完整D2值也为0x20001020，但项目额外100ms共同期限在主机保存后拒收，因此首次快照与保持未完成；不是设备寄存器值错误。退出DEMCR清零读回、关闭调试ACK＋SFBL及独立DHCSR=0x05000000（HALT／DEBUG清零）、Exit单发成立，无退出RTS。主机63.601秒／父退出1／worker0，串口与租约关闭。
 
-用户在页面确认原程序返回；boot26→27、saved170→171，已存时长及分场景未倒退、保存失败0／活动fault0／累计fault仍3，CycleLog无活动。193.872秒RAM尾段只保全到电脑；RTC回到2000年使steps暂invalid，原day20766／generation493／小时mask0x3fffff仍在。随后用户确认亮屏并独立授权单次校时；仅发送一次`wf_time 1794231231`，日期回读北京时间21:33:51，steps valid1／restored1及原日记录恢复、verified1／dirty0／failed0，串口关闭，无追加复位。最终常亮关闭／时间显示／KEY1尚待确认，不沿用前窗末态。未更换固件或发送Flash写擦命令。[设备证据](evidence/2026-11-09/ota-rom-release-device.json)／[独立校时](evidence/2026-11-09/ota-rom-release-clock-recovery.json)／[分窗接续决定](OTA-PREPARATION.md#rom-release-device-20261109)。
+用户在页面确认原程序返回；boot26→27、saved170→171，已存时长及分场景未倒退、保存失败0／活动fault0／累计fault仍3，CycleLog无活动。193.872秒RAM尾段只保全到电脑；RTC回到2000年使steps暂invalid，原day20766／generation493／小时mask0x3fffff仍在。随后用户确认亮屏并独立授权单次校时；仅发送一次`wf_time 1794231231`，日期回读北京时间21:33:51，steps valid1／restored1及原日记录恢复、verified1／dirty0／failed0，串口关闭，无追加复位。用户在后续接续中明确确认临时常亮已关闭、时间／显示／触摸／KEY1正常，补齐本窗末态。未更换固件或发送Flash写擦命令。[设备证据](evidence/2026-11-09/ota-rom-release-device.json)／[独立校时](evidence/2026-11-09/ota-rom-release-clock-recovery.json)／[分窗接续决定](OTA-PREPARATION.md#rom-release-device-20261109)。
 
 RTC的软件reboot保时／RTS丢时已有对照；Product启动不主动设2000，SDK初始化不写日期时间，首个11/09窗口未SYSRESETREQ已丢时。证据指向RTS关联供电复位，但具体RTC电源轨与本板开关未测；当前USB＋BAT接线固定，不能以旧USB-only无电池解释。用户接受正确原流与分窗证据继续OTA，暂不重复零Flash整窗，不把供电排障扩大为映射前置。
 

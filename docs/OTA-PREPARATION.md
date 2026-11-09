@@ -448,7 +448,7 @@ RTC原因按已有[软件reboot与RTS对照](PRODUCT-RUNTIME.md#2026-10-12-rtc-�
 
 本机`artifacts/ota-rom-release-device-20261109/`保留原报告、318B ROM流、独立SP／释放及应用CRC核验、执行源与时序；[精简证据](evidence/2026-11-09/ota-rom-release-device.json)保存版本、哈希和用户决定。源码检查、125项旧主机证据、本次设备分项和完整OTA／坏boot恢复的未验范围分开记录；SDK锁、Product／boot／B均未改变，阶段分支保持。
 
-用户随后确认已亮屏，独立授权本次单次校时与日期／步数回验，最多30秒、不复位。复用`device_snapshot.py startup --query date --query steps --seconds 30`及同一原构建／完整ZIP／传输／端点绑定；仅依次发送`show_date`、`wf_time 1794231231`、`show_date`、`wf_steps status`。1.105秒／退出0，回读UTC13:33:51、北京时间2026-11-09 21:33:51，steps valid1／restored1、day20766／generation493／小时mask0x3fffff、verified1／dirty0／failed0，串口关闭。原应用伴随普通alarm保存generation1263，原日志保留；无追加复位或Flash写擦命令，不改变ROM原失败。[独立校时证据](evidence/2026-11-09/ota-rom-release-clock-recovery.json)及本机11成员ZIP已读回一致；无源码变更／新增构建或测试，最终关闭常亮和时间显示／触摸／KEY1仍待操作者确认。
+用户随后确认已亮屏，独立授权本次单次校时与日期／步数回验，最多30秒、不复位。复用`device_snapshot.py startup --query date --query steps --seconds 30`及同一原构建／完整ZIP／传输／端点绑定；仅依次发送`show_date`、`wf_time 1794231231`、`show_date`、`wf_steps status`。1.105秒／退出0，回读UTC13:33:51、北京时间2026-11-09 21:33:51，steps valid1／restored1、day20766／generation493／小时mask0x3fffff、verified1／dirty0／failed0，串口关闭。原应用伴随普通alarm保存generation1263，原日志保留；无追加复位或Flash写擦命令，不改变ROM原失败。[独立校时证据](evidence/2026-11-09/ota-rom-release-clock-recovery.json)及本机11成员ZIP已读回一致；后续接续时用户明确确认“已关闭，时间／显示／触摸／KEY1 正常”，补齐本窗人工末态，原采集报告中的待确认字段保留为当时状态。无源码变更／新增构建或设备操作。
 
 ### 后续写入范围核查（固定官方工具，只读）
 
@@ -460,3 +460,41 @@ RTC原因按已有[软件reboot与RTS对照](PRODUCT-RUNTIME.md#2026-10-12-rtc-�
 - 这些是**指定区域外数据可能被改变、其他总线主设备是否访问Flash**的核心写入问题，影响下一物理动作；缺少stub C源本身不等同官方工具不可用，不把完整逆向工具另设为默认目标。后续最小方案应在固定工具／stub身份基础上，选择有边界的来源核验或目标与保护邻区的前后读回等直接证据，明确可接受擦除包络、备份与恢复，不重做已证明的ROM保持／释放。
 
 006已封存原boot64KiB `[0x12010000,0x12020000)`与B首4KiB `[0x12420000,0x12421000)`恢复文件。候选操作顺序仍为B探针先、boot最后；恢复为boot先、B后，每处读回一致才进入下一动作。当前只完成主机路径核查与下一方案所需缺口定位，未批准写擦、扩大擦除范围或运行恢复命令，活动仍只回STATUS。
+
+<a id="write-recovery-review-20261109"></a>
+## 2026-11-09 最小写入与恢复命令离线审查
+
+本检查点从`09de899`接续，关闭边界是固定文件复核、工具会话语义及有条件的命令评审表；不关闭受控映射阶段。实际仅运行无端口的`--help`与`write_flash --help`、离线字节／来源检查，没有枚举或打开设备。完整结果见[精简证据](evidence/2026-11-09/ota-write-recovery-review.json)，可复核材料在本机`artifacts/ota-write-recovery-review-20261109/`。
+
+### 固定输入与保护范围
+
+双16MiB备份重新逐字节一致，仍为`9140bb4e…`；006四份候选／恢复文件的长度、SHA及原区域切片均通过。boot兼容文件58496B、B候选4096B保持，原boot末7040B均为FF。**B不是空白区**：原B首4KiB有3895个非FF字节，后续60KiB `[0x12421000,0x12430000)`有53547个非FF字节，下一64KiB也有61170个非FF字节。这些是旧备份中的真实字节，不据此推定它们当前被Product使用；仍须保全，不能以当前main长度未跨B为由擦掉。
+
+候选写入包络仍仅boot64KiB和B首4KiB。若按4KiB向上取整，boot58496B对应61440B擦除长度，余下4096B位于该假设包络外；实际边界仍待闭合。即使以完整64KiB处理boot也没有越出原提议范围。B若向64KiB扩大擦除，会影响提议范围外的53547个非FF字节，原4KiB恢复文件也不足以恢复它们。因此**4KiB与64KiB擦除差异实质影响B操作，须在执行前闭合**，本轮不扩大B写入范围。
+
+固定sftool提交的SF52 NOR stub与锁定SDK `tools/uart_download/file/ram_patch_52X.bin`按Git blob及SHA核对相同：132816B／`d4db9c27…`；Impeller同名stub不同，不能混作证据。固定工具本机哈希仍为`1ccc425e…`。后续可用本机已支持的`--stub`显式指定上述原版bin以消除选择歧义，不修改stub。它与SDK同身份不证明本机EXE可复现构建或所有调用路径已知。
+
+对SDK `rt_nor_erase_rom`的源码及stub字符串作了有界核查，前者有sector对齐及在剩余长度内选择64KiB／sector的实现，但没有该bin的构建映射。现存Product ELF中LCPU复位函数84B、`rt_flash_erase`432B在stub均无完整字节匹配，静态`rt_nor_erase_rom`无独立符号；这既不建立调用证据，也不证明stub缺少同等功能。未继续完整逆向。LCPU／其他DMA及具体擦除包络仍未由本轮离线检查关闭。
+
+### 会话与命令的评审结论
+
+固定[构造入口](https://github.com/OpenSiFli/sftool/blob/be2adab37bfb0ef4eb623b7e47e7b8693918b1e1/sftool-lib/src/sf32lb52/mod.rs#L244)每次以1M打开串口，并主动设置RTS=false；`no_reset_no_sync`只跳过stub装载，不保证串口重开没有线路变化。[速度设置](https://github.com/OpenSiFli/sftool/blob/be2adab37bfb0ef4eb623b7e47e7b8693918b1e1/sftool-lib/src/common/speed.rs#L11)先向stub发送换速命令，再改变电脑波特率。因此不能把原双备份的500000波特直接沿用到跨进程、保留500000状态的stub：新进程先以1M发送命令，双方可能不在同一速度。
+
+推荐后续适配维持**一个受管进程、一个已确认归属的1M stub会话**，逐项写入、独立导出与主机比较。原CLI可表达下表的命令语义，但多进程重开与RTS行为尚未验证；表格不是可直接运行的恢复入口。共同参数为`-c SF32LB52 -m nor -b 1000000 --before no_reset_no_sync --after no_reset --compat false`，仅在已经确认同一原版stub正在1M运行、端点独占及Flash使用者受控时才有意义；冷ROM入口另有复位／装载动作，不能用该参数替代。
+
+| 顺序与条件 | 固定命令后缀／地址 | 主机放行条件 |
+|---|---|---|
+| 候选B，最先执行 | `write_flash --verify probe-b-sector.bin@0x12420000` | 导出B首4KiB与候选逐字节一致，保护区无变化后才讨论boot |
+| 候选boot，最后替换 | `write_flash --verify boot-compatible-58496.bin@0x12010000` | 导出完整boot64KiB，前58496B匹配候选、末7040B匹配原FF；保护区一致 |
+| 恢复boot，先于恢复B | `write_flash --verify restore-boot-64k.bin@0x12010000`；`read_flash boot-restored.bin@0x12010000:0x10000` | 完整65536B与原备份切片一致，才进入恢复B |
+| 恢复B | `write_flash --verify restore-b-first4k.bin@0x12420000`；`read_flash b-restored.bin@0x12420000:0x1000` | 完整4096B与原备份切片一致，保护区一致，才允许明确的启动动作 |
+
+相应文件全部绑定006精确SHA，命令表不允许替换成目录、其他BIN、`erase-all`或整片恢复。设备输出文件须使用当次新目录，不覆盖旧证据。`--verify`是stub CRC，不替代独立导出与字节比较；固定读路径有传输CRC及末尾OK检查。目标相邻4KiB的短读回可作快速哨兵，**不能独立证明实际擦除只限4KiB**。首次物理边界验证应以同一stub内的新鲜完整NOR前后读回比较所有目标外字节；FS／KVDB等可变区以当次前态为基准，不能拿11/08全片哈希要求运行一天后的设备相同。即使前后未变，也只证明该窗字节保持，不自动证明所有总线主设备始终静止。
+
+固定CLI的正常after动作只在命令成功返回后执行；普通写入失败不会自动走该末尾reset，但串口重开、连接重试、构造异常和stub自身状态不能由此推定安全。失败／取消保留原始流及目标状态，不跳过比较、不自动重试／启动／扩大擦除。恢复后最终启动是单独受控步骤，仍有RTC丢时副作用；不在恢复命令中隐含校时。
+
+### 相关上游报告与尚未闭合项
+
+[issue55](https://github.com/OpenSiFli/sftool/issues/55)报告固定0.2.5在SF32LB52原始数据传输中遇到Debug IP字节组合后不完成，关联[PR56](https://github.com/OpenSiFli/sftool/pull/56)核查时仍开放。这是贡献者的另一设备证据，不能直接当成本板故障。四份固定候选／恢复文件已按完整连续字节扫描`7e79`／`4072`／`4077`，包括内部块边界，全部零命中；该特定已知payload风险不新增为这四份固定文件的阻断，也不据此宣称任意固件传输已解决。未采用PR补丁、压缩或自行编码协议，SDK锁保持。
+
+本次离线审查已给出准确输入、保护字节、恢复顺序及命令条件；执行准入仍缺**同一stub会话中的其他Flash使用者控制与物理擦除包络**。应先形成只覆盖这些缺口的会话／观测适配和模拟，明确原版stub的控制来源、单次入口及异常收尾，再评审最小设备窗口；不重做已证明的HCPU ROM保持／释放，不先替换boot来验证工具。真实写擦、恢复写入、B执行及A/B自动回滚均未新增验证，阶段分支继续保留，活动顺序只回STATUS。
