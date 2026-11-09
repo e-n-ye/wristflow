@@ -5,9 +5,9 @@
 
 本区是活动任务和下一步的唯一权威来源；历史命令和计划不构成执行授权。
 
-**目标与本轮**：首版OTA继续以A/B自动回滚为目标。同一[受控映射阶段](OTA-PREPARATION.md#mapping-experiment-preparation-20261108)已有[固定探针执行软件评审包](OTA-PREPARATION.md#execution-review-20261109)；本轮查明52的RTS／UART ROM路线及现用sftool具体流程，形成[零Flash写入救援演练契约](OTA-PREPARATION.md#rom-rescue-plan-20261109)。OTA仍未上板，真实B执行／复位域及故障boot救援尚无现场结论。SDK锁保持，硬件规划暂停。
+**目标与本轮**：首版OTA继续以A/B自动回滚为目标。同一[受控映射阶段](OTA-PREPARATION.md#mapping-experiment-preparation-20261108)已有[固定探针执行软件评审包](OTA-PREPARATION.md#execution-review-20261109)及[救援演练契约](OTA-PREPARATION.md#rom-rescue-plan-20261109)；本轮完成[ROM协议／捕获状态机与协作模拟](OTA-PREPARATION.md#rom-rescue-simulation-20261109)。OTA仍未上板，真实B执行／复位域及故障boot救援尚无现场结论。SDK锁保持，硬件规划暂停。
 
-**工作基线与保存**：PR208／209分别合入`eaba0be`／`2381d08`，RAM boot原型由[PR210](https://github.com/e-n-ye/wristflow/pull/210)合入`011894c`。同一`codex/ota-mapping-experiment`从软件检查点`07a96af`接续，阶段未关闭、未开PR；本轮研究与演练契约检查后保存检查点。外壳研究分支及`b195dc9`／`12bdbb0`保留。
+**工作基线与保存**：PR208／209分别合入`eaba0be`／`2381d08`，RAM boot原型由[PR210](https://github.com/e-n-ye/wristflow/pull/210)合入`011894c`。同一`codex/ota-mapping-experiment`从研究检查点`bedcd1a`接续，阶段未关闭、未开PR；本轮模拟闭环检查后保存检查点。外壳研究分支及`b195dc9`／`12bdbb0`保留。
 
 **容量与路线证据**：原设备实读boot长度58496B／flags2、CycleLog main3,055,760B保持。新探针1684B拟占B首4KiB，固定镜像执行boot34240B，已生成精确58496B兼容候选及原boot64KiB／B首4KiB恢复文件。候选只涉及这两处，FTAB／A／loader／FS／KVDB不在提议写入范围；正式分区未冻结，仍未放行部署。
 
@@ -17,11 +17,11 @@
 
 **软件结果**：默认boot仍诊断后停止；显式字面绑定模式才比较固定B镜像的全部字节、映射后复核向量／marker、禁IRQ跳转。80B结果帧含本包tag／CRC与PC／SP／VTOR／alias，发送工作量有界，电脑只接受完整三阶段。探针完成后停住，原Product需明确有线恢复；这是实验软件，不是手机传输、生产认证或自动回滚闭环。
 
-**构建与证据**：软件包`artifacts/ota-execution-probe-20261108-006`两目标通过；默认诊断复构建BIN仍31436B／原SHA，实验路径未链接。Debug96/96、相关Release5/5、Python68/68，C帧与Python逐字节匹配、76成员ZIP读回通过，SHA`62c81356…`。[本轮证据](evidence/2026-11-09/ota-probe-execution-package.json)。SDK／Product／UI Demo源与正式分区未改；本轮没有设备操作，11/08双备份包`26a8f156…`及原始失败／恢复记录继续保留。
+**执行包基线（07a96af）**：软件包`artifacts/ota-execution-probe-20261108-006`两目标通过；默认诊断复构建BIN仍31436B／原SHA，实验路径未链接。Debug96/96、相关Release5/5、Python68/68，C帧与Python逐字节匹配、76成员ZIP读回通过，SHA`62c81356…`。[软件包证据](evidence/2026-11-09/ota-probe-execution-package.json)。SDK／Product／UI Demo源与正式分区未改；本轮没有设备操作，11/08双备份包`26a8f156…`及原始失败／恢复记录继续保留。
 
-**救援准备结果**：官方52约2秒UART接管窗口与sftool0.2.5固定源码已核，演练以新复位捕获／ROM向量与PC一致及超过2秒保持halt为判据；现有备份日志没有这些观测。HCPU halt不证明LCPU／DMA静止，参数连接次数3实际最多4次RTS尝试，新演练需单次入口及明确退出边界。本轮只查来源／写契约，无设备操作。[研究证据](evidence/2026-11-09/ota-rom-rescue-plan.json)。
+**救援准备结果**：锁定SDK主机DAP补齐marker／06结束标记、ROM／调试地址映射及PC／SP传输等待依据。新工具仅simulate／status，ROM捕获以新reset／VCATCH和向量上下文、2.5逻辑秒保持为模型判据；取消与退出／应用恢复独立保存。新增22项及相关OTA Python76/76，实际页面成功4/4和自动阶段取消通过，两个只读复审无剩余阻断；本轮未连接设备。[模拟证据](evidence/2026-11-09/ota-rom-rescue-simulation.json)。HCPU halt不证明LCPU／DMA静止，真实ACK及捕获／退出仍待现场。
 
-**唯一下一步**：实现并审查专用ROM观测适配及正常／取消／失联恢复模拟，再核新鲜现场条件和具体复位授权，执行零Flash写入演练；Flash其他使用者／实际擦除范围与有线恢复写入仍是后续部署门槛。当前软件包不放行部署，不采购或改接线。
+**唯一下一步**：为已验状态机接入受构建／端点／新鲜前态绑定的真实UART与实际时钟，闭合RTS和阻塞I/O的有界取消／退出并以假串口验证，再核当次现场条件与具体复位授权，进行零Flash写入演练；其他Flash使用者／擦除范围与有线恢复写入仍是后续部署门槛。当前不放行设备写入，不采购或改接线。
 
 <a id="history-usable-curve-20261103"></a>
 ## 2026-11-03 新曲线接入结束快照（原current，已由可佩戴准备接续）

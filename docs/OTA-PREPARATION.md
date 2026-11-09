@@ -310,3 +310,31 @@ UART debug操作拟严格白名单：Enter／Exit；只读固定ROM向量及HCPU
 已有006评审包封存原boot64KiB与B首4KiB；恢复前必须重新核这两个文件与双NOR的对应切片及精确哈希，独占ROM／RAM stub并证明所有Flash使用者受控，再核sftool实际擦除粒度和可用的逐区域读回。未来写入实验若获授权，应先写／读回B探针，再最后替换boot，避免半完成B触发执行；恢复则先还原boot并读回，再还原B并读回，全部一致后才退出RAM工具启动原程序。传输失败不启动应用、不追加重试或擦全片，FTAB／A／loader／FS／KVDB不在范围。当前包有恢复文件，但尚无获准的恢复写入入口或经过审查的设备命令；演练成功也不能自动放行这些写入。
 
 官方固定版本源码与本机sftool哈希封存在本机`artifacts/ota-rom-rescue-research-20261109/`；[精简研究证据](evidence/2026-11-09/ota-rom-rescue-plan.json)保存来源、已知事实、设计与未闭合项。本轮仅验证文档／来源快照，没有新增固件构建或硬件结论，阶段分支保持。
+
+<a id="rom-rescue-simulation-20261109"></a>
+## 2026-11-09 ROM观测状态机与协作模拟
+
+本闭环从`bedcd1a`接续，实现上节演练的主机模型并完成故障与页面验收。`ota_rom_rescue_lab.py`当前**仅开放simulate／status**；没有COM参数、端点枚举、真实串口、复位或Flash入口。模型使用显式逻辑协议时钟；2500ms保持和30秒ROM预算是模拟条件，不是设备时序证据。应用前后态复用原runtime／RTC及CycleLog查询、CRC解码与恢复判定，输入是显式模拟fixture；整个六步Console／Journal会话持有同一模拟端点PortLease，业务步骤共享300秒单调时钟预算。
+
+### 协议依据补足及实现边界
+
+本轮补核发现，项目**锁定SDK内已有**[sifli_uart_dap.py](../vendor/SiFli-SDK/tools/sdk_py_actions/sifli_uart_dap.py#L39)，可作为优先依据，不需升级SDK。它定义52 UART Debug IP的ROM逻辑地址映射到A区、核心调试E区映射到F区；[响应解析](../vendor/SiFli-SDK/tools/sdk_py_actions/sifli_uart_dap.py#L265)检查`10 00` marker与末尾`06`。末字节是terminator，不是CRC；[核心寄存器读序](../vendor/SiFli-SDK/tools/sdk_py_actions/sifli_uart_dap.py#L194)使用SP=13、PC=15并等待S_REGRDY。sftool0.2.5的identity映射与此不同，本工具按SDK主机DAP路径实现，不混用两者；此前双备份结果仍保持原工具和证据边界。额外远端官方新版本只作交叉参考，协议实现锚定本地锁定文件。
+
+`ota_rom_protocol.py`只允许ROM首两字及固定调试寄存器，根本不映射Flash地址。写守卫限定一次DHCSR halt、一次DFSR旧状态清除、一次本次DEMCR捕获、一次SYSRESETREQ及PC／SP读选择器；I/O前消耗次数，短写或复位响应丢失不重发。禁止DCRDR写、核心寄存器写位及任意RAM／Flash／RTC／OTP写。收包最多512B，单个响应有固定总期限，检查marker、预期响应种类、单字读长度与terminator，拒绝额外帧及待发送前的孤立字节。Enter／写ACK精确2B是工具的保守准入规则，官方通用实现并未保证所有硬件版本只返回2B；未知形状须保留原始字节并停止，不能由模拟冻结真实响应形状。Exit只记录已发送，不声称得到回执。
+
+`ota_rom_rescue.py`先读取并拒绝已有调试所有者／捕获，清旧sticky后再单发复位；复位后**没有补halt**，首次读取即须有新reset／VCATCH／halt证据，PC与ROM复位向量、SP与ROM栈向量及VTOR=0相符，逻辑等待后再次一致才接受模型观测。核心寄存器传输的100ms总期限传入读操作，不能以循环内单条1秒请求延长。取消／错误后仅清理已取得的本次调试状态；退出失败最多一次已允许的模拟RTS，不重连／继续实验，关闭失败与控制线释放不确定分别保存。观测、调试退出、应用恢复和主机资源状态独立报告；所有真机／部署标志固定为false。
+
+### 主机验收与保存
+
+首轮20项通过；检查进一步发现peer创建应置于raw文件成功打开之后，且Link构造异常也要关闭已取得peer，已调整并加入构造失败及自动阶段实参超时两项回归。最终新增22项，连同现有相关OTA Python为76/76通过；既有SDK Python环境执行26.376秒、退出0。覆盖每处分片、坏marker／terminator／长度、额外帧、越权地址／值／次数、PC／VTOR错误、旧捕获／缺新reset、寄存器不就绪、短写、复位响应丢失、取消、退出RTS上限、关闭失败、预算与异常资源边界。两个只读复审均无剩余阻断；没有固件源变更，不新增固件构建或C设备结论。
+
+Edge实际点击完成准备→自动ROM→返回→后态→末态，成功页4/4；另一会话在自动阶段验证确认按钮不可用并点击取消，结果为cancelled、调试退出／主机关闭通过，模型观测未完成，未伪造应用后态。初次归档检查检出页面运行早于最后的RTS预算守卫，保留原结果；用最终源码重演为`ui-success-final`／`ui-cancel-final`，逐一复核两份绑定的全部适配源哈希。两会话进程退出、浏览器任务页关闭；原始UART、Journal、独立结果和截图在本机`artifacts/ota-rom-rescue-20261109/`，完整包与源码哈希见[本轮证据](evidence/2026-11-09/ota-rom-rescue-simulation.json)。协议结束标记与映射已获源码依据，真实ACK形状、ROM捕获及退出仍待现场证明。
+
+本机模拟命令（fixture路径指本轮本机证据，不是其他机器已具备的输入）：
+
+```bash
+python scripts/ota_rom_rescue_lab.py simulate --out artifacts/<new-run> --before-fixture <explicit-before.bin> --after-fixture <explicit-after.bin>
+python scripts/ota_rom_rescue_lab.py status --run artifacts/<existing-run>
+```
+
+**当前边界**：模拟闭环已完成，真实串口接入仍须专门适配实际单调时钟、固定构建／端点及新鲜前态绑定、RTS与阻塞I/O的有界取消／退出，再经假串口测试；本模块尚不能原样接到设备。之后才取得当次现场条件与复位授权。原固件、完整双备份和006实验包保持，真实其他Flash使用者、擦除范围及有线恢复写入仍未准入，活动只回STATUS。
