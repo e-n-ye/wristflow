@@ -5,25 +5,25 @@
 
 本区是活动任务和下一步的唯一权威来源；历史命令和计划不构成执行授权。
 
-**目标与本轮**：首版OTA继续以A/B自动回滚为目标。同一[受控映射阶段](OTA-PREPARATION.md#mapping-experiment-preparation-20261108)已有[固定探针执行软件评审包](OTA-PREPARATION.md#execution-review-20261109)及[实机HCPU ROM截停](OTA-PREPARATION.md#rom-capture-exit-20261109)证据；本轮完成[退出ACK＋启动尾段修正](OTA-PREPARATION.md#rom-release-fix-20261109)及主机验收，真实正常退出仍待新窗。OTA boot／B仍未写入，真实B执行／复位域、其他Flash使用者及完整救援仍无结论。SDK锁保持，硬件规划暂停。
+**目标与本轮**：首版OTA继续以A/B自动回滚为目标。同一[受控映射阶段](OTA-PREPARATION.md#mapping-experiment-preparation-20261108)已有[固定探针执行软件评审包](OTA-PREPARATION.md#execution-review-20261109)及[实机HCPU ROM保持](OTA-PREPARATION.md#rom-capture-exit-20261109)证据；本轮[独立释放读回与Exit](OTA-PREPARATION.md#rom-release-device-20261109)通过，SP正确回包因工具100ms期限被拒，原报告保持失败。用户明确采用正确原流与分窗证据继续，不因工具总标志重复整窗。OTA boot／B仍未写入，其他Flash使用者／擦除／恢复写入及真实B执行仍待闭合；SDK锁保持，硬件规划暂停。
 
-**工作基线与保存**：PR208／209分别合入`eaba0be`／`2381d08`，RAM boot原型由[PR210](https://github.com/e-n-ye/wristflow/pull/210)合入`011894c`。同一`codex/ota-mapping-experiment`从现场记录检查点`2826ed6`接续；本轮源码哈希与主机证据见[修正记录](evidence/2026-11-09/ota-rom-release-fix.json)，阶段未关闭、未开PR。外壳研究分支及`b195dc9`／`12bdbb0`保留。
+**工作基线与保存**：PR208／209分别合入`eaba0be`／`2381d08`，RAM boot原型由[PR210](https://github.com/e-n-ye/wristflow/pull/210)合入`011894c`。同一`codex/ota-mapping-experiment`以`ab0a479`及原CycleLog固件执行本窗；阶段未关闭、未开PR。[主机修正](evidence/2026-11-09/ota-rom-release-fix.json)与[现场记录](evidence/2026-11-09/ota-rom-release-device.json)分开保留。外壳研究分支及`b195dc9`／`12bdbb0`保留。
 
 **容量与路线证据**：原设备实读boot长度58496B／flags2、CycleLog main3,055,760B保持。新探针1684B拟占B首4KiB，固定镜像执行boot34240B，已生成精确58496B兼容候选及原boot64KiB／B首4KiB恢复文件。候选只涉及这两处，FTAB／A／loader／FS／KVDB不在提议写入范围；正式分区未冻结，仍未放行部署。
 
-**设备末态（11/09第二窗后校时）**：本次入口RTS／SYSRESETREQ及一次有条件退出RTS后原程序返回，boot25→26、saved168→169，已存时长未倒退、保存失败0／活动fault0、CycleLog无活动；343.072秒RAM尾段保全在电脑。RTC回到2000年，独立授权的首次只读校时入口无响应、未发校时；用户点亮后新窗单发校时，回读北京时间19:23:57及steps valid1／restored1、原日记录恢复。用户最终确认常亮已关、时间／屏触／KEY1正常；主机会话全关，无Flash写擦命令。[本轮证据](evidence/2026-11-09/ota-rom-capture-exit.json)；[首次窗口](evidence/2026-11-09/ota-rom-rescue-device-attempt.json)及11/08双备份保持历史。
+**设备末态（11/09第三窗，尚未校时）**：一次入口RTS／SYSRESETREQ后正常释放，未用退出RTS；用户在页面确认原程序已返回，boot26→27、saved170→171，已存时长及分场景未倒退、保存失败0／活动fault0、累计fault仍3，CycleLog无活动。193.872秒RAM尾段仅保全到电脑。RTC从有效2026年回到2000年，steps暂invalid，但原day20766／generation493／小时mask0x3fffff仍在。主机资源及租约关闭，无Flash写擦；本窗校时及最终常亮关闭／KEY1确认尚待单独处理，不能沿用上一窗末态。
 
-**重启待定位**：此前14→23及触摸／机械接触相关掉电猜测仍未定位，不扩为排障；11/08的23→24及11/09的24→25→26／RTC回到2000年发生在已授权窗口，不能解释此前重启来源。累计fault3与重启数不一一对应，保存失败0不能排除瞬时掉电；累计时长仍不作连续待机或续航证明。
+**重启与RTC边界**：此前14→23及触摸／机械接触相关掉电猜测仍未定位；23→24及24→25→26→27发生在授权窗口，不能解释此前重启。已有软件reboot保时／RTS丢时对照，且首个11/09窗口仅入口RTS、未SYSRESETREQ就丢时；Product启动未主动设2000，证据指向RTS关联供电复位路径，具体RTC电源轨未测。当前已接BAT，不以旧USB-only缺电池解释。累计fault3与重启数不一一对应，累计时长不作连续待机／续航证明。
 
 **软件结果**：默认boot仍诊断后停止；显式字面绑定模式才比较固定B镜像的全部字节、映射后复核向量／marker、禁IRQ跳转。80B结果帧含本包tag／CRC与PC／SP／VTOR／alias，发送工作量有界，电脑只接受完整三阶段。探针完成后停住，原Product需明确有线恢复；这是实验软件，不是手机传输、生产认证或自动回滚闭环。
 
 **执行包基线（07a96af）**：软件包`artifacts/ota-execution-probe-20261108-006`两目标通过；默认诊断复构建BIN仍31436B／原SHA，实验路径未链接。Debug96/96、相关Release5/5、Python68/68，C帧与Python逐字节匹配、76成员ZIP读回通过，SHA`62c81356…`。[软件包证据](evidence/2026-11-09/ota-probe-execution-package.json)。SDK／Product／UI Demo源与正式分区未改；该软件包轮没有设备操作，11/08双备份包`26a8f156…`及原始失败／恢复记录继续保留。
 
-**救援准备／现场结果**：软件[修正证据](evidence/2026-11-09/ota-rom-startup-fix.json)保留112/112及页面验收。本窗88.886秒／父退出1、worker0：新RESET／VCATCH／HALT／DEBUG成立，PC0x7D4匹配ROM向量0x7D5、SP0x20001020／VTOR0，保持2.962秒，无reset后补halt；HCPU捕获通过。DEMCR清零已读回，DHCSR关闭调试的D3 ACK后跟5B SFBL令严格解析失败，无后读或Exit；按授权退出RTS一次并关口。捕获通过、退出确认失败及RTC恢复分开记录，LCPU／DMA静止和完整救援仍未验。
+**救援分窗证据**：上一窗HCPU ROM截停保持2.962秒；本窗63.601秒／父退出1、worker0，无强杀。SP原始D2=0x20001020正确，ready已取得，因主机将最终DCRDR读取与日志落盘也计入同一100ms硬期限而拒收；未完成本窗首次快照／保持。清DEMCR读回0、关闭调试D3＋SFBL、独立严格DHCSR=0x05000000（HALT／DEBUG0）及单发Exit成立，其他Flash使用者／真实坏boot／写擦恢复仍未验。原失败与独立分项判定并存。
 
-**本轮主机结果**：仅所属cleanup单次DHCSR关闭事务可接完整D3 ACK及一个SFBL LF／CRLF，最多14B并等空读；独立DHCSR读回严格拒绝前导文本，HALT／DEBUG清零才确认释放。固定SDK只定义Exit／关口，未定义本项目的关闭顺序或证明关闭后读回可用。相关OTA125/125及成功／失败／取消页面通过，无设备操作或新增固件构建，现场旧失败保持。
+**主机工具边界**：`ab0a479`相关OTA125/125及三类页面通过；本次设备独立释放已补实证。固定SDK的100ms只在ready轮询入口检查，最终DCRDR使用单独响应预算；项目共同硬期限不是设备约束。用户要求已沉淀到AGENTS及[核心证据／最小补验](HARDWARE-TEST-WORKFLOW.md#core-evidence-first)，不以工具总通过阻塞。固定sftool主机写入／CRC／读回已核，实际擦除对齐及所有者控制在嵌入stub内，尚无直接证据；缺C源本身不当作工具不可用。
 
-**唯一下一步**：取得新鲜现场条件和明确的新复位窗口，按最终适配重验HCPU ROM保持、DHCSR独立释放读回、Exit及原应用／RTC后态。本次旧入口及有条件退出RTS已执行，不追加复位；新窗仍限一次入口RTS、一次SYSRESETREQ及异常时最多一次退出RTS，零Flash写入且校时独立授权。其他Flash使用者／擦除范围和有线恢复写入仍是门槛，不放行OTA boot／B写入，不采购或改接线。
+**唯一下一步**：采用已核原流与分窗证据，离线审查锁定sftool／stub对其他Flash使用者的控制、精确擦除边界及原boot64KiB／B首4KiB恢复命令，形成可评审的最小写入／恢复方案后再讨论设备写入。当前复位窗已结束，不因工具总失败追加复位；RTC单次恢复仍待独立授权，常亮及最终交互需人工收尾。OTA boot／B写入尚未授权，不采购或改接线。
 
 <a id="history-usable-curve-20261103"></a>
 ## 2026-11-03 新曲线接入结束快照（原current，已由可佩戴准备接续）

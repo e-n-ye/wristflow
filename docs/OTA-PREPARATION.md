@@ -428,3 +428,33 @@ cleanup分别报告`debug_release_acknowledged`、`debug_release_readback`及`de
 Edge实际点击最终源码三会话：带尾段成功页4/4；DHCSR仍有HALT／DEBUG的反例保留ROM保持成功、ACK已接收但释放失败，页面2/4且应用后态与资源通过；自动ROM阶段确认按钮禁用、取消后worker0／资源关闭且没有伪造后态。独立复审发现普通响应解析会跳过响应期迟到文本，已将独立释放读回收紧并补测；复审最终文件无剩余阻断。首版123项及成功页通过后新增上述收紧；中间一次日志偏移局部编辑误用`Reply.ACK`被定向测试检出并纠正。一次全量进程缺结束记录，保留不完整日志后重跑取得125项最终结果。首批失败／取消页面准备超时、worker未启动，保留原记录并逐个重开验收。
 
 原流、配置／源码绑定、测试日志、页面结果及截图封存在本机`artifacts/ota-rom-release-fix-20261109/`；[精简证据](evidence/2026-11-09/ota-rom-release-fix.json)保存来源、版本、归档哈希及边界。正式映射阶段仍未关闭，不按本轮小修单独创建PR。下一步仅由STATUS指定；新窗应复核同板同固件、固定USB／BAT、人在旁与临时常亮，限一次入口RTS／一次SYSRESETREQ／异常时最多一次退出RTS、总计最多5分钟且不写Flash。RTC仍可能回到2000年，校时继续单独授权。
+
+<a id="rom-release-device-20261109"></a>
+## 2026-11-09 独立释放实证、SP期限拒收与分窗接续决定
+
+用户确认现场条件并授权本次演练，执行主机`ab0a479`、板上保持11/03原CycleLog固件。重核最终源码哈希、原构建／完整ZIP／传输记录及COM5位置1-1.1；准备与原程序返回分别由操作者在页面确认。全窗63.6009218秒，父退出1、worker0，无强杀，端口及租约关闭。一共一次入口RTS、一次初始halt、一次SYSRESETREQ、两个分别属于初连和内部复位后的Enter、一次Exit，没有reset后补halt或退出RTS。
+
+ROM318B原流中，新DHCSR=0x02030003／DFSR8／DEMCR1／VTOR0、ROM PC向量0x7D5、实际PC0x7D4及向量SP0x20001020均已取得。首次SP选择DCRSR=13后，ready读回成立；原流`[249,261)`保存完整D2 `7e7906001000d22010002006`，SP=0x20001020正确。但工具把ready与最终DCRDR读取共用100ms硬deadline，在raw保存／flush后检查时已越界，抛出`Response arrived after the transaction deadline`，没有将结果交给parser，因此`observations={}`，本窗首次快照与2.5秒保持未完成。日志没有即时read返回时刻，不能分离设备、驱动、调度和取证开销，也不能把它说成设备返回错误或响应慢。
+
+锁定SDK[_read_core_register](../vendor/SiFli-SDK/tools/sdk_py_actions/sifli_uart_dap.py#L194)仅在进入ready轮询时检查100ms；ready成立后DCRDR走[_read_response](../vendor/SiFli-SDK/tools/sdk_py_actions/sifli_uart_dap.py#L241)独立3秒预算，没有最终100ms返回检查。项目额外收紧整段期限的语义并非官方设备约束。工具潜在修正可把ready窗口与单发DCRDR事务预算分开，并记录read即时返回时刻；本轮用户决定优先继续OTA，不把这项主机工具修改或重复整窗设为前置，未改代码／新增测试。
+
+本窗清理取得完整独立证据：DEMCR从1恢复0并读回；DHCSR关闭写后的`[293,301)`为精确D3 ACK，`[301,306)`为`SFBL\n`，专用尾段守卫通过；单独发送DHCSR读取，`[306,318)`为合法D2=0x05000000，HALT／DEBUG均为0，`debug_release_confirmed=true`。Exit单发完整write完成，不要求ACK；随后ROM串口关闭。它补足上一窗的正常释放缺口，不能因SP观测总失败丢弃该分项结论。
+
+应用前后原始CRC独立重解码一致，boot26→27、saved170→171、已存总时长835795459→835796550ms，已存分场景均未倒退、保存失败0／活动fault0、累计fault仍3，CycleLog无活动；193872ms RAM尾段仅保全到电脑。RTC由2026-11-09 UTC变为2000-01-01，使恢复判定独立失败；steps暂invalid，原day20766／generation493／小时mask0x3fffff仍在。本窗未发送校时或Flash写擦命令，最终常亮关闭／KEY1及单次校时恢复尚待独立确认。
+
+用户指出正确数据可用于继续实验，明确接受不因工具总标志反复演练。**本轮接续决定覆盖“须再完成同窗全通过才继续”的旧下一步**：保留原失败报告，独立采用上一窗2.962秒ROM保持与本窗释放读回／Exit证据，转向其他Flash使用者、精确擦除和原区域有线恢复的离线审查；不把分窗组合改写成单次完整救援通过，不跳过boot／B写入准入与新设备动作授权。
+
+RTC原因按已有[软件reboot与RTS对照](PRODUCT-RUNTIME.md#2026-10-12-rtc-软件重启与-rts-对照)及本轮源码复核判断：Product启动只读RTC，SDK冷启动／备份标记决定NORMAL或SKIP，而`HAL_RTC_Init`不写日期时间；无century标记的年份0解释为2000。首个11/09窗口仅入口RTS、未执行SYSRESETREQ已丢时，内部SYSRESETREQ不是必要条件；RTS关联供电复位路径最符合证据。本板RTC轨及开关实装未测，当前已接BAT，不能套用旧USB-only缺电池解释。该已知有线实验副作用与软件OTA保时、B执行分别验证，不扩成新的供电排障前置。
+
+本机`artifacts/ota-rom-release-device-20261109/`保留原报告、318B ROM流、独立SP／释放及应用CRC核验、执行源与时序；[精简证据](evidence/2026-11-09/ota-rom-release-device.json)保存版本、哈希和用户决定。源码检查、125项旧主机证据、本次设备分项和完整OTA／坏boot恢复的未验范围分开记录；SDK锁、Product／boot／B均未改变，阶段分支保持。
+
+### 后续写入范围核查（固定官方工具，只读）
+
+本轮按用户决定转查实际写入影响，版本保持sftool0.2.5／`be2adab37bfb0ef4eb623b7e47e7b8693918b1e1`，没有运行sftool或新增设备动作。主代理抽查固定提交的[写入路径](https://github.com/OpenSiFli/sftool/blob/be2adab37bfb0ef4eb623b7e47e7b8693918b1e1/sftool-lib/src/common/write_flash.rs#L74)与[stub选择](https://github.com/OpenSiFli/sftool/blob/be2adab37bfb0ef4eb623b7e47e7b8693918b1e1/sftool-lib/src/ram_stub.rs#L5)，只读研究结论如下。
+
+- SF52按CLI文件顺序逐个执行，先比较目标原地址／长度的CRC，相同则跳过；不同就将同一地址／长度发给`burn_erase_write`，`--verify`执行CRC校验。没有主机侧地址对齐或邻区备份／恢复，文件之间没有事务回滚。失败经`?`返回，CLI末尾的正常after reset不会执行；连接阶段的RTS重试是独立路径，`--connect-attempts 1`也不能声称只会一次入口。
+- [read_flash](https://github.com/OpenSiFli/sftool/blob/be2adab37bfb0ef4eb623b7e47e7b8693918b1e1/sftool-lib/src/common/read_flash.rs#L80)检查传输CRC与末尾OK后生成文件，可作为独立导出后逐字节／SHA核验入口；`--verify`本身不等于取得邻区字节证据。`--after no_reset`及已运行兼容stub下的`--before no_reset_no_sync`可表达保持工具态，但后者不是冷ROM入口，不能直接照搬执行。
+- 固定树给出SF52 NOR的132816B `ram_patch_52X.bin`，本轮未取得该bin对应的可审阅C源／构建映射。实际擦除对齐、MPI2选择及LCPU／DMA处理在stub内；主机源中的“4KB sector”是超时估算，不足以证明本次只擦4KiB。主机装载段只显式处理HCPU、BKP0R及PA21，再运行stub；SDK具备LCPU CPUWAIT／复位接口，不代表该stub调用了它。
+- 这些是**指定区域外数据可能被改变、其他总线主设备是否访问Flash**的核心写入问题，影响下一物理动作；缺少stub C源本身不等同官方工具不可用，不把完整逆向工具另设为默认目标。后续最小方案应在固定工具／stub身份基础上，选择有边界的来源核验或目标与保护邻区的前后读回等直接证据，明确可接受擦除包络、备份与恢复，不重做已证明的ROM保持／释放。
+
+006已封存原boot64KiB `[0x12010000,0x12020000)`与B首4KiB `[0x12420000,0x12421000)`恢复文件。候选操作顺序仍为B探针先、boot最后；恢复为boot先、B后，每处读回一致才进入下一动作。当前只完成主机路径核查与下一方案所需缺口定位，未批准写擦、扩大擦除范围或运行恢复命令，活动仍只回STATUS。
