@@ -198,6 +198,28 @@ class DeviceTests(unittest.TestCase):
         self.assertTrue(result["observation_passed"] and result["recovery_required"])
         self.assert_released()
 
+    def test_observed_startup_line_completes_real_clock_worker(self):
+        result = self.exercise("startup-banner")
+        self.assertTrue(result["passed"], result)
+        self.assertEqual(result["errors"], [])
+        self.assertTrue((self.root / "run/worker/rom-rx.bin").read_bytes().startswith(b"SFBL\n"))
+        self.assert_released()
+
+    def test_rom_and_rtc_failures_are_preserved_independently(self):
+        result = self.exercise("startup-old-frame-rtc-fail")
+        self.assertFalse(result["passed"] or result["observation_passed"] or result["application_recovery_passed"])
+        by_phase = {item["phase"]: item["error"] for item in result["errors"]}
+        self.assertIn("Unsolicited", by_phase["rom"])
+        self.assertIn("RTC continuity", by_phase["recovery"])
+        self.assertEqual(len(result["errors"]), 2)
+        self.assertIn(by_phase["rom"], result["verification"][0]["detail"])
+        self.assertIn(by_phase["recovery"], result["verification"][1]["detail"])
+        self.assertIn("ROM观测与退出", result["detail"])
+        self.assertIn("应用记录与RTC恢复", result["detail"])
+        self.assertTrue((self.root / "run/worker/after-uart.bin").exists())
+        self.assertTrue(result["resources_closed"])
+        self.assert_released()
+
     def test_no_catch_or_exit_error_cannot_pass(self):
         for scenario in ("no-catch", "exit-fail"):
             with self.subTest(scenario=scenario):
@@ -205,6 +227,7 @@ class DeviceTests(unittest.TestCase):
                 result = self.exercise(scenario)
                 self.assertFalse(result["passed"], result)
                 self.assertEqual(result["observation_passed"], scenario == "exit-fail")
+                self.assertTrue(any(error["phase"] == "rom" for error in result["errors"]))
                 self.assertTrue(result["resources_closed"])
                 self.assert_released()
 

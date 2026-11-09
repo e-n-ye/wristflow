@@ -5,9 +5,9 @@
 
 本区是活动任务和下一步的唯一权威来源；历史命令和计划不构成执行授权。
 
-**目标与本轮**：首版OTA继续以A/B自动回滚为目标。同一[受控映射阶段](OTA-PREPARATION.md#mapping-experiment-preparation-20261108)已有[固定探针执行软件评审包](OTA-PREPARATION.md#execution-review-20261109)及[真实时钟适配](OTA-PREPARATION.md#rom-rescue-device-20261109)；本轮[首次实机入口](OTA-PREPARATION.md#rom-rescue-device-attempt-20261109)在Enter前被启动字节守卫拦截，ROM捕获未通过，已另获授权恢复RTC。OTA boot／B仍未写入，真实B执行／复位域及故障boot救援无现场结论。SDK锁保持，硬件规划暂停。
+**目标与本轮**：首版OTA继续以A/B自动回滚为目标。同一[受控映射阶段](OTA-PREPARATION.md#mapping-experiment-preparation-20261108)已有[固定探针执行软件评审包](OTA-PREPARATION.md#execution-review-20261109)及[真实时钟适配](OTA-PREPARATION.md#rom-rescue-device-20261109)；[首次实机入口](OTA-PREPARATION.md#rom-rescue-device-attempt-20261109)被SFBL守卫拦截后，本轮完成[首次Enter预读及独立错误展示修正](OTA-PREPARATION.md#rom-startup-fix-20261109)。本轮未操作设备，OTA boot／B仍未写入，真实B执行／复位域及ROM捕获无现场结论。SDK锁保持，硬件规划暂停。
 
-**工作基线与保存**：PR208／209分别合入`eaba0be`／`2381d08`，RAM boot原型由[PR210](https://github.com/e-n-ye/wristflow/pull/210)合入`011894c`。同一`codex/ota-mapping-experiment`从适配检查点`93664cf`执行，阶段未关闭、未开PR；本轮仅同步现场证据及交接。外壳研究分支及`b195dc9`／`12bdbb0`保留。
+**工作基线与保存**：PR208／209分别合入`eaba0be`／`2381d08`，RAM boot原型由[PR210](https://github.com/e-n-ye/wristflow/pull/210)合入`011894c`。同一`codex/ota-mapping-experiment`从现场检查点`bef1ef9`接续，阶段未关闭、未开PR；本轮修正验证后保存检查点。外壳研究分支及`b195dc9`／`12bdbb0`保留。
 
 **容量与路线证据**：原设备实读boot长度58496B／flags2、CycleLog main3,055,760B保持。新探针1684B拟占B首4KiB，固定镜像执行boot34240B，已生成精确58496B兼容候选及原boot64KiB／B首4KiB恢复文件。候选只涉及这两处，FTAB／A／loader／FS／KVDB不在提议写入范围；正式分区未冻结，仍未放行部署。
 
@@ -19,9 +19,9 @@
 
 **执行包基线（07a96af）**：软件包`artifacts/ota-execution-probe-20261108-006`两目标通过；默认诊断复构建BIN仍31436B／原SHA，实验路径未链接。Debug96/96、相关Release5/5、Python68/68，C帧与Python逐字节匹配、76成员ZIP读回通过，SHA`62c81356…`。[软件包证据](evidence/2026-11-09/ota-probe-execution-package.json)。SDK／Product／UI Demo源与正式分区未改；该软件包轮没有设备操作，11/08双备份包`26a8f156…`及原始失败／恢复记录继续保留。
 
-**救援准备／现场结果**：保留[模型](evidence/2026-11-09/ota-rom-rescue-simulation.json)及[适配](evidence/2026-11-09/ota-rom-device-adapter.json)证据：相关Python92/92、模拟页4/4／取消通过。本次准备首窗超时未开口；第二窗62.749秒／退出1，入口RTS后预读`SFBL\n`触发守卫，首次Enter尚未发送，无内部SYSRESETREQ／halt／PC观测；只发Exit并关口、无额外RTS或重试。RTC失败与ROM失败独立保留，校时恢复不改变捕获失败。HCPU／LCPU／DMA及真实ACK／ROM捕获仍待现场。
+**救援准备／现场结果**：保留[现场失败](evidence/2026-11-09/ota-rom-rescue-device-attempt.json)：一次入口RTS、Enter前被`SFBL\n`拦下，无SYSRESETREQ／halt／PC观测，只发Exit并关口。本轮仅首次Enter允许单行完整SFBL，固定1秒／释放后1.9秒期限不续期，旧帧／部分头及其他请求仍严拒；ROM／恢复／清理错误逐项保存展示。新增17项，OTA109＋Console3共112/112；Edge成功4/4、双失败原因及自动取消均通过，两个只读复审无剩余阻断。[修正证据](evidence/2026-11-09/ota-rom-startup-fix.json)。HCPU／LCPU／DMA及真实ACK／ROM捕获仍待现场。
 
-**唯一下一步**：用本次`SFBL\n`原流及分片／旧帧反例修正首次Enter前有界预读，并让ROM／RTC失败独立展示；先完成假串口与取消／deadline回归，再开明确的新现场复位窗口。本次授权入口已执行，不自动重试；其他Flash使用者／擦除范围及有线恢复写入仍是部署门槛，当前不放行OTA boot／B写入，不采购或改接线。
+**唯一下一步**：软件修正已验，取得新的同板同固件、固定USB／BAT、人在旁及屏触正常确认和一次入口RTS、一次SYSRESETREQ、异常时最多一次退出RTS授权后，以新鲜前态启动单次零Flash写入演练，最多5分钟。前次窗口已结束，不自动追加复位；RTC可能重置，校时授权独立。其他Flash使用者／擦除范围及有线恢复写入仍是门槛，不放行OTA boot／B写入，不采购或改接线。
 
 <a id="history-usable-curve-20261103"></a>
 ## 2026-11-03 新曲线接入结束快照（原current，已由可佩戴准备接续）

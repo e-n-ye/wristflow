@@ -39,6 +39,8 @@ class Link:
         self.guard = p.WriteGuard()
         self.commands = 0
         self.entry_intent = False
+        self.entry_released_at = None
+        self.first_enter_attempted = False
         self.exit_sent = False
         self.exit_reset_intent = False
         self.closed = False
@@ -71,13 +73,26 @@ class Link:
             self.clock.sleep(.1)
         finally:
             # Always release our high level, including cancellation/timeout.
+            release_started = self.clock.now()
             self.transport.set_rts(False)
             self.rts_high = False
+            if not exit:
+                # A conservative timestamp: driver/journal latency cannot move
+                # the first-response limit later than the release call began.
+                self.entry_released_at = release_started
         self.clock.sleep(.1)
         self.journal.event("rts_pulse_complete", exit=exit, clock_seconds=self.clock.now())
 
-    def request(self, wire, code, *, deadline=None):
+    def request(self, wire, code, *, deadline=None, startup=False):
         self.check()
+        if startup:
+            if (wire != p.frame(p.ENTER) or code != 0xD1 or self.cleaning or
+                    not self.entry_intent or self.entry_released_at is None or
+                    self.commands or self.first_enter_attempted):
+                raise p.ProtocolError("Startup preamble belongs only to the single first Enter")
+            self.first_enter_attempted = True  # Consume even if pre-read fails.
+            deadline = min(deadline if deadline is not None else self.deadline,
+                           self.entry_released_at + 1.9)
         end = min(self.deadline, self.clock.now() + 1,
                   deadline if deadline is not None else self.deadline)
         if deadline is not None and self.clock.now() >= deadline:
@@ -85,17 +100,37 @@ class Link:
         self.commands += 1
         if self.commands > 128:
             raise p.ProtocolError("ROM command count exceeded")
-        # Preserve any already pending bytes instead of silently discarding them.
-        orphan = self.transport.read(256)
-        if orphan:
-            self.raw.write(orphan); self.raw.flush()
-            raise p.ProtocolError("Unsolicited bytes before a new request")
+        # First Enter alone may consume one known boot banner, including read
+        # fragmentation. A quiet read is required after the complete banner;
+        # old replies/partial frame headers and all other text still fail.
+        preamble = bytearray()
+        banners = (b"SFBL\n", b"SFBL\r\n")
+        while True:
+            self.check()
+            if self.clock.now() >= end:
+                raise TimeoutError("Pre-request receive exhausted the transaction deadline; nothing sent")
+            orphan = self.transport.read(256)
+            if orphan:
+                self.raw.write(orphan); self.raw.flush()
+                preamble.extend(orphan)
+                if not startup or not any(banner.startswith(preamble) for banner in banners):
+                    raise p.ProtocolError("Unsolicited bytes before a new request")
+            elif not preamble or bytes(preamble) in banners:
+                break
+            else:
+                self.clock.sleep(max(0, min(.002, end - self.clock.now())))
         self.check()
         if self.clock.now() >= end:
             raise TimeoutError("Pre-request receive exhausted the transaction deadline; nothing sent")
+        if preamble:
+            self.journal.event("rom_startup_preamble", hex=preamble.hex(), bytes=len(preamble),
+                               clock_seconds=self.clock.now(), deadline=end)
         start = self.raw.tell()
         self.journal.event("rom_tx_intent", hex=wire.hex(), offset=start,
                            cleanup=self.cleaning, clock_seconds=self.clock.now())
+        self.check()
+        if self.clock.now() >= end:
+            raise TimeoutError("Pre-transmit work exhausted the transaction deadline; nothing sent")
         if self.transport.write(wire) != len(wire):
             raise p.ProtocolError("Short control write; no retransmission")
         self.journal.event("rom_tx_complete", hex=wire.hex(), cleanup=self.cleaning)
@@ -124,9 +159,9 @@ class Link:
         raise NoReply("No complete reply within the fixed request deadline")
 
     def enter(self, *, first=False):
-        # pulse() returns 100ms after release; at most another 1800ms allowed.
+        # The absolute release timestamp includes the post-pulse 100ms wait.
         return self.request(p.frame(p.ENTER), 0xD1,
-                            deadline=self.clock.now() + 1.8 if first else None)
+                            startup=first)
 
     def read(self, address, *, deadline=None):
         return self.request(p.read_word(address), 0xD2, deadline=deadline)
@@ -274,6 +309,10 @@ class Simulation:
             self.debug = self.halted = False
             self.demcr = 0x01000000
             self.queue.clear()
+            if self.pulses == 1 and self.scenario in ("startup-banner", "startup-old-frame"):
+                self.queue.extend(b"SFBL\n")
+                if self.scenario == "startup-old-frame":
+                    self.queue.extend(bytes.fromhex("7e7902001000d106"))
 
     def read(self, count):
         count = min(count, self.fragment)

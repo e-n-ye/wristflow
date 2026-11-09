@@ -178,6 +178,200 @@ class EngineTests(unittest.TestCase):
         self.assertTrue(clean["errors"])
 
 
+class StartupTests(unittest.TestCase):
+    """The observed boot line is an entry preamble, never a reusable reply."""
+    def link(self, data, fragment=256):
+        peer, clock, raw, journal = engine.Simulation(fragment=fragment), engine.ModelClock(), io.BytesIO(), Journal()
+        original = peer.set_rts
+        def rts(high):
+            original(high)
+            if not high and peer.pulses == 1: peer.queue.extend(data)
+        peer.set_rts = rts
+        link = engine.Link(peer, raw, journal, clock, threading.Event())
+        link.pulse()
+        return link, peer, raw, journal
+
+    def test_observed_fixture_and_crlf_at_every_fragment_reach_first_enter(self):
+        fixture = (ROOT / "tests/fixtures/ota-rom-entry-sfbl-20261109.uart").read_bytes()
+        self.assertEqual(fixture, bytes.fromhex("5346424c0a"))
+        for banner in (fixture, b"SFBL\r\n"):
+            for fragment in range(1, len(banner)+1):
+                with self.subTest(banner=banner, fragment=fragment):
+                    link, peer, raw, journal = self.link(banner, fragment)
+                    self.assertTrue(link.enter(first=True))
+                    self.assertEqual(peer.commands, [p.frame(p.ENTER)])
+                    self.assertTrue(raw.getvalue().startswith(banner))
+                    event = next(e for e in journal.events if e["kind"] == "rom_startup_preamble")
+                    self.assertEqual(event["hex"], banner.hex())
+
+    def test_old_replies_and_partial_headers_cannot_become_first_reply(self):
+        frames = [bytes.fromhex(wire) for wire in
+                  ("7e7902001000d106", "7e7906001000d27856341206", "7e7902001000d306", "7e", "7e79", "7e7902")]
+        for prefix in (b"", b"SFBL\n"):
+            for frame in frames:
+                for fragment in (1, 3, 256):
+                    with self.subTest(prefix=prefix, frame=frame, fragment=fragment):
+                        link, peer, raw, _ = self.link(prefix+frame, fragment)
+                        with self.assertRaises(p.ProtocolError): link.enter(first=True)
+                        self.assertEqual(peer.commands, [])
+                        self.assertTrue(raw.getvalue())
+
+    def test_unknown_binary_text_and_repeated_lines_are_rejected(self):
+        for value in (b"junk\n", b"SFBL\njunk", b"SFBL\nSFBL\n", b"\0", b"\xff", b"~", b"~y", b"SFBL\0"):
+            with self.subTest(value=value):
+                link, peer, _, _ = self.link(value)
+                with self.assertRaises(p.ProtocolError): link.enter(first=True)
+                self.assertEqual(peer.commands, [])
+
+    def test_incomplete_line_has_fixed_deadline_and_no_transmission(self):
+        for value in (b"S", b"SFBL", b"SFBL\r"):
+            with self.subTest(value=value):
+                link, peer, raw, _ = self.link(value, 1)
+                start = link.clock.now()
+                with self.assertRaises(TimeoutError): link.enter(first=True)
+                self.assertLessEqual(link.clock.now()-start, 1.003)
+                self.assertEqual(raw.getvalue(), value)
+                self.assertEqual(peer.commands, [])
+
+    def test_entry_exception_requires_owned_release_and_is_consumed_once(self):
+        peer = engine.Simulation()
+        link = engine.Link(peer, io.BytesIO(), Journal(), engine.ModelClock(), threading.Event())
+        with self.assertRaises(p.ProtocolError): link.enter(first=True)
+        link, peer, _, _ = self.link(b"unknown")
+        with self.assertRaises(p.ProtocolError): link.enter(first=True)
+        peer.queue.clear()
+        with self.assertRaises(p.ProtocolError): link.enter(first=True)
+        self.assertEqual(peer.commands, [])
+
+    def test_later_enter_reads_writes_and_exit_keep_strict_pre_read(self):
+        for operation in (lambda link: link.enter(), lambda link: link.read(0),
+                          lambda link: link.write(p.DHCSR, 0xA05F0003),
+                          lambda link: link.request(p.frame(p.EXIT), None)):
+            link, peer, _, _ = self.link(b"")
+            self.assertTrue(link.enter(first=True))
+            link.guard.baseline_demcr(0)
+            peer.queue.extend(b"SFBL\n")
+            with self.assertRaises(p.ProtocolError): operation(link)
+            self.assertEqual(peer.commands, [p.frame(p.ENTER)])
+
+    def test_release_deadline_cannot_move_with_late_first_call_or_read(self):
+        for delay, late_read in ((1.901, False), (1.85, True)):
+            with self.subTest(delay=delay):
+                link, peer, _, _ = self.link(b"")
+                link.clock.value = link.entry_released_at + delay
+                if late_read:
+                    original = peer.read
+                    def read(count): link.clock.sleep(.06); return original(count)
+                    peer.read = read
+                with self.assertRaises(TimeoutError): link.enter(first=True)
+                self.assertEqual(peer.commands, [])
+
+    def test_first_ack_must_complete_before_absolute_release_limit(self):
+        for epsilon in (-.001, .001):
+            with self.subTest(epsilon=epsilon):
+                link, peer, raw, _ = self.link(b"")
+                link.clock.value = link.entry_released_at + 1.85
+                original = peer.read
+                def read(count):
+                    if peer.commands: link.clock.value = link.entry_released_at + 1.9 + epsilon
+                    return original(count)
+                peer.read = read
+                if epsilon < 0: self.assertTrue(link.enter(first=True))
+                else:
+                    with self.assertRaises(engine.NoReply): link.enter(first=True)
+                self.assertEqual(peer.commands, [p.frame(p.ENTER)])
+                self.assertTrue(raw.getvalue())
+
+    def test_cancel_during_preamble_keeps_raw_and_sends_no_enter(self):
+        link, peer, raw, _ = self.link(b"SFBL\n", 1)
+        original = peer.read
+        def read(count):
+            value = original(count); link.cancel.set(); return value
+        peer.read = read
+        with self.assertRaises(Cancelled): link.enter(first=True)
+        self.assertEqual(raw.getvalue(), b"S")
+        self.assertEqual(peer.commands, [])
+
+    def test_gaps_between_startup_bytes_stay_within_one_deadline(self):
+        link, peer, raw, _ = self.link(b"SFBL\r\n", 1)
+        original, calls = peer.read, 0
+        def read(count):
+            nonlocal calls
+            calls += 1
+            if not peer.commands and calls % 2 == 0: return b""
+            return original(count)
+        peer.read = read
+        self.assertTrue(link.enter(first=True))
+        self.assertTrue(raw.getvalue().startswith(b"SFBL\r\n"))
+        self.assertLess(link.clock.now(), link.entry_released_at+1.9)
+
+    def test_continuous_noise_cannot_grow_the_allowed_preamble(self):
+        for value in (b"S", b"SFBL\n", b"\n"):
+            with self.subTest(value=value):
+                link, peer, _, _ = self.link(b"")
+                reads = []
+                def read(count): reads.append(count); return value
+                peer.read = read
+                with self.assertRaises(p.ProtocolError): link.enter(first=True)
+                self.assertLessEqual(len(reads), 2)
+                self.assertEqual(peer.commands, [])
+
+    def test_logging_deadline_or_cancel_prevents_actual_transmission(self):
+        for event in ("rom_startup_preamble", "rom_tx_intent"):
+            for cancel in (False, True):
+                with self.subTest(event=event, cancel=cancel):
+                    link, peer, _, journal = self.link(b"SFBL\n")
+                    original = journal.event
+                    def log(kind, **values):
+                        original(kind, **values)
+                        if kind == event:
+                            if cancel: link.cancel.set()
+                            else: link.clock.sleep(1.1)
+                    journal.event = log
+                    with self.assertRaises(Cancelled if cancel else TimeoutError): link.enter(first=True)
+                    self.assertEqual(peer.commands, [])
+
+    def test_deassert_driver_time_does_not_shift_release_limit(self):
+        peer = engine.Simulation()
+        clock = engine.ModelClock()
+        original = peer.set_rts
+        def rts(high):
+            if not high: clock.sleep(1.95)
+            original(high)
+        peer.set_rts = rts
+        link = engine.Link(peer, io.BytesIO(), Journal(), clock, threading.Event())
+        link.pulse()
+        self.assertLess(link.entry_released_at, .11)
+        with self.assertRaises(TimeoutError): link.enter(first=True)
+        self.assertEqual(peer.commands, [])
+
+    def test_preamble_cancellation_cleanup_closes_with_only_allowed_fallback(self):
+        for allowed in (False, True):
+            with self.subTest(allowed=allowed):
+                link, peer, raw, _ = self.link(b"SFBL\n", 1)
+                original = peer.read
+                def read(count):
+                    value = original(count)
+                    if not link.cleaning: link.cancel.set()
+                    return value
+                peer.read = read
+                with self.assertRaises(Cancelled): link.enter(first=True)
+                result = engine.cleanup(link, allow_exit_reset=allowed)
+                self.assertTrue(result["resources_closed"] and result["rts_released"] and peer.closed)
+                self.assertFalse(result["debug_release_confirmed"])
+                self.assertEqual(peer.pulses, 2 if allowed else 1)
+                self.assertFalse(any(wire == p.frame(p.ENTER) for wire in peer.commands))
+                self.assertEqual(peer.resets, 0)
+                self.assertTrue(raw.getvalue().startswith(b"SF"))
+
+    def test_banner_peer_completes_full_model_without_extra_reset(self):
+        peer, _, observations, cleaned, error, _, raw = peer_run("startup-banner")
+        self.assertIsNone(error)
+        self.assertTrue(observations["observation_passed"] and cleaned["debug_release_confirmed"])
+        self.assertTrue(raw.getvalue().startswith(b"SFBL\n"))
+        self.assertEqual((peer.pulses, peer.resets), (1, 1))
+
+
 class WorkflowTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory(dir=ROOT/"artifacts")

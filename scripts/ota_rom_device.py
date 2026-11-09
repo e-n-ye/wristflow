@@ -35,7 +35,8 @@ PHASES = [("prepare", "窗口准备"), ("bind", "核对构建与端点"), ("befo
           ("final", "末态确认")]
 LIMITS = dict(bind=30, before=60, rom=22, after=60, grace=8)
 SCENARIOS = ("success", "no-catch", "exit-fail", "aircr-no-reply", "hang-before",
-             "hang-rom", "hang-open", "hang-close", "identity-change")
+             "hang-rom", "hang-open", "hang-close", "identity-change", "startup-banner",
+             "startup-old-frame-rtc-fail")
 RETAINED = []  # Do not release a live endpoint lease when process exit is unknown.
 
 
@@ -61,7 +62,8 @@ class FakeSerial:
     def __init__(self, role, fixture, scenario, **kwargs):
         assert kwargs["port"] is None and kwargs["timeout"] > 0 and kwargs["write_timeout"] > 0
         self.role, self.scenario = role, scenario
-        self.peer = Simulation(scenario if scenario in ("success", "no-catch", "exit-fail", "aircr-no-reply") else "success") if role == "rom" else ApplicationSimulation(fixture)
+        rom_scenario = "startup-old-frame" if scenario == "startup-old-frame-rtc-fail" else scenario
+        self.peer = Simulation(rom_scenario if rom_scenario in ("success", "no-catch", "exit-fail", "aircr-no-reply", "startup-banner", "startup-old-frame") else "success") if role == "rom" else ApplicationSimulation(fixture)
         self.opened, self.port, self.dtr, self._rts = False, None, False, False
     @property
     def rts(self): return self._rts
@@ -81,7 +83,10 @@ class FakeSerial:
     def write(self, wire):
         if self.scenario == "hang-rom" and self.role == "rom" and b"@w" in wire:
             while True: time.sleep(1)
-        return self.peer.write(wire)
+        result = self.peer.write(wire)
+        if self.scenario == "startup-old-frame-rtc-fail" and self.role == "after" and wire.strip() == b"show_date":
+            self.peer.queue[:] = b"Sat Jan  1 00:00:27 2000\r\n"
+        return result
     def close(self):
         if self.scenario == "hang-close" and self.role == "rom":
             while True: time.sleep(1)
@@ -235,8 +240,23 @@ def run(output, *, capture=None, fixtures=None, scenario="success", ready=None, 
     report=dict(simulation=simulation, hardware_verified=False, rom_rescue_verified=False, deployment_authorized=False,
         flash_write=False, clock_write=False, observation_passed=False, application_recovery_passed=False,
         physical_observations_confirmed=False, entry_attempted=False, worker_attempted=False, worker_started=False, worker_exit=None,
-        worker_forced=False, resources_closed=True, lease_retained=False, argv=argv)
+        worker_forced=False, resources_closed=True, lease_retained=False, argv=argv, errors=[])
     outcome, detail = "passed", ""
+    current_phase = "prepare"
+    labels = dict(prepare="准备", bind="绑定", before="应用前态", rom="ROM观测与退出", return_="原程序返回",
+                  after="应用后态", recovery="应用记录与RTC恢复", final="末态确认", cleanup="资源清理", worker="工作进程", evidence="证据记录")
+    def add_error(phase, error):
+        item = dict(phase=phase, error=str(error))
+        if item not in report["errors"]:
+            report["errors"].append(item)
+            try:
+                journal.event("validation_error", **item)
+            except OSError as exc:
+                # Failed error logging must not bypass owned process cleanup.
+                logging_error = dict(phase="evidence", error=repr(exc))
+                if logging_error not in report["errors"]: report["errors"].append(logging_error)
+    def errors_for(*phases):
+        return " / ".join(item["error"] for item in report["errors"] if item["phase"] in phases)
     def remaining(maximum=120):
         value=min(maximum,end-13-time.monotonic())
         if value<=0: raise TimeoutError("Workflow active budget exhausted; cleanup time is reserved")
@@ -281,6 +301,7 @@ def run(output, *, capture=None, fixtures=None, scenario="success", ready=None, 
             verify_files(sources+inputs)
             (output/"process").mkdir()
             report["worker_attempted"]=True
+            current_phase="bind"
             try:
                 process=process_factory(argv,output/"process")
                 report["worker_started"]=True
@@ -292,32 +313,46 @@ def run(output, *, capture=None, fixtures=None, scenario="success", ready=None, 
                     not isinstance(bound.get("binding"),dict) or bound["binding"].get("simulation") is not simulation):
                 raise ValueError("Unbound worker readiness")
             report["binding"]=bound["binding"]
+            current_phase="before"
             before_reply=phase_request(1,"before")
             if not before_reply["ok"]: raise ValueError(before_reply["error"])
             before=app_result(before_reply["value"],"before")
+            current_phase="rom"
             rom=phase_request(2,"rom")
+            if not rom["ok"]: add_error("rom",rom["error"])
             value=rom["value"]
             report.update(entry_attempted=value.get("entry_attempted",False),rom=value)
             report["observation_passed"]=value.get("observations",{}).get("observation_passed",False)
             if not value.get("cleanup",{}).get("resources_closed"):
                 raise ValueError("ROM transport exit is uncertain; no new UART open")
+            current_phase="return_"
             console.prompt("return","【假串口】确认开始模拟恢复检查。" if simulation else
                 "确认原程序已返回、显示和触摸正常；屏幕熄灭时按一次KEY1。开启临时常亮供后态读取；"
                 "异常请取消，程序不另开串口补复位。",remaining(prompt_seconds)); console.stage("return","complete")
+            current_phase="after"
             after_reply=phase_request(3,"after")
             if not after_reply["ok"]: raise ValueError(after_reply["error"])
             after=app_result(after_reply["value"],"after")
             elapsed=(after["closed_monotonic_ns"]-before["closed_monotonic_ns"])/1e9
-            report["application_recovery"]=recovery(before,after,elapsed_seconds=elapsed)
-            report["application_recovery_passed"]=True
-            if not rom["ok"]: raise ValueError("ROM observation/exit failed independently: "+rom["error"])
-            console.prompt("final","【假串口】确认演练结束；无设备操作。" if simulation else
-                "关闭临时常亮，回表盘，确认显示、触摸、KEY1与时间正常。异常请取消并在聊天说明。",
-                remaining(prompt_seconds)); console.stage("final","complete")
-            report["physical_observations_confirmed"]=not simulation
+            current_phase="recovery"
+            try:
+                report["application_recovery"]=recovery(before,after,elapsed_seconds=elapsed)
+                report["application_recovery_passed"]=True
+            except ValueError as exc:
+                add_error("recovery",repr(exc))
+            if report["errors"]:
+                outcome="error"
+                journal.event("validation_failed",errors=report["errors"])
+            else:
+                current_phase="final"
+                console.prompt("final","【假串口】确认演练结束；无设备操作。" if simulation else
+                    "关闭临时常亮，回表盘，确认显示、触摸、KEY1与时间正常。异常请取消并在聊天说明。",
+                    remaining(prompt_seconds)); console.stage("final","complete")
+                report["physical_observations_confirmed"]=not simulation
         except BaseException as exc:
             outcome="cancelled" if isinstance(exc,(Cancelled,KeyboardInterrupt)) else ("timeout" if isinstance(exc,TimeoutError) else "error")
             detail=repr(exc); journal.event("device_error",outcome=outcome,error=detail)
+            add_error(current_phase,detail)
         finally:
             if process is not None:
                 try:
@@ -334,6 +369,7 @@ def run(output, *, capture=None, fixtures=None, scenario="success", ready=None, 
                     if (output/"request-2.json").exists() and not (output/"response-2.json").exists():
                         report["entry_attempted"]=None
                     detail += " Cleanup: "+repr(exc)
+                    add_error("cleanup",repr(exc))
                 finally:
                     # IPC storage or poll failure must never bypass owned kill/reap.
                     try:
@@ -342,14 +378,22 @@ def run(output, *, capture=None, fixtures=None, scenario="success", ready=None, 
                     except BaseException as exc:
                         report["resources_closed"]=False
                         detail += " Process close: "+repr(exc)
+                        add_error("cleanup",repr(exc))
                 # Collect a completed ROM response even when cancellation won the UI race.
                 if (output/"response-2.json").exists():
                     try:
-                        late=response(2,"rom")["value"]
+                        late_reply=response(2,"rom")
+                        if not late_reply["ok"]: add_error("rom",late_reply["error"])
+                        late=late_reply["value"]
                         report.update(rom=late,entry_attempted=late.get("entry_attempted",False),
                             observation_passed=late.get("observations",{}).get("observation_passed",False))
-                    except BaseException as exc: detail += " Late response: "+repr(exc)
+                    except BaseException as exc:
+                        detail += " Late response: "+repr(exc)
+                        add_error("rom",repr(exc))
                 if report["worker_forced"] or report["worker_exit"] != 0 or not report["resources_closed"]:
+                    add_error("worker","Owned worker required termination or exited abnormally; exit="+str(report["worker_exit"]))
+                    if (output/"request-2.json").exists() and not (output/"response-2.json").exists():
+                        add_error("rom","ROM result unknown: worker stopped before a complete response")
                     if outcome=="passed": outcome="error"
             if lease is not None:
                 if report["resources_closed"]: lease.__exit__(None,None,None)
@@ -358,14 +402,16 @@ def run(output, *, capture=None, fixtures=None, scenario="success", ready=None, 
             report["recovery_required"]=bool(report["worker_forced"] or not report["resources_closed"] or
                 (report["entry_attempted"] and not report["application_recovery_passed"]))
         outcome=console.seal(outcome)
+        detail="\n".join(labels.get(item["phase"],item["phase"])+"："+item["error"] for item in report["errors"])
         report.update(passed=outcome=="passed",outcome=outcome,detail=detail)
-        report["verification"]=[dict(title="ROM观测"+("（假串口）" if simulation else ""),passed=report["observation_passed"]),
-            dict(title="应用记录与RTC后态",passed=report["application_recovery_passed"]),
-            dict(title="进程与端点租约关闭",passed=report["resources_closed"] and not report["lease_retained"]),
-            dict(title="模拟末态确认" if simulation else "人工末态确认",passed=outcome=="passed")]
+        report["verification"]=[dict(title="ROM观测与退出"+("（假串口）" if simulation else ""),
+                passed=report["observation_passed"] and not errors_for("rom"),detail=errors_for("rom")),
+            dict(title="应用记录与RTC后态",passed=report["application_recovery_passed"],detail=errors_for("before","after","recovery")),
+            dict(title="进程与端点租约关闭",passed=report["resources_closed"] and not report["lease_retained"],detail=errors_for("cleanup","worker")),
+            dict(title="模拟末态确认" if simulation else "人工末态确认",passed=outcome=="passed",detail=errors_for("prepare","return_","final"))]
         write_json(output/"device.json",report)
         journal.event("finished",outcome=outcome,report_sha=digest(output/"device.json"))
-        console.finish(outcome,"窗口结束，全部证据保留。异常时保持接线并在聊天说明；无自动校时或Flash恢复。",
+        console.finish(outcome,"窗口结束，全部证据保留。请关闭临时常亮，异常时保持接线并在聊天说明；无自动校时或Flash恢复。"+("\n"+detail if detail else ""),
                        verification=report["verification"])
     return report
 
