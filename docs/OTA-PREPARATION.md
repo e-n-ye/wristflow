@@ -360,3 +360,20 @@ python -X utf8 scripts/ota_rom_device.py status --run artifacts/<existing-run>
 ```
 
 实机调用需按`capture --help`填写当次绑定和授权，历史命令不构成窗口授权。真实ACK形状、ROM捕获、退出与原程序恢复仍待现场；HCPU halt不证明LCPU／DMA或其他Flash使用者停止，擦除／恢复写入、B执行及自动回滚仍是后续门槛。同一受控映射阶段尚未关闭，继续积累在原分支，活动和唯一下一步回STATUS。
+
+<a id="rom-rescue-device-attempt-20261109"></a>
+## 2026-11-09 首次现场入口与独立校时恢复
+
+执行源码为`93664cf`。用户当次确认原板原固件、USB／BAT接线固定、人在旁及屏触正常，授权一次入口RTS、一次内部SYSRESETREQ及异常时最多一次退出RTS，最多5分钟、零Flash写入且不自动校时。主机重核11/03 CycleLog原构建／传输／完整ZIP与main哈希、COM5／CH340位置1-1.1及握手配置；使用原SDK Python3.13.15／pySerial3.5，没有重编或更换板上固件。
+
+`capture-001`的准备确认120秒超时，worker未启动、无串口打开或复位。保留该记录；用户随后确认现在可操作，第二窗改为直接在Edge显示准备页。`capture-002`的prepare／return均由用户点击，全窗62.749秒、退出1。前态CRC及saved／CycleLog门槛通过，工具完成一次入口RTS；紧接着在发送首次Enter前的预读取得5B `53 46 42 4c 0a`（`SFBL\n`），触发`Unsolicited bytes before a new request`。**Enter、调试halt、内部SYSRESETREQ及PC／SP／向量观测均未执行**，没有ROM捕获证据。随后只发送一次清理Exit并关口，RTS释放；没有退出RTS、强制终止或复位重试，worker退出0、父进程及租约关闭。`debug_release_confirmed=false`在本次表示尚未进入可确认的调试阶段，不能解读为已取得调试控制后无法释放。
+
+SDK的[UART示例](../vendor/SiFli-SDK/example/rt_device/uart/README_EN.md)记录复位启动输出以`SFBL`开头；封存官方sftool连接路径是RTS后发送Enter，响应接收器会扫描帧头并跳过非帧字节。本次字节与启动文本相符，但没有证明具体发送源、ROM Enter会成功或原程序已经越过不可挽回的时限。本地发送前守卫无条件拒绝任何待收字节，因而首先阻断了本轮；后续修正应有界处理首次入口前的启动文本并保留原流，不能泛化为允许任意旧响应或重发控制命令。
+
+后态完整CRC读回：应用boot24→25、saved代次166→167、已保存总时长826027717→826028807ms、分场景已存时长均未倒退，保存失败0／活动fault mask0，累计fault仍3，CycleLog无活动。复位前71786ms未持久RAM尾段已复制电脑，没有写回设备；跨复位current总时长下降不等于已存数据倒退。RTC从2026-11-09 UTC变为2000-01-01，使恢复检查失败；当日步数随时间无效暂为invalid，但原持久day／generation490仍在。工具总detail显示RTC失败，ROM失败另存`response-2.json`，两项都保持失败，不能只归为校时问题。
+
+用户确认临时常亮已关、显示／触摸／KEY1正常，并另行授权单次校时及日期／步数回验。复用`device_snapshot.py startup --query date --query steps --seconds 30`及同版完整归档绑定，仅发送一次`wf_time 1794220209`，前后`show_date`和`wf_steps status`回读通过，退出0且关口；北京时间2026-11-09 18:30:09，steps valid1／restored1，原day20766／generation490及小时mask恢复。没有追加复位或Flash写擦命令；校时成功不改写原演练的失败结果，也不构成ROM救援通过。
+
+原始前后UART／CRC记录、5B ROM流、控制意图及完成事件、原始退出1报告、独立应用核验、单次校时回验与截图在本机`artifacts/ota-rom-rescue-device-20261109/`；[精简证据](evidence/2026-11-09/ota-rom-rescue-device-attempt.json)记录版本、哈希、命令和边界。此轮没有源码变更／新增固件构建或主机回归；仅文档与证据检查。SDK锁、原三镜像、11/08完整双备份和006评审包保持。
+
+**接续边界**：本次一个入口RTS已执行，窗口结束。先用本次`SFBL\n`及分片／旧帧反例修正首次Enter前的有界预读，并让ROM失败与RTC失败独立展示，完成假串口及取消／deadline回归；之后另开明确的现场复位窗口，不在本次失败后自动重试。正式OTA boot／B写入仍未放行，活动只回STATUS。

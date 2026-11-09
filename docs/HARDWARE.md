@@ -1,5 +1,13 @@
 # 黄山派选型复评
 
+## 2026-11-09 ROM入口演练与校时恢复
+
+用户当次确认同板同固件、USB／BAT接线固定、人在旁及屏触正常，授权一次入口RTS／内部SYSRESETREQ和异常时最多一次退出RTS，零Flash写入。首准备页未确认超时，无设备动作；用户确认可操作后新开窗口，绑定11/03原构建归档与COM5。一次入口RTS后取得`SFBL\n`，主机守卫在首次Enter发送前停止；未执行内部SYSRESETREQ、调试halt或ROM上下文观测，无故障boot救援通过结论。清理只发一次Exit并关口，无追加RTS或重试；程序已返回，主机资源／租约关闭。
+
+前后完整记录为boot24→25、saved代166→167，已存总时长及分场景未倒退，保存失败0／活动fault0、累计fault仍3，CycleLog无活动；复位前71.786秒RAM尾段仅保全到电脑。RTC回到2000年令原演练退出1，不能解释此前14→23未知重启来源。
+
+用户确认临时常亮已关、显示／触摸／KEY1正常，并独立授权单次校时及回验。`wf_time 1794220209`仅发送一次，UTC／步数回读通过，北京时间11/09 18:30:09、steps valid1／restored1、原day20766／generation490及小时mask恢复，串口关闭。没有更换固件或发送Flash写擦／追加复位命令；原演练失败保留。[现场证据](evidence/2026-11-09/ota-rom-rescue-device-attempt.json)／[入口阻断及后续边界](OTA-PREPARATION.md#rom-rescue-device-attempt-20261109)。
+
 ## 2026-11-08 ROM双备份与校时恢复
 
 用户新确认同板同固件、USB／BAT接线固定、人在旁、屏触正常，授权一次ROM复位及双NOR备份。绑定11/03归档与COM5／CH340位置1-1.1，先保全boot23／saved代次159、保存失败0／活动fault0及20:11.105的RAM尾段。单个sftool进程读取两份完整16MiB，用时709.366秒、退出0、逐字节及SHA一致；设备boot／main／FTAB与原归档对应字节哈希一致，无Flash写擦命令。正常旧boot下ROM读取可用，不等于坏boot强制救援已验。
