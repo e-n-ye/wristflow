@@ -103,7 +103,7 @@ def simulate(output, before_fixture, after_fixture, *, scenario="success", ready
                             nonlocal complete
                             check()
                             try:
-                                journal.event("model_step", step=next(steps), logical_time=clock.now())
+                                journal.event("model_step", step=next(steps), clock_seconds=clock.now())
                             except StopIteration:
                                 complete = True
                             if step_delay:
@@ -124,7 +124,7 @@ def simulate(output, before_fixture, after_fixture, *, scenario="success", ready
                             report["entry_attempted"] = link.entry_intent
                             report["cleanup"] = cleanup(link, allow_exit_reset=allow_exit_reset)
                             report["resources_closed"] = report["cleanup"]["resources_closed"]
-                report["observation_passed"] = observations.get("model_observation_passed", False)
+                report["observation_passed"] = observations.get("observation_passed", False)
                 if report["cleanup"]["errors"] or not report["cleanup"]["debug_release_confirmed"]:
                     raise ValueError("Simulated debug exit incomplete; preserve separate observation")
                 console.prompt("return", "【仅模拟】确认进入模拟原程序恢复检查；此点击不表示观察过真实设备。",
@@ -144,7 +144,7 @@ def simulate(output, before_fixture, after_fixture, *, scenario="success", ready
             journal.event("rescue_error", outcome=outcome, error=detail)
         finally:
             # Model proof remains available even when cleanup or poststate fails.
-            report["observation_passed"] = observations.get("model_observation_passed", False)
+            report["observation_passed"] = observations.get("observation_passed", False)
             if any(e["kind"] == "transport_close_failed" for e in journal.events):
                 report["resources_closed"] = False
             report["observations"] = observations

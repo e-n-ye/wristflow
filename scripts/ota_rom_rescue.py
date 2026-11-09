@@ -1,7 +1,7 @@
-"""ROM reset-catch experiment and wire simulator. No real device entry point.
+"""ROM reset-catch state machine; transport and clock ownership stay explicit.
 
-Only the simulator is instantiated by the lab CLI. Production serial binding,
-physical reset conditions and first-device admission remain a separate closure.
+The model lab uses a logical clock. The device adapter runs the same operations
+with a monotonic clock in a separately owned process; this module opens no port.
 """
 from __future__ import annotations
 
@@ -22,13 +22,20 @@ class ModelClock:
     def __init__(self): self.value = 0.0
     def now(self): return self.value
     def sleep(self, seconds): self.value += seconds
+    kind = "logical"
 
 
 class Link:
-    def __init__(self, transport, raw, journal, clock, cancel, budget_check=lambda: None):
+    def __init__(self, transport, raw, journal, clock, cancel, budget_check=lambda: None,
+                 active_seconds=22, cleanup_seconds=8):
         self.transport, self.raw, self.journal = transport, raw, journal
         self.clock, self.cancel, self.budget_check = clock, cancel, budget_check
-        self.deadline = clock.now() + 30
+        if not 0 < active_seconds <= 22 or not 0 < cleanup_seconds <= 8:
+            raise ValueError("Active/cleanup budgets exceed the ROM window")
+        self.started = clock.now()
+        self.deadline = self.started + active_seconds
+        self.cleanup_seconds = cleanup_seconds
+        self.window_end = self.deadline + cleanup_seconds
         self.guard = p.WriteGuard()
         self.commands = 0
         self.entry_intent = False
@@ -41,7 +48,7 @@ class Link:
     def check(self):
         self.budget_check()
         if self.clock.now() >= self.deadline:
-            raise TimeoutError("ROM 30-second logical deadline")
+            raise TimeoutError("ROM phase deadline")
         if not self.cleaning and self.cancel.is_set():
             raise Cancelled("ROM experiment cancelled")
 
@@ -57,7 +64,7 @@ class Link:
             if self.entry_intent:
                 raise p.ProtocolError("ROM entry is never retried")
             self.entry_intent = True
-        self.journal.event("rts_pulse_intent", exit=exit, logical_time=self.clock.now())
+        self.journal.event("rts_pulse_intent", exit=exit, clock_seconds=self.clock.now())
         self.rts_high = True  # A setter failure may still have changed the wire.
         try:
             self.transport.set_rts(True)
@@ -67,12 +74,14 @@ class Link:
             self.transport.set_rts(False)
             self.rts_high = False
         self.clock.sleep(.1)
-        self.journal.event("rts_pulse_complete", exit=exit, logical_time=self.clock.now())
+        self.journal.event("rts_pulse_complete", exit=exit, clock_seconds=self.clock.now())
 
     def request(self, wire, code, *, deadline=None):
         self.check()
+        end = min(self.deadline, self.clock.now() + 1,
+                  deadline if deadline is not None else self.deadline)
         if deadline is not None and self.clock.now() >= deadline:
-            raise NoReply("Transfer deadline expired before transmission")
+            raise TimeoutError("Transfer deadline expired before transmission")
         self.commands += 1
         if self.commands > 128:
             raise p.ProtocolError("ROM command count exceeded")
@@ -81,31 +90,37 @@ class Link:
         if orphan:
             self.raw.write(orphan); self.raw.flush()
             raise p.ProtocolError("Unsolicited bytes before a new request")
+        self.check()
+        if self.clock.now() >= end:
+            raise TimeoutError("Pre-request receive exhausted the transaction deadline; nothing sent")
         start = self.raw.tell()
         self.journal.event("rom_tx_intent", hex=wire.hex(), offset=start,
-                           cleanup=self.cleaning, logical_time=self.clock.now())
+                           cleanup=self.cleaning, clock_seconds=self.clock.now())
         if self.transport.write(wire) != len(wire):
             raise p.ProtocolError("Short control write; no retransmission")
         self.journal.event("rom_tx_complete", hex=wire.hex(), cleanup=self.cleaning)
         if code is None:
-            # Official Exit has no required ACK. Application recovery is separate.
             self.exit_sent = True
+        if self.clock.now() >= end:
+            raise NoReply("I/O consumed the transaction deadline")
+        if code is None:
+            # Official Exit has no required ACK. Application recovery is separate.
             return None
-        end = min(self.deadline, self.clock.now() + 1,
-                  deadline if deadline is not None else self.deadline)
         parser = p.Reply(code)
         while self.clock.now() < end:
             self.check()
             chunk = self.transport.read(256)
             if chunk:
                 self.raw.write(chunk); self.raw.flush()
+                if self.clock.now() >= end:
+                    raise NoReply("Response arrived after the transaction deadline")
                 value = parser.feed(chunk)
                 if value is not None:
                     self.journal.event("rom_response", code=code, start=start, end=self.raw.tell(),
-                                       logical_time=self.clock.now(), cleanup=self.cleaning)
+                                       clock_seconds=self.clock.now(), cleanup=self.cleaning)
                     return value
             else:
-                self.clock.sleep(min(.002, end - self.clock.now()))
+                self.clock.sleep(max(0, min(.002, end - self.clock.now())))
         raise NoReply("No complete reply within the fixed request deadline")
 
     def enter(self, *, first=False):
@@ -147,7 +162,8 @@ def snapshot(link, *, first):
             not 0x20000000 < result["sp"] <= 0x20080000 or result["sp"] % 8 or
             result["sp"] != result["vector_sp"]):
         raise p.ProtocolError("PC/SP/VTOR or ROM vectors do not match the reset entrance")
-    result["logical_time"] = link.clock.now()
+    result["clock_seconds"] = link.clock.now()
+    result["clock_kind"] = getattr(link.clock, "kind", "unspecified")
     return result
 
 
@@ -185,14 +201,16 @@ def experiment(link, observations):
     for key in ("pc", "sp", "vector_sp", "vector_pc", "vtor", "demcr", "dfsr"):
         if observations["first"][key] != observations["last"][key]:
             raise p.ProtocolError("ROM stop context changed during the hold")
-    if observations["last"]["logical_time"] - observations["first"]["logical_time"] < 2.5:
-        raise p.ProtocolError("Insufficient logical observation separation")
-    observations["model_observation_passed"] = True
+    if observations["last"]["clock_seconds"] - observations["first"]["clock_seconds"] < 2.5:
+        raise p.ProtocolError("Insufficient observation separation")
+    observations["observation_passed"] = True
 
 
 def cleanup(link, *, allow_exit_reset):
     """Only owned cleanup; no experiment continuation, reconnect or retry."""
     link.cleaning = link.guard.cleaning = True
+    # Keep exit time available when the experiment itself times out.
+    link.deadline = min(link.window_end, link.clock.now() + link.cleanup_seconds)
     result = dict(debug_release_confirmed=False, exit_sent=False, exit_acknowledged=False,
                   exit_reset_attempted=False, resources_closed=False, errors=[])
     try:

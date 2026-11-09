@@ -275,7 +275,7 @@ ROM阶段沿用协作页900秒上限，不延长通用Console；32MiB无压缩8N
 <a id="rom-rescue-plan-20261109"></a>
 ## 2026-11-09 强制ROM入口核查与零Flash写入演练契约
 
-本闭环从`07a96af`接续，只核入口机制、证据判据及恢复边界，形成可评审的演练设计。本轮没有枚举／打开COM、运行sftool、复位或写入设备；设备末态仍引用11/08已恢复的原CycleLog固件。下列流程是待实现、待模拟及待现场授权的设计，当前没有真实执行入口；现有`ota_rom_backup.py`不能替代该演练。
+本设计检查点从`07a96af`接续，只核入口机制、证据判据及恢复边界，形成可评审的演练设计。当时没有枚举／打开COM、运行sftool、复位或写入设备；设备末态仍引用11/08已恢复的原CycleLog固件。下列流程在本检查点尚待实现、模拟及现场授权；后续主机实现见[真实时钟适配](#rom-rescue-device-20261109)，现场结论仍待取得。现有`ota_rom_backup.py`不能替代该演练。
 
 ### 已核依据与推断边界
 
@@ -314,7 +314,7 @@ UART debug操作拟严格白名单：Enter／Exit；只读固定ROM向量及HCPU
 <a id="rom-rescue-simulation-20261109"></a>
 ## 2026-11-09 ROM观测状态机与协作模拟
 
-本闭环从`bedcd1a`接续，实现上节演练的主机模型并完成故障与页面验收。`ota_rom_rescue_lab.py`当前**仅开放simulate／status**；没有COM参数、端点枚举、真实串口、复位或Flash入口。模型使用显式逻辑协议时钟；2500ms保持和30秒ROM预算是模拟条件，不是设备时序证据。应用前后态复用原runtime／RTC及CycleLog查询、CRC解码与恢复判定，输入是显式模拟fixture；整个六步Console／Journal会话持有同一模拟端点PortLease，业务步骤共享300秒单调时钟预算。
+本闭环从`bedcd1a`接续，实现上节演练的主机模型并完成故障与页面验收。`ota_rom_rescue_lab.py`**仅开放simulate／status**；没有COM参数、端点枚举、真实串口、复位或Flash入口。模型使用显式逻辑协议时钟；2500ms保持和30秒ROM预算是模拟条件，不是设备时序证据。应用前后态复用原runtime／RTC及CycleLog查询、CRC解码与恢复判定，输入是显式模拟fixture；整个六步Console／Journal会话持有同一模拟端点PortLease，业务步骤共享300秒单调时钟预算。
 
 ### 协议依据补足及实现边界
 
@@ -337,4 +337,26 @@ python scripts/ota_rom_rescue_lab.py simulate --out artifacts/<new-run> --before
 python scripts/ota_rom_rescue_lab.py status --run artifacts/<existing-run>
 ```
 
-**当前边界**：模拟闭环已完成，真实串口接入仍须专门适配实际单调时钟、固定构建／端点及新鲜前态绑定、RTS与阻塞I/O的有界取消／退出，再经假串口测试；本模块尚不能原样接到设备。之后才取得当次现场条件与复位授权。原固件、完整双备份和006实验包保持，真实其他Flash使用者、擦除范围及有线恢复写入仍未准入，活动只回STATUS。
+**本检查点边界**：`3f3d0fc`已完成模型闭环；真实时钟、端点与阻塞I/O适配由下节接续。原固件、完整双备份和006实验包保持，真实其他Flash使用者、擦除范围及有线恢复写入仍未准入，活动只回STATUS。
+
+<a id="rom-rescue-device-20261109"></a>
+## 2026-11-09 真实时钟UART适配与假串口验收
+
+从`3f3d0fc`及上一对话中断留下的未提交适配接续。本轮完成`ota_rom_device.py simulate|capture|status`及内部worker，默认模拟；`ota_rom_rescue_lab.py`继续保留纯逻辑模型入口。实机capture具备软件入口，但尚未运行，不能据此写实机救援通过；本轮没有枚举／打开COM、复位、校时或Flash写擦，也没有新增固件构建。
+
+父进程复用Console／Journal，连续持有端点PortLease，仅启动一个受Windows Job管理的worker；worker独占全部UART句柄，顺序完成构建／端点绑定、应用前态、ROM及人工返回确认后的后态。绑定完整Build／Flash结果、原构建ZIP、预期main哈希、原记录根与USB位置；每次开口前重核源码／输入／SDK／端点。前态必须在同一worker内成功、CRC及saved／CycleLog无活动检查通过且单调时间距关口不超过120秒；不接收历史快照替代。应用后态仍要求仅一个新增boot、已存时长不倒退和RTC连续，间隔由同一worker的单调时钟传给既有恢复检查器；保留UTC日志，不自动校时。
+
+`ota_rom_transport.py`固定1M／8N1，先以`port=None`构造并关闭DTR／RTS及硬件流控，再赋端口和打开；读10ms／写50ms超时，省去可能无限等待的`flush()`。控制线及开／关口仍可能卡在驱动，故由父进程期限兜底；模拟不证明真实驱动开／关口的电气边沿。ROM共享状态机以单调时钟执行，活动最多22秒、退出最多8秒，合计不超过30秒；请求1秒总deadline包含预读／发送／响应，迟到ACK保留字节但拒绝接受，核心寄存器传输仍限100ms。捕获后至少保持2.5实际主机秒；本轮对端为假串口，仍不是设备时序证据。
+
+整个窗口最多300秒，前／后态各60秒、绑定30秒、人工每步120秒，均取全局剩余期限；末尾预留8秒协作退出及5秒强制终止／确认。取消先通知worker执行所属退出并关口；驱动阻塞则只终止本次进程树，不另开串口补复位。IPC写入或`poll()`异常也在独立`finally`尝试杀进程／回收；无法确认退出时保留租约。强制停止且ROM响应缺失时入口动作标未知，主机资源关闭与设备恢复分别记录，应用后态不伪造。实机明确要求本次一次入口RTS、一次SYSRESETREQ和异常时最多一次退出RTS授权；没有Flash／RTC／任意RAM写入或重试入口。
+
+最终新增16项测试；`python -X utf8 -m unittest discover -s tests -p 'test_ota*.py' -v`共92/92通过，53.385秒／退出0，包含原生Windows Job正常退出、后代终止及父进程死亡回收测试。覆盖假串口开／读／写／关挂起、取消后退出、关闭不确定保留租约、身份变化拒绝ROM开口、输入变化、后态失败保留观测、迟到响应拒绝和活动超时保留退出时间。初轮14项通过，追加两项deadline回归后按最终版本重跑92项。PATH默认Python3.14.3未装pySerial，仅作模拟；复用现有SDK Python3.13.15／pySerial3.5补跑同一92项，60.403秒／退出0，实机入口使用已有SDK环境，无安装或环境变更。审查发现并修正清理前存储／poll异常跳过close，以及主机实时时钟跳变影响本适配RTC判定两处问题；独立只读复审无剩余阻断。
+
+Edge实际点击七阶段成功流程为4/4；另一会话在自动ROM阶段确认按钮禁用并点击取消，worker退出0、调试释放／RTS释放／端口关闭通过，未运行后态且明确需恢复核验。两会话所绑定适配源码均与最终文件逐哈希相符。取消自动阶段截图、成功页截图、原始流、Journal、进程日志及源码快照保存在本机`artifacts/ota-rom-device-20261109/`，完整ZIP逐成员读回；[精简证据](evidence/2026-11-09/ota-rom-device-adapter.json)记录哈希、命令和未验边界。SDK锁／vendor源／Product／UI与006镜像均未改。
+
+```bash
+python -X utf8 scripts/ota_rom_device.py simulate --out artifacts/<new-run> --before-fixture <explicit-before.bin> --after-fixture <explicit-after.bin>
+python -X utf8 scripts/ota_rom_device.py status --run artifacts/<existing-run>
+```
+
+实机调用需按`capture --help`填写当次绑定和授权，历史命令不构成窗口授权。真实ACK形状、ROM捕获、退出与原程序恢复仍待现场；HCPU halt不证明LCPU／DMA或其他Flash使用者停止，擦除／恢复写入、B执行及自动回滚仍是后续门槛。同一受控映射阶段尚未关闭，继续积累在原分支，活动和唯一下一步回STATUS。

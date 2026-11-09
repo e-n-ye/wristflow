@@ -99,8 +99,8 @@ class EngineTests(unittest.TestCase):
     def test_fresh_reset_rom_context_and_hold_with_one_reset(self):
         peer, link, obs, clean, error, journal, raw = peer_run()
         self.assertIsNone(error)
-        self.assertTrue(obs["model_observation_passed"])
-        self.assertGreaterEqual(obs["last"]["logical_time"]-obs["first"]["logical_time"],2.5)
+        self.assertTrue(obs["observation_passed"])
+        self.assertGreaterEqual(obs["last"]["clock_seconds"]-obs["first"]["clock_seconds"],2.5)
         self.assertEqual((peer.pulses,peer.resets,peer.halt_writes,peer.exits),(1,1,1,1))
         self.assertEqual(peer.demcr, 0x01000000)
         self.assertTrue(clean["debug_release_confirmed"] and clean["resources_closed"] and peer.closed)
@@ -116,7 +116,7 @@ class EngineTests(unittest.TestCase):
         peer, _, obs, clean, error, journal, _ = peer_run("aircr-no-reply")
         self.assertIsNone(error)
         self.assertEqual(peer.resets,1)
-        self.assertTrue(obs["model_observation_passed"] and clean["debug_release_confirmed"])
+        self.assertTrue(obs["observation_passed"] and clean["debug_release_confirmed"])
         self.assertTrue(any(e["kind"]=="reset_response_missing" for e in journal.events))
 
     def test_bad_reset_evidence_or_context_cannot_pass(self):
@@ -124,7 +124,7 @@ class EngineTests(unittest.TestCase):
             with self.subTest(scenario=scenario):
                 peer, link, obs, clean, error, _, _ = peer_run(scenario)
                 self.assertIsNotNone(error)
-                self.assertFalse(obs.get("model_observation_passed",False))
+                self.assertFalse(obs.get("observation_passed",False))
                 self.assertEqual(peer.resets,1)
                 self.assertEqual(peer.halt_writes,1)
                 self.assertTrue(clean["resources_closed"])
@@ -135,7 +135,7 @@ class EngineTests(unittest.TestCase):
                 peer, _, obs, clean, error, _, raw = peer_run(scenario)
                 self.assertIsNotNone(error)
                 self.assertEqual(peer.resets,0)
-                self.assertFalse(obs.get("model_observation_passed",False))
+                self.assertFalse(obs.get("observation_passed",False))
                 self.assertTrue(clean["resources_closed"])
                 if scenario!="no-reply": self.assertTrue(raw.getvalue())
 
@@ -162,7 +162,7 @@ class EngineTests(unittest.TestCase):
             with self.subTest(allowed=allowed):
                 peer, _, obs, clean, error, _, _ = peer_run("exit-fail",allow_exit_reset=allowed)
                 self.assertIsNone(error)
-                self.assertTrue(obs["model_observation_passed"])
+                self.assertTrue(obs["observation_passed"])
                 self.assertTrue(clean["errors"])
                 self.assertEqual(peer.pulses,2 if allowed else 1)
                 self.assertEqual(peer.exits,1)

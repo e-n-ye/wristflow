@@ -108,7 +108,7 @@ def application(phase, transport, journal, console, identity, *, cycle):
     return result
 
 
-def recovery(before, after):
+def recovery(before, after, *, elapsed_seconds=None):
     old, new = before["records"], after["records"]
     healthy(new)
     expected_boot = (old["current"]["boot"] + 1) & 0xffffffff
@@ -119,7 +119,9 @@ def recovery(before, after):
             b[key] < a[key] for key in ("total_recorded_ms",)) or any(
             b["scene_ms"][key] < value for key, value in a["scene_ms"].items()):
         raise ValueError("Verified persisted runtime state moved backwards")
-    elapsed = (after["closed_ns"] - before["closed_ns"]) / 1e9
+    elapsed = (after["closed_ns"] - before["closed_ns"]) / 1e9 if elapsed_seconds is None else elapsed_seconds
+    if not 0 <= elapsed < float("inf"):
+        raise ValueError("Invalid application snapshot elapsed time")
     if abs(timestamp(after["replies"]["date"]) - timestamp(before["replies"]["date"]) - elapsed) > 60:
         raise ValueError("RTC continuity changed; time recovery needs separate authorization")
     return dict(runtime_saved_not_regressed=True, expected_new_boot=True, rtc_continuity=True,
