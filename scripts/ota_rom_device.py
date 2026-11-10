@@ -41,9 +41,19 @@ RETAINED = []  # Do not release a live endpoint lease when process exit is unkno
 
 
 def load(path):
-    if Path(path).stat().st_size > 2 * 1024 * 1024:
-        raise ValueError("IPC/evidence JSON too large")
-    return json.loads(Path(path).read_text(encoding="utf-8"))
+    # Publication already uses atomic replacement. A transient Windows sharing
+    # denial may still follow it; retry this same read only, never a device action.
+    deadline = time.monotonic() + .25
+    while True:
+        try:
+            if Path(path).stat().st_size > 2 * 1024 * 1024:
+                raise ValueError("IPC/evidence JSON too large")
+            return json.loads(Path(path).read_text(encoding="utf-8"))
+        except PermissionError:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise
+            time.sleep(min(.01, remaining))
 
 
 def publish(path, value):
@@ -221,25 +231,27 @@ def worker(config_path, expected_sha):
 
 def run(output, *, capture=None, fixtures=None, scenario="success", ready=None, limits=None,
         total_seconds=300, prompt_seconds=120, process_factory=ReadProcess, allow_exit_reset=True,
-        profile="rom-capture", observer=None):
+        profile="rom-capture", observer=None, observer_plan="dual-nor"):
     """Parent owns all process/endpoint resources, never a UART handle."""
     output = Path(output).resolve()
     simulation = capture is None
     if profile not in ("rom-capture", "stub-observe"):
         raise ValueError("Unknown fixed device profile")
+    if observer_plan not in ("dual-nor", "geometry") or profile != "stub-observe" and observer_plan != "dual-nor":
+        raise ValueError("Unknown or misplaced fixed observer plan")
     maximum_limits, maximum_total = LIMITS, 300
     observer_inputs = []
     if profile == "stub-observe":
-        from ota_stub_observe import LIMITS as STUB_LIMITS, SCENARIOS as STUB_SCENARIOS, prepare
+        from ota_stub_observe import LIMITS as STUB_LIMITS, GEOMETRY_LIMITS, SCENARIOS as STUB_SCENARIOS, prepare
         if scenario not in STUB_SCENARIOS:
             raise ValueError("Unknown stub simulation scenario")
         observer, observer_inputs = prepare(observer)
-        maximum_limits, maximum_total = STUB_LIMITS, 900
+        maximum_limits, maximum_total = (GEOMETRY_LIMITS, 300) if observer_plan == "geometry" else (STUB_LIMITS, 900)
     elif observer is not None:
         raise ValueError("Observer inputs belong only to the fixed stub profile")
     limits = dict(maximum_limits if limits is None else limits)
     if (output.exists() or set(limits) != set(maximum_limits) or any(not 0 < v <= maximum_limits[k] for k,v in limits.items()) or
-            not 13 < total_seconds <= maximum_total or not 0 < prompt_seconds <= 120):
+            not 13 < total_seconds <= maximum_total or not 0 < prompt_seconds <= (60 if observer_plan == "geometry" else 120)):
         raise ValueError("New output and bounded phase/global limits required")
     if not simulation and (os.name != "nt" or capture.get("conditions_confirmed") is not True or
                            capture.get("rom_reset_authorized") is not True or
@@ -258,7 +270,7 @@ def run(output, *, capture=None, fixtures=None, scenario="success", ready=None, 
     inputs = [] if simulation else [file_record(capture[k]) for k in capture_paths]
     inputs.extend(observer_inputs)
     journal = Journal(output, binding=dict(simulation=simulation, sources=sources, inputs=inputs,
-        requested_capture=capture, run_id=token, policy=("One owned worker tree; original stub BKP0R/PA21 only; no Flash or RTC time write"
+        requested_capture=capture, observer_plan=observer_plan, run_id=token, policy=("One owned worker tree; original stub BKP0R/PA21 only; no Flash or RTC time write"
             if profile == "stub-observe" else "One owned worker, no parent UART, no Flash/RTC write")), mode="ota-rom-device")
     end = time.monotonic() + total_seconds
     config = dict(schema=1, simulation=simulation, run_id=token, sources=sources, inputs=inputs,
@@ -266,7 +278,7 @@ def run(output, *, capture=None, fixtures=None, scenario="success", ready=None, 
         allow_exit_reset=allow_exit_reset, conditions_confirmed=simulation or capture["conditions_confirmed"],
         rom_reset_authorized=simulation or capture["rom_reset_authorized"], capture=capture)
     if profile == "stub-observe":
-        config.update(profile=profile, observer=observer)
+        config.update(profile=profile, observer=observer, observer_plan=observer_plan)
     if simulation:
         if fixtures is None or set(fixtures) != {"before", "after"}: raise ValueError("Explicit simulation fixtures required")
         for phase in ("before", "after"):
@@ -317,10 +329,13 @@ def run(output, *, capture=None, fixtures=None, scenario="success", ready=None, 
             raise ValueError("Worker application evidence does not match its raw bytes")
         healthy(value["records"])
         return value
-    phases = [(key, "原版stub状态与双读" if key == "rom" and profile == "stub-observe" else label)
+    stub_label = "固定RAM配置读取" if observer_plan == "geometry" else "原版stub状态与双读"
+    phases = [(key, stub_label if key == "rom" and profile == "stub-observe" else label)
               for key, label in PHASES]
     mode = ("原版stub观测模拟（无设备）" if simulation else "原版stub观测（零Flash写入）") if profile == "stub-observe" else (
         "ROM真实时钟／假串口演练" if simulation else "ROM救援观测（零Flash写入）")
+    if observer_plan == "geometry":
+        mode = "固定RAM配置模拟（无设备）" if simulation else "固定RAM配置观测（零Flash写入）"
     with Console(journal,phases,mode=mode) as console:
         print(console.url,flush=True)
         if ready: ready(console)
@@ -343,6 +358,10 @@ def run(output, *, capture=None, fixtures=None, scenario="success", ready=None, 
                 "最后单发burn_reset返回原程序，异常时最多一次退出RTS，零Flash写擦。"
                 if profile == "stub-observe" else
                 "确认本轮已授权一次入口RTS、一次内部SYSRESETREQ，以及退出异常时最多一次RTS。")
+            if not simulation and observer_plan == "geometry":
+                preparation = ("确认本窗已授权一次主动入口RTS、一次SYSRESETREQ，装载固定原版RAM stub及官方BKP0R／PA21设置；"
+                    "读取ready寄存器和固定RAM中的Flash句柄／UART对象，以及有界指针所指的DMA结构与命令表，总计最多1056B。"
+                    "没有NOR读取或Flash写擦；最后单发burn_reset，异常时最多一次退出RTS。")
             if not simulation:
                 preparation += ("同板同固件，USB／电池接线固定、人在旁、显示触摸正常。"
                     "开启临时常亮供前后态读取；RAM尾段仅保全到电脑，RTC可能重置，不自动校时。")
@@ -463,13 +482,14 @@ def run(output, *, capture=None, fixtures=None, scenario="success", ready=None, 
         outcome=console.seal(outcome)
         detail="\n".join(labels.get(item["phase"],item["phase"])+"："+item["error"] for item in report["errors"])
         report.update(passed=outcome=="passed",outcome=outcome,detail=detail)
-        report["verification"]=[dict(title=("原版stub观测与双份NOR" if profile == "stub-observe" else "ROM观测与退出")+("（假串口）" if simulation else ""),
+        report["verification"]=[dict(title=(("固定RAM配置读取" if observer_plan == "geometry" else "原版stub观测与双份NOR") if profile == "stub-observe" else "ROM观测与退出")+("（假串口）" if simulation else ""),
                 passed=report["observation_passed"] and not errors_for("rom"),detail=errors_for("rom")),
             dict(title="应用保存记录" if profile == "stub-observe" else "应用记录与RTC后态",passed=report["application_recovery_passed"],detail=errors_for("before","after","recovery")),
             dict(title="进程与端点租约关闭",passed=report["resources_closed"] and not report["lease_retained"],detail=errors_for("cleanup","worker")),
             dict(title="模拟末态确认" if simulation else "人工末态确认",passed=outcome=="passed",detail=errors_for("prepare","return_","final"))]
         if profile == "stub-observe":
             report["profile"] = profile
+            report["observation_plan"] = observer_plan
             report["verification"].append(dict(title="RTC连续性", passed=report.get("application_recovery", {}).get("rtc_continuity", False), detail=errors_for("rtc")))
             report["verification"][3]["passed"] = final_confirmed
         write_json(output/"device.json",report)

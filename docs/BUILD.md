@@ -8,6 +8,8 @@
 
 接收记录缓冲修正包为`artifacts/ota-stub-observer-build-20261110-001`，沿用上述构建命令及工具版本，Rust7/7和Release通过；设置`WRISTFLOW_STUB_OBSERVER_BUILD=<该包result.json>`后运行SDK Python `-B -X utf8 -m unittest discover -s tests -p 'test_ota*.py' -v`，140/140、125.580秒通过，含完整16MiB的1／31B分片双读及少152B仍拒收。新包没有设备动作，不声称修复实机丢字根因。新主机依赖与原SDK／ARM工具链分开；无Product／boot／UI Demo复构建、SDK锁或依赖变更。[新软件证据](evidence/2026-11-10/ota-stub-buffered-software.json)与[现场结果](evidence/2026-11-10/ota-stub-observer-device.json)分开，具体边界见[OTA接收修正](OTA-PREPARATION.md#stub-buffered-20261110)，活动仍回STATUS。
 
+固定RAM短窗包为`artifacts/ota-stub-geometry-build-20261110-002`，同一构建入口／工具链完成Rust8/8及Release；新增`src/geometry.rs`纳入源码绑定。`WRISTFLOW_STUB_OBSERVER_BUILD=<该包result.json>`下同一OTA Python命令145/145、134.930秒通过。`ota_stub_observe.py simulate|capture --geometry-only`选择固定RAM计划；总窗300秒、stub60秒、人工确认各60秒，无NOR请求。首次142项回归的一次Windows请求文件拒绝访问及中断日志保留；现有原子发布保持，只为PermissionError增加250ms有界只读重试。没有新增固件构建或设备操作。[短窗合同](OTA-PREPARATION.md#stub-geometry-20261110)／[软件证据](evidence/2026-11-10/ota-stub-geometry-software.json)。
+
 ## 2026-11-09 固定探针执行软件评审包
 
 `pwsh -NoProfile -File scripts/Prepare-Ota-Probe.ps1 -FirstBackup <首份完整NOR> -SecondBackup <第二份完整NOR> -Out <全新目录> -Jobs 4`只读核备份、执行两个官方SCons构建并封存评审包，不调用设备。脚本显式传递每个构建的`-EvidenceDir`，不按最新日期猜结果；slot的`-Tag`与boot的`-ProbeBinding`固定整份测试镜像和本包结果帧。独立`Build-Ota-Boot.ps1`不传绑定时仍是诊断模式。

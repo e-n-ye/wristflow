@@ -5,9 +5,9 @@
 
 本区是活动任务和下一步的唯一权威来源；历史命令和计划不构成执行授权。
 
-**目标与本轮**：以首版A/B自动回滚OTA为目标，持续自主推进直到确需协作。同一[受控映射阶段](OTA-PREPARATION.md#mapping-experiment-preparation-20261108)复用固定探针及既有HCPU ROM保持／释放证据。本轮[原版stub实机观测](OTA-PREPARATION.md#stub-observer-device-20261110)已结束：取得ready有限寄存器，首份NOR载荷少152B、CRC不符，未取得双份完整读回；原程序及人工末态已收尾。随后[接收记录缓冲修正](OTA-PREPARATION.md#stub-buffered-20261110)离线通过，尚不证明实机丢字根因消除。SDK锁保持。
+**目标与本轮**：以首版A/B自动回滚OTA为目标，持续自主推进直到确需协作。同一[受控映射阶段](OTA-PREPARATION.md#mapping-experiment-preparation-20261108)复用固定探针及既有HCPU ROM保持／释放证据。11/10实机有限寄存器有效、NOR少152B的失败及人工收尾保持；后续接收缓冲修正仅离线通过。本轮[固定RAM配置短窗](OTA-PREPARATION.md#stub-geometry-20261110)已完成适配、模拟及归档，待当次现场确认；SDK锁保持。
 
-**工作基线与保存**：PR208／209分别合入`eaba0be`／`2381d08`，RAM boot原型由[PR210](https://github.com/e-n-ye/wristflow/pull/210)合入`011894c`。同一`codex/ota-mapping-experiment`从`22f8537`接续，11/10现场执行检查点`dce2748`及原CycleLog固件，阶段未关闭、未开PR。[实机证据](evidence/2026-11-10/ota-stub-observer-device.json)与[后续软件证据](evidence/2026-11-10/ota-stub-buffered-software.json)分开；旧失败及归档保持。外壳研究分支及`b195dc9`／`12bdbb0`保留。
+**工作基线与保存**：PR208／209分别合入`eaba0be`／`2381d08`，RAM boot原型由[PR210](https://github.com/e-n-ye/wristflow/pull/210)合入`011894c`。同一`codex/ota-mapping-experiment`从`bb785e3`接续；11/10现场仍为检查点`dce2748`及原CycleLog固件，阶段未关闭、未开PR。[实机](evidence/2026-11-10/ota-stub-observer-device.json)、[缓冲修正](evidence/2026-11-10/ota-stub-buffered-software.json)及[RAM短窗软件](evidence/2026-11-10/ota-stub-geometry-software.json)分别归档。旧失败、外壳研究分支及`b195dc9`／`12bdbb0`保留。
 
 **容量与路线证据**：原设备实读boot长度58496B／flags2、CycleLog main3,055,760B保持。新探针1684B拟占B首4KiB，固定镜像执行boot34240B，已生成精确58496B兼容候选及原boot64KiB／B首4KiB恢复文件。候选只涉及这两处，FTAB／A／loader／FS／KVDB不在提议写入范围；正式分区未冻结，仍未放行部署。
 
@@ -21,9 +21,9 @@
 
 **救援分窗证据**：上一窗HCPU ROM截停保持2.962秒；本窗63.601秒／父退出1、worker0，无强杀。SP原始D2=0x20001020正确，ready已取得，因主机将最终DCRDR读取与日志落盘也计入同一100ms硬期限而拒收；未完成本窗首次快照／保持。清DEMCR读回0、关闭调试D3＋SFBL、独立严格DHCSR=0x05000000（HALT／DEBUG0）及单发Exit成立，其他Flash使用者／真实坏boot／写擦恢复仍未验。原失败与独立分项判定并存。
 
-**主机工具边界**：现场使用旧包`ota-stub-observer-build-20261109-005`；新包`ota-stub-observer-build-20261110-001`只改主机记录缓冲与故障模拟，Rust7/7、Release及OTA Python140/140通过。完整16MiB分片双读及少152B拒收均验，事件／RX实际文件写入1215／678次为模拟值。原库／stub、1M、DTR=false及协议守卫保持；强杀可丢缓冲尾，不作完整流证据。有限快照／稳定旧备份不等于全体Flash使用者受控。B后60KiB有53547个非FF字节，未审查扩大擦除仍不放行；[核心证据规则](HARDWARE-TEST-WORKFLOW.md#core-evidence-first)保持。
+**主机工具边界**：现场使用旧包`ota-stub-observer-build-20261109-005`；后续缓冲包保留。RAM短窗包`ota-stub-geometry-build-20261110-002`的Rust8/8、Release及OTA Python145/145通过；仅采ready寄存器及固定／有界指针RAM，最多1056B，无NOR请求。RTC异常与取消页面模拟已验；IPC偶发拒绝访问仅限250ms重读同一文件，不重发设备动作。原库／stub、1M、DTR=false保持；强杀缓冲尾不作完整流证据。有限采样不证明全体Flash使用者持续受控；B后60KiB的53547个非FF字节仍受保护。
 
-**唯一下一步**：固定SHA bin已追至实际擦除函数，缺口缩小到本板运行时句柄／命令表及DMA控制。继续准备只读这些固定RAM结构的短窗适配与模拟，不再为补双NOR总passed重跑整窗；实际新窗须另行确认。相似SDK实现不替代bin证据，现有条件结论不放行写入。11/10观测窗已结束，新增复位／boot或B写入需当次具体范围确认；RTC不另设前置，不采购或改接线。
+**唯一下一步**：请求一次总长≤5分钟、stub阶段≤60秒的固定RAM配置短窗：一次主动入口RTS／SYSRESETREQ、原版RAM stub、最多1056B配置采样、单发burn_reset，异常时最多一次退出RTS。先确认同板同CycleLog、固定USB／BAT及人在旁；取得本板句柄／命令表与UART DMA关系后按核心证据审阅，不补双NOR总passed。旧窗已结束，新窗尚未授权；无Flash写擦／自动校时，RTC不另设前置。具体动作与验收见短窗合同，不采购或改接线。
 
 <a id="history-usable-curve-20261103"></a>
 ## 2026-11-03 新曲线接入结束快照（原current，已由可佩戴准备接续）

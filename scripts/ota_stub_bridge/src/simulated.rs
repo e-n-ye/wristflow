@@ -22,9 +22,17 @@ impl State {
     }
     fn value(&self,address:u32)->u32 {
         if address==0x40040000 {return if self.scenario=="lcpu-running" {0}else{4}}
-        if address==0x50081008 {return 1} // A deliberately active synthetic UART DMA.
-        if address==0x50081010 {return 0x50084024}
-        if address==0x50081014 {return 0x20060000}
+        if address==0x50081080 {return 0x10af} // A deliberately active synthetic UART RX DMA.
+        if address==0x50081084 {return 32362}
+        if address==0x50081088 {return 0x50084024}
+        if address==0x5008108c {return 0x2004396c}
+        let values=[(0x20000ad8,0x50084000),(0x20000b2c,0x2004396c),(0x20000b30,32768),
+            (0x20000b44,if self.scenario=="geometry-bad-pointer" {0x12000000}else{0x20002000}),
+            (0x20002000,0x50081080),(0x20002030,0x20000ad8),(0x20002034,0x20062321),
+            (0x20002038,0x20062355),(0x2000203c,0x200622cb),
+            (0x20041ff4,0x50000000),(0x20042000,if self.scenario=="geometry-bad-pointer" {0x50000000}else{0x20076000}),
+            (0x20042004,0x12000000),(0x20042008,0x01000000),(0x20042030,0x12000000),(0x20042034,0x01000000)];
+        if let Some((_,value))=values.iter().find(|(key,_)|*key==address) {return *value}
         if address==0xe000edf0 {return 0x00030003}
         *self.registers.get(&address).unwrap_or(&0)
     }
@@ -55,10 +63,11 @@ impl State {
                 } else if p.starts_with(&[0x40,0x77]) {
                     let address=u32::from_le_bytes(p[2..6].try_into().unwrap());
                     if (0x12000000..0x13000000).contains(&address) {return Err(io::Error::other("No simulated Flash writes allowed"))}
-                    if p.len()==12 {
-                        let value=u32::from_le_bytes(p[8..12].try_into().unwrap());
-                        self.registers.insert(address,value);
-                        if address==0xe000edf0 && value&3==1 {self.ready=true}
+                    for (index,word) in p[8..].chunks_exact(4).enumerate() {
+                        let value=u32::from_le_bytes(word.try_into().unwrap());
+                        let target=address+index as u32*4;
+                        self.registers.insert(target,value);
+                        if target==0xe000edf0 && value&3==1 {self.ready=true}
                     }
                     self.response(0xd3,&[])
                 } else {return Err(io::Error::other("Synthetic unknown DAP command"))}

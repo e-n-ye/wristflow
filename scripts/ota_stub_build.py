@@ -15,7 +15,8 @@ PROJECT = ROOT / "scripts/ota_stub_bridge"
 REVISION = "be2adab37bfb0ef4eb623b7e47e7b8693918b1e1"
 SOURCES = ("scripts/ota_stub_build.py", "scripts/ota_stub_bridge/Cargo.toml",
            "scripts/ota_stub_bridge/Cargo.lock", "scripts/ota_stub_bridge/src/main.rs",
-           "scripts/ota_stub_bridge/src/port.rs", "scripts/ota_stub_bridge/src/simulated.rs")
+           "scripts/ota_stub_bridge/src/port.rs", "scripts/ota_stub_bridge/src/simulated.rs",
+           "scripts/ota_stub_bridge/src/geometry.rs")
 
 
 def build(output, cargo, cargo_home, target_dir, cc, *, runner=subprocess.run):

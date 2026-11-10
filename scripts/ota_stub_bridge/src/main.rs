@@ -2,6 +2,7 @@
 //! There is no user-selected address, flash write/erase, baud change or reconnect.
 mod port;
 mod simulated;
+mod geometry;
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -25,7 +26,7 @@ struct Input { path: PathBuf, bytes: usize, sha256: String }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Config {
-    schema: u32, simulation: bool, port: String, out: PathBuf,
+    schema: u32, simulation: bool, port: String, out: PathBuf, plan:String,
     stub: Input, baseline: Input, cancel: PathBuf, seconds: u64,
     entry_reset_authorized: bool, ram_stub_authorized: bool,
     register_observation_authorized: bool, original_start_authorized: bool,
@@ -43,10 +44,11 @@ fn input(value: &Input) -> Result<Vec<u8>> {
 }
 fn validate(config: &Config) -> Result<(Vec<u8>, Vec<u8>)> {
     require(config.schema==1 && (1..=600).contains(&config.seconds),"Invalid bounded config")?;
+    require(["dual-nor","geometry"].contains(&config.plan.as_str()),"Unknown fixed observation plan")?;
     require(config.entry_reset_authorized && config.ram_stub_authorized &&
         config.register_observation_authorized && config.original_start_authorized,
         "Explicit reset, official RAM stub, register observation and original-start scope required")?;
-    require(["success","fragmented","short-read","lcpu-running","register-read-fail","immutable-changed","pair-changed","crc-fail","hang-read"].contains(&config.scenario.as_str()),"Unknown scenario")?;
+    require(["success","fragmented","short-read","geometry-bad-pointer","lcpu-running","register-read-fail","immutable-changed","pair-changed","crc-fail","hang-read"].contains(&config.scenario.as_str()),"Unknown scenario")?;
     require(config.scenario=="success" || config.simulation,"Fault injection is simulation-only")?;
     if config.simulation {
         require(config.port=="SIMULATED-STUB","Simulation cannot name a device")?;
@@ -153,7 +155,7 @@ fn session(config: &Config, stub:Vec<u8>, baseline: Vec<u8>, request_sha:&str) -
         "nor".into(),1_000_000,1,false,sftool_lib::progress::no_op_progress_sink(),
         Some(frozen_stub.to_string_lossy().into_owned()),token);
     let mut tool=SF32LB52Tool {base,port:Box::new(port::Recorded::new(opened,trace.clone()))};
-    let mut report=json!({"schema":1,"simulation":config.simulation,"source_rev":SOURCE_REV,"config_sha":request_sha,
+    let mut report=json!({"schema":1,"simulation":config.simulation,"plan":config.plan,"source_rev":SOURCE_REV,"config_sha":request_sha,
         "flash_write":false,"erase":false,"rtc_time_write":false,"stub_sha256":STUB_SHA,
         "same_port_object":true,"baud":1000000,"read_pair_passed":false,
         "snapshots_complete":false,"entry_attempted":false,"normal_start_attempted":false,
@@ -175,6 +177,10 @@ fn session(config: &Config, stub:Vec<u8>, baseline: Vec<u8>, request_sha:&str) -
         let ready=snapshot(&mut tool)?;
         fs::write(config.out.join("ready-registers.json"),serde_json::to_vec_pretty(&ready)?)?;
         report["ready_registers"]=ready;
+        if config.plan=="geometry" {
+            report["geometry"]=geometry::observe(&mut tool,&trace,&config.out)?;
+            report["geometry_snapshot_complete"]=json!(true);
+        } else {
         for name in ["nor-first.bin","nor-second.bin"] {
             require(!config.cancel.exists(),"Cancelled before NOR request")?;
             let path=config.out.join(name);
@@ -195,6 +201,7 @@ fn session(config: &Config, stub:Vec<u8>, baseline: Vec<u8>, request_sha:&str) -
         fs::write(config.out.join("after-registers.json"),serde_json::to_vec_pretty(&after)?)?;
         report["after_registers"]=after;
         report["snapshots_complete"]=json!(true);
+        }
         require(!config.cancel.exists(),"Cancelled before original-start command")?;
         require(started.elapsed()<Duration::from_secs(seconds),"Budget expired before original-start command")?;
         tool.base.cancel_token.check_cancelled()?;

@@ -1,5 +1,6 @@
 """No hardware: actual pinned-library binary, protocol faults and owned workers."""
 import json
+import copy
 import os
 from pathlib import Path
 import subprocess
@@ -66,7 +67,7 @@ class OwnedObserverTests(unittest.TestCase):
                            first=baseline / "nor-first.bin", second=baseline / "nor-second.bin")
         observer.prepare(cls.options)
 
-    def exercise(self, scenario="success", *, cancel_phase=None, rom_seconds=45):
+    def exercise(self, scenario="success", *, cancel_phase=None, rom_seconds=45, plan="dual-nor"):
         output = self.root / (self._testMethodName + "-" + scenario)
         threads = []
         def ready(console):
@@ -86,7 +87,7 @@ class OwnedObserverTests(unittest.TestCase):
         result = device.run(output, profile="stub-observe", observer=self.options,
             fixtures=dict(before=runtime_fixture(1), after=runtime_fixture(2)), scenario=scenario,
             limits=dict(bind=15, before=10, rom=rom_seconds, after=10, grace=10),
-            total_seconds=120, prompt_seconds=3, ready=ready)
+            total_seconds=120, prompt_seconds=3, ready=ready, observer_plan=plan)
         for thread in threads:
             thread.join(timeout=2)
         return output, result
@@ -140,6 +141,45 @@ class OwnedObserverTests(unittest.TestCase):
         self.assertTrue(report["fallback_completed"] and report["trace"]["flushed"])
         self.assertFalse((output / "worker/stub-observer/nor-first.bin").exists())
         self.assertFalse((output / "worker/stub-observer/nor-second.bin").exists())
+
+    def test_geometry_reads_only_bounded_ram_and_retains_conditional_facts(self):
+        output, result = self.exercise(plan="geometry")
+        self.assertTrue(result["observation_passed"] and result["passed"], result)
+        report = result["rom"]["observations"]["report"]
+        summary = result["rom"]["observations"]["summaries"]["geometry"]
+        self.assertTrue(summary["uart_rx_dma_bound_at_samples"])
+        self.assertEqual(summary["selected_flash"]["handle"], 0x20041ff4)
+        self.assertFalse(summary["all_flash_users_controlled"] or summary["physical_erase_envelope_verified"])
+        self.assertFalse(report["read_pair_passed"])
+        events = [json.loads(line) for line in (output / "worker/stub-observer/wire-events.jsonl").read_text().splitlines()]
+        reads = [e for e in events if e["kind"] == "geometry_read_intent"]
+        self.assertLessEqual(sum(e["bytes"] for e in reads), 776)
+        self.assertTrue(all(0x20000000 <= e["address"] and e["address"]+e["bytes"] <= 0x20080000 for e in reads))
+        self.assertFalse(any(e["kind"] == "nor_read_intent" for e in events))
+        self.assertTrue(report["normal_start_command_completed"])
+        build = observer.load(self.options["build"])
+        stub = (ROOT / build["stub"]["path"]).read_bytes()
+        corruptions = (lambda v: v["blocks"].pop(),
+            lambda v: v["blocks"][0]["words"].pop(),
+            lambda v: v["uart_dma"].update(address=0x50000000),
+            lambda v: v["tables"][1]["records"][0]["block"].update(address=0x12000000),
+            lambda v: v["tables"][1]["records"][0].update(index=27.0),
+            lambda v: v["blocks"][0]["words"].__setitem__(0, True),
+            lambda v: v["tables"][0].update(pointer=False))
+        for corrupt in corruptions:
+            value = copy.deepcopy(report["geometry"])
+            corrupt(value)
+            with self.assertRaises(ValueError):
+                observer.geometry_summary(value, report["ready_registers"], stub)
+
+    def test_geometry_bad_pointers_are_reported_without_dereference_or_write_permit(self):
+        output, result = self.exercise("geometry-bad-pointer", plan="geometry")
+        self.assertTrue(result["observation_passed"], result)
+        summary = result["rom"]["observations"]["summaries"]["geometry"]
+        self.assertFalse(summary["uart_rx_dma_bound_at_samples"])
+        self.assertFalse(summary["selected_flash"]["commands"])
+        events = [json.loads(line) for line in (output / "worker/stub-observer/wire-events.jsonl").read_text().splitlines()]
+        self.assertTrue(all(0x20000000 <= e["address"] < 0x20080000 for e in events if e["kind"] == "geometry_read_intent"))
 
     def test_crc_error_and_immutable_change_stop_before_second_read(self):
         for scenario in ("crc-fail", "immutable-changed"):
@@ -215,9 +255,9 @@ class OwnedObserverTests(unittest.TestCase):
         build = observer.load(options["build"])
         binary = (ROOT / build["executable"]["path"]).resolve()
         for index, changes in enumerate((dict(port="COM5"), dict(entry_reset_authorized=False),
-                                         dict(flash_address=0x12420000), dict(scenario="unknown"))):
+                                         dict(flash_address=0x12420000), dict(scenario="unknown"), dict(plan="unknown"))):
             out = self.root / ("denied-" + str(index))
-            request = dict(schema=1, simulation=True, port="SIMULATED-STUB", out=str(out),
+            request = dict(schema=1, simulation=True, plan="dual-nor", port="SIMULATED-STUB", out=str(out),
                 stub={**build["stub"], "path": str((ROOT / build["stub"]["path"]).resolve())},
                 baseline={"path": options["first"], "bytes":0x1000000,"sha256":digest(options["first"])},
                 cancel=str(self.root / "nonexistent-cancel"), seconds=10, entry_reset_authorized=True,
