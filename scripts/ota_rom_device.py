@@ -1,7 +1,7 @@
 """Bound ROM rescue adapter: simulate, capture, status, and an owned worker.
 
 Only capture can select real serial. Parent owns the endpoint lease and Job;
-one worker owns all UART handles. No Flash/RTC writes or automatic reconnect.
+one worker tree owns all UART handles. No Flash writes or automatic time sync.
 """
 from __future__ import annotations
 
@@ -84,7 +84,7 @@ class FakeSerial:
         if self.scenario == "hang-rom" and self.role == "rom" and b"@w" in wire:
             while True: time.sleep(1)
         result = self.peer.write(wire)
-        if self.scenario == "startup-old-frame-rtc-fail" and self.role == "after" and wire.strip() == b"show_date":
+        if self.scenario in ("startup-old-frame-rtc-fail", "rtc-reset") and self.role == "after" and wire.strip() == b"show_date":
             self.peer.queue[:] = b"Sat Jan  1 00:00:27 2000\r\n"
         return result
     def close(self):
@@ -103,9 +103,16 @@ def worker(config_path, expected_sha):
             type(config.get("simulation")) is not bool):
         raise ValueError("Invalid owned worker config")
     simulation = config["simulation"]
+    profile = config.get("profile", "rom-capture")
+    if profile not in ("rom-capture", "stub-observe"):
+        raise ValueError("Unknown fixed device profile")
     if not simulation and (os.name != "nt" or config.get("rom_reset_authorized") is not True or
                            config.get("conditions_confirmed") is not True):
         raise ValueError("Fresh Windows reset window and physical conditions required")
+    if not simulation and profile == "stub-observe" and any(
+            config["capture"].get(key) is not True for key in
+            ("stub_observation_authorized", "original_start_authorized")):
+        raise ValueError("Fresh official-stub observation and original-start authorization required")
     verify_files(config["sources"] + config["inputs"])
     out = config_path.parent
     journal = Journal(out / "worker", binding=config, mode="ota-rom-owned-worker")
@@ -141,7 +148,9 @@ def worker(config_path, expected_sha):
         binding, original_identity = prepare_capture(args["result"], args["flash"], args["expected_bin"],
             args["port"], args["location"], True, build_archive=args["build_archive"], recorded_root=args["recorded_root"])
         binding.update(cycle_log=build.get("cycle_log") is True,
-                       policy="Owned ROM debug window; fixed register operations, no Flash/RTC write")
+                       policy=("Original stub writes BKP0R/PA21; no Flash write/erase or RTC time write"
+                               if profile == "stub-observe" else
+                               "Owned ROM debug window; fixed register operations, no Flash/RTC write"))
         def identity(): integrity(); check(); return original_identity()
     check()
     publish(out / "ready.json", dict(schema=1, run_id=token, config_sha=expected_sha, binding=binding))
@@ -163,26 +172,37 @@ def worker(config_path, expected_sha):
                 raise ValueError("ROM requires this worker's fresh successful prestate")
             fixture = Path(config[phase + "_fixture"]).read_bytes() if simulation and phase != "rom" else b""
             factory = (lambda **kw: FakeSerial(phase, fixture, config["scenario"], **kw)) if simulation else None
-            transport = BoundedSerial("SIMULATED-ROM-WALL" if simulation else config["capture"]["port"],
-                                      phase, journal, check, identity, factory=factory)
-            if phase != "rom":
-                value = application(phase, transport, journal, console, identity, cycle=binding.get("cycle_log", False))
-                value["closed_monotonic_ns"] = time.monotonic_ns()
-                if phase == "before": before, before_at = value, time.monotonic()
+            if phase == "rom" and profile == "stub-observe":
+                from ota_stub_observe import probe
+                identity()
+                phase_end = min(phase_end, config["active_end"] - 10)
+                check()
+                value = dict(entry_attempted=None, cleanup=dict(resources_closed=False), observations={})
+                value = probe(config, journal.directory,
+                              "SIMULATED-STUB" if simulation else config["capture"]["port"], phase_end)
+                if value["error"]:
+                    raise ValueError(value["error"])
             else:
-                observed = {}
-                with (journal.directory / "rom-rx.bin").open("xb") as raw:
-                    link = Link(transport, raw, journal, WallClock(), cancel, check,
-                                active_seconds=min(22, config["limits"]["rom"]))
-                    try:
-                        transport.open()
-                        for step in experiment(link, observed):
-                            journal.event("rom_step", step=step, monotonic=time.monotonic())
-                    finally:
-                        value = dict(observations=observed, entry_attempted=link.entry_intent,
-                                     cleanup=cleanup(link, allow_exit_reset=config["allow_exit_reset"]))
-                if value["cleanup"]["errors"] or not value["cleanup"]["debug_release_confirmed"]:
-                    raise ValueError("Debug exit incomplete; preserve observation separately")
+                transport = BoundedSerial("SIMULATED-ROM-WALL" if simulation else config["capture"]["port"],
+                                          phase, journal, check, identity, factory=factory)
+                if phase != "rom":
+                    value = application(phase, transport, journal, console, identity, cycle=binding.get("cycle_log", False))
+                    value["closed_monotonic_ns"] = time.monotonic_ns()
+                    if phase == "before": before, before_at = value, time.monotonic()
+                else:
+                    observed = {}
+                    with (journal.directory / "rom-rx.bin").open("xb") as raw:
+                        link = Link(transport, raw, journal, WallClock(), cancel, check,
+                                    active_seconds=min(22, config["limits"]["rom"]))
+                        try:
+                            transport.open()
+                            for step in experiment(link, observed):
+                                journal.event("rom_step", step=step, monotonic=time.monotonic())
+                        finally:
+                            value = dict(observations=observed, entry_attempted=link.entry_intent,
+                                         cleanup=cleanup(link, allow_exit_reset=config["allow_exit_reset"]))
+                    if value["cleanup"]["errors"] or not value["cleanup"]["debug_release_confirmed"]:
+                        raise ValueError("Debug exit incomplete; preserve observation separately")
         except BaseException as exc:
             error = repr(exc)
             journal.event("phase_error", phase=phase, error=error)
@@ -200,31 +220,53 @@ def worker(config_path, expected_sha):
 
 
 def run(output, *, capture=None, fixtures=None, scenario="success", ready=None, limits=None,
-        total_seconds=300, prompt_seconds=120, process_factory=ReadProcess, allow_exit_reset=True):
+        total_seconds=300, prompt_seconds=120, process_factory=ReadProcess, allow_exit_reset=True,
+        profile="rom-capture", observer=None):
     """Parent owns all process/endpoint resources, never a UART handle."""
     output = Path(output).resolve()
     simulation = capture is None
-    limits = dict(LIMITS if limits is None else limits)
-    if (output.exists() or set(limits) != set(LIMITS) or any(not 0 < v <= LIMITS[k] for k,v in limits.items()) or
-            not 13 < total_seconds <= 300 or not 0 < prompt_seconds <= 120):
+    if profile not in ("rom-capture", "stub-observe"):
+        raise ValueError("Unknown fixed device profile")
+    maximum_limits, maximum_total = LIMITS, 300
+    observer_inputs = []
+    if profile == "stub-observe":
+        from ota_stub_observe import LIMITS as STUB_LIMITS, SCENARIOS as STUB_SCENARIOS, prepare
+        if scenario not in STUB_SCENARIOS:
+            raise ValueError("Unknown stub simulation scenario")
+        observer, observer_inputs = prepare(observer)
+        maximum_limits, maximum_total = STUB_LIMITS, 900
+    elif observer is not None:
+        raise ValueError("Observer inputs belong only to the fixed stub profile")
+    limits = dict(maximum_limits if limits is None else limits)
+    if (output.exists() or set(limits) != set(maximum_limits) or any(not 0 < v <= maximum_limits[k] for k,v in limits.items()) or
+            not 13 < total_seconds <= maximum_total or not 0 < prompt_seconds <= 120):
         raise ValueError("New output and bounded phase/global limits required")
     if not simulation and (os.name != "nt" or capture.get("conditions_confirmed") is not True or
                            capture.get("rom_reset_authorized") is not True or
                            allow_exit_reset and capture.get("exit_reset_authorized") is not True or
                            not re.fullmatch(r"COM[1-9][0-9]*", capture.get("port", ""))):
         raise ValueError("Explicit current ROM reset authorization, conditions and canonical port required")
+    if not simulation and profile == "stub-observe" and any(capture.get(key) is not True for key in
+            ("stub_observation_authorized", "original_start_authorized")):
+        raise ValueError("Official-stub observation and original-start authorization required before any worker")
     token = secrets.token_hex(16)
     sources = [file_record(Path(__file__).with_name(name)) for name in SOURCES]
     sources.append(file_record(sys.executable))
+    if profile == "stub-observe":
+        sources.append(file_record(Path(__file__).with_name("ota_stub_observe.py")))
     capture_paths = ("result", "flash", "build_archive")
     inputs = [] if simulation else [file_record(capture[k]) for k in capture_paths]
+    inputs.extend(observer_inputs)
     journal = Journal(output, binding=dict(simulation=simulation, sources=sources, inputs=inputs,
-        requested_capture=capture, run_id=token, policy="One owned worker, no parent UART, no Flash/RTC write"), mode="ota-rom-device")
+        requested_capture=capture, run_id=token, policy=("One owned worker tree; original stub BKP0R/PA21 only; no Flash or RTC time write"
+            if profile == "stub-observe" else "One owned worker, no parent UART, no Flash/RTC write")), mode="ota-rom-device")
     end = time.monotonic() + total_seconds
     config = dict(schema=1, simulation=simulation, run_id=token, sources=sources, inputs=inputs,
         active_end=end-13, cleanup_end=end-5, limits=limits, scenario=scenario,
         allow_exit_reset=allow_exit_reset, conditions_confirmed=simulation or capture["conditions_confirmed"],
         rom_reset_authorized=simulation or capture["rom_reset_authorized"], capture=capture)
+    if profile == "stub-observe":
+        config.update(profile=profile, observer=observer)
     if simulation:
         if fixtures is None or set(fixtures) != {"before", "after"}: raise ValueError("Explicit simulation fixtures required")
         for phase in ("before", "after"):
@@ -242,9 +284,10 @@ def run(output, *, capture=None, fixtures=None, scenario="success", ready=None, 
         physical_observations_confirmed=False, entry_attempted=False, worker_attempted=False, worker_started=False, worker_exit=None,
         worker_forced=False, resources_closed=True, lease_retained=False, argv=argv, errors=[])
     outcome, detail = "passed", ""
+    final_confirmed = False
     current_phase = "prepare"
     labels = dict(prepare="准备", bind="绑定", before="应用前态", rom="ROM观测与退出", return_="原程序返回",
-                  after="应用后态", recovery="应用记录与RTC恢复", final="末态确认", cleanup="资源清理", worker="工作进程", evidence="证据记录")
+                  after="应用后态", recovery="应用记录与RTC恢复", rtc="RTC连续性", final="末态确认", cleanup="资源清理", worker="工作进程", evidence="证据记录")
     def add_error(phase, error):
         item = dict(phase=phase, error=str(error))
         if item not in report["errors"]:
@@ -274,7 +317,11 @@ def run(output, *, capture=None, fixtures=None, scenario="success", ready=None, 
             raise ValueError("Worker application evidence does not match its raw bytes")
         healthy(value["records"])
         return value
-    with Console(journal,PHASES,mode="ROM真实时钟／假串口演练" if simulation else "ROM救援观测（零Flash写入）") as console:
+    phases = [(key, "原版stub状态与双读" if key == "rom" and profile == "stub-observe" else label)
+              for key, label in PHASES]
+    mode = ("原版stub观测模拟（无设备）" if simulation else "原版stub观测（零Flash写入）") if profile == "stub-observe" else (
+        "ROM真实时钟／假串口演练" if simulation else "ROM救援观测（零Flash写入）")
+    with Console(journal,phases,mode=mode) as console:
         print(console.url,flush=True)
         if ready: ready(console)
         def wait_file(path, seconds, phase):
@@ -283,17 +330,23 @@ def run(output, *, capture=None, fixtures=None, scenario="success", ready=None, 
                 if process.poll() is not None and not path.exists(): raise RuntimeError("Worker exited before its phase response")
                 console.cancelled.wait(.02)
             console.automatic(phase,"【假串口】"+phase+"，保持当前窗口，可取消。" if simulation else
-                "正在执行"+phase+"；保持接线，ROM阶段原程序暂停，KEY1不能恢复应用。可取消本轮。",
+                "正在执行"+phase+"；保持接线，此阶段原程序暂停，KEY1不能恢复应用。可取消本轮。",
                 remaining(seconds),pump=pump,until=path.exists)
         def phase_request(sequence, phase):
             publish(output/f"request-{sequence}.json",dict(schema=1,run_id=token,sequence=sequence,phase=phase))
             wait_file(output/f"response-{sequence}.json",limits[phase]+(limits["grace"] if phase=="rom" else 0),phase)
             return response(sequence,phase)
         try:
-            console.prompt("prepare","【假串口／无设备】确认开始完整时钟、子进程与取消演练。" if simulation else
-                "确认本轮已授权一次入口RTS、一次内部SYSRESETREQ，以及退出异常时最多一次RTS。"
-                "同板同固件，USB／电池接线固定、人在旁、显示触摸正常。"
-                "开启临时常亮供前后态读取；RAM尾段仅保全到电脑，RTC可能重置，不自动校时。",
+            preparation = "【假串口／无设备】确认开始完整时钟、子进程与取消演练。" if simulation else (
+                "确认本窗已授权一次主动入口RTS、一次SYSRESETREQ，装载固定官方RAM stub，"
+                "按官方流程设置BKP0R及PA21、仅观察LCPU／DMA寄存器并读取两份NOR；"
+                "最后单发burn_reset返回原程序，异常时最多一次退出RTS，零Flash写擦。"
+                if profile == "stub-observe" else
+                "确认本轮已授权一次入口RTS、一次内部SYSRESETREQ，以及退出异常时最多一次RTS。")
+            if not simulation:
+                preparation += ("同板同固件，USB／电池接线固定、人在旁、显示触摸正常。"
+                    "开启临时常亮供前后态读取；RAM尾段仅保全到电脑，RTC可能重置，不自动校时。")
+            console.prompt("prepare",preparation,
                 remaining(prompt_seconds)); console.stage("prepare","complete")
             lease=PortLease("SIMULATED-ROM-WALL" if simulation else capture["port"],
                 output.parent/"simulation-locks" if simulation else lease_directory())
@@ -336,19 +389,25 @@ def run(output, *, capture=None, fixtures=None, scenario="success", ready=None, 
             elapsed=(after["closed_monotonic_ns"]-before["closed_monotonic_ns"])/1e9
             current_phase="recovery"
             try:
-                report["application_recovery"]=recovery(before,after,elapsed_seconds=elapsed)
+                report["application_recovery"]=recovery(before,after,elapsed_seconds=elapsed,
+                    check_rtc=profile != "stub-observe")
                 report["application_recovery_passed"]=True
+                if not report["application_recovery"]["rtc_continuity"]:
+                    report["clock_recovery_required"]=True
+                    add_error("rtc","RTC continuity changed; core data retained, time recovery needs separate authorization")
             except ValueError as exc:
                 add_error("recovery",repr(exc))
             if report["errors"]:
                 outcome="error"
                 journal.event("validation_failed",errors=report["errors"])
-            else:
+            if not report["errors"] or (profile == "stub-observe" and all(item["phase"] == "rtc" for item in report["errors"])):
                 current_phase="final"
                 console.prompt("final","【假串口】确认演练结束；无设备操作。" if simulation else
-                    "关闭临时常亮，回表盘，确认显示、触摸、KEY1与时间正常。异常请取消并在聊天说明。",
+                    ("关闭临时常亮，回表盘，确认显示、触摸与KEY1正常。RTC变化已独立记录，校时另行确认。"
+                     if profile == "stub-observe" else "关闭临时常亮，回表盘，确认显示、触摸、KEY1与时间正常。异常请取消并在聊天说明。"),
                     remaining(prompt_seconds)); console.stage("final","complete")
                 report["physical_observations_confirmed"]=not simulation
+                final_confirmed = True
         except BaseException as exc:
             outcome="cancelled" if isinstance(exc,(Cancelled,KeyboardInterrupt)) else ("timeout" if isinstance(exc,TimeoutError) else "error")
             detail=repr(exc); journal.event("device_error",outcome=outcome,error=detail)
@@ -400,15 +459,19 @@ def run(output, *, capture=None, fixtures=None, scenario="success", ready=None, 
                 else:
                     RETAINED.append((process,lease)); report["lease_retained"]=True
             report["recovery_required"]=bool(report["worker_forced"] or not report["resources_closed"] or
-                (report["entry_attempted"] and not report["application_recovery_passed"]))
+                (report["entry_attempted"] is not False and not report["application_recovery_passed"]))
         outcome=console.seal(outcome)
         detail="\n".join(labels.get(item["phase"],item["phase"])+"："+item["error"] for item in report["errors"])
         report.update(passed=outcome=="passed",outcome=outcome,detail=detail)
-        report["verification"]=[dict(title="ROM观测与退出"+("（假串口）" if simulation else ""),
+        report["verification"]=[dict(title=("原版stub观测与双份NOR" if profile == "stub-observe" else "ROM观测与退出")+("（假串口）" if simulation else ""),
                 passed=report["observation_passed"] and not errors_for("rom"),detail=errors_for("rom")),
-            dict(title="应用记录与RTC后态",passed=report["application_recovery_passed"],detail=errors_for("before","after","recovery")),
+            dict(title="应用保存记录" if profile == "stub-observe" else "应用记录与RTC后态",passed=report["application_recovery_passed"],detail=errors_for("before","after","recovery")),
             dict(title="进程与端点租约关闭",passed=report["resources_closed"] and not report["lease_retained"],detail=errors_for("cleanup","worker")),
             dict(title="模拟末态确认" if simulation else "人工末态确认",passed=outcome=="passed",detail=errors_for("prepare","return_","final"))]
+        if profile == "stub-observe":
+            report["profile"] = profile
+            report["verification"].append(dict(title="RTC连续性", passed=report.get("application_recovery", {}).get("rtc_continuity", False), detail=errors_for("rtc")))
+            report["verification"][3]["passed"] = final_confirmed
         write_json(output/"device.json",report)
         journal.event("finished",outcome=outcome,report_sha=digest(output/"device.json"))
         console.finish(outcome,"窗口结束，全部证据保留。请关闭临时常亮，异常时保持接线并在聊天说明；无自动校时或Flash恢复。"+("\n"+detail if detail else ""),

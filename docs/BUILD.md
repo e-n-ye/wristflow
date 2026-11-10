@@ -1,5 +1,11 @@
 # 可复现构建基线
 
+## 2026-11-10 原版stub主机观测入口
+
+`python scripts/ota_stub_build.py --out <全新归档目录> --cargo <cargo.exe> --cargo-home <项目工具缓存> --target-dir <主机构建目录> --cc <GNU主机gcc.exe>`只构建主机EXE：固定原`sftool-lib`提交及Cargo.lock、显式`x86_64-pc-windows-gnu`，Rust测试／Release成功后重核源码并冻结产物。不打开串口，不构建／刷写固件，不改变SDK锁或系统PATH。
+
+本机最终`artifacts/ota-stub-observer-build-20261109-005`由固定官方Rust1.90.0组件构建，4项Rust守卫通过；设置`WRISTFLOW_STUB_OBSERVER_BUILD=<该包result.json>`后运行SDK Python `-B -X utf8 -m unittest discover -s tests -p 'test_ota*.py' -v`，138/138、110.216秒通过。新主机依赖与原SDK／ARM工具链分开；本轮无Product／boot／UI Demo复构建或设备动作。初次锁解析、下载、主机DLL搜索顺序、模拟空行及测试目录冲突修正均有日志；不能将主机编译／模拟通过解释成实际stub控制或擦除边界已验。具体合同与[软件证据](evidence/2026-11-10/ota-stub-observer-software.json)见[OTA观测入口](OTA-PREPARATION.md#stub-observer-20261110)，活动仍回STATUS。
+
 ## 2026-11-09 固定探针执行软件评审包
 
 `pwsh -NoProfile -File scripts/Prepare-Ota-Probe.ps1 -FirstBackup <首份完整NOR> -SecondBackup <第二份完整NOR> -Out <全新目录> -Jobs 4`只读核备份、执行两个官方SCons构建并封存评审包，不调用设备。脚本显式传递每个构建的`-EvidenceDir`，不按最新日期猜结果；slot的`-Tag`与boot的`-ProbeBinding`固定整份测试镜像和本包结果帧。独立`Build-Ota-Boot.ps1`不传绑定时仍是诊断模式。

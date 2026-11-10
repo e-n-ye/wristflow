@@ -108,7 +108,7 @@ def application(phase, transport, journal, console, identity, *, cycle):
     return result
 
 
-def recovery(before, after, *, elapsed_seconds=None):
+def recovery(before, after, *, elapsed_seconds=None, check_rtc=True):
     old, new = before["records"], after["records"]
     healthy(new)
     expected_boot = (old["current"]["boot"] + 1) & 0xffffffff
@@ -122,9 +122,10 @@ def recovery(before, after, *, elapsed_seconds=None):
     elapsed = (after["closed_ns"] - before["closed_ns"]) / 1e9 if elapsed_seconds is None else elapsed_seconds
     if not 0 <= elapsed < float("inf"):
         raise ValueError("Invalid application snapshot elapsed time")
-    if abs(timestamp(after["replies"]["date"]) - timestamp(before["replies"]["date"]) - elapsed) > 60:
+    rtc_continuity = abs(timestamp(after["replies"]["date"]) - timestamp(before["replies"]["date"]) - elapsed) <= 60
+    if check_rtc and not rtc_continuity:
         raise ValueError("RTC continuity changed; time recovery needs separate authorization")
-    return dict(runtime_saved_not_regressed=True, expected_new_boot=True, rtc_continuity=True,
+    return dict(runtime_saved_not_regressed=True, expected_new_boot=True, rtc_continuity=rtc_continuity,
                 unsaved_tail_preserved_on_host_ms=old["unsaved_recorded_ms"],
                 limits="Runtime saved counters and UTC only; settings, all files and bad-boot rescue are not verified")
 
