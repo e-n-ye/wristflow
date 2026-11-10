@@ -46,7 +46,7 @@ fn validate(config: &Config) -> Result<(Vec<u8>, Vec<u8>)> {
     require(config.entry_reset_authorized && config.ram_stub_authorized &&
         config.register_observation_authorized && config.original_start_authorized,
         "Explicit reset, official RAM stub, register observation and original-start scope required")?;
-    require(["success","lcpu-running","register-read-fail","immutable-changed","pair-changed","crc-fail","hang-read"].contains(&config.scenario.as_str()),"Unknown scenario")?;
+    require(["success","fragmented","short-read","lcpu-running","register-read-fail","immutable-changed","pair-changed","crc-fail","hang-read"].contains(&config.scenario.as_str()),"Unknown scenario")?;
     require(config.scenario=="success" || config.simulation,"Fault injection is simulation-only")?;
     if config.simulation {
         require(config.port=="SIMULATED-STUB","Simulation cannot name a device")?;
@@ -218,6 +218,10 @@ fn session(config: &Config, stub:Vec<u8>, baseline: Vec<u8>, request_sha:&str) -
     drop(tool);
     monitor.store(false,std::sync::atomic::Ordering::Relaxed);let _=watch.join();
     let _=trace.event(json!({"kind":"port_drop_completed"}));
+    match trace.finish() {
+        Ok(value)=>report["trace"]=value,
+        Err(error)=>report["errors"].as_array_mut().unwrap().push(json!(format!("Trace flush failed: {error}"))),
+    }
     if let Some(error)=trace.fault() {report["errors"].as_array_mut().unwrap().push(json!(format!("Trace incomplete: {error}")))}
     report["port_drop_completed"]=json!(true);
     report["elapsed_seconds"]=json!(started.elapsed().as_secs_f64());

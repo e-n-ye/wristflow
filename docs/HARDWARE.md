@@ -1,5 +1,15 @@
 # 黄山派选型复评
 
+## 2026-11-10 原版stub有限状态与NOR接收缺字
+
+用户新确认原板原CycleLog固件、固定USB／BAT、人在旁、显示触摸正常及临时常亮，并授权原版stub零Flash写擦观测。检查点`dce2748`预检COM5／CH340位置1-1.1、disable_modem=1及原归档通过；首准备页120秒超时，worker未启动、串口未打开。用户要求立即重开并实际确认页面后，第二目录完成应用前态、一次主动入口RTS及一次SYSRESETREQ，运行固定原版stub。
+
+ready实读PMR=4（CPUWAIT=1）／RSTR1=0；17个采样DMA仅DMAC1通道7启用，CCR=0x10AF、计数32362、源0x50084024（UART1 RDR）→0x2004396C（RAM）。这只是有限配置值，尚未绑定stub所有权或证明持续静止。唯一NOR请求在最后0x12FFC000块超时；原始流只有16777064B载荷、少152B，设备CRC=0x6B38D8A5与捕获CRC=0xCF4AD786不符，虽有完整CRC／OK尾文也不能作完整NOR。未开始第二份及after快照，未发burn_reset。
+
+196.085秒后按当次授权仅用一次退出RTS，原程序返回；boot28→29、saved174→175，已存时长及场景未倒退、保存失败0／活动fault0／累计fault仍3，CycleLog无活动。571.213秒RAM尾段只保全电脑，子进程退出1／worker0，无强杀，串口与租约关闭。RTC回2000年；用户自行在手机连接中校时，主机未发送校时，并最终确认常亮已关、时间／显示／触摸／KEY1正常。前次已记录boot27到本窗前boot28的来源未知，不能归入本次复位。
+
+用户引用“禁用modem流控”说明；本机该设置仍启用，此前已解决的开口自动复位与本窗显式RTS动作分开。已有软件reboot保时／RTS丢时证据保持，具体RTC电源轨未测；用户确认RTC本身不阻塞OTA。新主机缓冲包仅离线验证，未追加设备动作或固件更换。[实机证据](evidence/2026-11-10/ota-stub-observer-device.json)／[后续软件](evidence/2026-11-10/ota-stub-buffered-software.json)／[观测与缺件](OTA-PREPARATION.md#stub-observer-device-20261110)。
+
 ## 2026-11-09 独立调试释放与SP超时窗口
 
 用户新确认原板原固件／USB与BAT接线固定／人在旁／屏触与临时常亮，并授权一次入口RTS、一次SYSRESETREQ及异常时最多一次退出RTS；主机执行`ab0a479`。本次只用一次入口RTS及一次SYSRESETREQ，取得新RESET／VCATCH／PC0x7D4、向量PC0x7D5／SP0x20001020／VTOR0。SP完整D2值也为0x20001020，但项目额外100ms共同期限在主机保存后拒收，因此首次快照与保持未完成；不是设备寄存器值错误。退出DEMCR清零读回、关闭调试ACK＋SFBL及独立DHCSR=0x05000000（HALT／DEBUG清零）、Exit单发成立，无退出RTS。主机63.601秒／父退出1／worker0，串口与租约关闭。

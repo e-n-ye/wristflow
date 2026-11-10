@@ -4,7 +4,9 @@
 
 `python scripts/ota_stub_build.py --out <全新归档目录> --cargo <cargo.exe> --cargo-home <项目工具缓存> --target-dir <主机构建目录> --cc <GNU主机gcc.exe>`只构建主机EXE：固定原`sftool-lib`提交及Cargo.lock、显式`x86_64-pc-windows-gnu`，Rust测试／Release成功后重核源码并冻结产物。不打开串口，不构建／刷写固件，不改变SDK锁或系统PATH。
 
-本机最终`artifacts/ota-stub-observer-build-20261109-005`由固定官方Rust1.90.0组件构建，4项Rust守卫通过；设置`WRISTFLOW_STUB_OBSERVER_BUILD=<该包result.json>`后运行SDK Python `-B -X utf8 -m unittest discover -s tests -p 'test_ota*.py' -v`，138/138、110.216秒通过。新主机依赖与原SDK／ARM工具链分开；本轮无Product／boot／UI Demo复构建或设备动作。初次锁解析、下载、主机DLL搜索顺序、模拟空行及测试目录冲突修正均有日志；不能将主机编译／模拟通过解释成实际stub控制或擦除边界已验。具体合同与[软件证据](evidence/2026-11-10/ota-stub-observer-software.json)见[OTA观测入口](OTA-PREPARATION.md#stub-observer-20261110)，活动仍回STATUS。
+首包`artifacts/ota-stub-observer-build-20261109-005`由固定官方Rust1.90.0组件构建，Rust4项及OTA Python138/138通过；该包用于11/10实际观测，原[软件证据](evidence/2026-11-10/ota-stub-observer-software.json)保留。初次锁解析、下载、主机DLL搜索顺序、模拟空行及测试目录冲突修正均有日志。
+
+接收记录缓冲修正包为`artifacts/ota-stub-observer-build-20261110-001`，沿用上述构建命令及工具版本，Rust7/7和Release通过；设置`WRISTFLOW_STUB_OBSERVER_BUILD=<该包result.json>`后运行SDK Python `-B -X utf8 -m unittest discover -s tests -p 'test_ota*.py' -v`，140/140、125.580秒通过，含完整16MiB的1／31B分片双读及少152B仍拒收。新包没有设备动作，不声称修复实机丢字根因。新主机依赖与原SDK／ARM工具链分开；无Product／boot／UI Demo复构建、SDK锁或依赖变更。[新软件证据](evidence/2026-11-10/ota-stub-buffered-software.json)与[现场结果](evidence/2026-11-10/ota-stub-observer-device.json)分开，具体边界见[OTA接收修正](OTA-PREPARATION.md#stub-buffered-20261110)，活动仍回STATUS。
 
 ## 2026-11-09 固定探针执行软件评审包
 

@@ -4,12 +4,12 @@ use std::{collections::{HashMap,VecDeque},io::{self,Read,Write},sync::{Arc,Mutex
 const CRC_ALGORITHM:crc::Algorithm<u32>=crc::Algorithm {width:32,poly:0x04c11db7,init:0,refin:true,refout:true,xorout:0,check:0,residue:0};
 
 struct State {input:Vec<u8>,output:VecDeque<u8>,nor:Vec<u8>,registers:HashMap<u32,u32>,
-    scenario:String,reads:usize,ready:bool,timeout:Duration}
+    scenario:String,reads:usize,fragments:usize,ready:bool,timeout:Duration}
 pub struct Peer {state:Arc<Mutex<State>>,writes:Arc<std::sync::atomic::AtomicUsize>}
 impl Peer {
     pub fn new(nor:Vec<u8>,scenario:&str)->Self {
         Self {state:Arc::new(Mutex::new(State {input:vec![],output:VecDeque::new(),nor,
-            registers:HashMap::new(),scenario:scenario.into(),reads:0,ready:false,timeout:Duration::from_secs(5)})),
+            registers:HashMap::new(),scenario:scenario.into(),reads:0,fragments:0,ready:false,timeout:Duration::from_secs(5)})),
             writes:Arc::new(std::sync::atomic::AtomicUsize::new(0))}
     }
     #[cfg(test)]
@@ -75,6 +75,7 @@ impl State {
                         if self.scenario=="pair-changed" && self.reads==2 {data[0x9a0000]^=1}
                         let checksum=crc::Crc::<u32>::new(&CRC_ALGORITHM).checksum(&data);
                         let checksum=if self.scenario=="crc-fail" {checksum^1}else{checksum};
+                        if self.scenario=="short-read" {data.drain(0x503d60..0x503d60+152);}
                         self.output.extend(b"start_trans\r\n");self.output.extend(data);
                         self.output.extend(format!("\r\ncrc:0x{checksum:08x}\r\nOK\r\nmsh >").bytes());
                     },
@@ -90,7 +91,8 @@ impl Read for Peer {
         let mut s=self.state.lock().unwrap();
         if s.scenario=="hang-read" {drop(s);loop {std::thread::sleep(Duration::from_secs(1))}}
         if s.output.is_empty() {return Err(io::Error::new(io::ErrorKind::TimedOut,"Synthetic empty queue"))}
-        let count=buf.len().min(s.output.len()).min(4096);
+        let limit=if s.scenario=="fragmented" {s.fragments+=1;if s.fragments%2==1 {1}else{31}}else{4096};
+        let count=buf.len().min(s.output.len()).min(limit);
         for value in &mut buf[..count] {*value=s.output.pop_front().unwrap()}
         Ok(count)
     }

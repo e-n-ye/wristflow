@@ -5,15 +5,15 @@
 
 本区是活动任务和下一步的唯一权威来源；历史命令和计划不构成执行授权。
 
-**目标与本轮**：用户要求以首版A/B自动回滚OTA为目标，持续自主推进直到确需协作。同一[受控映射阶段](OTA-PREPARATION.md#mapping-experiment-preparation-20261108)复用固定探针、HCPU ROM保持及独立释放／Exit证据，不因工具附加期限重复整窗。本轮[原版stub观测入口](OTA-PREPARATION.md#stub-observer-20261110)已完成源码绑定主机构建、故障模拟与页面验收，可进入新的现场协作评审；只采集LCPU／DMA有限状态及双NOR，不开放Flash写擦。实际擦除包络、全体Flash使用者控制、B执行仍待闭合，SDK锁保持。
+**目标与本轮**：以首版A/B自动回滚OTA为目标，持续自主推进直到确需协作。同一[受控映射阶段](OTA-PREPARATION.md#mapping-experiment-preparation-20261108)复用固定探针及既有HCPU ROM保持／释放证据。本轮[原版stub实机观测](OTA-PREPARATION.md#stub-observer-device-20261110)已结束：取得ready有限寄存器，首份NOR载荷少152B、CRC不符，未取得双份完整读回；原程序及人工末态已收尾。随后[接收记录缓冲修正](OTA-PREPARATION.md#stub-buffered-20261110)离线通过，尚不证明实机丢字根因消除。SDK锁保持。
 
-**工作基线与保存**：PR208／209分别合入`eaba0be`／`2381d08`，RAM boot原型由[PR210](https://github.com/e-n-ye/wristflow/pull/210)合入`011894c`。同一`codex/ota-mapping-experiment`从`22f8537`接续本轮软件；原现场执行`ab0a479`及CycleLog固件，阶段未关闭、未开PR。[现场记录](evidence/2026-11-09/ota-rom-release-device.json)、[离线命令审查](evidence/2026-11-09/ota-write-recovery-review.json)及[新软件包](evidence/2026-11-10/ota-stub-observer-software.json)分开，原失败保持。外壳研究分支及`b195dc9`／`12bdbb0`保留。
+**工作基线与保存**：PR208／209分别合入`eaba0be`／`2381d08`，RAM boot原型由[PR210](https://github.com/e-n-ye/wristflow/pull/210)合入`011894c`。同一`codex/ota-mapping-experiment`从`22f8537`接续，11/10现场执行检查点`dce2748`及原CycleLog固件，阶段未关闭、未开PR。[实机证据](evidence/2026-11-10/ota-stub-observer-device.json)与[后续软件证据](evidence/2026-11-10/ota-stub-buffered-software.json)分开；旧失败及归档保持。外壳研究分支及`b195dc9`／`12bdbb0`保留。
 
 **容量与路线证据**：原设备实读boot长度58496B／flags2、CycleLog main3,055,760B保持。新探针1684B拟占B首4KiB，固定镜像执行boot34240B，已生成精确58496B兼容候选及原boot64KiB／B首4KiB恢复文件。候选只涉及这两处，FTAB／A／loader／FS／KVDB不在提议写入范围；正式分区未冻结，仍未放行部署。
 
-**设备末态（11/09第三窗后校时）**：一次入口RTS／SYSRESETREQ后正常释放，未用退出RTS；boot26→27、saved170→171，保存失败0／活动fault0、累计fault仍3，CycleLog无活动。193.872秒RAM尾段仅保全电脑。独立授权单发校时／日期与步数回验通过，北京时间21:33:51，steps valid1／restored1、generation493恢复；串口关闭，无追加复位。[校时证据](evidence/2026-11-09/ota-rom-release-clock-recovery.json)后，用户已明确确认常亮关闭、时间／显示／触摸／KEY1正常，本窗收尾完成；本轮离线审查没有设备动作。
+**设备末态（11/10）**：首准备页超时无设备动作；用户要求重开后确认页面，一次入口RTS／SYSRESETREQ，原版stub196.085秒后因缺字退出；仅用已授权的一次退出RTS，未发burn_reset。boot28→29、saved174→175，持久时长及场景未倒退，保存失败0／活动fault0／累计fault仍3，CycleLog无活动；571.213秒RAM尾段仅保全电脑。串口／租约关闭，无强杀。用户自行通过手机校时，主机未再发校时，随后明确确认常亮关闭、时间／显示／触摸／KEY1正常。前次末态boot27到本窗前boot28的来源未定位，不归入本窗动作。
 
-**重启与RTC边界**：此前14→23及触摸／机械接触相关掉电猜测仍未定位；23→24及24→25→26→27发生在授权窗口，不能解释此前重启。已有软件reboot保时／RTS丢时对照，且首个11/09窗口仅入口RTS、未SYSRESETREQ就丢时；Product启动未主动设2000，证据指向RTS关联供电复位路径，具体RTC电源轨未测。当前已接BAT，不以旧USB-only缺电池解释。累计fault3与重启数不一一对应，累计时长不作连续待机／续航证明。
+**重启与RTC边界**：此前未知重启及触摸／机械接触相关掉电猜测仍未定位。已有软件reboot保时／RTS丢时对照，首个11/09窗口未SYSRESETREQ已丢时；Product启动未主动设2000，证据指向RTS关联复位／供电路径，具体电源轨未测。11/10预检仍为disable_modem=1；此前解决的是开口自动复位，本窗为显式RTS操作。用户确认RTC不作为OTA前置阻塞，校时与升级核心分项；当前USB＋BAT固定，累计fault3与重启数不一一对应。
 
 **软件结果**：默认boot仍诊断后停止；显式字面绑定模式才比较固定B镜像的全部字节、映射后复核向量／marker、禁IRQ跳转。80B结果帧含本包tag／CRC与PC／SP／VTOR／alias，发送工作量有界，电脑只接受完整三阶段。探针完成后停住，原Product需明确有线恢复；这是实验软件，不是手机传输、生产认证或自动回滚闭环。
 
@@ -21,9 +21,9 @@
 
 **救援分窗证据**：上一窗HCPU ROM截停保持2.962秒；本窗63.601秒／父退出1、worker0，无强杀。SP原始D2=0x20001020正确，ready已取得，因主机将最终DCRDR读取与日志落盘也计入同一100ms硬期限而拒收；未完成本窗首次快照／保持。清DEMCR读回0、关闭调试D3＋SFBL、独立严格DHCSR=0x05000000（HALT／DEBUG0）及单发Exit成立，其他Flash使用者／真实坏boot／写擦恢复仍未验。原失败与独立分项判定并存。
 
-**主机工具边界**：最终主机包`ota-stub-observer-build-20261109-005`的Rust4/4、Release及OTA Python138/138通过；原库／stub不改，同一次1M开口、显式DTR=false，前后有限寄存器与稳定双读仍待实机。浏览器实际验成功5/5、RTC独立失败4/5、LP访问失败3/5、自动阶段取消后资源关闭；未伪造物理确认。B首4KiB后60KiB有53547个非FF字节，未审查的64KiB扩大擦除仍不放行；[核心证据规则](HARDWARE-TEST-WORKFLOW.md#core-evidence-first)保持。
+**主机工具边界**：现场使用旧包`ota-stub-observer-build-20261109-005`；新包`ota-stub-observer-build-20261110-001`只改主机记录缓冲与故障模拟，Rust7/7、Release及OTA Python140/140通过。完整16MiB分片双读及少152B拒收均验，事件／RX实际文件写入1215／678次为模拟值。原库／stub、1M、DTR=false及协议守卫保持；强杀可丢缓冲尾，不作完整流证据。有限快照／稳定旧备份不等于全体Flash使用者受控。B后60KiB有53547个非FF字节，未审查扩大擦除仍不放行；[核心证据规则](HARDWARE-TEST-WORKFLOW.md#core-evidence-first)保持。
 
-**唯一下一步**：请求用户确认当场仍为原板原CycleLog固件、USB／BAT接线固定、人在旁、屏触正常并开启临时常亮，预留15分钟；按[现场合同](OTA-PREPARATION.md#stub-observer-20261110)授权一次主动入口RTS、一次SYSRESETREQ、原版RAM stub及固定寄存器／双NOR读取、单发burn_reset返回，异常时最多一次退出RTS。旧复位及校时窗已结束，新动作需当次确认；零Flash写擦，RTC若变化另行校时。复用既有ROM保持／释放证据，boot／B写入未授权，不采购或改接线。
+**唯一下一步**：固定SHA bin已追至实际擦除函数，缺口缩小到本板运行时句柄／命令表及DMA控制。继续准备只读这些固定RAM结构的短窗适配与模拟，不再为补双NOR总passed重跑整窗；实际新窗须另行确认。相似SDK实现不替代bin证据，现有条件结论不放行写入。11/10观测窗已结束，新增复位／boot或B写入需当次具体范围确认；RTC不另设前置，不采购或改接线。
 
 <a id="history-usable-curve-20261103"></a>
 ## 2026-11-03 新曲线接入结束快照（原current，已由可佩戴准备接续）

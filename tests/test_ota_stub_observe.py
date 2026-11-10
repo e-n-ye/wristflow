@@ -114,6 +114,33 @@ class OwnedObserverTests(unittest.TestCase):
         self.assertFalse(result["rom"]["observations"]["summaries"]["ready"]["cpuwait"])
         self.assertFalse(result["rom"]["observations"]["all_flash_users_controlled"])
 
+    def test_full_nor_in_one_and_31_byte_fragments_keeps_crc_and_batches_trace(self):
+        output, result = self.exercise("fragmented", rom_seconds=100)
+        self.assertTrue(result["observation_passed"], result)
+        report = result["rom"]["observations"]["report"]
+        self.assertTrue(report["trace"]["flushed"])
+        self.assertLess(report["trace"]["writes"]["rx"], 2000)
+        self.assertLess(report["trace"]["writes"]["events"], 10000)
+        offset, count = 0, 0
+        with (output / "worker/stub-observer/wire-events.jsonl").open(encoding="utf-8") as stream:
+            for line in stream:
+                event = json.loads(line)
+                if event["kind"] == "rx":
+                    self.assertEqual(event["offset"], offset)
+                    offset += event["bytes"]
+                    count += 1
+        self.assertGreater(count, 1_000_000)
+        self.assertEqual(offset, (output / "worker/stub-observer/rx.bin").stat().st_size)
+
+    def test_missing_152_bytes_with_crc_and_ok_cannot_be_adopted(self):
+        output, result = self.exercise("short-read")
+        self.assertFalse(result["observation_passed"])
+        report = result["rom"]["observations"]["report"]
+        self.assertIn("0x12FFC000", str(report["errors"]))
+        self.assertTrue(report["fallback_completed"] and report["trace"]["flushed"])
+        self.assertFalse((output / "worker/stub-observer/nor-first.bin").exists())
+        self.assertFalse((output / "worker/stub-observer/nor-second.bin").exists())
+
     def test_crc_error_and_immutable_change_stop_before_second_read(self):
         for scenario in ("crc-fail", "immutable-changed"):
             output, result = self.exercise(scenario)

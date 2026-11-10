@@ -10,7 +10,7 @@ from ota_backup_review import review_pair
 
 ROOT = Path(__file__).resolve().parents[1]
 LIMITS = dict(bind=30, before=60, rom=600, after=60, grace=10)
-SCENARIOS = ("success", "lcpu-running", "register-read-fail", "immutable-changed", "pair-changed", "crc-fail", "hang-read", "rtc-reset")
+SCENARIOS = ("success", "fragmented", "short-read", "lcpu-running", "register-read-fail", "immutable-changed", "pair-changed", "crc-fail", "hang-read", "rtc-reset")
 REVISION = "be2adab37bfb0ef4eb623b7e47e7b8693918b1e1"
 STUB_SHA = "d4db9c27a0539da431fd253ee4b09c8d3ddb033bf0dc1ae4cc3bf322fa069e43"
 HEADERS = ("register.h", "lpsys_aon.h", "lpsys_rcc.h", "dmac.h", "extdma.h")
