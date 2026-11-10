@@ -5,25 +5,19 @@
 
 本区是活动任务和下一步的唯一权威来源；历史命令和计划不构成执行授权。
 
-**目标与本轮**：以首版A/B自动回滚OTA为目标，持续自主推进直到确需协作。同一[受控映射阶段](OTA-PREPARATION.md#mapping-experiment-preparation-20261108)复用固定探针及既有HCPU ROM保持／释放证据。11/10实机有限寄存器有效、NOR少152B的失败及人工收尾保持；后续接收缓冲修正仅离线通过。本轮[固定RAM配置短窗](OTA-PREPARATION.md#stub-geometry-20261110)已完成适配、模拟及归档，待当次现场确认；SDK锁保持。
+**目标与本轮**：继续首版A/B自动回滚OTA。本轮按用户新指令完成规则纠偏、现有软件与证据的独立交付；停止新增观测工具和设备实验。[交付收敛及下一验收边界](OTA-PREPARATION.md#ota-delivery-20261110)取代原先不断延长的“阶段结束再交付”条件。
 
-**工作基线与保存**：PR208／209分别合入`eaba0be`／`2381d08`，RAM boot原型由[PR210](https://github.com/e-n-ye/wristflow/pull/210)合入`011894c`。同一`codex/ota-mapping-experiment`从`bb785e3`接续；11/10现场仍为检查点`dce2748`及原CycleLog固件，阶段未关闭、未开PR。[实机](evidence/2026-11-10/ota-stub-observer-device.json)、[缓冲修正](evidence/2026-11-10/ota-stub-buffered-software.json)及[RAM短窗软件](evidence/2026-11-10/ota-stub-geometry-software.json)分别归档。旧失败、外壳研究分支及`b195dc9`／`12bdbb0`保留。
+**交付与保全**：[PR211](https://github.com/e-n-ye/wristflow/pull/211)规则修订已合入`12c3b90`；[PR212](https://github.com/e-n-ye/wristflow/pull/212)固定探针软件包已合入`9b276fd`。ROM／stub主机工具、已有现场证据及本次收尾按另一个独立变更交付，不等待B执行或完整OTA；最终PR／远端及本地主线核对见交付说明。原18个提交及未提交修正均保全到本地检查点，外壳分支及旧证据保持。
 
-**容量与路线证据**：原设备实读boot长度58496B／flags2、CycleLog main3,055,760B保持。新探针1684B拟占B首4KiB，固定镜像执行boot34240B，已生成精确58496B兼容候选及原boot64KiB／B首4KiB恢复文件。候选只涉及这两处，FTAB／A／loader／FS／KVDB不在提议写入范围；正式分区未冻结，仍未放行部署。
+**有效软件成果**：1684B固定探针、34240B可选执行RAM boot、精确58496B兼容候选与原boot64KiB／B首4KiB恢复输入已交付；默认诊断停止、普通Product隔离。探针独立交付树Python26/26／相关CTest5/5，既有构建源SHA与冻结ELF／BIN再核。主机最终Rust8/8／Release、OTA Python146/146；工具数量和检查点仅作支撑，不视为写入／启动／恢复／回滚设备结果。SDK锁／正式分区保持。
 
-**设备末态（11/10）**：首准备页超时无设备动作；用户要求重开后确认页面，一次入口RTS／SYSRESETREQ，原版stub196.085秒后因缺字退出；仅用已授权的一次退出RTS，未发burn_reset。boot28→29、saved174→175，持久时长及场景未倒退，保存失败0／活动fault0／累计fault仍3，CycleLog无活动；571.213秒RAM尾段仅保全电脑。串口／租约关闭，无强杀。用户自行通过手机校时，主机未再发校时，随后明确确认常亮关闭、时间／显示／触摸／KEY1正常。前次末态boot27到本窗前boot28的来源未定位，不归入本窗动作。
+**最近设备窗（已关闭）**：用户按`2c5dafb`当次授权的RAM短窗2.703秒完成，原始218次读取／872B逐字复核；一次入口RTS／SYSRESETREQ，单发burn_reset，无退出RTS。原程序返回、boot29→30／saved176→177、已存时长与场景未倒退，保存失败0／活动fault0／累计fault仍3；206.081秒未持久尾段只在电脑。worker／child均0，无强杀，串口／租约关闭；操作者在协作页确认返回及常亮关闭、显示／触摸／KEY1正常。[现场证据](evidence/2026-11-10/ota-stub-geometry-device.json)。RTC重置，主机未校时。
 
-**重启与RTC边界**：此前未知重启及触摸／机械接触相关掉电猜测仍未定位。已有软件reboot保时／RTS丢时对照，首个11/09窗口未SYSRESETREQ已丢时；Product启动未主动设2000，证据指向RTS关联复位／供电路径，具体电源轨未测。11/10预检仍为disable_modem=1；此前解决的是开口自动复位，本窗为显式RTS操作。用户确认RTC不作为OTA前置阻塞，校时与升级核心分项；当前USB＋BAT固定，累计fault3与重启数不一一对应。
+**复用与真实缺口**：11/08完整双NOR、11/09 ROM入口／2.962秒保持／独立释放和恢复记录按各自版本复用；11/10首NOR少152B且CRC不符仍是无效完整备份，不由旧数据补齐。最新MPI2句柄`0x2004203c`、容量16MiB、NOR移位0及sector命令`0x20`支持固定bin的4KiB路径；有限采样不能证明整个写擦期间持续受控。原采样误选调试UART`0x20000ad8`，RTOS对象`0x20042260`已离线修正但未再采设备；不据零指针认定无DMA。
 
-**软件结果**：默认boot仍诊断后停止；显式字面绑定模式才比较固定B镜像的全部字节、映射后复核向量／marker、禁IRQ跳转。80B结果帧含本包tag／CRC与PC／SP／VTOR／alias，发送工作量有界，电脑只接受完整三阶段。探针完成后停住，原Product需明确有线恢复；这是实验软件，不是手机传输、生产认证或自动回滚闭环。
+**RTC与授权**：RTC按既有用户决定单独处理，不阻塞OTA；RTS相关丢时电源路径仍未知。最近窗口已收尾，所有复位、Flash写擦、校时及新设备实验均未获新授权；本轮用户纠偏指令不增加设备授权。
 
-**执行包基线（07a96af）**：软件包`artifacts/ota-execution-probe-20261108-006`两目标通过；默认诊断复构建BIN仍31436B／原SHA，实验路径未链接。Debug96/96、相关Release5/5、Python68/68，C帧与Python逐字节匹配、76成员ZIP读回通过，SHA`62c81356…`。[软件包证据](evidence/2026-11-09/ota-probe-execution-package.json)。SDK／Product／UI Demo源与正式分区未改；该软件包轮没有设备操作，11/08双备份包`26a8f156…`及原始失败／恢复记录继续保留。
-
-**救援分窗证据**：上一窗HCPU ROM截停保持2.962秒；本窗63.601秒／父退出1、worker0，无强杀。SP原始D2=0x20001020正确，ready已取得，因主机将最终DCRDR读取与日志落盘也计入同一100ms硬期限而拒收；未完成本窗首次快照／保持。清DEMCR读回0、关闭调试D3＋SFBL、独立严格DHCSR=0x05000000（HALT／DEBUG0）及单发Exit成立，其他Flash使用者／真实坏boot／写擦恢复仍未验。原失败与独立分项判定并存。
-
-**主机工具边界**：现场使用旧包`ota-stub-observer-build-20261109-005`；后续缓冲包保留。RAM短窗包`ota-stub-geometry-build-20261110-002`的Rust8/8、Release及OTA Python145/145通过；仅采ready寄存器及固定／有界指针RAM，最多1056B，无NOR请求。RTC异常与取消页面模拟已验；IPC偶发拒绝访问仅限250ms重读同一文件，不重发设备动作。原库／stub、1M、DTR=false保持；强杀缓冲尾不作完整流证据。有限采样不证明全体Flash使用者持续受控；B后60KiB的53547个非FF字节仍受保护。
-
-**唯一下一步**：请求一次总长≤5分钟、stub阶段≤60秒的固定RAM配置短窗：一次主动入口RTS／SYSRESETREQ、原版RAM stub、最多1056B配置采样、单发burn_reset，异常时最多一次退出RTS。先确认同板同CycleLog、固定USB／BAT及人在旁；取得本板句柄／命令表与UART DMA关系后按核心证据审阅，不补双NOR总passed。旧窗已结束，新窗尚未授权；无Flash写擦／自动校时，RTC不另设前置。具体动作与验收见短窗合同，不采购或改接线。
+**唯一下一步**：在后续独立变更形成一次有限的“B首4KiB写入／独立读回／原字节恢复”准入合同：仅核固定bin相关控制路径、已有LCPU／DMA事实及异常恢复，给出实际可执行控制方案；证据不足则列明硬障碍和替代路线并停止，不追加相似短窗。每个拟议新观测必须指出缺失值、会改变的决策及结束判据。下一设备成果的边界是B首4KiB候选读回正确、原字节恢复、后60KiB保护区不变、原程序与记录恢复；不换boot、不声称B执行或自动回滚。合同闭合后再申请具体设备窗口。
 
 <a id="history-usable-curve-20261103"></a>
 ## 2026-11-03 新曲线接入结束快照（原current，已由可佩戴准备接续）

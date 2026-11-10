@@ -40,7 +40,12 @@ class BackupTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory(dir=ROOT / "artifacts")
         self.root = Path(self.tmp.name)
+        self.retained_start = len(lab.RETAINED)
     def tearDown(self):
+        # These are synthetic owners from this test, never a device resource.
+        while len(lab.RETAINED) > self.retained_start:
+            _, lease = lab.RETAINED.pop()
+            lease.__exit__(None, None, None)
         self.tmp.cleanup()
 
     def exercise(self, *, scenario=None, reader=None, identity=None, factory=None, after_boot=2):
@@ -200,6 +205,10 @@ class BackupTests(unittest.TestCase):
         self.assertTrue(result["recovery_required"])
         self.assertEqual(len(peers), 1)
         self.assertEqual(len(launches), 1)
+        self.assertTrue(result["lease_retained"])
+        self.assertIsInstance(lab.RETAINED[-1][0], CannotClose)
+        with self.assertRaises(RuntimeError):
+            with PortLease("SIMULATED-OTA-ROM", self.root / "locks"): pass
 
     def test_constructor_cleanup_uncertainty_stays_owned_and_fails_closed(self):
         class CannotClose:
@@ -212,6 +221,10 @@ class BackupTests(unittest.TestCase):
         self.assertTrue(result["recovery_required"])
         self.assertEqual(len(peers), 1)
         self.assertEqual(len(launches), 1)
+        self.assertTrue(result["lease_retained"])
+        self.assertIsInstance(lab.RETAINED[-1][0], CannotClose)
+        with self.assertRaises(RuntimeError):
+            with PortLease("SIMULATED-OTA-ROM", self.root / "locks"): pass
 
     def test_recovery_refuses_rtc_jump_and_persisted_regression(self):
         before = dict(records=decoder.decode_capture(runtime_fixture(1), 7),

@@ -227,6 +227,22 @@ class DeviceTests(unittest.TestCase):
         self.assertTrue(result["observation_passed"] and result["recovery_required"])
         self.assert_released()
 
+    def test_rejected_rom_response_keeps_device_entry_unknown(self):
+        original = device.load
+        def load(path):
+            value = original(path)
+            if Path(path).name == "response-2.json":
+                value["run_id"] = "foreign"
+            return value
+        with patch.object(device, "load", load):
+            result = self.exercise()
+        self.assertFalse(result["passed"])
+        self.assertIsNone(result["entry_attempted"])
+        self.assertTrue(result["recovery_required"])
+        self.assertTrue(result["resources_closed"])
+        self.assertFalse((self.root / "run/worker/after-uart.bin").exists())
+        self.assert_released()
+
     def test_observed_startup_line_completes_real_clock_worker(self):
         result = self.exercise("startup-banner")
         self.assertTrue(result["passed"], result)

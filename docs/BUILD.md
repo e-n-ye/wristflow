@@ -10,6 +10,8 @@
 
 固定RAM短窗包为`artifacts/ota-stub-geometry-build-20261110-002`，同一构建入口／工具链完成Rust8/8及Release；新增`src/geometry.rs`纳入源码绑定。`WRISTFLOW_STUB_OBSERVER_BUILD=<该包result.json>`下同一OTA Python命令145/145、134.930秒通过。`ota_stub_observe.py simulate|capture --geometry-only`选择固定RAM计划；总窗300秒、stub60秒、人工确认各60秒，无NOR请求。首次142项回归的一次Windows请求文件拒绝访问及中断日志保留；现有原子发布保持，只为PermissionError增加250ms有界只读重试。没有新增固件构建或设备操作。[短窗合同](OTA-PREPARATION.md#stub-geometry-20261110)／[软件证据](evidence/2026-11-10/ota-stub-geometry-software.json)。
 
+RTOS UART选址修正包为`artifacts/ota-stub-geometry-build-20261110-003`：实际现场002只采到调试对象，修正为固定bin中ISR／RTOS路径的`0x20042260`，总采样上限保持；Rust8/8及Release、对应Python17/17通过。交付审查另修复损坏ROM响应误报无设备动作及旧备份入口关闭不确定时释放租约两项守卫，最终同包OTA Python146/146、136.724秒通过。003及守卫修正未操作设备；[最终软件交付证据](evidence/2026-11-10/ota-host-delivery.json)与[002现场证据](evidence/2026-11-10/ota-stub-geometry-device.json)分开。
+
 ## 2026-11-09 固定探针执行软件评审包
 
 `pwsh -NoProfile -File scripts/Prepare-Ota-Probe.ps1 -FirstBackup <首份完整NOR> -SecondBackup <第二份完整NOR> -Out <全新目录> -Jobs 4`只读核备份、执行两个官方SCons构建并封存评审包，不调用设备。脚本显式传递每个构建的`-EvidenceDir`，不按最新日期猜结果；slot的`-Tag`与boot的`-ProbeBinding`固定整份测试镜像和本包结果帧。独立`Build-Ota-Boot.ps1`不传绑定时仍是诊断模式。

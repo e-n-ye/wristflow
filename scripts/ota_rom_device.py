@@ -390,10 +390,13 @@ def run(output, *, capture=None, fixtures=None, scenario="success", ready=None, 
             if not before_reply["ok"]: raise ValueError(before_reply["error"])
             before=app_result(before_reply["value"],"before")
             current_phase="rom"
+            # The worker may act as soon as this request is published. Only a
+            # validated reply may establish that no physical entry was attempted.
+            report["entry_attempted"]=None
             rom=phase_request(2,"rom")
             if not rom["ok"]: add_error("rom",rom["error"])
             value=rom["value"]
-            report.update(entry_attempted=value.get("entry_attempted",False),rom=value)
+            report.update(entry_attempted=value.get("entry_attempted"),rom=value)
             report["observation_passed"]=value.get("observations",{}).get("observation_passed",False)
             if not value.get("cleanup",{}).get("resources_closed"):
                 raise ValueError("ROM transport exit is uncertain; no new UART open")
@@ -463,9 +466,10 @@ def run(output, *, capture=None, fixtures=None, scenario="success", ready=None, 
                         late_reply=response(2,"rom")
                         if not late_reply["ok"]: add_error("rom",late_reply["error"])
                         late=late_reply["value"]
-                        report.update(rom=late,entry_attempted=late.get("entry_attempted",False),
+                        report.update(rom=late,entry_attempted=late.get("entry_attempted"),
                             observation_passed=late.get("observations",{}).get("observation_passed",False))
                     except BaseException as exc:
+                        report["entry_attempted"]=None
                         detail += " Late response: "+repr(exc)
                         add_error("rom",repr(exc))
                 if report["worker_forced"] or report["worker_exit"] != 0 or not report["resources_closed"]:

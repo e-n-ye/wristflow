@@ -73,7 +73,8 @@ def sample_summary(value):
 
 def geometry_summary(value, ready, stub):
     """Recheck bounded pointer reads independently; never return a write permit."""
-    fixed = [(0x20041ff4, 90), (0x200007ac, 18), (0x20000464, 2), (0x20000730, 2), (0x20000ad8, 30)]
+    uart = 0x20042260
+    fixed = [(0x20041ff4, 90), (0x200007ac, 18), (0x20000464, 2), (0x20000730, 2), (uart, 30)]
     handles = [0x200007ac] + [0x20041ff4 + i * 72 for i in range(5)]
     words = {}
     def block(item, address, count):
@@ -86,7 +87,9 @@ def geometry_summary(value, ready, stub):
         raise ValueError("Missing fixed geometry blocks")
     for item, (address, count) in zip(value["blocks"], fixed):
         words.update({address + i * 4: v for i, v in enumerate(block(item, address, count))})
-    pointer = words[0x20000b44]
+    if type(value.get("uart_address")) is not int or value["uart_address"] != uart:
+        raise ValueError("UART observation is not the pinned RTOS object")
+    pointer = words[uart + 0x6c]
     if type(value.get("uart_dma_pointer")) is not int or value["uart_dma_pointer"] != pointer:
         raise ValueError("UART DMA pointer differs from fixed RAM")
     valid_dma = pointer % 4 == 0 and 0x20000000 <= pointer <= 0x20059fc0
@@ -129,11 +132,11 @@ def geometry_summary(value, ready, stub):
             commands=decoded[selected])
     instance = dma[0] if dma else None
     channel = next((c for c in ready["channels"] if c["address"] == instance), None)
-    uart_bound = bool(dma and channel and channel["ccr"] & 1 and words[0x20000ad8] == 0x50084000
-        and dma[12] == 0x20000ad8 and dma[13:16] == [0x20062321, 0x20062355, 0x200622cb]
-        and channel["source"] == 0x50084024 and channel["destination"] == words[0x20000b2c])
+    uart_bound = bool(dma and channel and channel["ccr"] & 1 and words[uart] == 0x50084000
+        and dma[12] == uart and dma[13:16] == [0x20062321, 0x20062355, 0x200622cb]
+        and channel["source"] == 0x50084024 and channel["destination"] == words[uart + 0x54])
     return dict(selected_flash=fields, uart_rx_dma_bound_at_samples=uart_bound,
-        uart_dma_pointer=pointer, uart_dma_instance=instance, target=target,
+        uart_address=uart, uart_dma_pointer=pointer, uart_dma_instance=instance, target=target,
         all_flash_users_controlled=False, physical_erase_envelope_verified=False,
         limits="Sequential finite RAM values, conditional bin interpretation; no continuous ownership or physical erase proof")
 

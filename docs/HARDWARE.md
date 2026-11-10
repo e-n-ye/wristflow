@@ -1,5 +1,13 @@
 # 黄山派选型复评
 
+## 2026-11-10 固定RAM短窗与已关闭末态
+
+检查点`2c5dafb`、主机包`ota-stub-geometry-build-20261110-002`，用户当次确认同板原CycleLog、USB／BAT固定及人在旁后授权。2.703秒stub会话执行一次入口RTS／SYSRESETREQ及单发burn_reset，未用退出RTS；没有NOR读取或Flash写擦。原始218次读取／872B逐字回核：B地址匹配MPI2句柄`0x2004203c`，容量16MiB、NOR字段／移位均0、sector命令27为`0x20`，表字节与固定stub相同；支持4KiB条件路径，未验证物理擦除。
+
+ready仍为CPUWAIT=1、仅DMAC1通道7启用且UART RDR→RAM；本次UART对象选址错误，读取的是调试对象`0x20000ad8`，DMA指针0不能证明没有DMA。固定bin离线已区分RTOS对象`0x20042260`，软件修正／模拟单独记录，没有追加设备窗。
+
+原程序返回，boot29→30／saved176→177，已存累计时长845329941→845331030ms、各场景未倒退，保存失败0／活动fault0／累计fault仍3；206.081秒RAM尾段仅保全电脑。worker／child退出0、无强杀、串口和租约关闭；操作者在协作页确认原程序返回、关闭临时常亮及显示／触摸／KEY1正常。RTC重置，主机未校时，保持用户决定的独立分项。[现场及原始流核验](evidence/2026-11-10/ota-stub-geometry-device.json)。本窗已结束，后续纠偏／交付指令不授权任何新设备动作。
+
 ## 2026-11-10 原版stub有限状态与NOR接收缺字
 
 用户新确认原板原CycleLog固件、固定USB／BAT、人在旁、显示触摸正常及临时常亮，并授权原版stub零Flash写擦观测。检查点`dce2748`预检COM5／CH340位置1-1.1、disable_modem=1及原归档通过；首准备页120秒超时，worker未启动、串口未打开。用户要求立即重开并实际确认页面后，第二目录完成应用前态、一次主动入口RTS及一次SYSRESETREQ，运行固定原版stub。

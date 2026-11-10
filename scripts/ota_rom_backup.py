@@ -30,6 +30,7 @@ SOURCES = ("ota_rom_backup.py", "ota_rom_process.py", "ota_backup_review.py", "r
            "storage_protocol.py", "fs_protocol.py")
 PHASES = [("prepare", "备份前准备"), ("before", "保全应用前态"), ("read", "ROM双份读取"),
           ("return", "确认原程序返回"), ("after", "读取应用后态"), ("final", "末态确认")]
+RETAINED = []  # Unknown process/UART closure must keep the endpoint lease alive.
 
 
 class Observer(ExportClient):
@@ -150,7 +151,7 @@ def run(output, *, binding, identity, transport_factory, process_factory, locks,
         mode="ota-rom-backup")
     report = dict(simulation=simulated, hardware_verified=False, device_identity_verified=False,
         deployment_authorized=False, rom_rescue_verified=False, flash_write=False, clock_write=False,
-        process_attempted=False, process_exit=None, resources_closed=True, backup_pair_passed=False,
+        process_attempted=False, process_exit=None, resources_closed=True, lease_retained=False, backup_pair_passed=False,
         application_recovery_passed=False, physical_observations_confirmed=False)
     process = None
     outcome, detail = "passed", ""
@@ -164,7 +165,9 @@ def run(output, *, binding, identity, transport_factory, process_factory, locks,
                 "开启20分钟临时常亮供前态读取；ROM会复位并中断原程序，RAM尾段仅复制电脑，RTC可能改变。"
                 "一次读取两份16MiB，最多15分钟；期间保持接线，取消会终止读取并保留文件。", timeout)
             console.stage("prepare", "complete")
-            with PortLease("SIMULATED-OTA-ROM" if simulated else binding["endpoint"]["device"], locks):
+            lease = PortLease("SIMULATED-OTA-ROM" if simulated else binding["endpoint"]["device"], locks)
+            lease.__enter__()
+            try:
                 journal.event("lease_acquired")
                 def check():
                     verify_files(sources)
@@ -197,18 +200,20 @@ def run(output, *, binding, identity, transport_factory, process_factory, locks,
                             process.close()
                             report["resources_closed"] = True
                             journal.event("reader_closed", exit_code=report["process_exit"])
+                            process = None
                         except BaseException as exc:
                             # Cleanup stays under the lease; never launch another reader.
+                            report["resources_closed"] = False
                             journal.event("reader_close_failed", error=repr(exc))
                             try:
                                 process.close()
+                                report["resources_closed"] = True
                                 journal.event("reader_cleanup_confirmed")
+                                process = None
                             except BaseException as cleanup:
                                 report["resources_closed"] = False
                                 journal.event("reader_cleanup_uncertain", error=repr(cleanup))
                             raise
-                        finally:
-                            process = None
                 if report["process_exit"] != 0:
                     raise ValueError("sftool failed; preserve files, no automatic reconnect/reset/retry")
                 try:
@@ -231,6 +236,14 @@ def run(output, *, binding, identity, transport_factory, process_factory, locks,
                 if not pair["passed"]:
                     raise ValueError("Backup pair review failed; preserve both files: " + pair["error"])
                 journal.event("lease_releasing", reader_exited=True, uart_closed=True)
+            finally:
+                if any(event["kind"] == "transport_close_failed" for event in journal.events):
+                    report["resources_closed"] = False
+                if report["resources_closed"]:
+                    lease.__exit__(None, None, None)
+                else:
+                    RETAINED.append((process, lease))
+                    report["lease_retained"] = True
             console.prompt("final", "关闭临时常亮，回到表盘，确认显示、触摸、KEY1和时间正常。"
                 "两份文件及前后记录已留存；此步骤不执行校时、Flash恢复写入或下一轮实验。", timeout)
             console.stage("final", "complete")

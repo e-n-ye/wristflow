@@ -8,7 +8,9 @@ use std::{fs,path::Path};
 
 pub const IMAGE_START:u32=0x2005a000;
 pub const IMAGE_END:u32=IMAGE_START+132816;
-pub const UART:u32=0x20000ad8;
+// The RTOS UART object is distinct from the debug-only UART at 0x20000ad8.
+// The pinned UART ISR adds 0x158 to this base before calling the serial ISR.
+pub const UART:u32=0x20042260;
 pub const BLOCKS:[(u32,usize);5]=[(0x20041ff4,90),(0x200007ac,18),(0x20000464,2),(0x20000730,2),(UART,30)];
 pub const HANDLES:[u32;6]=[0x200007ac,0x20041ff4,0x2004203c,0x20042084,0x200420cc,0x20042114];
 
@@ -60,7 +62,7 @@ pub fn observe(tool:&mut SF32LB52Tool,trace:&Trace,out:&Path)->Result<Value> {
             }
             tables.push(json!({"handle":handle,"pointer":pointer,"records":records}));
         }
-        let value=json!({"blocks":blocks,"uart_dma_pointer":pointer,"uart_dma":uart_dma,"tables":tables,
+        let value=json!({"blocks":blocks,"uart_address":UART,"uart_dma_pointer":pointer,"uart_dma":uart_dma,"tables":tables,
             "all_flash_users_controlled":false,"physical_erase_envelope_verified":false,
             "limits":"Fixed RAM facts only; pointers outside bounded windows are recorded but never dereferenced"});
         fs::write(out.join("geometry.json"),serde_json::to_vec_pretty(&value)?)?;

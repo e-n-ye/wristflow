@@ -147,6 +147,7 @@ class OwnedObserverTests(unittest.TestCase):
         self.assertTrue(result["observation_passed"] and result["passed"], result)
         report = result["rom"]["observations"]["report"]
         summary = result["rom"]["observations"]["summaries"]["geometry"]
+        self.assertEqual(summary["uart_address"], 0x20042260)
         self.assertTrue(summary["uart_rx_dma_bound_at_samples"])
         self.assertEqual(summary["selected_flash"]["handle"], 0x20041ff4)
         self.assertFalse(summary["all_flash_users_controlled"] or summary["physical_erase_envelope_verified"])
@@ -165,6 +166,7 @@ class OwnedObserverTests(unittest.TestCase):
             lambda v: v["tables"][1]["records"][0]["block"].update(address=0x12000000),
             lambda v: v["tables"][1]["records"][0].update(index=27.0),
             lambda v: v["blocks"][0]["words"].__setitem__(0, True),
+            lambda v: v.update(uart_address=0x20000ad8),
             lambda v: v["tables"][0].update(pointer=False))
         for corrupt in corruptions:
             value = copy.deepcopy(report["geometry"])
