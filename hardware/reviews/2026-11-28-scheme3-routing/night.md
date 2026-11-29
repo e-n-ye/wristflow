@@ -69,6 +69,7 @@ R3 原主板 SHA-256 为 `6a4730e12274b258f368e1dc26b9adff4ff9c96f42b212a6b7d8d4
 | 20:36:10 | 恢复后 126 min 39 s | 31 | `artifacts/s3-night/nov29-key-front/WristFlow-B-R2` | D15 保持 F 面并接通保护地，主地全部焊盘归入同一个实铜分量。SHA-256 `157df37b0b07743779efa2e8e6761dd82a1b3e8bb2d6ac2a5a76901fde8b7c6a` |
 | 20:42:18 | 恢复后 132 min 47 s | 29 | `artifacts/s3-night/nov29-perp/WristFlow-B-R2` | 表冠 B 与电源使能的电阻支路各用 F/L3 两孔，表冠 B 全通，两内层最小交角 85.47°。SHA-256 `fd7f4b4441a1332cdbed176e50dca51ce7c3bdf8d60af9f661c27897baa9b18b` |
 | 21:04:28 | 恢复后 154 min 57 s | 26 | `artifacts/s3-night/nov29-key-imu-reset/WristFlow-B-R2` | IMU 中断及镊子复位三端贯通，按键 Q3.3 与 R34.2 接通，每网两层两孔。SHA-256 `d52712157e1714bf66e8c1659ded00092197fea9f9de85c82b151cedac1954a3` |
+| 21:19:48 | 恢复后 170 min 17 s | 24 | `artifacts/s3-night/nov29-scl-en/WristFlow-B-R2` | 充电 SCL 与 U4 使能各自三端全通，两网各三孔且只用 F/L3。SHA-256 `23416ade0898364a5025ff0870b7e0c6a6815730fa84925fd33518c81faca0e5` |
 
 U3.A1 原 0.35 mm 粗铜改接到原 0.12 mm 窄颈的窗外端。A1 开窗面积比从 1.422 降到 1.11646，九个球盘均 ≤1.15，异网铜面积 0。B2 中心 Ø0.26/钻 0.15 mm 填孔盖帽接 L3 至 R5，Q1.3 仍开。U3.C2 至 R42.1、U1.22 至 R43.1 已分别接通，两个三端总线都还有一处分量待接。L2/L5 各 1122.692 mm²，U3 下覆盖各 92.29%，三个槽/孔区域的增长均通过现行断言。
 
