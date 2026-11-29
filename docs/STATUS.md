@@ -35,9 +35,9 @@
 
 **方案二（对照）**　保留 `55fc9dc` 的 `sixfix`，主板 6 网各缺 1 项，一致性差异 0、闭盖碰撞 0、最小横向 0.31999 mm。西、北、东三区各重排三版，最少待连分别为 15、29、26。草稿保留。原表 PA31 的专用 AON7 物理断开，正常 DEEP 可经 WSR_GPIO1 唤醒，实机待验。[方案二评审与逐版证据](../hardware/reviews/2026-11-28-full-reroute/README.md#zone-results)
 
-**方案三 R3 重布继续。** 当前正式保存板为本工作树 `artifacts/s3-night/nov29-perp/WristFlow-B-R2/WristFlow-B-R2.kicad_pcb`，SHA-256 `fd7f4b4441a1332cdbed176e50dca51ce7c3bdf8d60af9f661c27897baa9b18b`。主板 20 网、29 项待连，一致性 0，DRC 仅三对 K 庭院。表冠 B 与电源使能的电阻支路各用 F/L3 两孔，表冠 B 全通，两内层最小交角 85.47°。东列 8/8、五路 QSPI、35 路供电/扬声器、MIC 四网同版通过。BTL 中心距 0.579999 mm，闭盖碰撞 0、横向 0.34999 mm、电池投影 0.960 mm。U1 安装面盘旁断言通过。正式后盖 FPC 10/10 全通，两块表冠各 4/4，三板各自 0 待连、0 一致性差异、0 新增 DRC。草稿 PR #277 的对比和检查点随分支更新。[迭代记录](../hardware/reviews/2026-11-28-scheme3-routing/night.md) · [U1 底面叠图](../hardware/reviews/2026-11-28-scheme3-routing/module-face.md)
+**方案三 R3 重布继续。** 当前正式保存板为本工作树 `artifacts/s3-night/nov29-key-imu-reset/WristFlow-B-R2/WristFlow-B-R2.kicad_pcb`，SHA-256 `d52712157e1714bf66e8c1659ded00092197fea9f9de85c82b151cedac1954a3`。主板 18 网、26 项待连，一致性 0，DRC 仅三对 K 庭院。IMU 中断及镊子复位三端贯通，按键 Q3.3 与 R34.2 接通，每网两层两孔。东列 8/8、五路 QSPI、35 路供电/扬声器、MIC 四网同版通过。BTL 中心距 0.579999 mm，闭盖碰撞 0、横向 0.34999 mm、电池投影 0.960 mm。U1 安装面盘旁断言通过。正式后盖 FPC 10/10 全通，两块表冠各 4/4，三板各自 0 待连、0 一致性差异、0 新增 DRC。草稿 PR #277 的对比和检查点随分支更新。[迭代记录](../hardware/reviews/2026-11-28-scheme3-routing/night.md) · [U1 底面叠图](../hardware/reviews/2026-11-28-scheme3-routing/module-face.md)
 
-**接续**　主地已全通。表冠 B 全通，U15.3 仍须接到已贯通的 R41.2/R54.2。传感器 I²C 逐网断言已同步只允许 F/B。 三条去耦实铜长为 U17 输入 2.135 mm、U17 输出 2.524 mm、U15 输出 1.704 mm。独立运行 `kicad_layout_check.py` 通过，含 R2 距离、入口总铜长和 BTL 回路。DAC 源端两腿各 2.021 mm，SPK_GND 十盘连续。隔直后双线、U6.2、PA_42 和 U3 充电簇仍需回到邻件摆位处理。全板有 13/71 个跨参考组孔超距，最远 2.558 mm；少于 0.12 mm 的短段 121 个、锐角 38 个。前一检查点 `1e36728`。[本轮决定](BASELINE.md#b-scheme3-build-20261128)
+**接续**　主地、表冠 B、U13.4→U1.12 和 U19.B2→R58.1/TP16.1 全通。按键支路剩 D15.2。U6 旋转三版各只接通一条滤前腿，正式采用原 R3 滤前铜。 三条去耦实铜长为 U17 输入 2.135 mm、U17 输出 2.524 mm、U15 输出 1.704 mm。独立运行 `kicad_layout_check.py` 通过，含 R2 距离、入口总铜长和 BTL 回路。DAC 源端两腿各 2.021 mm，SPK_GND 十盘连续。隔直后双线、U6.2、PA_42 和 U3 充电簇仍需回到邻件摆位处理。全板有 13/71 个跨参考组孔超距，最远 2.558 mm；少于 0.12 mm 的短段 121 个、锐角 43 个。前一检查点 `451780c`。[本轮决定](BASELINE.md#b-scheme3-build-20261128)
 
 ## 本轮 OTA 验收历程（2026-11-18 至 2026-11-20）
 
