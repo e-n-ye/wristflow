@@ -53,6 +53,7 @@ R3 原主板 SHA-256 为 `6a4730e12274b258f368e1dc26b9adff4ff9c96f42b212a6b7d8d4
 | 16:17:34 | 46 min 56 s | 131 | `artifacts/s3-night/signals-day1/WristFlow-B-R2` | 按逐网预算接入 29 项，传感器两线限于 F/B；40/61 个信号已用一至两层。SHA-256 `3a3e91f8003958a96c2044d604c9de150eadca36ef383b7052827c947d011957` |
 | 16:20:05 | 49 min 27 s | 60 | `artifacts/s3-night/gnd-day1/WristFlow-B-R2` | 补接主地分量和跨参考组回流，65 个换参考面孔逐孔核距，层预算无越界。SHA-256 `d7cde01f8ac6c11c326d4d85e5326e9d24c3e9a52bc35db669e5447a213605a0` |
 | 16:29:20 | 58 min 42 s | 53 | `artifacts/s3-night/retry-day1/WristFlow-B-R2` | 补通 PPG 专用回流、两层表冠 A 和 UART_TXD，补四项扬声器回流支路。SHA-256 `3f635bc39412b022510b558c4c3130289b04123d8926c70fc9e7187be767550b` |
+| 16:38:39 | 68 min 01 s | 45 | `artifacts/s3-night/local-ground1/WristFlow-B-R2` | 集中接通 U17 接地盘、C2、C30 等八处地分量；电容近地孔仍单独验收。SHA-256 `a73f81050aa9b9447e649943fd7600cdc108cff372061710a125f8b53cc91300` |
 
 U3.A1 原 0.35 mm 粗铜改接到原 0.12 mm 窄颈的窗外端。A1 开窗面积比从 1.422 降到 1.11646，九个球盘均 ≤1.15，异网铜面积 0。B2 中心 Ø0.26/钻 0.15 mm 填孔盖帽接 L3 至 R5，Q1.3 仍开。U3.C2 至 R42.1、U1.22 至 R43.1 已分别接通，两个三端总线都还有一处分量待接。L2/L5 各 1122.692 mm²，U3 下覆盖各 92.29%，三个槽/孔区域的增长均通过现行断言。
 
