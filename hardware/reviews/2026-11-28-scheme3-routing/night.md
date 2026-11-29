@@ -59,6 +59,7 @@ R3 原主板 SHA-256 为 `6a4730e12274b258f368e1dc26b9adff4ff9c96f42b212a6b7d8d4
 | 18:30:09 | 恢复后 0 min 38 s | 44 | `artifacts/s3-night/resume-u15/WristFlow-B-R2` | 由 33eff8a 的正式源重新试摆 U15，C33 去耦从 4.353 mm 缩至 1.704 mm，35 路承流与闭盖同版通过。SHA-256 `1e26ccb912c643f71349683b6482937fc488ada3bb97344da5f9446c8895ecf4` |
 | 18:31:55 | 恢复后 2 min 24 s | 43 | `artifacts/s3-night/resume-R11/WristFlow-B-R2` | 移动 ROM 下载串阻 R11，将 U1.29 经 R11 接至 B 面 TP14，四线烧录位置不变。SHA-256 `39d05c45ddd273d8ee27c89369716c23e93a9a2384bfc8dcb344c33fd7d60fc7` |
 | 19:27:11 | 恢复后 57 min 40 s | 38 | `artifacts/s3-night/audio-return5c/WristFlow-B-R2` | 功放专用回流十个焊盘成为一个实铜分量，五项全通；可选滤波电容 C25 改位，BTL 两条主干同版复验。SHA-256 `89ce742e0555a5b74310813cbd9f9e40e5a76db9611573e5370836ed29b8296b` |
+| 19:47:02 | 恢复后 77 min 31 s | 36 | `artifacts/s3-night/nov29-sourceA/WristFlow-B-R2` | DAC1P/N 从 U1.33/34 到 C21/C20 同层平行，两腿各 2.021 mm、各一孔，SPK_GND 十盘全通。SHA-256 `4f29ce876a4ac13ee86c11e15a86f7f280a8855ace8fd1882cbfb58eeddf7b7f` |
 
 U3.A1 原 0.35 mm 粗铜改接到原 0.12 mm 窄颈的窗外端。A1 开窗面积比从 1.422 降到 1.11646，九个球盘均 ≤1.15，异网铜面积 0。B2 中心 Ø0.26/钻 0.15 mm 填孔盖帽接 L3 至 R5，Q1.3 仍开。U3.C2 至 R42.1、U1.22 至 R43.1 已分别接通，两个三端总线都还有一处分量待接。L2/L5 各 1122.692 mm²，U3 下覆盖各 92.29%，三个槽/孔区域的增长均通过现行断言。
 
