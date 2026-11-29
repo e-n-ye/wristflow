@@ -17,13 +17,16 @@ from kicad_layout_check import alignment, check_inner_crossings, copper_path, re
 from qspi_routing import check_scheme3_leg
 
 
-def btl_report(g, pins):
+def btl_report(g, pins, scheme=2):
     legs = []
     for start, end in (("U6.5", "L1.1"), ("U6.8", "L2.1")):
         net = pins[start]["net"]
         segments = [t for t in g["tracks"] if t["net"] == net]
         if not segments or min(t["width"] for t in segments) < .30:
             raise ValueError(f"{start}: below pre-filter BTL width")
+        if scheme == 3 and (any(t["side"] != "B" for t in segments)
+                            or any(v["net"] == net for v in g["vias"])):
+            raise ValueError(f"{start}: pre-filter BTL trunk must stay on B without vias")
         length, coords = copper_path(g, pins, start, end, .30)
         legs.append(LineString(coords))
     loop = make_valid(Polygon([*legs[0].coords, *reversed(legs[1].coords)]))
@@ -34,7 +37,12 @@ def btl_report(g, pins):
     # Millimetres in assembly coordinates. Both boundaries fall on vertices
     # of the pre-filter paths, bracketing their sustained common projection.
     sections = {}
-    for name, low, high in (("launch", -30, -6.68), ("parallel", -6.68, -4.74), ("bead_entry", -4.74, 30)):
+    cuts = (("launch", -30, -6.68), ("parallel", -6.68, -4.74), ("bead_entry", -4.74, 30))
+    if scheme == 3:
+        sections["pad_to_bead"] = {"endpoints": [["U6.5", "L1.1"], ["U6.8", "L2.1"]],
+                                   "paths_xy_mm": [list(leg.coords) for leg in legs]}
+        cuts = ()
+    for name, low, high in cuts:
         parts = [leg.intersection(box(low, -30, high, 30)) for leg in legs]
         if any(part.is_empty for part in parts):
             raise ValueError(f"Review BTL section cuts for {name}")
@@ -240,7 +248,7 @@ if __name__ == "__main__":
             parser.error("--qspi-only requires scheme 3")
         print(json.dumps({"pcb_sha256": geometry["pcb_sha256"], **scheme3}, indent=2))
         sys.exit(0)
-    report = {"pcb_sha256": geometry["pcb_sha256"], "btl": btl_report(geometry, pins),
+    report = {"pcb_sha256": geometry["pcb_sha256"], "btl": btl_report(geometry, pins, scheme),
               "qspi": qspi_report(geometry, pins, comparison),
               "display_control": qspi_report(geometry, pins, comparison, CONTROL_PADS),
               "capacitor_ground": local_ground_vias(geometry, pins)}

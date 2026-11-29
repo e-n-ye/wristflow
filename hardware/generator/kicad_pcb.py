@@ -19,7 +19,7 @@ import pcbnew as pcb
 from module_pins import INTERFACE_PINS, RESET_LANDS, interface_net, module_nets
 from kicad_schematic import BOARDS, MAIN_ADDITIONS, cross_check, equivalence, read_board, read_bom, strip
 from kicad_sexpr import quote
-from qspi_routing import QSPI_PADS, check_scheme3_leg
+from qspi_routing import QSPI_PADS, check_scheme3_leg, scheme3_budgets
 
 DATA = Path(__file__).resolve().parents[1] / "boards/b-r2-main"
 mm = pcb.FromMM
@@ -575,6 +575,32 @@ def check_qspi_fanout(board, scheme):
     return result
 
 
+def check_budgeted_fanout(board, start, reached_pads, endpoints, budgets):
+    net = start.GetNetname()
+    expected = endpoints[net]
+    if expected != set(reached_pads):
+        raise ValueError(f"{net}: disconnected XML pads {sorted(expected - set(reached_pads))}, "
+                         f"unexpected pads {sorted(set(reached_pads) - expected)}")
+    layers = {pcb.F_Cu: "F", pcb.In1_Cu: "L2", pcb.In2_Cu: "L3",
+              pcb.In3_Cu: "L4", pcb.In4_Cu: "L5", pcb.B_Cu: "B"}
+    copper = [t for t in board.GetTracks() if t.GetNetCode() == start.GetNetCode()]
+    used = {layers[t.GetLayer()] for t in copper if t.Type() == pcb.PCB_TRACE_T}
+    vias = [t for t in copper if isinstance(t, pcb.PCB_VIA)]
+    allowed, limit = budgets[net]
+    if not used or used - allowed or len(vias) > limit:
+        raise ValueError(f"{net}: copper on {sorted(used)}, {len(vias)} vias; "
+                         f"approved {sorted(allowed)}, up to {limit} vias")
+    conn = board.GetConnectivity()
+    for via in vias:
+        if sum(conn.IsConnectedOnLayer(via, layer) for layer in layers) < 2:
+            raise ValueError(f"{net}: single-ended via at {assembly(via.GetPosition())}")
+    pad_layers = {p.GetLayer() for f in board.GetFootprints() for p in f.Pads()
+                  if p.GetNetCode() == start.GetNetCode()}
+    if len(pad_layers) > 1 and not vias:
+        raise ValueError(f"{net}: opposite-side endpoints need a bonded through via")
+    return {"xml_pads": sorted(expected), "layers": sorted(used), "vias": len(vias)}
+
+
 def check_fanout(board, scheme=2):
     """Walk actual connected copper, including vias, after reloading the saved board."""
     board.BuildConnectivity()
@@ -624,6 +650,12 @@ def check_fanout(board, scheme=2):
     for pin in ("C26.1","C27.1","U9.2","U9.3"):
         companions[pin] = "L4.2"
     inner = {f"J201.{i}" for i in range(8, 13)} if scheme in (1, 2) else set()
+    if scheme == 3:
+        tree = ET.parse(Path(board.GetFileName()).with_name("netlist.xml"))
+        endpoints = {n.get("name"): {f"{p.get('ref')}.{p.get('pin')}" for p in n.findall("node")}
+                     for n in tree.findall(".//nets/net")}
+        budgets = scheme3_budgets()
+    budgeted = {}
     result = {}
     for ref, pins in targets.items():
         for number in pins:
@@ -645,13 +677,18 @@ def check_fanout(board, scheme=2):
                     planes.append(pcb.Cast_to_ZONE(item).GetZoneName())
             if (
                 (key in companions and companions[key] not in pads)
-                or (ref in ("U1","U3","J201") and key not in companions and not vias)
+                or (ref in ("U1","U3","J201") and key not in companions and not vias
+                    and (scheme != 3 or start.GetNetname() == "GND"))
                 or (key in inner and not inner_count)
             ):
                 raise ValueError(
                     f"{key}: incomplete fanout, reached {pads}, {vias} vias, {inner_count} L3 segments"
                 )
             result[key] = {"pads": sorted(pads), "vias": vias, "L3_segments": inner_count, "zones": sorted(set(planes))}
+            if scheme == 3 and start.GetNetname() != "GND" and start.GetNetname() not in budgeted:
+                budgeted[start.GetNetname()] = check_budgeted_fanout(board, start, pads, endpoints, budgets)
+    if scheme == 3:
+        result["budgeted_nets"] = budgeted
     result["QSPI"] = check_qspi_fanout(board, scheme)
     return result
 
