@@ -35,9 +35,9 @@
 
 **方案二（对照）**　保留 `55fc9dc` 的 `sixfix`，主板 6 网各缺 1 项，一致性差异 0、闭盖碰撞 0、最小横向 0.31999 mm。西、北、东三区各重排三版，最少待连分别为 15、29、26。草稿保留。原表 PA31 的专用 AON7 物理断开，正常 DEEP 可经 WSR_GPIO1 唤醒，实机待验。[方案二评审与逐版证据](../hardware/reviews/2026-11-28-full-reroute/README.md#zone-results)
 
-**方案三 R3 重布继续。** 当前正式保存板为本工作树 `artifacts/s3-night/local-ground1/WristFlow-B-R2/WristFlow-B-R2.kicad_pcb`，SHA-256 `a73f81050aa9b9447e649943fd7600cdc108cff372061710a125f8b53cc91300`。主板 27 网、45 项待连，一致性 0，DRC 仅三对 K 庭院。集中接通 U17 接地盘、C2、C30 等八处地分量；电容近地孔仍单独验收。东列 8/8、五路 QSPI、35 路供电/扬声器、MIC 四网同版通过。BTL 中心距 0.579999 mm，闭盖碰撞 0、横向 0.34130 mm、电池投影 0.960 mm。U1 安装面盘旁断言通过。正式后盖 FPC 余 1 项（JF1.7→U301.2 的 SCL），仅重排四颗去耦。两块表冠各 0。草稿 PR #277 的对比和检查点随分支更新。[迭代记录](../hardware/reviews/2026-11-28-scheme3-routing/night.md) · [U1 底面叠图](../hardware/reviews/2026-11-28-scheme3-routing/module-face.md)
+**方案三 R3 重布继续。** 当前正式保存板为本工作树 `artifacts/s3-night/inner-fixed/WristFlow-B-R2/WristFlow-B-R2.kicad_pcb`，SHA-256 `a83e4dcb9dd89e3d4cf54b66efb91f1da5ebcd57f0010ba12059baeca130d58a`。主板 27 网、45 项待连，一致性 0，DRC 仅三对 K 庭院。仅改三条 L4 折线，整板现有 L3/L4 交角和同向间距断言通过，R3 原孔位置保持。东列 8/8、五路 QSPI、35 路供电/扬声器、MIC 四网同版通过。BTL 中心距 0.579999 mm，闭盖碰撞 0、横向 0.34130 mm、电池投影 0.960 mm。U1 安装面盘旁断言通过。正式后盖 FPC 余 1 项（JF1.7→U301.2 的 SCL），两块表冠各 0。草稿 PR #277 的对比和检查点随分支更新。[迭代记录](../hardware/reviews/2026-11-28-scheme3-routing/night.md) · [U1 底面叠图](../hardware/reviews/2026-11-28-scheme3-routing/module-face.md)
 
-**接续**　从本版继续缩短 U17/C2、U17/C42 和 U15/C33 的去耦支路，并处理充电 I²C、Q1.3、U6 和剩余一般信号。当前有 16/65 个跨参考组孔超过 1.5 mm、117 个短段和 33 个锐角。U3.B2 已接 R5，A1 开窗面积比 1.11646。传感器两线仅用 F/B，成品目标 54/61。后盖须保留双光窗及独立光学地连续性。[本轮决定](BASELINE.md#b-scheme3-build-20261128)
+**接续**　从本版继续缩短 U17/C2、U17/C42 和 U15/C33 的去耦支路，并处理充电 I²C、Q1.3、U6 和剩余一般信号。当前有 16/65 个跨参考组孔超过 1.5 mm、126 个短段和 33 个锐角。U3.B2 已接 R5，A1 开窗面积比 1.11646。传感器两线仅用 F/B，成品目标 54/61。后盖须保留双光窗及独立光学地连续性。[本轮决定](BASELINE.md#b-scheme3-build-20261128)
 
 ## 本轮 OTA 验收历程（2026-11-18 至 2026-11-20）
 
