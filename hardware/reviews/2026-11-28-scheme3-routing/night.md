@@ -61,6 +61,7 @@ R3 原主板 SHA-256 为 `6a4730e12274b258f368e1dc26b9adff4ff9c96f42b212a6b7d8d4
 | 19:27:11 | 恢复后 57 min 40 s | 38 | `artifacts/s3-night/audio-return5c/WristFlow-B-R2` | 功放专用回流十个焊盘成为一个实铜分量，五项全通；可选滤波电容 C25 改位，BTL 两条主干同版复验。SHA-256 `89ce742e0555a5b74310813cbd9f9e40e5a76db9611573e5370836ed29b8296b` |
 | 19:47:02 | 恢复后 77 min 31 s | 36 | `artifacts/s3-night/nov29-sourceA/WristFlow-B-R2` | DAC1P/N 从 U1.33/34 到 C21/C20 同层平行，两腿各 2.021 mm、各一孔，SPK_GND 十盘全通。SHA-256 `4f29ce876a4ac13ee86c11e15a86f7f280a8855ace8fd1882cbfb58eeddf7b7f` |
 | 20:04:11 | 恢复后 94 min 40 s | 36 | `artifacts/s3-night/nov29-cap-input3/WristFlow-B-R2` | U17 输入去耦 C2 移至 F 面 (4.032, 9.620)，实铜 2.135 mm、地孔距 0.564 mm；U13 供电在封装内重接，35 路承流复验通过。SHA-256 `df7f3ceedb5fea2e63ad8742a14ec074de9000f1ad9a72f65f2772fdcfe96e75` |
+| 20:05:54 | 恢复后 96 min 23 s | 35 | `artifacts/s3-night/nov29-outputC/WristFlow-B-R2` | C42 移至 B 面并补局部地孔，U17 输出去耦 2.524 mm。三处去耦全部 ≤3 mm，主板减少一项地待连。SHA-256 `0a51655e88f96a7af3aeba440e6e708f3923bb2ec624ca8eba39643a363590d1` |
 
 U3.A1 原 0.35 mm 粗铜改接到原 0.12 mm 窄颈的窗外端。A1 开窗面积比从 1.422 降到 1.11646，九个球盘均 ≤1.15，异网铜面积 0。B2 中心 Ø0.26/钻 0.15 mm 填孔盖帽接 L3 至 R5，Q1.3 仍开。U3.C2 至 R42.1、U1.22 至 R43.1 已分别接通，两个三端总线都还有一处分量待接。L2/L5 各 1122.692 mm²，U3 下覆盖各 92.29%，三个槽/孔区域的增长均通过现行断言。
 
