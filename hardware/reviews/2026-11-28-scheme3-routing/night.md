@@ -73,6 +73,7 @@ R3 原主板 SHA-256 为 `6a4730e12274b258f368e1dc26b9adff4ff9c96f42b212a6b7d8d4
 | 21:20:46 | 恢复后 171 min 15 s | 24 | `artifacts/s3-night/nov29-land/WristFlow-B-R2` | 清理焊盘覆盖范围内的重复铜尖，锐角由 43 降到 33，原有地及信号端点同版复验。SHA-256 `01974e6440efebdbe2929ce5b6ddb3c58aa764793a617ade10246a03632293fd` |
 | 21:33:39 | 恢复后 184 min 08 s | 23 | `artifacts/s3-night/nov29-frontsafe-R35/WristFlow-B-R2` | R35 移至 B 面接入 PWRKEY 分压，主地与模组正面禁布同版通过。SHA-256 `caecfc452643d2f33dc413332ca849480ed3e6197c4ddd5caa9ea90bf57e63e8` |
 | 21:41:51 | 恢复后 192 min 20 s | 23 | `artifacts/s3-night/nov29-return-angle/WristFlow-B-R2` | 七个回流孔及邻线局部避让将超距从十三处降至一处，东列八网、五路屏线和内层交角同版通过。SHA-256 `dd726210d9917f90b7aeb1874eb9bac8d314625f0afbfac43bf442b1ff9325b9` |
+| 21:48:55 | 恢复后 199 min 24 s | 22 | `artifacts/s3-night/nov29-vcc-east/WristFlow-B-R2` | R42 的 VCC_3V3 支路以 0.35 mm 满宽绕槽东侧接回，新增一孔，全网四孔。SHA-256 `c1591607c85389643cd69467f9733571a51c697cdd81b2fc79c39909f1384788` |
 
 U3.A1 原 0.35 mm 粗铜改接到原 0.12 mm 窄颈的窗外端。A1 开窗面积比从 1.422 降到 1.11646，九个球盘均 ≤1.15，异网铜面积 0。B2 中心 Ø0.26/钻 0.15 mm 填孔盖帽接 L3 至 R5，Q1.3 仍开。U3.C2 至 R42.1、U1.22 至 R43.1 已分别接通，两个三端总线都还有一处分量待接。L2/L5 各 1122.692 mm²，U3 下覆盖各 92.29%，三个槽/孔区域的增长均通过现行断言。
 
