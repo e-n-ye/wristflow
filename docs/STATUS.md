@@ -1,7 +1,7 @@
 # 当前状态
 
 <a id="current"></a>
-## 当前阶段与接续（2026-11-28）
+## 当前阶段与接续（2026-11-29）
 
 本区是活动任务和下一步的唯一权威来源；历史命令和计划不构成执行授权。
 
@@ -35,9 +35,9 @@
 
 **方案二（对照）**　保留 `55fc9dc` 的 `sixfix`，主板 6 网各缺 1 项，一致性差异 0、闭盖碰撞 0、最小横向 0.31999 mm。西、北、东三区各重排三版，最少待连分别为 15、29、26。草稿保留。原表 PA31 的专用 AON7 物理断开，正常 DEEP 可经 WSR_GPIO1 唤醒，实机待验。[方案二评审与逐版证据](../hardware/reviews/2026-11-28-full-reroute/README.md#zone-results)
 
-**方案三 R3 重布已停在 MIC 检查点。** 布线提交 `5c4a08cd05a5ceb1169db782bc3e2a9c7bc43bc0`，保存板 `D:\MY_Desk\project\wristflow.worktrees\codex-b-r2-scheme3\artifacts\s3-night\mic-r0\WristFlow-B-R2\WristFlow-B-R2.kicad_pcb`。PCB SHA-256 为 `5d5532d43e58086cc9389c67e6d308a316f6e04fb9d7e169128618382ccf521b`。主板 **42 网、165 项待连**，一致性 0，DRC 违规栏仅三对既有 K 庭院。R3 先行铜、五路 QSPI、35 条供电/扬声器主干及 MIC 四网已锁定；重新打开 PCB 读到全部 724 段走线和 111 个通孔锁定。五路长差 1.900 mm，MIC 隔离违规 0。闭盖横向最小 0.34130 mm、违规 0。两块表冠板各 0 待连，正式后盖 FPC 余 4 项。用户已取消 08:00 截止安排，草稿 PR #277 明天接续。[本轮检查点和同版证据](../hardware/reviews/2026-11-28-scheme3-routing/night.md) · [历史 release 对照（38 项）](../hardware/reviews/2026-11-28-scheme3-routing/repairs.md)
+**方案三 R3 重布继续。** 从 `5c4a08c` 恢复后的第一块正式保存板位于本工作树 `artifacts/s3-night/screen-tuned/WristFlow-B-R2/WristFlow-B-R2.kicad_pcb`，SHA-256 `69232e7fc1288b8fe1aa4018d7cb31205d2cc012a060d7d6eea2f2b625a4fc85`。主板 42 网、162 项待连，一致性 0，三对 K 庭院。东列 8/8、五路 QSPI、35 路供电/扬声器、MIC 四网同版复验；R17 移位后闭盖碰撞 0，横向 0.34130 mm。U1 安装面盘旁规则通过，U3.A1 开窗面积比 1.11646，B2 中心填孔盖帽已接 R5。两块表冠各 0，正式后盖 FPC 仍余 4 项。PR #277 为草稿。[本日检查点和用时](../hardware/reviews/2026-11-28-scheme3-routing/night.md) · [模组底面复核](../hardware/reviews/2026-11-28-scheme3-routing/module-face.md)
 
-**明天第一步**　在保存板副本先预留 U3.B2 的 Ø0.26/钻 0.15 mm 填孔盖帽，缩短 U3.A1 开窗内的粗铜，再共同安排 U3.C1/C2 的充电 SDA/SCL、槽西回流，随后接 U6 输入。按同版 DRC、供电、QSPI、MIC 和地层复验。三处去耦支路仍超过 3 mm：U17.1→C2.2 为 6.111 mm，U17.8→C42.2 为 11.956 mm，U15.1→C33.2 为 4.353 mm。全板另有 28/47 个跨参考组孔超距、75 个短段、13 处锐角；需整理一般信号布线后复量。局部试板及后盖光学岛移位试板仅供定位。[逐网预算与余项](../hardware/reviews/2026-11-28-scheme3-routing/r3-layers.csv) · [决策与局部解锁权限](BASELINE.md#b-scheme3-build-20261128)
+**接续**　处理充电 I²C 的两个剩余分量、CHG_INT 的 Q1.3、U6 输入及普通信号。正式去耦支路 U17.1→C2.2、U17.8→C42.2、U15.1→C33.2 原测 6.111、11.956、4.353 mm，需随支路重布复量。还有 29/47 个跨参考组孔超距、70 个短段和 14 个锐角。后盖候选须核对独立 PPG_GND 和双光窗。各检查点按本版原生 DRC、实铜分量和专项恢复。[本轮决定](BASELINE.md#b-scheme3-build-20261128)
 
 ## 本轮 OTA 验收历程（2026-11-18 至 2026-11-20）
 

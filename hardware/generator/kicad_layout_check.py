@@ -11,7 +11,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from shapely import hausdorff_distance, make_valid
-from shapely.geometry import LineString, Point, Polygon
+from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import linemerge, unary_union
 from copper_boundary import minimum_edge_gaps
 
@@ -502,6 +502,60 @@ def check_planes(g, pins):
     return results
 
 
+def module_face_crossings(g):
+    """Find non-local signal or supply escapes on the module mounting face.
+
+    DS5203 fig. 8-2 sets the body outline relative to the antenna, but gives
+    no maximum non-antenna escape depth. For scheme 3, crossing into a
+    different terminal's nearest-centre region is evidence of a nonlocal
+    launch. Each region is convex, so checking both ends of each clipped
+    straight segment tests its full centreline.
+    """
+    antenna, = [Polygon(r) for r in g["plane_keepouts"]]
+    left, bottom, right, _ = antenna.bounds
+    body = box(left, bottom, right, bottom + 27.9)
+    pads = g["footprints"]["U1"]["pads"]
+    # The 1.10 mm peripheral pitch comes from the actual U1 land centres.
+    # Keep each escape within half one pitch of its own copper land.
+    by_number = {p["pin"]: p for p in pads}
+    half_pitch = math.dist(by_number["36"]["xy"], by_number["37"]["xy"]) / 2
+    bays = {p["pin"]: unary_union([Polygon(r) for r in p["polygons"]]).buffer(half_pitch)
+            for p in pads}
+    violations = []
+    for t in g["tracks"]:
+        if t["side"] != "F" or t["net"] == "GND":
+            continue
+        inside = LineString([t["start"], t["end"]]).intersection(body)
+        if inside.length < 1e-6:
+            continue
+        ends = [inside.coords[0], inside.coords[-1]]
+        nearest = [min(math.dist(xy, p["xy"]) for p in pads) for xy in ends]
+        if any(p["net"] == t["net"] and bays[p["pin"]].covers(inside) and
+               all(math.dist(xy, p["xy"]) <= d + 1e-6 for xy, d in zip(ends, nearest))
+               for p in pads):
+            continue
+        violations.append({"net": t["net"], "start": ends[0], "end": ends[1]})
+    # A through hole used only on B/inner layers still has an F ring. Native
+    # DRC checks carrier-board lands. Also compare that ring and the F traces
+    # to the nominal 1.1 mm square terminals on the underside in fig. 8-1.
+    belly = [(p, box(p["xy"][0]-.55, p["xy"][1]-.55, p["xy"][0]+.55, p["xy"][1]+.55))
+             for p in pads if 49 <= int(p["pin"]) <= 60 or 63 <= int(p["pin"]) <= 68]
+    copper = [(t["net"], LineString([t["start"], t["end"]]).buffer(t["width"]/2))
+              for t in g["tracks"] if t["side"] == "F"]
+    copper += [(v["net"], Point(v["xy"]).buffer(v["diameter"]/2)) for v in g.get("vias", [])]
+    for name, (layer, net) in g.get("zone_layers", {}).items():
+        if layer == "F.Cu":
+            copper.extend((net, make_valid(Polygon(p["outer"], p["holes"])))
+                          for p in g["zone_fills"][name])
+    for net, shape in copper:
+        if shape.intersects(antenna):
+            violations.append({"net": net, "antenna": True})
+        for pad, terminal in belly:
+            if net != pad["net"] and shape.intersects(terminal):
+                violations.append({"net": net, "underside_terminal": pad["pin"]})
+    return violations
+
+
 def check_layout(g, directory):
     pcb = directory / (directory.name + ".kicad_pcb")
     if hashlib.sha256(pcb.read_bytes()).hexdigest() != g["pcb_sha256"]:
@@ -509,6 +563,11 @@ def check_layout(g, directory):
             "PCB changed since geometry export; run kicad_pcb.py --readback"
         )
     pins = read_pins(g)
+    profile = directory / "routing-scheme.json"
+    if profile.exists() and json.loads(profile.read_bytes())["scheme"] == 3:
+        crossings = module_face_crossings(g)
+        if crossings:
+            raise ValueError(f"Nonlocal U1 mounting-face copper: {crossings}")
     result = check_vias(g, pins, directory / "near-pad-vias.csv")
     result["minimum_edge_gaps_mm"] = minimum_edge_gaps(g)
     if any(d is not None and d < .30 - 1e-6 for d in result["minimum_edge_gaps_mm"].values()):
