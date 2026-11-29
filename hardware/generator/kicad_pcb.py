@@ -743,7 +743,16 @@ def build(args, which, project):
         main_layout(board, fps)
     else:
         folders = {"rear": "b-rear-fpc", "crown": "b-crown", "bridge": "b-crown-contacts"}
-        trial_tracks(board, fps, DATA.parent / folders[which] / "fanout.json", main=False)
+        folder = DATA.parent / folders[which]
+        if which == "rear" and (folder / "decoupling-layout.csv").exists():
+            with (folder / "decoupling-layout.csv").open(encoding="utf-8") as stream:
+                for row in csv.DictReader(stream):
+                    if row["ref"] not in {"C301", "C302", "C303", "C304"}:
+                        raise ValueError(f"Not a rear decoupling capacitor: {row['ref']}")
+                    footprint = fps[row["ref"]]
+                    footprint.SetOrientationDegrees(float(row["degrees"]))
+                    footprint.SetPosition(point(float(row["x"]), float(row["y"])))
+        trial_tracks(board, fps, folder / "fanout.json", main=False)
     pcb.SaveBoard(str(path), board)
     raw = add_units(path.read_text(encoding="utf-8"), net)
     if which == "main":
