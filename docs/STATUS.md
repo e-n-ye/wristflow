@@ -35,9 +35,9 @@
 
 **方案二（对照）**　保留 `55fc9dc` 的 `sixfix`，主板 6 网各缺 1 项，一致性差异 0、闭盖碰撞 0、最小横向 0.31999 mm。西、北、东三区各重排三版，最少待连分别为 15、29、26。草稿保留。原表 PA31 的专用 AON7 物理断开，正常 DEEP 可经 WSR_GPIO1 唤醒，实机待验。[方案二评审与逐版证据](../hardware/reviews/2026-11-28-full-reroute/README.md#zone-results)
 
-**方案三 R3 重布继续。** 当前正式保存板为本工作树 `artifacts/s3-night/nov29-gndC/WristFlow-B-R2/WristFlow-B-R2.kicad_pcb`，SHA-256 `8b1179bd0ae90a58c167bfeaeee8f77b211519dad16dbf915189a8a69bb82c8f`。主板 22 网、33 项待连，一致性 0，DRC 仅三对 K 庭院。D6、D7 保护地均接入原地孔，局部重走触摸 SDA 保护支线，原孔和端点保留，东列八网复验。东列 8/8、五路 QSPI、35 路供电/扬声器、MIC 四网同版通过。BTL 中心距 0.579999 mm，闭盖碰撞 0、横向 0.34999 mm、电池投影 0.960 mm。U1 安装面盘旁断言通过。正式后盖 FPC 10/10 全通，两块表冠各 4/4，三板各自 0 待连、0 一致性差异、0 新增 DRC。草稿 PR #277 的对比和检查点随分支更新。[迭代记录](../hardware/reviews/2026-11-28-scheme3-routing/night.md) · [U1 底面叠图](../hardware/reviews/2026-11-28-scheme3-routing/module-face.md)
+**方案三 R3 重布继续。** 当前正式保存板为本工作树 `artifacts/s3-night/nov29-dock-return/WristFlow-B-R2/WristFlow-B-R2.kicad_pcb`，SHA-256 `b9ecc307b4bcefc4f026c703c89481a0c6eb68e6d1b307193055c46e0366fba3`。主板 22 网、32 项待连，一致性 0，DRC 仅三对 K 庭院。J2.9 充电回流以 0.40 mm 全宽接到双地层，局部调整 GS_3V3，充电入口和 35 路承流复验通过。东列 8/8、五路 QSPI、35 路供电/扬声器、MIC 四网同版通过。BTL 中心距 0.579999 mm，闭盖碰撞 0、横向 0.34999 mm、电池投影 0.960 mm。U1 安装面盘旁断言通过。正式后盖 FPC 10/10 全通，两块表冠各 4/4，三板各自 0 待连、0 一致性差异、0 新增 DRC。草稿 PR #277 的对比和检查点随分支更新。[迭代记录](../hardware/reviews/2026-11-28-scheme3-routing/night.md) · [U1 底面叠图](../hardware/reviews/2026-11-28-scheme3-routing/module-face.md)
 
-**接续**　D6、D7 的保护地已通，主地剩 J2.9 和 D15.1。 三条去耦实铜长为 U17 输入 2.135 mm、U17 输出 2.524 mm、U15 输出 1.704 mm。独立运行 `kicad_layout_check.py` 通过，含 R2 距离、入口总铜长和 BTL 回路。DAC 源端两腿各 2.021 mm，SPK_GND 十盘连续。隔直后双线、U6.2、PA_42 和 U3 充电簇仍需回到邻件摆位处理。全板有 13/71 个跨参考组孔超距，最远 2.558 mm；少于 0.12 mm 的短段 119 个、锐角 35 个。前一检查点 `0a7500d`。[本轮决定](BASELINE.md#b-scheme3-build-20261128)
+**接续**　主地仅余 D15.1；J2.9 经 0.40 mm 回流铜和一个通孔接双地层。 三条去耦实铜长为 U17 输入 2.135 mm、U17 输出 2.524 mm、U15 输出 1.704 mm。独立运行 `kicad_layout_check.py` 通过，含 R2 距离、入口总铜长和 BTL 回路。DAC 源端两腿各 2.021 mm，SPK_GND 十盘连续。隔直后双线、U6.2、PA_42 和 U3 充电簇仍需回到邻件摆位处理。全板有 13/71 个跨参考组孔超距，最远 2.558 mm；少于 0.12 mm 的短段 120 个、锐角 35 个。前一检查点 `23f4f5a`。[本轮决定](BASELINE.md#b-scheme3-build-20261128)
 
 ## 本轮 OTA 验收历程（2026-11-18 至 2026-11-20）
 
