@@ -752,6 +752,8 @@ def build(args, which, project):
                     footprint = fps[row["ref"]]
                     footprint.SetOrientationDegrees(float(row["degrees"]))
                     footprint.SetPosition(point(float(row["x"]), float(row["y"])))
+        if which == "rear" and (folder / "rear.kicad_dru").exists():
+            shutil.copyfile(folder / "rear.kicad_dru", path.with_suffix(".kicad_dru"))
         trial_tracks(board, fps, folder / "fanout.json", main=False)
     pcb.SaveBoard(str(path), board)
     raw = add_units(path.read_text(encoding="utf-8"), net)

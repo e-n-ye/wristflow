@@ -1,0 +1,34 @@
+板,项目,位号或焊盘,装配 X mm,装配 Y mm,最小净距 mm,同版核对
+WristFlow-B-Rear-FPC,焊盘至板边/孔边,CH1.1,-1.75,-15.0,0.3000,与空板同一对象及距离
+WristFlow-B-Rear-FPC,焊盘至板边/孔边,JF1.1,0.95,31.0,0.3500,与空板同一对象及距离
+WristFlow-B-Rear-FPC,焊盘至板边/孔边,CH2.1,1.75,-15.0,0.3000,与空板同一对象及距离
+WristFlow-B-Rear-FPC,焊盘至板边/孔边,JF1.10,5.45,31.0,0.3500,与空板同一对象及距离
+WristFlow-B-Rear-FPC,庭院重叠,SP1 / SP2,,,0（庭院相交）,与空板同一对
+WristFlow-B-Crown,焊盘至板边/孔边,ENC1.S1,-0.75,-1.97,0.2385,与空板同一对象及距离
+WristFlow-B-Crown,焊盘至板边/孔边,ENC1.S2,0.75,-1.97,0.2385,与空板同一对象及距离
+WristFlow-B-Crown,焊盘至板边/孔边,ENC1.MP,-2.55,0.71,0.3000,与空板同一对象及距离
+WristFlow-B-Crown,焊盘至板边/孔边,ENC1.A,-1.5,-2.97,0.1000,与空板同一对象及距离
+WristFlow-B-Crown,焊盘至板边/孔边,ENC1.B,1.5,-2.97,0.1000,与空板同一对象及距离
+WristFlow-B-Crown,焊盘至板边/孔边,ENC1.C,0.0,-2.97,0.1000,与空板同一对象及距离
+WristFlow-B-Crown,焊盘至板边/孔边,JC1.1,-1.65,4.55,0.0750,与空板同一对象及距离
+WristFlow-B-Crown,焊盘至板边/孔边,JC2.1,-0.55,4.55,0.0750,与空板同一对象及距离
+WristFlow-B-Crown,焊盘至板边/孔边,JC3.1,0.55,4.55,0.0750,与空板同一对象及距离
+WristFlow-B-Crown,焊盘至板边/孔边,JC4.1,1.65,4.55,0.0750,与空板同一对象及距离
+WristFlow-B-Crown,焊盘至板边/孔边,ENC1.MP,2.55,0.71,0.3000,与空板同一对象及距离
+WristFlow-B-Crown,庭院重叠,JC1 / JC2,,,0（庭院相交）,与空板同一对
+WristFlow-B-Crown,庭院重叠,JC2 / JC3,,,0（庭院相交）,与空板同一对
+WristFlow-B-Crown,庭院重叠,JC3 / JC4,,,0（庭院相交）,与空板同一对
+WristFlow-B-Crown-Contacts,焊盘至板边/孔边,P1.1,0.03,-2.85,0.3800,与空板同一对象及距离
+WristFlow-B-Crown-Contacts,焊盘至板边/孔边,P2.1,0.03,-0.95,0.3800,与空板同一对象及距离
+WristFlow-B-Crown-Contacts,焊盘至板边/孔边,P3.1,0.03,0.95,0.3800,与空板同一对象及距离
+WristFlow-B-Crown-Contacts,焊盘至板边/孔边,P4.1,0.03,2.85,0.3800,与空板同一对象及距离
+WristFlow-B-Crown-Contacts,焊盘至板边/孔边,JC11.1,2.45,-1.65,0.0000,与空板同一对象及距离
+WristFlow-B-Crown-Contacts,焊盘至板边/孔边,JC12.1,2.45,-0.55,0.0000,与空板同一对象及距离
+WristFlow-B-Crown-Contacts,焊盘至板边/孔边,JC13.1,2.45,0.55,0.0000,与空板同一对象及距离
+WristFlow-B-Crown-Contacts,焊盘至板边/孔边,JC14.1,2.45,1.65,0.0000,与空板同一对象及距离
+WristFlow-B-Crown-Contacts,庭院重叠,JC11 / JC12,,,0（庭院相交）,与空板同一对
+WristFlow-B-Crown-Contacts,庭院重叠,JC12 / JC13,,,0（庭院相交）,与空板同一对
+WristFlow-B-Crown-Contacts,庭院重叠,JC13 / JC14,,,0（庭院相交）,与空板同一对
+WristFlow-B-Crown-Contacts,庭院重叠,P1 / P2,,,0（庭院相交）,与空板同一对
+WristFlow-B-Crown-Contacts,庭院重叠,P2 / P3,,,0（庭院相交）,与空板同一对
+WristFlow-B-Crown-Contacts,庭院重叠,P3 / P4,,,0（庭院相交）,与空板同一对

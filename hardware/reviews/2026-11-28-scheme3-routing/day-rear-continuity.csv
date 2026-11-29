@@ -1,7 +1,7 @@
 板,网络,焊盘分量数,分量与端点
 WristFlow-B-Rear-FPC,/DOCK_RTN,1,CH1.1 JF1.9
 WristFlow-B-Rear-FPC,/PA_39_I2C1_SDA,1,JF1.8 U301.3
-WristFlow-B-Rear-FPC,/PA_40_I2C1_SCL,2,U301.2 | JF1.7
+WristFlow-B-Rear-FPC,/PA_40_I2C1_SCL,1,JF1.7 U301.2
 WristFlow-B-Rear-FPC,/PPG_INT_N,1,JF1.6 U301.13
 WristFlow-B-Rear-FPC,/SPK_OUTN,1,JF1.2 SP2.1
 WristFlow-B-Rear-FPC,/SPK_OUTP,1,JF1.1 SP1.1

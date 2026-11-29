@@ -1,0 +1,4 @@
+(version 1)
+(rule "Rear FPC routed trace to profile"
+  (condition "A.Type == 'Track' || A.Type == 'Arc' || B.Type == 'Track' || B.Type == 'Arc'")
+  (constraint edge_clearance (min 0.30mm)))
