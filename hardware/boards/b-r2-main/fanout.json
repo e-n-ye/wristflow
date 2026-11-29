@@ -575,5 +575,11 @@
   {"pad":"C42.2","layer":"B","width":0.35,"path":[[3.4965,12.38],[3.392,10.33723]],"locked":true},
   {"pad":"JP1.2","layer":"B","width":0.35,"path":[[-1.333,16.32223],[0.347,16.32223],[3.353458,13.315772],[4.179125,13.065127],[4.127,11.614388],[4.127,9.39223],[1.187,6.45223]],"locked":true},
   {"pad":"C42.1","layer":"B","width":0.18,"path":[[2.6485,12.38],[2.6485,12.962]],"locked":true},
-  {"pad":"C42.1","via":[2.6485,12.962],"diameter":0.4,"drill":0.2,"locked":true}
+  {"pad":"C42.1","via":[2.6485,12.962],"diameter":0.4,"drill":0.2,"locked":true},
+  {"pad":"U1.48","via":[-7.896481,18.680462],"diameter":0.4,"drill":0.2,"locked":true},
+  {"pad":"U1.48","via":[-6.012938,19.291313],"diameter":0.4,"drill":0.2,"locked":true},
+  {"pad":"U1.48","via":[-17.194197,1.670183],"diameter":0.4,"drill":0.2,"locked":true},
+  {"pad":"U1.48","via":[-17.161971,-0.08633],"diameter":0.4,"drill":0.2,"locked":true},
+  {"pad":"U1.48","via":[2.441043,18.76274],"diameter":0.4,"drill":0.2,"locked":true},
+  {"pad":"U1.48","via":[-15.220736,5.991694],"diameter":0.4,"drill":0.2,"locked":true}
 ]
