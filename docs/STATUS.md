@@ -35,9 +35,9 @@
 
 **方案二（对照）**　保留 `55fc9dc` 的 `sixfix`，主板 6 网各缺 1 项，一致性差异 0、闭盖碰撞 0、最小横向 0.31999 mm。西、北、东三区各重排三版，最少待连分别为 15、29、26。草稿保留。原表 PA31 的专用 AON7 物理断开，正常 DEEP 可经 WSR_GPIO1 唤醒，实机待验。[方案二评审与逐版证据](../hardware/reviews/2026-11-28-full-reroute/README.md#zone-results)
 
-**方案三 R3 重布继续。** 当前正式保存板为本工作树 `artifacts/s3-night/nov29-land/WristFlow-B-R2/WristFlow-B-R2.kicad_pcb`，SHA-256 `01974e6440efebdbe2929ce5b6ddb3c58aa764793a617ade10246a03632293fd`。主板 16 网、24 项待连，一致性 0，DRC 仅三对 K 庭院。清理焊盘覆盖范围内的重复铜尖，锐角由 43 降到 33，原有地及信号端点同版复验。东列 8/8、五路 QSPI、35 路供电/扬声器、MIC 四网同版通过。BTL 中心距 0.579999 mm，闭盖碰撞 0、横向 0.34999 mm、电池投影 0.960 mm。U1 安装面盘旁断言通过。正式后盖 FPC 10/10 全通，两块表冠各 4/4，三板各自 0 待连、0 一致性差异、0 新增 DRC。草稿 PR #277 的对比和检查点随分支更新。[迭代记录](../hardware/reviews/2026-11-28-scheme3-routing/night.md) · [U1 底面叠图](../hardware/reviews/2026-11-28-scheme3-routing/module-face.md)
+**方案三 R3 重布继续。** 当前正式保存板为本工作树 `artifacts/s3-night/nov29-frontsafe-R35/WristFlow-B-R2/WristFlow-B-R2.kicad_pcb`，SHA-256 `caecfc452643d2f33dc413332ca849480ed3e6197c4ddd5caa9ea90bf57e63e8`。主板 16 网、23 项待连，一致性 0，DRC 仅三对 K 庭院。R35 移至 B 面接入 PWRKEY 分压，主地与模组正面禁布同版通过。东列 8/8、五路 QSPI、35 路供电/扬声器、MIC 四网同版通过。BTL 中心距 0.579999 mm，闭盖碰撞 0、横向 0.34999 mm、电池投影 0.960 mm。U1 安装面盘旁断言通过。正式后盖 FPC 10/10 全通，两块表冠各 4/4，三板各自 0 待连、0 一致性差异、0 新增 DRC。草稿 PR #277 的对比和检查点随分支更新。[迭代记录](../hardware/reviews/2026-11-28-scheme3-routing/night.md) · [U1 底面叠图](../hardware/reviews/2026-11-28-scheme3-routing/module-face.md)
 
-**接续**　主地、IMU 中断、镊子复位、表冠 B、充电 SCL 与 U4 使能已接通。U6 与盖帽试验见迭代记录，继续在仅 B2 盘中孔的正式板上重排。 三条去耦实铜长为 U17 输入 2.135 mm、U17 输出 2.524 mm、U15 输出 1.704 mm。独立运行 `kicad_layout_check.py` 通过，含 R2 距离、入口总铜长和 BTL 回路。DAC 源端两腿各 2.021 mm，SPK_GND 十盘连续。隔直后双线、U6.2、PA_42 和 U3 充电簇仍需回到邻件摆位处理。全板有 13/71 个跨参考组孔超距，最远 2.558 mm；少于 0.12 mm 的短段 120 个、锐角 33 个。前一检查点 `b7259c6`。[本轮决定](BASELINE.md#b-scheme3-build-20261128)
+**接续**　R35.2 已接至 R34.1/U1.14，PWRKEY 网只余 Q1.1。继续在仅有 B2 盖帽的正式板重排 U3。 三条去耦实铜长为 U17 输入 2.135 mm、U17 输出 2.524 mm、U15 输出 1.704 mm。独立运行 `kicad_layout_check.py` 通过，含 R2 距离、入口总铜长和 BTL 回路。DAC 源端两腿各 2.021 mm，SPK_GND 十盘连续。隔直后双线、U6.2、PA_42 和 U3 充电簇仍需回到邻件摆位处理。全板有 13/71 个跨参考组孔超距，最远 2.558 mm；少于 0.12 mm 的短段 123 个、锐角 33 个。前一检查点 `8946cdc`。[本轮决定](BASELINE.md#b-scheme3-build-20261128)
 
 ## 本轮 OTA 验收历程（2026-11-18 至 2026-11-20）
 
