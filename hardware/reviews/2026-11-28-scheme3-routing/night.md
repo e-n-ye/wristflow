@@ -64,6 +64,7 @@ R3 原主板 SHA-256 为 `6a4730e12274b258f368e1dc26b9adff4ff9c96f42b212a6b7d8d4
 | 20:05:54 | 恢复后 96 min 23 s | 35 | `artifacts/s3-night/nov29-outputC/WristFlow-B-R2` | C42 移至 B 面并补局部地孔，U17 输出去耦 2.524 mm。三处去耦全部 ≤3 mm，主板减少一项地待连。SHA-256 `0a51655e88f96a7af3aeba440e6e708f3923bb2ec624ca8eba39643a363590d1` |
 | 20:11:02 | 恢复后 101 min 31 s | 35 | `artifacts/s3-night/nov29-groundA/WristFlow-B-R2` | 新增六个接入双地层的回流孔，其中两个服务 DAC 双线，保持三条去耦达标与五路屏线反焊盘穿越零。SHA-256 `35db9794c61e19da52d441bbdea2395a7c2e20840d855753c3892d69437d1dac` |
 | 20:20:45 | 恢复后 111 min 14 s | 35 | `artifacts/s3-night/nov29-dockB/WristFlow-B-R2` | R2 移近 U17 至 3.566 mm，充电保护网总铜长 10.950 mm，主板布局专项全部通过。SHA-256 `40aa911c4803042c717eb9a976653bb2de4f17ba29890e7323aefac6d3745a94` |
+| 20:23:37 | 恢复后 114 min 06 s | 33 | `artifacts/s3-night/nov29-gndC/WristFlow-B-R2` | D6、D7 保护地均接入原地孔，局部重走触摸 SDA 保护支线，原孔和端点保留，东列八网复验。SHA-256 `8b1179bd0ae90a58c167bfeaeee8f77b211519dad16dbf915189a8a69bb82c8f` |
 
 U3.A1 原 0.35 mm 粗铜改接到原 0.12 mm 窄颈的窗外端。A1 开窗面积比从 1.422 降到 1.11646，九个球盘均 ≤1.15，异网铜面积 0。B2 中心 Ø0.26/钻 0.15 mm 填孔盖帽接 L3 至 R5，Q1.3 仍开。U3.C2 至 R42.1、U1.22 至 R43.1 已分别接通，两个三端总线都还有一处分量待接。L2/L5 各 1122.692 mm²，U3 下覆盖各 92.29%，三个槽/孔区域的增长均通过现行断言。
 
