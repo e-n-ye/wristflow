@@ -60,10 +60,10 @@ def near(a, b, margin):
     return box.intersect(b.BoundBox)
 
 
-def run(out):
+def run(out, *, assembly=THIN):
     out = Path(out)
     p = Dimensions.read()
-    doc = App.openDocument(str(THIN))
+    doc = App.openDocument(str(assembly))
     lid_names = [o.Name for o in doc.getObject("Lid").Group if hasattr(o, "Shape")]
     moving = [n for n in lid_names if n not in STAYS_WITH_BOARD and n != "LidFlexNew"]
     fixed = [
@@ -133,7 +133,7 @@ def run(out):
 
     # The rolling loop needs a non-negative upper run: 18.5 - d/2 - 13.8 >= 0 (R2 fold law).
     report = {
-        "input": str(THIN.relative_to(WORKSPACE)),
+        "input": str(assembly.relative_to(WORKSPACE)),
         "board_shift_mm": round(p.board_shift, 4),
         "closed_rebuild_vs_saved": rebuilt,
         "free_length_mm": sorted(lengths),
@@ -146,3 +146,4 @@ def run(out):
     }
     (out / "service-check.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     assert report["passed"], failures
+    return report
