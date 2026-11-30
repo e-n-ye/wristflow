@@ -16,6 +16,7 @@
 | 2026-11-24 [B-thinning](2026-11-24/B-thinning/README.md) | 不换模组、电池、屏和光学芯片的减薄摸底与预算，入口 `thinning_budget.py`，只读 R2 装配 |
 | 2026-11-25 [B-thin-assembly](2026-11-25/B-thin-assembly/README.md) | 从 R2 构建已认可组合的闭盖减薄装配，输出 FCStd、STEP、几何回读和剖面图 |
 | 2026-11-30 [B-thin-service](2026-11-30/B-thin-service/README.md) | 在减薄装配上复验后盖开盖 0–6 mm，入口 `open_check.py` |
+| 2026-11-30 [B-thin-crown-center](2026-11-30/B-thin-crown-center/README.md) | 从保存的减薄装配生成居中表冠，回读闭盖、按压、旋转、退主板和后盖开盖，入口 `build_center.py` |
 
 ## 本机工作目录
 
@@ -48,6 +49,7 @@ python -B mechanical/b-enclosure/run.py --freecad "$freecad" \
 | `2026-11-22/B-crown/review_revision.py` | `2026-11-22/B-crown/B-review-R2` |
 | `2026-11-24/B-thinning/thinning_budget.py` | `2026-11-24/B-thinning`，读取上一行的 R2 装配 |
 | `2026-11-25/B-thin-assembly/build_thin.py` | `2026-11-25/B-thin-assembly`，直接读取第 12 步的 R2 装配 |
+| `2026-11-30/B-thin-crown-center/build_center.py` | `2026-11-30/B-thin-crown-center`，读取 11/25 默认减薄装配 |
 
 每个构建输出 `builder.ok` 和自己的几何回读。失败目录保留，查看 `error.txt` 和 `freecad.log`。原版 `geometry.json` 保存评审时的尺寸、验证结果和部分原文件哈希，后续步骤读取的是本机新生成的对应报告。
 
