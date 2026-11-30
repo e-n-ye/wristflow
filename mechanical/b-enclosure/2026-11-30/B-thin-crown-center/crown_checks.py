@@ -48,7 +48,7 @@ def axial_sections(shape):
     return sections
 
 
-def verify_crown(before, shapes, old_z, lift, moved):
+def verify_closed(before, shapes):
     pairs, mates = [], {}
     for a, b in combinations(shapes, 2):
         s, t = shapes[a], shapes[b]
@@ -60,12 +60,14 @@ def verify_crown(before, shapes, old_z, lift, moved):
             pairs.append((a, s, b, t))
     closed = collisions(pairs)
     assert not closed, closed
-    faulty = collisions((a, shapes[a], "Frame", before["Frame"]) for a in moved)
-    assert faulty, "沿用旧中框时应检出碰撞"
-    faulty_holes = collisions([
-        ("EncoderPins", shapes["EncoderPins"], "Daughter", before["Daughter"])
-    ])
-    assert faulty_holes, "沿用旧定位孔时应检出碰撞"
+    return {
+        "closed_pairs": len(pairs),
+        "closed_collisions_mm3": closed,
+        "unchanged_mating_overlaps_mm3": mates,
+    }
+
+
+def verify_press(shapes):
 
     press_gaps = {}
     for a in PRESS_PARTS:
@@ -81,7 +83,14 @@ def verify_crown(before, shapes, old_z, lift, moved):
         press_gaps[a] = {b: round(gap(end, shapes[b]), 5)
                          for b in ("Frame", "GuideSleeve", "EncoderBody", "EncoderRotor")}
 
-    z = old_z + lift
+    return {
+        "press_travel_mm": PRESS,
+        "press_sweep_collisions_mm3": {},
+        "press_end_clearance_mm": press_gaps,
+    }
+
+
+def verify_rotation(shapes, z, travel=0):
     rotation = {}
     for a in ROTATING:
         for i, (face, length) in enumerate(axial_sections(shapes[a])):
@@ -89,10 +98,12 @@ def verify_crown(before, shapes, old_z, lift, moved):
             x = face.BoundBox.XMin
             radii = [math_radius(v.Point, z) for v in face.Vertexes]
             radii.extend(e.Curve.Radius for e in face.Edges if hasattr(e.Curve, "Radius"))
-            envelope = shaft(x, length, max(radii), z=z)
+            start = x - travel if a in PRESS_PARTS else x
+            depth = x + length - start
+            envelope = shaft(start, depth, max(radii), z=z)
             inner = gap(face, Part.Vertex(V(x, 0, z)))
             if inner > TOL:
-                envelope = envelope.cut(shaft(x, length, inner, z=z))
+                envelope = envelope.cut(shaft(start, depth, inner, z=z))
             contacts = [(b, t) for b, t in shapes.items() if b not in ROTATING]
             overlaps = collisions((a, envelope, b, t) for b, t in contacts)
             assert not overlaps, (a, i, overlaps)
@@ -100,6 +111,10 @@ def verify_crown(before, shapes, old_z, lift, moved):
                 distance = round(gap(envelope, shapes[b]), 5)
                 rotation[f"{a}/{b}"] = min(distance, rotation.get(f"{a}/{b}", distance))
 
+    return rotation
+
+
+def verify_contacts(before, shapes):
     support_pairs = (
         ("CrownShaft", "SwitchFollower"),
         ("EncoderBody", "Daughter"),
@@ -132,6 +147,60 @@ def verify_crown(before, shapes, old_z, lift, moved):
         screw_engagement.append(round(actual / ring.Volume, 5))
     assert len(screw_engagement) == 2, screw_engagement
 
+    return {
+        "load_path_contacts_mm": contacts,
+        "axial_bearing_area_mm2": bearing,
+        "screw_support_ring_fraction": screw_engagement,
+    }
+
+
+def verify_removal(before, shapes, crown_parts):
+    # 用原拆板方向贯穿扫过装配与中框。
+    board = shapes["Board"]
+    b = board.BoundBox
+    board_sweep = section(board, (b.ZMin + b.ZMax) / 2).translated(
+        V(0, 0, b.ZLength / 2)).extrude(V(0, 0, -(16 + b.ZLength)))
+    removal = [("Board", board_sweep, n, shapes[n]) for n in crown_parts]
+    for i in range(4):
+        name = f"CrownLeaf{i}"
+        b = shapes[name].BoundBox
+        envelope = block(b.XMin, b.YMin, b.ZMin - 16, b.XLength, b.YLength, b.ZLength + 16)
+        removal.extend((name, envelope, n, shapes[n]) for n in crown_parts)
+    blocked = collisions(removal)
+    assert not blocked, blocked
+    assert hit(board_sweep, shapes["Frame"]) <= hit(board_sweep, before["Frame"]) + TOL
+    return {
+        "board_and_leaves_removal_mm": 16,
+        "board_and_leaves_removal_collisions_mm3": blocked,
+    }
+
+
+def seat_ligament(stock, z):
+    # 检验沉孔周围的最小连续环宽。
+    root = shaft(20.54, 0.01, 1.55, z=z)
+    good, bad = 0.0, 8.0
+    for _ in range(12):
+        width = (good + bad) / 2
+        ring = shaft(20.54, 0.01, 1.55 + width, z=z).cut(root)
+        if abs(hit(stock, ring) - ring.Volume) < 1e-7:
+            good = width
+        else:
+            bad = width
+    return round(good, 3)
+
+
+def verify_crown(before, shapes, old_z, lift, moved):
+    closed = verify_closed(before, shapes)
+    faulty = collisions((a, shapes[a], "Frame", before["Frame"]) for a in moved)
+    assert faulty, "沿用旧中框时应检出碰撞"
+    faulty_holes = collisions([
+        ("EncoderPins", shapes["EncoderPins"], "Daughter", before["Daughter"])
+    ])
+    assert faulty_holes, "沿用旧定位孔时应检出碰撞"
+    press = verify_press(shapes)
+    rotation = verify_rotation(shapes, old_z + lift)
+    contacts = verify_contacts(before, shapes)
+
     old_frame, frame = before["Frame"], shapes["Frame"]
     changed = block(16.45, -3.28, 0, 4.10, 6.56, 15.505)
     added, removed = frame.cut(old_frame), old_frame.cut(frame)
@@ -147,57 +216,20 @@ def verify_crown(before, shapes, old_z, lift, moved):
     closed_old_only = old_hole.cut(new_hole)
     assert abs(hit(frame, closed_old_only) - closed_old_only.Volume) < TOL
     assert hit(frame, new_hole) < TOL
-    # 用原拆板方向贯穿扫过装配与中框。这里只核对表冠区域及板上四个弹片。
-    board = shapes["Board"]
-    b = board.BoundBox
-    board_sweep = section(board, (b.ZMin + b.ZMax) / 2).translated(
-        V(0, 0, b.ZLength / 2)).extrude(V(0, 0, -(16 + b.ZLength)))
-    removal = [
-        ("Board", board_sweep, n, shapes[n])
-        for n in (*moved, "Daughter", "Retainer", "RetainerScrews", "CrownBridge")
-    ]
-    for i in range(4):
-        name = f"CrownLeaf{i}"
-        b = shapes[name].BoundBox
-        envelope = block(b.XMin, b.YMin, b.ZMin - 16, b.XLength, b.YLength, b.ZLength + 16)
-        removal.extend((name, envelope, n, shapes[n]) for n in (*moved, "Daughter", "Retainer", "CrownBridge"))
-    blocked = collisions(removal)
-    assert not blocked, blocked
-    assert hit(board_sweep, frame) <= hit(board_sweep, old_frame) + TOL
-
-    # 检验沉孔周围的最小连续环宽，并核对孔底到外壁的 X 向承座长度。
-    def seat_ligament(stock, z):
-        root = shaft(20.54, 0.01, 1.55, z=z)
-        good, bad = 0.0, 8.0
-        for _ in range(12):
-            width = (good + bad) / 2
-            ring = shaft(20.54, 0.01, 1.55 + width, z=z).cut(root)
-            if abs(hit(stock, ring) - ring.Volume) < 1e-7:
-                good = width
-            else:
-                bad = width
-        return round(good, 3)
-
+    removal = verify_removal(before, shapes, (*moved, "Daughter", "Retainer", "RetainerScrews", "CrownBridge"))
     wall = [seat_ligament(stock, z) for stock, z in ((old_frame, old_z), (frame, old_z + lift))]
     assert wall[1] >= wall[0] > 0, wall
     backstop = shaft(19.75, 0.74, 1.48, z=old_z + lift).cut(shaft(19.75, 0.74, 1.18, z=old_z + lift))
     assert abs(hit(backstop, frame) - backstop.Volume) < TOL
 
     return {
-        "closed_pairs": len(pairs),
-        "closed_collisions_mm3": closed,
-        "unchanged_mating_overlaps_mm3": mates,
-        "press_travel_mm": PRESS,
-        "press_sweep_collisions_mm3": {},
-        "press_end_clearance_mm": press_gaps,
+        **closed,
+        **press,
         "full_revolution_clearance_mm": rotation,
-        "load_path_contacts_mm": contacts,
-        "axial_bearing_area_mm2": bearing,
-        "screw_support_ring_fraction": screw_engagement,
+        **contacts,
         "guide_mouth_continuous_radial_ligament_before_after_mm": wall,
         "guide_bore_support_axial_mm": 0.74,
-        "board_and_leaves_removal_mm": 16,
-        "board_and_leaves_removal_collisions_mm3": blocked,
+        **removal,
         "frame_refill_mm3": round(added.Volume, 5),
         "frame_recut_mm3": round(removed.Volume, 5),
         "old_only_outer_mouth_refill_mm3": round(closed_old_only.Volume, 6),
