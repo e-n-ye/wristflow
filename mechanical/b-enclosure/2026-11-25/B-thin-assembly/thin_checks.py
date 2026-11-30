@@ -10,7 +10,7 @@ def near(value, expected, name):
     assert abs(value - expected) < TOL, (name, value, expected)
 
 
-def verify(s, p, rows, *, crown_lift=0):
+def verify(s, p, rows, *, crown_lift=0, daughter_bottom=None):
     for name, sh in s.items():
         assert sh.isValid() and sh.Solids, name
     for name in ("Frame", "Tray", "Back", "Baffle", "LidFlexNew", "Board", "MotorSeat"):
@@ -184,7 +184,9 @@ def verify(s, p, rows, *, crown_lift=0):
         clearance(n, "Frame")
         clearance(n, "Battery")
     near(b["EncoderBody"].ZMin, 5.85 + p.board_shift + crown_lift, "encoder")
-    near(b["Daughter"].ZMin, 4.63 + p.board_shift, "daughter")
+    if daughter_bottom is None:
+        daughter_bottom = 4.63 + p.board_shift
+    near(b["Daughter"].ZMin, daughter_bottom, "daughter")
     contact("Daughter", "CrownBridge")
     contact("Daughter", "EncoderBody")
     contact("CrownBridge", "Frame")

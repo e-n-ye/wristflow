@@ -14,7 +14,7 @@ COLORS = (
 )
 
 
-def draw(before, after, report, out):
+def draw(before, after, report, out, *, title="减薄装配表冠轴线对比", captions=("居中前", "居中后")):
     image = Image.new("RGB", (1280, 1030), "white")
     pen = ImageDraw.Draw(image)
 
@@ -24,10 +24,10 @@ def draw(before, after, report, out):
     plane = Part.Face(Part.makePolygon([
         V(x, 0, z) for x, z in [(-30, -3), (30, -3), (30, 20), (-30, 20), (-30, -3)]
     ]))
-    label(40, 23, "减薄装配表冠轴线对比  ·  Y = 0", 34)
+    label(40, 23, f"{title}  ·  Y = 0", 34)
     for shapes, key, title, baseline in (
-        (before, "before", "居中前", 440),
-        (after, "after", "居中后", 845),
+        (before, "before", captions[0], 440),
+        (after, "after", captions[1], 845),
     ):
         for names, color, _ in COLORS:
             for name in names.split():
