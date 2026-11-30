@@ -37,7 +37,7 @@ def run(directory, assembly, cli):
     thin = json.loads((assembly / "geometry.json").read_text(encoding="utf-8"))
     doc = App.openDocument(str(next(assembly.glob("*.FCStd")).resolve()))
     closed = Part.read(str(next(assembly.glob("*.step")).resolve()))
-    if len(closed.Solids) != 169 or abs(closed.BoundBox.ZLength - thin["total_mm"]) > 0.001:
+    if len(closed.Solids) != thin.get("step_solids", 169) or abs(closed.BoundBox.ZLength - thin["total_mm"]) > 0.001:
         raise ValueError("Unexpected closed-assembly STEP")
     # --board-only exports the dielectric body between the outer copper layers.
     dielectric = Part.read(str((directory / "board.step").resolve()))
@@ -101,7 +101,8 @@ def run(directory, assembly, cli):
         preferred_contacts[ref] = {"KeyBody", f"Short{i}"}
     battery = doc.Battery.Shape.BoundBox
     projection = box(battery.XMin, battery.YMin, battery.XMax, battery.YMax)
-    swollen_ntc = doc.OptionalNTC.Shape.translated(V(0, 0, 0.50))
+    optional_ntc = doc.getObject("OptionalNTC")
+    swollen_ntc = optional_ntc.Shape.translated(V(0, 0, 0.50)) if optional_ntc else None
     solids, envelopes, battery_items, near, ntc, clashes = {}, {}, {}, {}, {}, []
     wire_contacts, lateral = {}, {}
     for r, f in g["footprints"].items():
@@ -136,7 +137,7 @@ def run(directory, assembly, cli):
             battery_items[r] = [round(h, 4), round(gap, 4)]
             if h > 0.96001 or gap < 0.69999:
                 clashes.append([r, "battery height", h, gap])
-        if side == "B":
+        if side == "B" and swollen_ntc is not None:
             ntc[r] = round(solid.distToShape(swollen_ntc)[0], 5)
             if ntc[r] < 0.19999:
                 clashes.append([r, "swollen optional NTC", ntc[r]])
@@ -293,6 +294,11 @@ def run(directory, assembly, cli):
         "j1_wire_to_plug_mm3": wire_contacts,
         "als_to_lightguide": round(solids["U16"].distToShape(doc.ALSPipe.Shape)[0], 5),
     }
+    charge_iron = doc.getObject("ChargeIron")
+    if charge_iron and "U14" in solids:
+        results["charge_iron_to_magnetometer_u14_mm"] = round(
+            charge_iron.Shape.distToShape(solids["U14"])[0], 5
+        )
     # Preserve the checked assembly orientation in the local review STEP.
     Part.makeCompound([board, *solids.values()]).exportStep(
         str((directory / "placed-envelopes.step").resolve())
