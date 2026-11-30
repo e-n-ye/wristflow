@@ -1,6 +1,6 @@
 # B 方案结构研究
 
-这里维护 B 方案按日期组织的参数化 FreeCAD 研究。板卡源与 19.20 mm 比较档的评审见 [B-R2 硬件设计](../../hardware/README.md)。这些几何用于研究尺寸、净空和装拆顺序。B-R2 尚无实物，不能据此放行加工、打印或试戴。
+这里维护 B 方案按日期组织的参数化 FreeCAD 研究。板卡源与 19.20 mm 比较档的评审见 [B-R2 硬件设计](../../hardware/README.md)。这些几何用于研究尺寸、净空和装拆顺序。B-R2 尚无实物。加工、打印和试戴须按对应试装阶段的交付件确认。
 
 | 日期与子研究 | 用途与入口 |
 |---|---|
@@ -18,6 +18,7 @@
 | 2026-11-30 [B-thin-service](2026-11-30/B-thin-service/README.md) | 在减薄装配上复验后盖开盖 0–6 mm，入口 `open_check.py` |
 | 2026-11-30 [B-thin-crown-center](2026-11-30/B-thin-crown-center/README.md) | 从保存的减薄装配生成居中表冠，回读闭盖、按压、旋转、退主板和后盖开盖，入口 `build_center.py` |
 | 2026-12-01 [B-crown-retainer](2026-12-01/B-crown-retainer/README.md) | 从保存的居中装配生成截短加宽立板、加高中段压片和中框槽，回读承压接触、间隙和装拆，入口 `build_retainer.py` |
+| 2026-12-01 [B-fit-print](2026-12-01/B-fit-print/README.md) | 试装第一阶段名义模型，复验表冠背向装入及后盖充电几何，另附三档名义试片 |
 
 ## 本机工作目录
 
@@ -52,6 +53,7 @@ python -B mechanical/b-enclosure/run.py --freecad "$freecad" \
 | `2026-11-25/B-thin-assembly/build_thin.py` | `2026-11-25/B-thin-assembly`，直接读取第 12 步的 R2 装配 |
 | `2026-11-30/B-thin-crown-center/build_center.py` | `2026-11-30/B-thin-crown-center`，读取 11/25 默认减薄装配 |
 | `2026-12-01/B-crown-retainer/build_retainer.py` | `2026-12-01/B-crown-retainer`，读取上一行已保存的居中装配，另用 `check_main_fit.py` 复验 KiCad 主板 |
+| `2026-12-01/B-fit-print/build_nominal.py` | `2026-12-01/B-fit-print`，读取第二轮居中装配，另用同一 `check_main_fit.py` 复验 KiCad 主板 |
 
 每个构建输出 `builder.ok` 和自己的几何回读。失败目录保留，查看 `error.txt` 和 `freecad.log`。原版 `geometry.json` 保存评审时的尺寸、验证结果和部分原文件哈希，后续步骤读取的是本机新生成的对应报告。
 

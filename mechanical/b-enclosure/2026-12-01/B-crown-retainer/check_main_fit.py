@@ -57,6 +57,10 @@ def run(saved_projects, assembly, cli):
         "unchanged_lateral_values_count": sum(len(d) for d in lateral.values()),
         "saved_pcb_sha256_before_after": {"before": before, "after": after},
     }
+    if "charge" in report:
+        distance = fit["charge_iron_to_magnetometer_u14_mm"]
+        assert distance > 0
+        report["charge"]["iron_to_magnetometer_u14_mm"] = distance
     geometry.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 

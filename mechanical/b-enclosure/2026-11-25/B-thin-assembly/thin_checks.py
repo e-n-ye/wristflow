@@ -10,7 +10,7 @@ def near(value, expected, name):
     assert abs(value - expected) < TOL, (name, value, expected)
 
 
-def verify(s, p, rows, *, crown_lift=0, daughter_bottom=None):
+def verify(s, p, rows, *, crown_lift=0, daughter_bottom=None, expect_ntc=True):
     for name, sh in s.items():
         assert sh.isValid() and sh.Solids, name
     for name in ("Frame", "Tray", "Back", "Baffle", "LidFlexNew", "Board", "MotorSeat"):
@@ -102,25 +102,27 @@ def verify(s, p, rows, *, crown_lift=0, daughter_bottom=None):
         clearance("Separator", n, 0.70)
         clearance("Battery", n, 0.80)
         clearance("HeightKeepout", n)
-    contact("Separator", "OptionalNTC")
-    near(b["OptionalNTC"].ZMin - b["Battery"].ZMax, 0.10, "optional tip above insulation")
-    assert b["OptionalNTC"].XMax < min(b[n].XMin for n in ("CN1", "FlexPlug", "Stiffener"))
-    swollen_tip = shifted(s["OptionalNTC"], 0.50)
-    for n in (
-        "CN1",
-        "FlexPlug",
-        "Stiffener",
-        "RearRun",
-        "Crossing",
-        "Clamp1",
-        "Clamp2",
-        "Clamp3",
-        "Board",
-        "Lead0",
-        "Lead2",
-    ):
-        clearance("OptionalNTC", n)
-        assert hit(swollen_tip, s[n]) < TOL and gap(swollen_tip, s[n]) >= 0.20 - TOL, ("swollen NTC", n)
+    assert ("OptionalNTC" in s) == expect_ntc
+    if expect_ntc:
+        contact("Separator", "OptionalNTC")
+        near(b["OptionalNTC"].ZMin - b["Battery"].ZMax, 0.10, "optional tip above insulation")
+        assert b["OptionalNTC"].XMax < min(b[n].XMin for n in ("CN1", "FlexPlug", "Stiffener"))
+        swollen_tip = shifted(s["OptionalNTC"], 0.50)
+        for n in (
+            "CN1",
+            "FlexPlug",
+            "Stiffener",
+            "RearRun",
+            "Crossing",
+            "Clamp1",
+            "Clamp2",
+            "Clamp3",
+            "Board",
+            "Lead0",
+            "Lead2",
+        ):
+            clearance("OptionalNTC", n)
+            assert hit(swollen_tip, s[n]) < TOL and gap(swollen_tip, s[n]) >= 0.20 - TOL, ("swollen NTC", n)
     # Include all BOM underside envelopes meeting the actual (parameterized) pack footprint.
     # J201 has a hollow mating solid, handled above instead of filling its socket with a box.
     underside = {}
@@ -142,7 +144,8 @@ def verify(s, p, rows, *, crown_lift=0, daughter_bottom=None):
                 continue
             assert hit(obj, s["HeightKeepout"]) < TOL and h <= p.j201_stack + TOL, ("under board", ref, h)
             underside[ref] = round(gap(obj, s["Separator"]), 5)
-            assert hit(obj, swollen_tip) < TOL and gap(obj, swollen_tip) >= 0.20 - TOL, ("NTC/BOM", ref)
+            if expect_ntc:
+                assert hit(obj, swollen_tip) < TOL and gap(obj, swollen_tip) >= 0.20 - TOL, ("NTC/BOM", ref)
     for name in CANDIDATES:
         shape = s[name]
         contact(name, "Board")
