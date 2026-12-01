@@ -52,12 +52,14 @@ for (const board of boards) {
     }
     const rows = parseBoard(await eda.sys_FileManager.getDocumentSource());
     const changes = targets(rows, expected[board.name]);
+    let changed = false;
     const source = rows.map(({ line, isBoard, header, body }) => {
         if (!isBoard || !changes.has(header.id) || body.locked === changes.get(header.id)) return line;
+        changed = true;
         body.locked = changes.get(header.id);
         return `${JSON.stringify(header)}||${JSON.stringify(body)}|`;
     }).join("\n") + "\n";
-    if (!await eda.sys_FileManager.setDocumentSource(source) || !await eda.pcb_Document.save()) {
+    if (changed && (!await eda.sys_FileManager.setDocumentSource(source) || !await eda.pcb_Document.save())) {
         throw Error(`锁定或保存失败 ${board.name}`);
     }
     const reopened = parseBoard(await eda.sys_FileManager.getDocumentSource());
