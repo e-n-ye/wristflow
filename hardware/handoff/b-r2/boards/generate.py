@@ -37,7 +37,12 @@ FIXED = {
         **{f"JC{i}": "与立板的直角焊接界面" for i in range(11, 15)},
         **{f"P{i}": "与主板表冠弹片压合的金面" for i in range(1, 5)},
     },
-    REAR: {"U301": "MAX30102对正后盖双光窗", "JF1": "与主板J2配合的10P尾指"},
+    REAR: {
+        "U301": "MAX30102对正后盖双光窗",
+        "JF1": "与主板J2配合的10P尾指",
+        "CH1": "12/01 后盖负 X 侧触点中心",
+        "CH2": "12/01 后盖正 X 侧触点中心",
+    },
 }
 SUGGESTED = {
     "J1": "出线沿+Y，插头上方名义净空1.18 mm",
@@ -49,6 +54,8 @@ SUGGESTED = {
     "D19": "屏侧候选位，包络高度1.35 mm",
     **{f"TP{i}": "受表带端探针和接触空间约束" for i in range(11, 16)},
 }
+REAR_SUGGESTED = {ref: "受喇叭位置和引线长度约束" for ref in ("SP1", "SP2")}
+CHARGE_REFS = ("CH1", "CH2")
 RULES = (
     "Module antenna /", "Battery projection /", "Clamp 1 /", "Clamp 2 /", "Clamp 3 /",
 )
@@ -132,9 +139,26 @@ def crown_outline(board, geometry):
         board.Add(edge)
 
 
-def clean_board(board, name, geometry):
+def charge_positions(geometry):
+    charge = geometry["charge"]
+    pitch = charge["pitch_mm"]
+    y = charge["contact_center_y_mm"]
+    if (pitch, y, charge["contact_diameter_mm"], charge["groove_mm"]) != (
+        3.25, -15.0, 2.0, [6.0, 3.0, 0.25]
+    ):
+        raise ValueError("后盖几何与 12/01 已确认的充电接口不符")
+    # 贴背充电尾端沿 X 对称内移，Y 保持在平直段的原装配基准。
+    return dict(zip(CHARGE_REFS, [(ORIGIN[0] - pitch / 2, ORIGIN[1] - y),
+                                 (ORIGIN[0] + pitch / 2, ORIGIN[1] - y)]))
+
+
+def suggestions(name):
+    return {MAIN: SUGGESTED, REAR: REAR_SUGGESTED}.get(name, {})
+
+
+def clean_board(board, name, geometry, charge_xy):
     fixed = FIXED[name]
-    suggested = SUGGESTED if name == MAIN else {}
+    suggested = suggestions(name)
     by_ref = footprints(board)
     expected = fixed | suggested
     if not expected.keys() <= by_ref.keys() or (name == CONTACTS and expected.keys() != by_ref.keys()):
@@ -182,7 +206,17 @@ def clean_board(board, name, geometry):
     if name == CONTACTS:
         note(board, "水平触点板整体固定；底面金面对正 K1–K4", 150, 103.5)
     if name == REAR:
+        for ref, source_x in zip(CHARGE_REFS, (148.25, 151.75)):
+            fp = by_ref[ref]
+            pads = list(fp.Pads())
+            if (original[ref][:2] != [source_x, 125.0] or len(pads) != 1
+                    or xy(pads[0].GetPosition()) != original[ref][:2]):
+                raise ValueError(f"{ref} 源焊盘与贴背尾端的装配基准不符")
+            fp.SetPosition(point(*charge_xy[ref]))
         note(board, "候选外形（展开）；U301 对正双光窗，JF1 配合主板 J2", 150, 130)
+        note(board, "CH1/CH2 固定（按 12/01 后盖触点），针距 3.25 mm", 150, 131.5)
+        note(board, "端子形式与触点装配方式由工程师设计；防呆磁铁位置待线头极性实测后确定", 150, 133)
+        note(board, "SP1/SP2 建议位置，受喇叭位置和引线长度约束", 150, 134.5)
 
     for item in board.GetDrawings():
         if item.GetLayer() == pcb.Edge_Cuts:
@@ -192,7 +226,7 @@ def clean_board(board, name, geometry):
     return original
 
 
-def readback(path, before, original, name):
+def readback(path, before, original, name, charge_xy):
     after = pcb.LoadBoard(str(path))
     by_ref = footprints(after)
     before_refs = footprints(before)
@@ -210,6 +244,8 @@ def readback(path, before, original, name):
         expected = original[ref].copy()
         if name == CROWN and ref == "ENC1":
             expected[1] -= AXIS_LIFT
+        if name == REAR and ref in charge_xy:
+            expected[:2] = charge_xy[ref]
         if max(abs(a - b) for a, b in zip(pose(fp), expected)) > 1e-9:
             raise ValueError(f"{name} {ref} 坐标、面别或角度异常")
         if (fp.IsLocked() != (ref in FIXED[name])
@@ -225,7 +261,7 @@ def coordinate_rows(board, name):
         fixed = ref in FIXED[name]
         layer = {pcb.F_Cu: "F.Cu", pcb.B_Cu: "B.Cu"}[layer]
         yield row(name, ref, fixed, x, y, layer, angle,
-                  FIXED[name][ref] if fixed else SUGGESTED[ref])
+                  FIXED[name][ref] if fixed else suggestions(name)[ref])
     circles = sorted(
         (xy(s.GetStart()), pcb.ToMM(s.GetRadius()) * 2)
         for s in board.GetDrawings()
@@ -254,7 +290,10 @@ def row(name, ref, fixed, x, y, layer, angle, reason):
         assembly = ("16.4500", f"{a:.4f}", f"{b + OLD_AXIS_Z:.4f}")
     else:
         assembly = (f"{a:.4f}", f"{b:.4f}", "")
-    return (ref, "固定" if fixed else "建议位置", *assembly, f"{x:.4f}", f"{y:.4f}",
+    category = "固定" if fixed else "建议位置"
+    if name == REAR and ref in CHARGE_REFS:
+        category = "固定（按 12/01 后盖触点）"
+    return (ref, category, *assembly, f"{x:.4f}", f"{y:.4f}",
             layer, angle, reason)
 
 
@@ -267,18 +306,19 @@ def generate(args):
     geometry = json.loads(args.geometry.read_text(encoding="utf-8"))
     if geometry["daughter_x_y_z_span_mm"] != [[15.91, 16.45], [-3.77, 3.77], [3.98, 10.235]]:
         raise ValueError("输入几何不是确认的第二轮外形")
+    charge_xy = charge_positions(json.loads(args.rear_geometry.read_text(encoding="utf-8")))
     args.out.mkdir(parents=True)
     report = {}
     for name, source in paths.items():
         board = pcb.LoadBoard(str(source))
-        original = clean_board(board, name, geometry)
+        original = clean_board(board, name, geometry, charge_xy)
         folder = args.out / name
         folder.mkdir()
         path = folder / source.name
         if not pcb.SaveBoard(str(path), board):
             raise OSError(f"保存失败：{path}")
         path.with_suffix(".kicad_pro").write_text("{}\n", encoding="utf-8")
-        after = readback(path, board, original, name)
+        after = readback(path, board, original, name, charge_xy)
         with (args.out / f"{name}.csv").open("w", encoding="utf-8", newline="") as stream:
             writer = csv.writer(stream, lineterminator="\n")
             writer.writerow(("位号", "分类", "装配X_mm", "装配Y_mm", "装配Z_mm",
@@ -311,6 +351,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, required=True, help="四板源工程的父目录")
     parser.add_argument("--geometry", type=Path, required=True, help="第二轮表冠机械回读 JSON")
+    parser.add_argument("--rear-geometry", type=Path, required=True, help="12/01 双磁铁后盖机械回读 JSON")
     parser.add_argument("--cli", type=Path, required=True, help="KiCad 10 的 kicad-cli.exe")
     parser.add_argument("--out", type=Path, required=True, help="尚不存在的本机输出目录")
     generate(parser.parse_args())
