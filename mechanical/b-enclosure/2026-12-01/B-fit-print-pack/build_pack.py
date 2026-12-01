@@ -103,17 +103,18 @@ def build_board(s):
     return join([board, socket, *(s[n] for n in landmarks), *leaves])
 
 
-def build_crown(s):
+def build_crown(s, *, retainer=None):
     daughter = s["Daughter"].common(block(15.8, -3.70, 3.8, 0.8, 7.40, 6.6))
     daughter = daughter.cut([shaft(15.8, 0.8, 0.40, y, 6.38) for y in (-1.5, 1.5)]).removeSplitter()
-    # 保持压片承压面 X=15.91，向仓内增厚 0.16。
-    matrix = App.Matrix()
-    matrix.A11 = 0.60 / 0.44
-    matrix.A14 = 15.91 * (1 - matrix.A11)
-    retainer = s["Retainer"].transformGeometry(matrix)
-    for y in (-4.42, 4.42):
-        retainer = retainer.cut([shaft(15.25, 0.8, 0.60, y, 5.83),
-                                 shaft(15.25, 0.32, 0.85, y, 5.83)]).removeSplitter()
+    if retainer is None:
+        # 历史试装版的薄头压片。
+        matrix = App.Matrix()
+        matrix.A11 = 0.60 / 0.44
+        matrix.A14 = 15.91 * (1 - matrix.A11)
+        retainer = s["Retainer"].transformGeometry(matrix)
+        for y in (-4.42, 4.42):
+            retainer = retainer.cut([shaft(15.25, 0.8, 0.60, y, 5.83),
+                                     shaft(15.25, 0.32, 0.85, y, 5.83)]).removeSplitter()
     sleeve = s["GuideSleeve"].cut(shaft(20.48, 0.72, 0.99, z=AXIS_Z)).removeSplitter()
     cap = s["Crown"].cut([block(20.90, -3.4, 4.3, 0.17, 6.8, 7),
                           shaft(21.05, 0.61, 1.68, z=AXIS_Z),
@@ -263,6 +264,13 @@ def run(out):
     parts = dict(zip((key for key, _, _ in PARTS),
                      (build_frame(s), build_back(s), tray, build_board(s),
                       *build_crown(s), *tray_accessories)))
+    report = save_pack(out, parts, s)
+    assert source_before == source_hashes() and sha256(INPUT) == INPUT_HASH
+    report.update(nominal_input_sha256=INPUT_HASH, nominal_screws=nominal_screws(s))
+    (out / "pack.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def save_pack(out, parts, s, *, verify_extra=None):
     for key, shape in parts.items():
         assert shape.isValid() and len(shape.Solids) == 1, (key, len(shape.Solids))
     print_model = out / "WristFlow-B-R2-resin-pack.FCStd"
@@ -283,10 +291,10 @@ def run(out):
         saved = {key: doc.getObject(key).Shape for key in parts}
         assert all(same_shape(saved[k], parts[k]) for k in parts)
         report = verify(saved, s)
+        if verify_extra:
+            report.update(verify_extra(saved, s))
         report["stl"] = {name: mesh_export(saved[key], stl / (name + ".stl")) for key, name, _ in PARTS}
     finally:
         App.closeDocument(doc.Name)
-    assert source_before == source_hashes() and sha256(INPUT) == INPUT_HASH
-    report.update(nominal_input_sha256=INPUT_HASH, print_fcstd_sha256=sha256(print_model),
-                  nominal_screws=nominal_screws(s), freecad=App.Version()[:3])
-    (out / "pack.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    report.update(print_fcstd_sha256=sha256(print_model), freecad=App.Version()[:3])
+    return report

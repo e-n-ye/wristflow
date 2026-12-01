@@ -194,13 +194,13 @@ def check_groove(back):
             "groove_end_radius_mm": round(arcs[0].Curve.Radius, 5), "groove_profile_area_mm2": round(area, 5)}
 
 
-def check_charge(s):
+def check_charge(s, *, iron_floor_probe_x=-5):
     back, iron = s["Back"], s["ChargeIron"]
     groove_readback = check_groove(back)
     groove, holes = charge_tools()
     assert all(hit(back, tool) < TOL for tool in (groove, *holes))
     groove_floor = cylinder(0.10, 0.02, (0, Y_CHARGE, GROOVE_DEPTH))
-    iron_floor = cylinder(0.10, 0.02, (-5, Y_CHARGE, POCKET_FLOOR - 0.02))
+    iron_floor = cylinder(0.10, 0.02, (iron_floor_probe_x, Y_CHARGE, POCKET_FLOOR - 0.02))
     assert groove_floor.cut(back).Volume < TOL and iron_floor.cut(back).Volume < TOL
     assert iron.cut(iron_outline(Y_CHARGE, pocket=True)).Volume < TOL
     iron_clearance = min(gap(iron, s[n]) for n in ("LidBond", "LidFlexNew", "ChargeTab0", "ChargeTab1"))

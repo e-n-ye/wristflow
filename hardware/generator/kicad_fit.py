@@ -299,6 +299,13 @@ def run(directory, assembly, cli):
         results["charge_iron_to_magnetometer_u14_mm"] = round(
             charge_iron.Shape.distToShape(solids["U14"])[0], 5
         )
+    magnets = doc.getObject("ChargeMagnets")
+    if magnets and "U14" in solids:
+        assert solids["U14"].BoundBox.ZMin > magnets.Shape.BoundBox.ZMax
+        results["charge_magnets_to_magnetometer_u14_mm"] = sorted(
+            ([round(m.CenterOfMass.x, 5), round(m.distToShape(solids["U14"])[0], 5)]
+             for m in magnets.Shape.Solids)
+        )
     # Preserve the checked assembly orientation in the local review STEP.
     Part.makeCompound([board, *solids.values()]).exportStep(
         str((directory / "placed-envelopes.step").resolve())

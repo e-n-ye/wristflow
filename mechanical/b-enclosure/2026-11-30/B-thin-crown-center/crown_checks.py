@@ -114,7 +114,7 @@ def verify_rotation(shapes, z, travel=0):
     return rotation
 
 
-def verify_contacts(before, shapes):
+def verify_contacts(before, shapes, *, engagement_start=15.92):
     support_pairs = (
         ("CrownShaft", "SwitchFollower"),
         ("EncoderBody", "Daughter"),
@@ -138,8 +138,9 @@ def verify_contacts(before, shapes):
         if b.XMin < 15.6:  # 沉头单独建模，无螺纹。
             continue
         # 在螺杆长度上检验固定中框仍有连续包围的承力环。
-        ring = shaft(15.92, b.XMax - 15.92, 0.53, y, z_screw).cut(
-            shaft(15.92, b.XMax - 15.92, 0.43, y, z_screw)
+        length = b.XMax - engagement_start
+        ring = shaft(engagement_start, length, 0.53, y, z_screw).cut(
+            shaft(engagement_start, length, 0.43, y, z_screw)
         )
         base = hit(ring, before["Frame"])
         actual = hit(ring, shapes["Frame"])

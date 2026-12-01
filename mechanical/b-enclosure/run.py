@@ -12,6 +12,7 @@ def main():
     parser.add_argument("--freecad", type=Path, required=True, help="Path to FreeCAD.exe")
     parser.add_argument("--script", type=Path, required=True, help="Builder path relative to mechanical/b-enclosure")
     parser.add_argument("--out", type=Path, required=True, help="New output directory inside WRISTFLOW_B_WORKSPACE")
+    parser.add_argument("--timeout", type=int, default=300, help="FreeCAD time limit in seconds")
     args = parser.parse_args()
     executable = args.freecad.resolve(strict=True)
     source = (SOURCE / args.script).resolve(strict=True)
@@ -20,6 +21,8 @@ def main():
         parser.error("--script must point to a Python builder in mechanical/b-enclosure")
     if not output.is_relative_to(WORKSPACE):
         parser.error(f"--out must be in {WORKSPACE}")
+    if args.timeout <= 0:
+        parser.error("--timeout must be positive")
     output.mkdir(parents=True, exist_ok=False)
     macro = output / "build.FCMacro"
     macro.write_text(
@@ -42,7 +45,7 @@ def main():
     )
     with (output / "freecad.log").open("w", encoding="utf-8") as log:
         subprocess.run([str(executable), "-u", str(output / "session.cfg"), str(macro)],
-                       stdout=log, stderr=log, timeout=300, check=True)
+                       stdout=log, stderr=log, timeout=args.timeout, check=True)
     if not (output / "builder.ok").is_file():
         raise RuntimeError(f"FreeCAD did not complete. See logs in {output}")
 
