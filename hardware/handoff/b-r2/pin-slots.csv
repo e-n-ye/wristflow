@@ -1,0 +1,40 @@
+id,分组,功能,信号名,类型,规则,推荐,可省略,唤醒,说明,旧参考稿用脚
+QSPI_RSTB,显示,屏幕 QSPI,QSPI_RSTB,屏幕 QSPI,fixed:PA00,,否,,屏复位。LCDC1 硬件固定映射,PA00
+QSPI_TE,显示,屏幕 QSPI,QSPI_TE,屏幕 QSPI,fixed:PA02,,否,,屏回送的刷新同步，用来防撕裂,PA02
+QSPI_CS,显示,屏幕 QSPI,QSPI_CS,屏幕 QSPI,fixed:PA03,,否,,片选,PA03
+QSPI_CLK,显示,屏幕 QSPI,QSPI_CLK,屏幕 QSPI,fixed:PA04,,否,,时钟。锁定 SDK 的 CO5300 驱动默认 50 MHz（RGB565），未实测波形,PA04
+QSPI_D0,显示,屏幕 QSPI,QSPI_D0,屏幕 QSPI,fixed:PA05,,否,,数据线 0，传像素和命令,PA05
+QSPI_D1,显示,屏幕 QSPI,QSPI_D1,屏幕 QSPI,fixed:PA06,,否,,数据线 1,PA06
+QSPI_D2,显示,屏幕 QSPI,QSPI_D2,屏幕 QSPI,fixed:PA07,,否,,数据线 2,PA07
+QSPI_D3,显示,屏幕 QSPI,QSPI_D3,屏幕 QSPI,fixed:PA08,,否,,数据线 3,PA08
+UART1_RX,调试,下载／调试串口,UART1_RX,UART,fixed:PA18,,否,,复位后 ROM 在此等待下载握手；与 SWDIO 共脚；引到测试点,PA18
+UART1_TX,调试,下载／调试串口,UART1_TX,UART,fixed:PA19,,否,,与 SWCLK 共脚；引到测试点,PA19
+PWRKEY,电源,电源键,PWRKEY,专用输入,fixed:PA34,,否,Hibernate,高有效，长按约 10 s 硬件复位；表冠按键 K4 经电路接到这里；按手册保留下拉,PA34
+DAC1P,音频,音频输出,DAC1P,模拟专用,fixed:33,,否,,差分音频输出正端，接功放输入,33 脚
+DAC1N,音频,音频输出,DAC1N,模拟专用,fixed:34,,否,,差分音频输出负端，接功放输入,34 脚
+MIC_BIAS,音频,麦克风,MIC_BIAS,模拟专用,fixed:36,,否,,麦克风偏置输出,36 脚
+MIC_IN,音频,麦克风,MIC_ADC_IN,模拟专用,fixed:37,,否,,麦克风输入，敏感模拟信号，远离噪声源,37 脚
+VBATS,电源,电池电压,VBATS,模拟专用,fixed:61,,否,,直连电池正极，就近旁路,61 脚
+VSYS,电源,模组供电,VSYS,电源,fixed:27,,否,,模组主电源输入,27 脚
+VDD33,电源,模组 3.3 V 输出,VDD33_VOUT2,电源,fixed:17,,否,,模组内 LDO3 输出，载流 ≤150 mA、总电容 ≤7.4 µF,17 脚
+TP_SCL,显示,触摸 I2C,TP_SCL,I2C,free,,可并入:SENS,,触摸 FT6146 在屏组件上，经屏座 J201 引出；地址不冲突时可并入传感器总线,PA37
+TP_SDA,显示,触摸 I2C,TP_SDA,I2C,free,,可并入:SENS,,同上,PA33
+TP_INT,显示,触摸中断,TP_INT,中断输入,free,,否,建议 DEEP,点屏亮屏需要,PA41
+TP_RST,显示,触摸复位,TP_RST,GPIO 输出,free,,否,,,PA09
+SENS_SCL,传感器,传感器 I2C,SENS_SCL,I2C,free,PA39 PA40 PA41 PA42,否,,IMU、光感、地磁和后盖 MAX30102（经 J2）共用；参考稿 100 kHz；手册 p.24 建议优先 PA39–42,PA40
+SENS_SDA,传感器,传感器 I2C,SENS_SDA,I2C,free,PA39 PA40 PA41 PA42,否,,同上,PA39
+IMU_INT1,传感器,IMU 中断,IMU_INT1,中断输入,free,,否,DEEP,LSM6DS3TR-C；抬腕、计步唤醒,PA31
+IMU_INT2,传感器,IMU 中断 2,IMU_INT2,中断输入,free,,可省略,,可选,未接
+PPG_INT,传感器,心率血氧中断,PPG_INT,中断输入,free,,否,,MAX30102 在后盖柔板，经 J2 引入,PA27
+ALS_INT,传感器,光感中断,ALS_INT,中断输入,free,,可省略,,LTR-303，可选，参考稿未接,未接
+CHG_SCL,电源,充电芯片 I2C,CHG_SCL,I2C,free,,可并入:SENS,,AW32001E（型号保留）；可单独一路，也可并入传感器总线（软件可适配）,PA10
+CHG_SDA,电源,充电芯片 I2C,CHG_SDA,I2C,free,,可并入:SENS,,同上,PA11
+CHG_INT,电源,充电中断,CHG_INT,中断输入,free,,可省略,,参考稿经 Q1 接开机控制，未单独接 GPIO；单独接入便于软件判断充电事件,未单独接
+VBUS_DET,电源,充电插入检测,VBUS_DET,中断输入,hib,,否,Hibernate,VBUS 分压输入；插上充电线能从关机／深度休眠唤醒，只能放在可 Hibernate 唤醒的脚,PA44
+EN_VSYS1,电源,电源轨使能,EN_VSYS1,GPIO 输出,free,,可省略,,按工程师的电源树增减；默认下拉为关闭,PA38
+EN_3V3,电源,电源轨使能,EN_3V3,GPIO 输出,free,,可省略,,同上,PA26
+EN_SENSOR,电源,传感器电源使能,EN_SENSOR,GPIO 输出,free,,可省略,,传感器电源可关断；同上,PA30
+CROWN_A,输入,表冠旋转,CROWN_A,中断输入,free,,否,建议 DEEP,BMQ22 正交信号，双边沿中断,PA24
+CROWN_B,输入,表冠旋转,CROWN_B,中断输入,free,,否,建议 DEEP,同上,PA25
+MOTOR,输出,振动电机,MOTOR_PWM,PWM,free,,否,,GPTIM 输出或普通 GPIO；驱动管门极默认低,PA20
+PA_EN,音频,功放使能,PA_EN,GPIO 输出,free,,否,,功放 NS4150B 默认沿用；关断漏电要小,PA42
