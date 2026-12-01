@@ -19,6 +19,7 @@
 | 2026-11-30 [B-thin-crown-center](2026-11-30/B-thin-crown-center/README.md) | 从保存的减薄装配生成居中表冠，回读闭盖、按压、旋转、退主板和后盖开盖，入口 `build_center.py` |
 | 2026-12-01 [B-crown-retainer](2026-12-01/B-crown-retainer/README.md) | 从保存的居中装配生成截短加宽立板、加高中段压片和中框槽，回读承压接触、间隙和装拆，入口 `build_retainer.py` |
 | 2026-12-01 [B-fit-print](2026-12-01/B-fit-print/README.md) | 试装第一阶段名义模型，复验表冠背向装入及后盖跑道形充电位 |
+| 2026-12-01 [B-fit-print-pack](2026-12-01/B-fit-print-pack/README.md) | 从用户确认的名义装配生成光固化试装几何、STL、物料和试装检查表 |
 
 ## 本机工作目录
 
@@ -54,6 +55,7 @@ python -B mechanical/b-enclosure/run.py --freecad "$freecad" \
 | `2026-11-30/B-thin-crown-center/build_center.py` | `2026-11-30/B-thin-crown-center`，读取 11/25 默认减薄装配 |
 | `2026-12-01/B-crown-retainer/build_retainer.py` | `2026-12-01/B-crown-retainer`，读取上一行已保存的居中装配，另用 `check_main_fit.py` 复验 KiCad 主板 |
 | `2026-12-01/B-fit-print/build_nominal.py` | `2026-12-01/B-fit-print-watch4`，读取第二轮居中装配，另用同一 `check_main_fit.py` 复验 KiCad 主板 |
+| `2026-12-01/B-fit-print-pack/build_pack.py` | `2026-12-01/B-fit-print-pack`，仅读取 `B-fit-print-watch4` 的名义装配 |
 
 每个构建输出 `builder.ok` 和自己的几何回读。失败目录保留，查看 `error.txt` 和 `freecad.log`。原版 `geometry.json` 保存评审时的尺寸、验证结果和部分原文件哈希，后续步骤读取的是本机新生成的对应报告。
 
