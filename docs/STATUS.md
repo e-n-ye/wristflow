@@ -41,7 +41,7 @@
 
 **光固化试装包**　用户上传 PR #283 的报价包后，按嘉立创须知改为一件一文件。小件加独立可剪工艺柄，05／06 用薄片或机械空板，13 用 1:1 纸样。压片仍用已购 M1×2 盘头，后盖维持双磁铁和 U 形铁片换装。[原版装配证据](../mechanical/b-enclosure/2026-12-01/B-retainer-fastening/README.md) · [单件 ZIP、纸样和薄壁清单](../mechanical/b-enclosure/2026-12-01/B-print-runner/README.md)
 
-**唯一下一步**　由用户用 [新版嘉立创报价 ZIP](../mechanical/b-enclosure/2026-12-01/B-print-runner/README.md#本机文件) 复核 9600 的上传及薄壁审单结果。取得试件后按[检查表](../mechanical/b-enclosure/2026-12-01/B-fit-print-pack/CHECKLIST.md) 剪件、量尺寸及做无源试装。
+**唯一下一步**　12/01 用户上传[新版嘉立创报价 ZIP](../mechanical/b-enclosure/2026-12-01/B-print-runner/README.md#本机文件)，11 件按 9600 全部通过尺寸检查（中框 ¥2.11，其余各 ¥1.77，小件打磨显示不支持）。由用户付款下单并留意薄壁审单回复。取得试件后按[检查表](../mechanical/b-enclosure/2026-12-01/B-fit-print-pack/CHECKLIST.md) 剪件、量尺寸及做无源试装。
 
 ## 本轮 OTA 验收历程（2026-11-18 至 2026-11-20）
 
