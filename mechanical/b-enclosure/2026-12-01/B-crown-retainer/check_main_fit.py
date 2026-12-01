@@ -61,6 +61,8 @@ def run(saved_projects, assembly, cli):
         distance = fit["charge_iron_to_magnetometer_u14_mm"]
         assert distance > 0
         report["charge"]["iron_to_magnetometer_u14_mm"] = distance
+        if "charge_magnets_to_magnetometer_u14_mm" in fit:
+            report["charge"]["magnets_to_magnetometer_u14_mm"] = fit["charge_magnets_to_magnetometer_u14_mm"]
     geometry.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 

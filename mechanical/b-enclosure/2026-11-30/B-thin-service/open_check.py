@@ -60,11 +60,11 @@ def near(a, b, margin):
     return box.intersect(b.BoundBox)
 
 
-def run(out, *, assembly=THIN):
+def run(out, *, assembly=THIN, exclude=()):
     out = Path(out)
     p = Dimensions.read()
     doc = App.openDocument(str(assembly))
-    lid_names = [o.Name for o in doc.getObject("Lid").Group if hasattr(o, "Shape")]
+    lid_names = [o.Name for o in doc.getObject("Lid").Group if hasattr(o, "Shape") and o.Name not in exclude]
     moving = [n for n in lid_names if n not in STAYS_WITH_BOARD and n != "LidFlexNew"]
     fixed = [
         o.Name for g in ("Fixed", "Display", "Circuit", "Fasteners", "Cell", "Mated", "Links",
