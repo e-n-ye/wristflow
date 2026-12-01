@@ -1,5 +1,7 @@
 # WristFlow B-R2 硬件设计
 
+**12/01 起交给人类硬件工程师。** 工程师在嘉立创里从原理图重画四块板。本目录下 AI 生成的源文件、评审和 KiCad 母版只作参考。交接资料见 [hardware/handoff/b-r2](handoff/b-r2/README.md)。
+
 2026-11-22 评审版含四块板的电路和初排。主板尚未完成布线，四块板均无实物或上板验证。[设计评审](reviews/2026-11-22-b-r2/设计评审.md)保存同版 BOM、参考位号差异、净空和回读。唯一下一步见 [STATUS](../docs/STATUS.md#current)。
 
 **KiCad 母版**　四板原理图和 PCB 在同名工程中关联。主板采用嘉立创 0.8 mm 六层，J201 与官方 CN1 的 40 个焊盘对正。11/22 EPRO、`placement.ndjson` 和成员哈希固定历史输入。原生电路增加了模组 VBATS 的 C41 和 U17 输出的 C42。全板过孔树脂塞孔＋电镀盖帽。主板的输入保护、麦克风隔离、BTL 与局部去耦按保存铜验收。[第二轮评审、生产清单及复现](reviews/2026-11-26-six-layer-round2/README.md) · [第一轮六层记录](reviews/2026-11-26-six-layer-layout/README.md)

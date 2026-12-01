@@ -31,7 +31,7 @@
 
 **四板 KiCad 母版**　第三轮布线准备已在保存板复验，主板 186 项待连，网表与第二轮相同。R66 已移至屏侧；名义闭盖碰撞 0，横向最小 0.31999 mm。地层各 1108.376 mm²，U3 覆盖 84.40%。两面钢网及 ENIG 作业文件已回读。[布线前评审与生产清单](../hardware/reviews/2026-11-27-routing-preparation/README.md) · [本轮决定](BASELINE.md#b-routing-20261127)
 
-**代理布线停止（11/30）**　用户放弃继续由代理布线，主板改由人类硬件工程师接手，交接时间另定。`codex/b-r2-full-routing`（方案一，余 7 项待连）和 `codex/b-r2-scheme3`（方案三，余 22 项待连）只作参考，不合入 main；各分支的过程记录留在分支内。[用户决定](BASELINE.md#b-fit-trial-20261130)
+**代理布线停止（11/30）**　用户放弃继续由代理布线，主板改由人类硬件工程师接手，12/01 起交接四块板（见下文硬件交接资料）。`codex/b-r2-full-routing`（方案一，余 7 项待连）和 `codex/b-r2-scheme3`（方案三，余 22 项待连）只作参考，不合入 main；各分支的过程记录留在分支内。[用户决定](BASELINE.md#b-fit-trial-20261130)
 
 **开盖复验**　减薄装配上后盖开盖 0–6 mm，柔板等长 30.100 mm，新增干涉 0，开盖时柔板到主板侧最近 0.460 mm。只验名义几何，不含柔板刚度和手感。[结果与复现](../mechanical/b-enclosure/2026-11-30/B-thin-service/README.md)
 
@@ -40,6 +40,8 @@
 **打板前试装**　用户已选光固化并确认第一阶段。PR #280 已 Rebase 合入 `main@fc16b36`，后盖名义槽 6.00 × 3.00 mm、针距 3.25 mm。表冠旁低位空腔保留为空的编码器装入通道，立板由 7.78 mm 窄槽、压片和台阶定位。名义装配留作基线。[用户决定](BASELINE.md#b-fit-trial-20261130) · [第一阶段回读](../mechanical/b-enclosure/2026-12-01/B-fit-print/README.md)
 
 **光固化试装包**　用户上传 PR #283 的报价包后，按嘉立创须知改为一件一文件。小件加独立可剪工艺柄，05／06 用薄片或机械空板，13 用 1:1 纸样。压片仍用已购 M1×2 盘头，后盖维持双磁铁和 U 形铁片换装。[原版装配证据](../mechanical/b-enclosure/2026-12-01/B-retainer-fastening/README.md) · [单件 ZIP、纸样和薄壁清单](../mechanical/b-enclosure/2026-12-01/B-print-runner/README.md)
+
+**硬件交接资料**　12/01 起，B-R2 四块板交给人类硬件工程师，在嘉立创里从原理图重画。交接资料已入库：选脚页生成源与引脚表、核心外设与黄山派差异、信号说明、四板布局起点的坐标表和生成脚本。外发包放在本机 `artifacts/b-r2-handoff-pack/` 和 `artifacts/b-r2-handoff-boards/`，包括离线选脚页、PDF、嘉立创起点工程、DXF 和黄山派截图。以上只做了文件生成和回读核对，没有任何实物验证。[交接入口](../hardware/handoff/b-r2/README.md) · [用户决定](BASELINE.md#b-handoff-20261201)
 
 **唯一下一步**　12/01 用户上传[新版嘉立创报价 ZIP](../mechanical/b-enclosure/2026-12-01/B-print-runner/README.md#本机文件)，11 件按 9600 全部通过尺寸检查（中框 ¥2.11，其余各 ¥1.77，小件打磨显示不支持）。由用户付款下单并留意薄壁审单回复。取得试件后按[检查表](../mechanical/b-enclosure/2026-12-01/B-fit-print-pack/CHECKLIST.md) 剪件、量尺寸及做无源试装。
 
