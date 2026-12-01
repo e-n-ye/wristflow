@@ -39,9 +39,9 @@
 
 **打板前试装**　用户已选光固化并确认第一阶段。PR #280 已 Rebase 合入 `main@fc16b36`，后盖名义槽 6.00 × 3.00 mm、针距 3.25 mm。表冠旁低位空腔保留为空的编码器装入通道，立板由 7.78 mm 窄槽、压片和台阶定位。名义装配留作基线。[用户决定](BASELINE.md#b-fit-trial-20261130) · [第一阶段回读](../mechanical/b-enclosure/2026-12-01/B-fit-print/README.md)
 
-**光固化试装包**　12/01 下单前修订压片，改用两颗已购 M1×2 盘头自攻。后盖预留固定对称的 Ø2×1 mm 双磁铁位，U 形铁片保留作换装对照。名义与打印几何、同版 KiCad 和 15 个 STL 已回读。新版中框、压片、后盖及报价包按 [同版 CAD 与打印证据](../mechanical/b-enclosure/2026-12-01/B-retainer-fastening/README.md) 取件。旧薄头包留作历史。
+**光固化试装包**　用户上传 PR #283 的报价包后，按嘉立创须知改为一件一文件。小件加独立可剪工艺柄，05／06 用薄片或机械空板，13 用 1:1 纸样。压片仍用已购 M1×2 盘头，后盖维持双磁铁和 U 形铁片换装。[原版装配证据](../mechanical/b-enclosure/2026-12-01/B-retainer-fastening/README.md) · [单件 ZIP、纸样和薄壁清单](../mechanical/b-enclosure/2026-12-01/B-print-runner/README.md)
 
-**唯一下一步**　以修订后的[检查表](../mechanical/b-enclosure/2026-12-01/B-fit-print-pack/CHECKLIST.md) 做首次无源试装。先量已购螺钉和线头两端磁铁位置、极性，再验证装拆、吸附方向及对针。报价和打印由用户决定。
+**唯一下一步**　由用户用 [新版嘉立创报价 ZIP](../mechanical/b-enclosure/2026-12-01/B-print-runner/README.md#本机文件) 复核 9600 的上传及薄壁审单结果。取得试件后按[检查表](../mechanical/b-enclosure/2026-12-01/B-fit-print-pack/CHECKLIST.md) 剪件、量尺寸及做无源试装。
 
 ## 本轮 OTA 验收历程（2026-11-18 至 2026-11-20）
 
