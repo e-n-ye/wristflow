@@ -21,8 +21,8 @@ SOURCES = ("scripts/ota_stub_build.py", "scripts/ota_stub_bridge/Cargo.toml",
            "scripts/ota_stub_bridge/src/b_execute.rs", "scripts/ota_stub_bridge/src/ftab.rs")
 
 
-def build(output, cargo, cargo_home, target_dir, cc, *, runner=subprocess.run, b_sector=False, b_execute=False):
-    if b_sector and b_execute:
+def build(output, cargo, cargo_home, target_dir, cc, *, runner=subprocess.run, b_sector=False, b_execute=False, usb=False):
+    if sum((b_sector, b_execute, usb)) > 1:
         raise ValueError("Select one independent host binary")
     output = Path(output).resolve()
     if output.exists():
@@ -34,7 +34,9 @@ def build(output, cargo, cargo_home, target_dir, cc, *, runner=subprocess.run, b
     if (dependency["rev"] != REVISION or dependency["git"] != "https://github.com/OpenSiFli/sftool"
             or len(packages) != 1 or not packages[0]["source"].endswith("#" + REVISION)):
         raise ValueError("Original pinned sftool library required")
-    source_records = [file_record(ROOT / name, ROOT) for name in SOURCES]
+    sources = SOURCES + (("scripts/ota_stub_bridge/src/bin/wristflow-ota-usb.rs",
+                          "scripts/ota_usb_journal.c", "scripts/ota_usb_install.py", "core/ota_ab.c", "core/ota_ab.h") if usb else ())
+    source_records = [file_record(ROOT / name, ROOT) for name in sources]
     output.mkdir(parents=True, exist_ok=False)
     cargo, cc = Path(cargo).resolve(), Path(cc).resolve()
     env = dict(os.environ, CARGO_HOME=str(Path(cargo_home).resolve()),
@@ -44,11 +46,24 @@ def build(output, cargo, cargo_home, target_dir, cc, *, runner=subprocess.run, b
     # The host compiler's runtime DLLs must precede an older Rust MinGW runtime.
     env["PATH"] = os.pathsep.join((str(cc.parent), str(cargo.parent), env.get("PATH", "")))
     results = []
+    if usb:
+        codec = output / "ota-usb-journal.exe"
+        command = [str(cc), "-std=c11", "-Wall", "-Wextra", "-Werror", "-O2", "-static", "-Icore",
+                   "scripts/ota_usb_journal.c", "core/ota_ab.c", "-o", str(codec)]
+        with (output / "codec.log").open("xb") as stream:
+            completed = runner(command, cwd=ROOT, env=env, stdout=stream, stderr=subprocess.STDOUT,
+                               stdin=subprocess.DEVNULL, timeout=60)
+        results.append(dict(command=command, exit_code=completed.returncode))
+        if completed.returncode:
+            raise RuntimeError("Host journal codec build failed")
+        env["WF_OTA_JOURNAL_CODEC"] = str(codec)
     for mode in ("test", "build"):
         command = [str(cargo), mode, "--locked", "--target", "x86_64-pc-windows-gnu",
                    "--manifest-path", str(PROJECT / "Cargo.toml"), "-j", "4"]
         if mode == "build":
             command += ["--release"]
+        if usb:
+            command += ["--bin", "wristflow-ota-usb"]
         with (output / (mode + ".log")).open("xb") as stream:
             result = runner(command, cwd=ROOT, env=env, stdout=stream, stderr=subprocess.STDOUT,
                             stdin=subprocess.DEVNULL, timeout=1200)
@@ -57,7 +72,8 @@ def build(output, cargo, cargo_home, target_dir, cc, *, runner=subprocess.run, b
             write_json(output / "failed.json", dict(commands=results, sources=source_records, device_actions=False))
             raise RuntimeError("Host observer " + mode + " failed; archive retained")
     verify_files(source_records, ROOT)
-    binary = "wristflow-ota-b-execute.exe" if b_execute else "wristflow-ota-b-sector.exe" if b_sector else "wristflow-ota-stub-observer.exe"
+    binary = ("wristflow-ota-usb.exe" if usb else "wristflow-ota-b-execute.exe" if b_execute else
+              "wristflow-ota-b-sector.exe" if b_sector else "wristflow-ota-stub-observer.exe")
     source = Path(target_dir).resolve() / "x86_64-pc-windows-gnu/release" / binary
     target = output / source.name
     shutil.copyfile(source, target)
@@ -70,11 +86,13 @@ def build(output, cargo, cargo_home, target_dir, cc, *, runner=subprocess.run, b
         if result.returncode:
             raise RuntimeError("Tool version read failed")
         versions[name] = result.stdout.strip()
-    result = dict(schema=1, kind="ota-b-execute" if b_execute else "ota-b-sector" if b_sector else "ota-stub-observer", created_utc=dt.datetime.now(dt.timezone.utc).isoformat(),
+    result = dict(schema=1, kind="ota-usb-install" if usb else "ota-b-execute" if b_execute else "ota-b-sector" if b_sector else "ota-stub-observer", created_utc=dt.datetime.now(dt.timezone.utc).isoformat(),
                   source_revision=REVISION, sources=source_records, commands=results, versions=versions,
                   executable=file_record(target, ROOT), sdk_lock=file_record(ROOT / "sdk.lock.json", ROOT),
                   stub=file_record(ROOT / "vendor/SiFli-SDK/tools/uart_download/file/ram_patch_52X.bin", ROOT),
-                  device_actions=False, flash_write_entry=b_sector or b_execute, firmware_build=False, passed=True)
+                  device_actions=False, flash_write_entry=b_sector or b_execute or usb, firmware_build=False, passed=True)
+    if usb:
+        result["codec"] = file_record(codec, ROOT)
     write_json(output / "result.json", result)
     return result
 
@@ -85,8 +103,10 @@ def main():
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--b-sector", action="store_true", help="Freeze the separate fixed-sector writer, not the read-only observer")
     parser.add_argument("--b-execute", action="store_true", help="Freeze the separate fixed boot/probe execution and restoration binary")
+    parser.add_argument("--usb-install", action="store_true", help="Build daily A/B installer and same-source journal codec")
     args = parser.parse_args()
-    result = build(args.out, args.cargo, args.cargo_home, args.target_dir, args.cc, b_sector=args.b_sector, b_execute=args.b_execute)
+    result = build(args.out, args.cargo, args.cargo_home, args.target_dir, args.cc,
+                   b_sector=args.b_sector, b_execute=args.b_execute, usb=args.usb_install)
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0
 

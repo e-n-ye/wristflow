@@ -4,6 +4,8 @@
 
 ## 目标、配置与手写区
 
+日常有线 A/B 安装由 `scripts/ota_usb_install.py` 编排。`scripts/ota_stub_bridge/src/bin/wristflow-ota-usb.rs` 持有单个官方 stub 会话和有界物理写入流程。`scripts/ota_usb_journal.c` 链接 `core/ota_ab.c` 生成 `READY`。Product 的 `product_ota.c` 在 UI 线程复用 `product_exit.c` 处理串口请求。[有线安装入口](HARDWARE-TEST-WORKFLOW.md#wired-ab-install)
+
 | 对象 | 事实来源与所有权 | 操作 / 验证入口 |
 |---|---|---|
 | A链接槽探针及共享实验协议 | `apps/ota_slot_probe`拥有最小向量／Reset／低RAM结果及linker，无SystemInit；`apps/ota_probe_support`拥有80B帧／CRC、有限TXE／TC等待、整份字节比较及USART1 TX适配，仅两个实验目标显式引用 | `Build-Ota-Slot-Probe.ps1 -Tag <32hex>`只构建，不下载；候选B首4KiB，slot继承boot的UART并报告后停住；`ota_slot_check.py`核向量／入口／BIN／tag。[实验契约](OTA-PREPARATION.md#execution-review-20261109)，状态回STATUS |

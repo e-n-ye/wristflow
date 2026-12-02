@@ -10,6 +10,7 @@
 #include "ota_trial.h"
 #include "product_ble.h"
 #include "product_exit.h"
+#include "product_pm.h"
 #include "product_ota.h"
 #include "product_runtime_record.h"
 #include "product_services.h"
@@ -23,7 +24,10 @@ _Static_assert(KVDB_DFU_REGION_SIZE == 16384, "Two independent journal units req
 static const char board[24] = "sf32lb52-lchspi-ulp";
 static uint32_t trial, version, outcome;
 static unsigned running;
-static bool requested, attempted;
+static bool services_ready, attempted;
+enum ota_request { OTA_IDLE, OTA_RECEIVER, OTA_USB };
+static enum ota_request requested;
+static uint32_t request_token;
 static rt_tick_t first_frame;
 static rt_device_t display;
 
@@ -70,18 +74,26 @@ static bool inspect(void)
     return true;
 }
 
-static bool request(void)
+static bool queue_request(enum ota_request kind, uint32_t token)
 {
-    if (!version || trial || requested) return false;
-    requested = true;
-    return true;
+    rt_base_t level = rt_hw_interrupt_disable();
+    bool accepted = services_ready && version && !trial && requested == OTA_IDLE;
+    if (accepted) {
+        request_token = token;
+        requested = kind;
+    }
+    rt_hw_interrupt_enable(level);
+    return accepted;
 }
+
+static bool request(void) { return queue_request(OTA_RECEIVER, 0); }
 
 void wf_product_ota_start(wristflow_ui_shell_t *shell, bool services_started)
 {
     if (!inspect()) return;
     rt_kprintf("[ota-product] slot=%c release=%u trial=%u services=%u\n", 'A'+running, version, !!trial, services_started);
     if (!services_started) { attempted = true; return; }
+    services_ready = true;
     wristflow_ui_shell_bind_firmware(shell, version, trial ? NULL : request);
     if (outcome) {
         lv_obj_t *notice = layout_save_status_create(lv_layer_top());
@@ -117,9 +129,36 @@ static bool reboot(void *context)
     HAL_Set_backup(RTC_BAKCUP_OTA_FORCE_MODE, trial);
     return true;
 }
+
+typedef struct {
+    uint32_t token;
+    bool ready;
+} usb_handoff_t;
+
+static void usb_ready(void *context, uint32_t generation)
+{
+    usb_handoff_t *handoff = context;
+    if (handoff->ready) return;
+    handoff->ready = true;
+    rt_kprintf("[ota-usb] ready token=%u slot=%c release=%u saved_generation=%u\n",
+               handoff->token, 'A'+running, version, generation);
+    /* Keep the existing exit holds and storage gates until RTS or timeout.
+     * The trace callback runs with interrupts enabled. */
+    rt_thread_mdelay(6000);
+}
+
+static bool usb_expired(void *context)
+{
+    return ((usb_handoff_t *)context)->ready;
+}
+
 void wf_product_ota_poll(wristflow_ui_shell_t *shell)
 {
-    if ((!trial || attempted) && !requested) return;
+    rt_base_t level = rt_hw_interrupt_disable();
+    enum ota_request kind = requested;
+    uint32_t token = request_token;
+    rt_hw_interrupt_enable(level);
+    if ((!trial || attempted) && kind == OTA_IDLE) return;
     wf_radio_policy_t radio = wristflow_product_ble_radio();
     if (trial) {
         bool busy = true;
@@ -130,15 +169,55 @@ void wf_product_ota_poll(wristflow_ui_shell_t *shell)
     if (trial && !v.voltage_valid) return;
     uint32_t word = trial ? WF_OTA_TRIAL_HEALTHY | (trial & WF_OTA_TRIAL_PAYLOAD) : WF_OTA_ENTER_RECEIVER;
     attempted = !!trial;
-    requested = false;
+    usb_handoff_t handoff = {.token = token};
     wristflow_ui_shell_sync_settings_save(shell);
     if (wristflow_product_services_storage_ready() && !wristflow_product_services_storage_failed() &&
         !wf_product_runtime_failed() && wristflow_ui_shell_settings_save_state(shell) != WRISTFLOW_SAVE_FAILED &&
         v.voltage_valid && v.millivolts > 3600 && v.millivolts <= 4350) {
         if (!trial) lv_refr_now(NULL);
-        wf_product_exit(false, radio.enabled, NULL, trace_reboot, reboot, &word);
+        if (kind == OTA_USB)
+            wf_product_exit(false, radio.enabled, NULL, usb_ready, usb_expired, &handoff);
+        else
+            wf_product_exit(false, radio.enabled, NULL, trace_reboot, reboot, &word);
+    }
+    level = rt_hw_interrupt_disable();
+    requested = OTA_IDLE;
+    rt_hw_interrupt_enable(level);
+    if (kind == OTA_USB) {
+        rt_kprintf("[ota-usb] %s token=%u\n", handoff.ready ? "expired" : "refused", token);
+        return;
     }
     rt_kprintf("[ota-product] handoff refused slot=%c release=%u vbat=%u\n", 'A'+running, version, v.millivolts);
     if (!trial) wristflow_ui_shell_firmware_failed(shell);
 }
+
+static int wf_ota(int argc, char **argv)
+{
+    if (argc == 2 && !strcmp(argv[1], "status")) {
+        rt_kprintf("[ota-usb] protocol=1 slot=%c release=%u trial=%u services=%u\n",
+                   'A'+running, version, !!trial, services_ready);
+        return RT_EOK;
+    }
+    if (argc == 2 && !strcmp(argv[1], "receiver")) {
+        if (!request()) return -RT_EBUSY;
+        wristflow_product_event_send(WF_EVENT_TIME);
+        return RT_EOK;
+    }
+    if (argc == 3 && !strcmp(argv[1], "prepare") && strlen(argv[2]) <= 9 && argv[2][0]) {
+        uint32_t token = 0;
+        for (const char *p = argv[2]; *p; ++p) {
+            if (*p < '0' || *p > '9') return -RT_EINVAL;
+            token = token * 10 + (uint32_t)(*p - '0');
+        }
+        if (token && queue_request(OTA_USB, token)) {
+            wristflow_product_event_send(WF_EVENT_TIME);
+            return RT_EOK;
+        }
+        rt_kprintf("[ota-usb] refused token=%u\n", token);
+        return -RT_EBUSY;
+    }
+    rt_kprintf("Usage: wf_ota status | receiver | prepare <token>\n");
+    return -RT_EINVAL;
+}
+MSH_CMD_EXPORT(wf_ota, Product OTA status and UI-thread handoff);
 #endif
