@@ -77,7 +77,8 @@ def plan(package, build):
     require(main["sha256"] == sha and main["bytes"] == len(payload) - HEADER_BYTES
             and int(main["address"], 0) == 0x12020000, "Package differs from build main.bin")
     return payload, {"release": release, "body_bytes": main["bytes"], "body_sha256": sha, "package": file_record(package),
-                     "build": file_record(build), "slot_selection": "from fresh stable journal"}
+                     "build": file_record(build), "slot_selection": "from fresh stable journal",
+                     "rollback_test": source.get("ota_rollback_test") is True}
 
 
 class RtcClient(RecordedClient):
@@ -121,6 +122,9 @@ def install(args):
     payload, binding = plan(args.package, args.build)
     stable, revision, _ = signed_payload(args.stable_package)
     require(revision != binding["release"], "Candidate must have a distinct release number")
+    require(binding["rollback_test"] == args.expect_rollback, "Rollback test builds require explicit --expect-rollback")
+    require(not args.expect_rollback or not (args.legacy or args.recover_from or args.pause_after_first_body),
+            "Rollback verification needs its own saved-handoff window")
     require(not args.legacy or revision == ORIGINAL_FIRMWARE, "Legacy entry is bound to the initial 2026120202 release")
     require(args.allow_time_sync and args.authorized, "This window requires explicit install and RTC authorization")
     prior = args.recover_from
@@ -190,8 +194,15 @@ def install(args):
             report["under_180_seconds"] = report["media_boot_rtc_seconds"] <= 180
             recovery(before, after, check_rtc=False, boot_deltas=(1, 2))
             report["runtime_preserved"] = True
-            report["passed"] = (not report["boot"]["installed"] if prior else
-                                report["boot"]["installed"] and report["boot"]["trial_seen"])
+            if args.expect_rollback:
+                withheld = b"[ota-product] rollback-test withholding healthy receipt" in (media / "rx.bin").read_bytes()
+                report["rollback_verified"] = ((media / "ready-verified").exists() and withheld
+                                               and report["boot"]["trial_seen"] and not report["boot"]["installed"])
+                report["passed"] = report["rollback_verified"]
+            elif prior:
+                report["passed"] = not report["boot"]["installed"]
+            else:
+                report["passed"] = report["boot"]["installed"] and report["boot"]["trial_seen"]
     except Exception as error:
         report["error"] = str(error)
     finally:
@@ -216,6 +227,7 @@ def main():
             command.add_argument("--authorized", required=True, help="Record the attended window authorization")
             command.add_argument("--allow-time-sync", action="store_true")
             command.add_argument("--legacy", action="store_true", help="Initial bound release without wf_ota")
+            command.add_argument("--expect-rollback", action="store_true", help="Verify an explicitly built no-health candidate")
             command.add_argument("--pause-after-first-body", action="store_true", help="Attended disconnect test, stops before READY")
             command.add_argument("--recover-from", type=Path, help="Read back a controlled disconnect window and restart the stable slot")
     status = commands.add_parser("status")

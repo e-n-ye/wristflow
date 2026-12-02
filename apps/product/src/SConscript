@@ -34,6 +34,11 @@ if cycle == '1':
 ordinary = not any(flag == '1' for flag in (cycle, fs, storage, probe))
 if ordinary:
     local_defines.append('WF_OTA_PRODUCT')
+rollback_test = ARGUMENTS.get('ota_rollback_test', '0')
+if rollback_test not in ('0', '1') or (rollback_test == '1' and not ordinary):
+    raise ValueError('ota_rollback_test requires an ordinary Product build')
+if rollback_test == '1':
+    local_defines.append('WF_OTA_ROLLBACK_TEST')
 lfs = os.path.join(SIFLI_SDK, 'rtos/rtthread/components/dfs/filesystems/littlefs')
 extra_link = ['-Wl,--wrap=rt_flash_read', '-Wl,--wrap=rt_flash_write', '-Wl,--wrap=rt_flash_erase'] if ordinary or cycle == '1' else []
 objs = DefineGroup('WristFlowProduct', Glob('*.c'), depend=[''],

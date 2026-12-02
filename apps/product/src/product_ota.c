@@ -106,6 +106,11 @@ void wf_product_ota_start(wristflow_ui_shell_t *shell, bool services_started)
         }
     }
     if (trial) {
+#ifdef WF_OTA_ROLLBACK_TEST
+        rt_kprintf("[ota-product] rollback-test withholding healthy receipt\n");
+        attempted = true;
+        return;
+#endif
         display = rt_device_find("lcd");
         lv_refr_now(NULL);
         first_frame = rt_tick_get();
