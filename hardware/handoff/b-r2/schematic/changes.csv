@@ -35,15 +35,15 @@ POWER,C9,修改,POWER,C9,按名义磁吸输入、三独立电源和充电域改�
 POWER,CN1,修改,POWER,J1,沿用原两线插座，改位号
 POWER,D17,保留,POWER,D17,沿用黄山派器件及主要连接
 POWER,D18,保留,POWER,D18,沿用黄山派器件及主要连接
-POWER,LED1,删除,,,取消电源灯；两线电池 NTC 直接接 VDD
+POWER,LED1,删除,,,取消电源灯
 POWER,R2,保留,POWER,R2,沿用黄山派器件及主要连接
 POWER,R3,保留,POWER,R3,沿用黄山派器件及主要连接
 POWER,R4,修改,POWER,R4,按名义磁吸输入、三独立电源和充电域改网
 POWER,R42,修改,POWER,R42,按名义磁吸输入、三独立电源和充电域改网
 POWER,R43,修改,POWER,R43,按名义磁吸输入、三独立电源和充电域改网
 POWER,R5,修改,POWER,R5,按名义磁吸输入、三独立电源和充电域改网
-POWER,R6,删除,,,取消电源灯；两线电池 NTC 直接接 VDD
-POWER,R60,删除,,,取消电源灯；两线电池 NTC 直接接 VDD
+POWER,R6,删除,,,取消电源灯
+POWER,R60,保留,POWER,R60,原 100 kΩ，NTC/B1 经 R60 接 U3 VDD/B3
 POWER,R7,保留,POWER,R7,沿用黄山派器件及主要连接
 POWER,TP1,保留,POWER,TP1,沿用黄山派器件及主要连接
 POWER,TP2,保留,POWER,TP2,沿用黄山派器件及主要连接

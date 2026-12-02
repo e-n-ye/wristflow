@@ -323,17 +323,14 @@ def build(source, refs, output, csv_output):
     change(2,'R55 R56','删除','取消原生 USB')
 
     d = pages[32]
-    d.remove_parts('LED1 R6 R60')
+    d.remove_parts('LED1 R6')
     d.remove(['e47593','e54172','e55961','e41578'])
     d.segments('e35937',{(375,655,405,655),(405,650,405,655)})
     d.net('e1776','VSYS')
-    # NTC is unused for the two-wire battery. Strap NTC to the charger VDD.
-    d.remove(['e61845'])
-    w = next(r for r in d.rows if r[0]=='WIRE' and r[1]=='e61853')
-    w[2] = [s for s in w[2] if min(s[1],s[3])>300]
-    w[2].extend([[310,390,310,305],[310,305,460,305],[460,305,460,350],[460,350,450,350]])
-    d.net('e61853','CHG_VDD')
-    d.attrs['e61853']['NET'][6]=0
+    # Label the two original wire groups without changing the R60 circuit.
+    for wid, net in [('e61853','CHG_VDD'), ('e61845','CHG_NTC')]:
+        d.net(wid,net)
+        d.attrs[wid]['NET'][6]=0
     d.net('e46245','CHG_INT_AW')
     d.net('e41591','CHG_PULLUP_TBD')
     d.flag((235,275),'CHG_PULLUP_TBD',True)
@@ -356,8 +353,9 @@ def build(source, refs, output, csv_output):
                 r[3] -= 15
     d.attrs[d.refs()['CN1']]['Designator'][4]='J1'
     d.box(720,535,400,'磁吸经 D19、U17，取消电源灯。三路独立。',
-          'J1 两线，NTC 接 VDD；INT 接收待补。')
-    change(32,'LED1 R6 R60','删除','取消电源灯；两线电池 NTC 直接接 VDD')
+          'J1 两线，NTC 经 R60（100 kΩ）接 VDD。')
+    change(32,'LED1 R6','删除','取消电源灯')
+    change(32,'R60','保留','原 100 kΩ，NTC/B1 经 R60 接 U3 VDD/B3')
     change(32,'U17 U2 U4 U3 R4 R5 R42 R43 C2 C6 C9','修改','按名义磁吸输入、三独立电源和充电域改网')
     edits[32,'CN1']=('修改','J1','沿用原两线插座，改位号')
 
@@ -378,6 +376,7 @@ def build(source, refs, output, csv_output):
         for attr in d.attrs[cid].values():
             if attr[8] is not None:
                 attr[8] += shift
+        d.attrs[cid]['Name'][4:7] = ['100 Ω', None, 1]
         d.label_pin(ref,1,'RESCUE_'+net,-30)
         d.label_pin(ref,2,'UART1_'+net,20)
     d.note(510,345,'夹具侧 TX/RX 串约 1 kΩ，RTS 开漏。\n'
@@ -472,6 +471,9 @@ def build(source, refs, output, csv_output):
     d.note(620,768,'需工程师补齐外围电路：1.8 V 稳压、LED 时序，需求 8。\n'
                      'MAX30102：VDD 1.8 V 先于 VLED 3.3 V 上电。\n'
                      'PPG_VLED 待工程师补齐受控 3.3 V 供电。')
+    d.note(645,478,'PPG_VDD_EN、PPG_VLED 当前无来源：')
+    d.note(645,465,'使能可接备用脚 PA01/PA35/PA36，或跟随 EN_SENSOR；')
+    d.note(645,452,'VLED 可取 GS_3V3 经受控开关，由工程师定。')
     d.note(185,400,'J2.6/7 暂并入传感器总线。\nPPG_SCL/SDA 可独立，工程师按布局决定。\nIMU_INT2 可选，U13.9 预留接 PA32。')
     # PPG ground and dock return are explicit contacts, tied to board ground on this side.
     d.note(185,300,'J2.3 为 PPG 地，J2.9 为充电回线。\n需求 8、9：安排各自回流路径。')
