@@ -12,6 +12,7 @@ static unsigned irq, pm, transfers, deleted, detached, enables;
 static unsigned locks, expire_lock_at, cancel_lock_at, edge_lock_at;
 static bool fail_event, fail_create, fail_thread, fail_send, fail_lock, fail_io;
 static bool stop_during_io, adc_fail;
+static bool ignore_watchdog_write;
 static bool fail_adc_init;
 static bool fail_detect;
 static unsigned detect_stops;
@@ -81,7 +82,7 @@ static size_t mem(bool write, struct rt_i2c_bus_device *b, unsigned addr,
     ++transfers; ++ticks;
     if (write) {
         if (reg == 1 && !(*(uint8_t *)data & 8)) ++enables;
-        regs[reg] = *(uint8_t *)data;
+        if (reg != 5 || !ignore_watchdog_write) regs[reg] = *(uint8_t *)data;
     } else {
         *(uint8_t *)data = regs[reg];
         if (reg == 9) regs[9] &= 0xc0;
@@ -383,14 +384,41 @@ int main(void)
     before=transfers; wristflow_product_charger_display(&display);
     assert(!display.charge_cycle && transfers==before); background(); assert(!pm);
     input_observation_tests();
-    assert(wf_product_charger_hold() && !wf_product_charger_inhibited());
+    assert(wf_product_charger_hold(false) && !wf_product_charger_inhibited());
     background();
     assert(wf_product_charger_inhibited() && (regs[1] & 8));
-    assert(!request_start(1) && !wf_product_charger_hold());
+    assert(!request_start(1) && !wf_product_charger_hold(false));
     before=enables; regs[8]=0x40;input_changed();background();
     regs[8]=0x42;input_changed();background();assert(enables==before);
     wf_product_charger_release();
     assert(!wf_product_charger_inhibited());
+    /* Shutdown stops a manual session and requires watchdog plus CEB readback. */
+    assert(request_start(2));
+    background();
+    assert(cached.state == WF_CHARGE_ENABLED && !cached.automatic);
+    assert(!wf_product_charger_hold(false));
+    regs[5] |= 0x60;
+    ignore_watchdog_write = true;
+    assert(wf_product_charger_hold(true));
+    background();
+    assert((regs[1] & 8) && (regs[5] & 0x60) && wf_product_charger_shutdown_unknown());
+    assert(!wf_product_charger_inhibited() && cached.state == WF_CHARGE_UNCONFIRMED && rail_leased);
+    wf_product_charger_release(); /* A late retry cannot authorize shutdown. */
+    before = enables;
+    assert(!request_start(2));
+    ignore_watchdog_write = false;
+    ticks = retry_at;
+    background();
+    assert(!(regs[5] & 0x60) && cached.state == WF_CHARGE_STOPPED);
+    assert(enables == before && !rail_leased && !wf_product_charger_inhibited());
+    assert(wf_product_charger_hold(true));
+    background();
+    assert(wf_product_charger_inhibited());
+    input_changed();
+    assert(!wf_product_charger_inhibited());
+    background();
+    assert(wf_product_charger_inhibited() && enables == before);
+    wf_product_charger_release();
     puts("charger worker: asynchronous commands, stop precedence, initialization, PM, recursive lock and fault cleanup passed");
     return 0;
 }

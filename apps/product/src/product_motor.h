@@ -56,6 +56,8 @@ bool wristflow_product_motor_cancel_preview(uint32_t request);
 uint32_t wristflow_product_motor_reminder(bool enhanced);
 bool wristflow_product_motor_cancel_reminder(uint32_t request);
 bool wristflow_product_motor_stop(void);
+bool wf_product_motor_hold(void);
+void wf_product_motor_release(void);
 wristflow_motor_snapshot_t wristflow_product_motor_snapshot(void);
 const wristflow_motor_io_t *wristflow_product_motor_board_io(void);
 #endif

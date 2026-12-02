@@ -63,6 +63,7 @@ struct wristflow_ui_shell {
     wristflow_save_state_t settings_save_state;
     bool settings_retry;
     wristflow_firmware_port_t firmware;
+    bool (*shutdown_request)(void);
     wristflow_vibration_preview_cb_t vibration_preview;
     wristflow_vibration_cancel_cb_t vibration_cancel;
     void *vibration_context;
@@ -1331,6 +1332,12 @@ void wristflow_ui_shell_display_retry(wristflow_ui_shell_t *shell)
     if (shell->display_timer) display_tick(shell->display_timer);
 }
 
+void wristflow_ui_shell_display_force_off(wristflow_ui_shell_t *shell)
+{
+    shell->display.phase = WRISTFLOW_DISPLAY_OFF;
+    shell->display.off_at = lv_tick_get();
+}
+
 void wristflow_ui_shell_rebuild_components(wristflow_ui_shell_t *shell, unsigned selected)
 {
     shell->ready = false; shell->recentering = true;
@@ -1667,4 +1674,18 @@ void wristflow_ui_shell_endurance_key(wristflow_ui_shell_t *shell, bool down, ui
     wristflow_apps_endurance_progress(shell->apps, shell->endurance.progress, shell->endurance.holding);
     if (shell->endurance.holding) wristflow_display_activity(&shell->display, lv_tick_get());
     if (shell->display_timer) display_tick(shell->display_timer);
+}
+void wristflow_ui_shell_bind_shutdown(wristflow_ui_shell_t *shell, bool (*request)(void))
+{
+    if (shell) shell->shutdown_request = request;
+}
+
+bool wristflow_ui_shell_shutdown_available(const wristflow_ui_shell_t *shell)
+{
+    return shell && shell->shutdown_request;
+}
+
+bool wristflow_ui_shell_request_shutdown(wristflow_ui_shell_t *shell)
+{
+    return wristflow_ui_shell_shutdown_available(shell) && shell->shutdown_request();
 }

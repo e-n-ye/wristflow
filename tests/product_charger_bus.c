@@ -44,6 +44,7 @@ int HAL_PIN_Set(int pad, int function, int pull, int hcpu)
 void BSP_LCD_PowerDown(void)
 {
     assert(bus.lock.held); ++real_down;
+    assert(mux[10] == GPIO_A10 && mux[11] == GPIO_A11);
     BSP_GPIO_Set(0, 0, 1); BSP_GPIO_Set(1, 0, 1); BSP_GPIO_Set(26, 0, 1);
     HAL_PIN_Set(PAD_PA10, GPIO_A10, PIN_PULLDOWN, 1);
     HAL_PIN_Set(PAD_PA11, GPIO_A11, PIN_PULLDOWN, 1);
@@ -61,7 +62,12 @@ void BSP_LCD_PowerUp(void)
 int main(void)
 {
     __wrap_BSP_LCD_PowerUp(); assert(real_up == 1 && lcd_on && gpio[26]);
+    fail_pad = PAD_PA11;
+    __wrap_BSP_LCD_PowerDown();
+    assert(!wf_product_lcd_off() && !wf_product_charger_bus_off() && !real_down && gpio[26]);
+    fail_pad = -1;
     __wrap_BSP_LCD_PowerDown(); assert(real_down == 1 && !lcd_on && !gpio[26]);
+    assert(wf_product_lcd_off() && wf_product_charger_bus_off());
     assert(rt_mutex_take(&bus.lock, RT_WAITING_FOREVER) == RT_EOK);
     assert(wristflow_product_charger_bus_prepare_locked());
     unsigned old_delays = delays;
@@ -71,6 +77,7 @@ int main(void)
     __wrap_BSP_LCD_PowerDown();
     assert(real_down == 1 && low26 == old_low && !lcd_on);
     assert(gpio[26] == 1 && mux[10] == I2C2_SCL && mux[11] == I2C2_SDA);
+    assert(wf_product_lcd_off() && !wf_product_charger_bus_off());
     assert(!gpio[0] && !gpio[1] && !gpio[42] && mux[0] == GPIO_A0 && mux[42] == GPIO_A42);
     assert(wristflow_product_charger_bus_release());
     assert(!leased && !prepared && !gpio[26] && mux[10] == GPIO_A10 && mux[11] == GPIO_A11);

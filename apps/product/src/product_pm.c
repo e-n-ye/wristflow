@@ -143,6 +143,10 @@ void wristflow_product_pm_report(void)
     rt_kprintf("[pm-p1] deep_ticks=%u max_ticks=%u wake=0x%x\n", s.deep_ticks, s.max_deep_ticks, s.last_wake_source);
     rt_kprintf("[pm-p1] screen_off=%u screen_on=%u tick_hz=%u\n", s.screen_off, s.screen_on, RT_TICK_PER_SECOND);
     rt_kprintf("[pm-p1] phone=%u phone_off=%u background=%u\n", s.phone, s.phone_off, s.background);
+#if defined(RT_USING_PM) && defined(SOC_BF0_HCPU)
+    rt_kprintf("[pm-p1] boot_mode=%u pmuc_source=0x%08lx\n",
+        (unsigned)SystemPowerOnModeGet(), (unsigned long)pm_get_pwron_wakeup_src());
+#endif
 }
 
 static int wf_pm(int argc, char **argv)

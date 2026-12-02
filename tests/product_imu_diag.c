@@ -613,7 +613,7 @@ int main(void)
     service_clock.valid=true; wristflow_product_steps_clock_changed(); cycle();
     assert(daily_cached.metric.total==113 && daily_cached.observation.restored && !daily.seed_pending);
     native_count+=3;
-    assert(wf_product_steps_hold() && !wf_product_steps_hold() && !wf_product_steps_held());
+    assert(wf_product_steps_hold(false) && !wf_product_steps_hold(false) && !wf_product_steps_held());
     cycle(); /* Host scheduler yields when the owner waits for release. */
     assert(wf_product_steps_held() && !checkpoint.dirty && !checkpoint.failed && checkpoint.saved.total==116);
     wf_product_steps_resume();assert(!wf_product_steps_held());
@@ -1126,7 +1126,7 @@ int main(void)
     assert(compass_cached.valid && auto_generation==light_generation && auto_requested && wrist_runtime);
     assert(wristflow_product_compass_active(false)); cycle();
     assert(!compass_owner && mag_cached.stopped && auto_requested && wrist_runtime);
-    assert(wf_product_steps_hold() && !wf_product_steps_hold() && !wf_product_steps_held());
+    assert(wf_product_steps_hold(false) && !wf_product_steps_hold(false) && !wf_product_steps_held());
     cycle();
     assert(!checkpoint_enabled && !wf_product_steps_held());
     wf_product_steps_resume();

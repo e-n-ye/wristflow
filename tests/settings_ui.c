@@ -23,6 +23,8 @@ static bool automatic_mode, reject_automatic, defer_automatic;
 static unsigned automatic_requests;
 static unsigned firmware_requests;
 static bool request_firmware(void) { ++firmware_requests; return true; }
+static unsigned shutdown_requests;
+static bool request_shutdown(void) { ++shutdown_requests; return true; }
 static bool automatic(void *context)
 { assert(context == &automatic_mode); return automatic_mode; }
 static bool request_automatic(bool enabled, void *context)
@@ -164,11 +166,20 @@ int main(int argc,char **argv)
         press(entries[i]); assert(lv_obj_has_state(named(lv_screen_active(),disabled[i]),LV_STATE_DISABLED)); snapshot(entries[i]); back();
     }
     wristflow_ui_shell_bind_firmware(shell,2026111802,request_firmware);
+    wristflow_ui_shell_bind_shutdown(shell, request_shutdown);
     press("settings_system");press("system_update");snapshot("update_confirm");
     press("confirm_cancel");assert(!firmware_requests);
     press("system_update");press("confirm_accept");assert(firmware_requests==1);
     wristflow_ui_shell_firmware_failed(shell);
     assert(!strcmp(lv_label_get_text(named(named(lv_screen_active(),"system_update"),"row_detail")),"未进入，可重试"));
+    press("system_shutdown");
+    snapshot("shutdown_confirm");
+    lv_area_t body, cancel_button;
+    lv_obj_get_coords(named(lv_screen_active(), "confirm_text"), &body);
+    lv_obj_get_coords(named(lv_screen_active(), "confirm_cancel"), &cancel_button);
+    assert(body.y2 < cancel_button.y1);
+    press("confirm_cancel"); assert(!shutdown_requests);
+    press("system_shutdown"); press("confirm_accept"); assert(shutdown_requests == 1);
     back();press("settings_about");
     assert(!strcmp(lv_label_get_text(named(named(lv_screen_active(),"about_firmware"),"row_detail")),"2026111802"));
     back();

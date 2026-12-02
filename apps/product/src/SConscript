@@ -43,6 +43,7 @@ objs = DefineGroup('WristFlowProduct', Glob('*.c'), depend=[''],
                    CPPDEFINES=['LV_LVGL_H_INCLUDE_SIMPLE'],
                    LOCAL_CPPDEFINES=local_defines,
                    LINKFLAGS=['-Wl,--wrap=BSP_LCD_PowerDown', '-Wl,--wrap=BSP_LCD_PowerUp',
+                              '-Wl,--wrap=BSP_TP_PowerDown',
                               '-Wl,--wrap=fal_partition_write', '-Wl,--wrap=fal_partition_erase',
                               '-Wl,--wrap=fal_partition_read'] + extra_link,
                    LOCAL_CCFLAGS=' -Wall -Wextra -Werror=implicit-function-declaration')
