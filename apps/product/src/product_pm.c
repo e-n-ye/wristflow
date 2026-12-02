@@ -7,6 +7,7 @@
 #include "bf0_pm.h"
 #include "drv_gpio.h"
 #endif
+#include "wristflow_board.h"
 
 typedef struct {
     uint32_t enter, exit, deep_elapsed, deep_ticks, max_deep_ticks;
@@ -85,10 +86,10 @@ void wristflow_product_pm_start(void)
     update_gate(); /* Initialization and every lit frame hold idle; only OFF releases it. */
     rt_pm_notify_set(pm_notify, NULL);
     rt_hw_interrupt_enable(level);
-    int8_t pin = HAL_HPAON_QueryWakeupPin(GET_GPIO_INSTANCE(BSP_KEY1_PIN), GET_GPIOx_PIN(BSP_KEY1_PIN));
+    int8_t pin = HAL_HPAON_QueryWakeupPin(GET_GPIO_INSTANCE(WF_BOARD_SIDE_KEY_PIN), GET_GPIOx_PIN(WF_BOARD_SIDE_KEY_PIN));
     RT_ASSERT(pin >= 0);
     RT_ASSERT(pm_enable_pin_wakeup(pin, AON_PIN_MODE_DOUBLE_EDGE) == RT_EOK);
-    rt_kprintf("[pm-p1] KEY1 pin=%d aon=%d; auto sleep when off; wf_pm hold to inhibit\n", BSP_KEY1_PIN, pin);
+    rt_kprintf("[pm-p1] KEY1 pin=%d aon=%d; auto sleep when off; wf_pm hold to inhibit\n", WF_BOARD_SIDE_KEY_PIN, pin);
 #else
     rt_kprintf("[pm-p1] PM disabled at build time\n");
 #endif

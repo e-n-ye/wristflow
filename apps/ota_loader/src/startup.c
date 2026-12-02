@@ -3,6 +3,7 @@
 #include "aw32001_inhibit.h"
 #include "bsp_board.h"
 #include <rtthread.h>
+#include "wristflow_board.h"
 
 #if defined(BSP_USING_CHARGER) || defined(CHARGE_USING_AW32001) || defined(BSP_USING_PM) || defined(RT_USING_PM) || defined(BSP_USING_TOUCHD)
 #error "Loader requires charger, PM and touch drivers excluded"
@@ -29,15 +30,15 @@ HAL_RAM_RET_CODE_SECT(wf_ota_startup, void BSP_PowerUpCustom(bool cold))
 {
     attempted = false;
     if (!cold) return;
-    BSP_GPIO_Set(38, 1, 1);
-    BSP_GPIO_Set(26, 1, 1);
-    BSP_GPIO_Set(30, 1, 1);
+    BSP_GPIO_Set(WF_BOARD_DISPLAY_MAIN_EN_NUMBER, 1, WF_BOARD_GPIO_PORT_A);
+    BSP_GPIO_Set(WF_BOARD_SCREEN_3V3_EN_NUMBER, 1, WF_BOARD_GPIO_PORT_A);
+    BSP_GPIO_Set(WF_BOARD_SENSOR_EN_NUMBER, 1, WF_BOARD_GPIO_PORT_A);
     HAL_Delay_us(500);
     attempted = true;
     result = (wristflow_aw32001_result_t){.error=WF_AW32001_BAD_ARGUMENT};
     I2C_HandleTypeDef h = {0};
-    HAL_RCC_EnableModule(RCC_MOD_I2C2);
-    h.Instance = I2C2;
+    HAL_RCC_EnableModule(WF_BOARD_CHARGER_I2C_RCC);
+    h.Instance = WF_BOARD_CHARGER_I2C_INSTANCE;
     h.Mode = HAL_I2C_MODE_MASTER;
     h.Init.AddressingMode = I2C_ADDRESSINGMODE_7BIT;
     h.Init.ClockSpeed = 400000;

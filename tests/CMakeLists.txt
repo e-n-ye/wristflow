@@ -313,7 +313,8 @@ target_include_directories(phone_queue PRIVATE "${CMAKE_CURRENT_LIST_DIR}/suppor
 target_link_libraries(phone_queue PRIVATE phone_codec)
 add_test(NAME phone_queue COMMAND phone_queue)
 add_executable(product_pm product_pm.c)
-target_include_directories(product_pm PRIVATE "${CMAKE_CURRENT_LIST_DIR}/support/pm")
+target_include_directories(product_pm PRIVATE "${CMAKE_CURRENT_LIST_DIR}/support/pm"
+    "${CMAKE_CURRENT_LIST_DIR}/../boards/sf32lb52-lchspi-ulp")
 add_test(NAME product_pm COMMAND product_pm)
 option(WRISTFLOW_BUILD_SIMULATOR "Build the official LVGL Win32 driver with the UI demo" OFF)
 if(WRISTFLOW_BUILD_SIMULATOR AND NOT WIN32)
@@ -403,6 +404,14 @@ add_executable(product_power product_power.c "${PRODUCT}/product_power.c")
 target_include_directories(product_power PRIVATE "${CMAKE_CURRENT_LIST_DIR}/support/power" "${PRODUCT}")
 target_link_libraries(product_power PRIVATE watch_core)
 add_test(NAME product_power COMMAND product_power)
+
+# Exercise the firmware's actual board binding with host HAL/RT-Thread doubles.
+foreach(target IN ITEMS product_imu_diag product_wrist_irq product_charger_service
+        product_charger_detect product_charger_bus product_motor_board product_power)
+    target_include_directories(${target} PRIVATE "${CMAKE_CURRENT_LIST_DIR}/../boards/sf32lb52-lchspi-ulp")
+endforeach()
+target_compile_definitions(product_charger_bus PRIVATE WF_BOARD_CHARGER_I2C_SHARED_SCREEN_3V3)
+
 add_executable(product_power_service product_power_service.c)
 target_include_directories(product_power_service PRIVATE "${CMAKE_CURRENT_LIST_DIR}/support/power" "${PRODUCT}")
 target_link_libraries(product_power_service PRIVATE watch_core)

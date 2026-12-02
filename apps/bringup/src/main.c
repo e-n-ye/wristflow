@@ -6,6 +6,7 @@
 #include "drv_gpio.h"
 #include "littlevgl2rtt.h"
 #include "lvgl.h"
+#include "wristflow_board.h"
 
 #define DIM_AFTER_MS       10000U
 #define OFF_AFTER_MS       15000U
@@ -50,8 +51,8 @@ static void button_callback(int32_t pin, button_action_t action)
 static void init_button(void)
 {
     button_cfg_t config = {0};
-    config.pin = BSP_KEY1_PIN;
-#ifdef BSP_KEY1_ACTIVE_HIGH
+    config.pin = WF_BOARD_SIDE_KEY_PIN;
+#if WF_BOARD_SIDE_KEY_ACTIVE_HIGH
     config.active_state = BUTTON_ACTIVE_HIGH;
 #else
     config.active_state = BUTTON_ACTIVE_LOW;
@@ -61,13 +62,13 @@ static void init_button(void)
     int32_t id = button_init(&config);
     RT_ASSERT(id >= 0);
 
-    int8_t wake_pin = HAL_HPAON_QueryWakeupPin(GET_GPIO_INSTANCE(BSP_KEY1_PIN),
-                                             GET_GPIOx_PIN(BSP_KEY1_PIN));
+    int8_t wake_pin = HAL_HPAON_QueryWakeupPin(GET_GPIO_INSTANCE(WF_BOARD_SIDE_KEY_PIN),
+                                             GET_GPIOx_PIN(WF_BOARD_SIDE_KEY_PIN));
     RT_ASSERT(wake_pin >= 0);
     require_ok(pm_enable_pin_wakeup(wake_pin, AON_PIN_MODE_DOUBLE_EDGE), "KEY1 wake");
     RT_ASSERT(button_enable(id) == SF_EOK);
     rt_kprintf("[bringup] KEY1 pin=%d wake_index=%d active=%d\n",
-               BSP_KEY1_PIN, wake_pin, config.active_state);
+               WF_BOARD_SIDE_KEY_PIN, wake_pin, config.active_state);
 }
 
 static bool take_key(rt_int32_t timeout)

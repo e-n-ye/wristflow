@@ -8,6 +8,7 @@
 #include <rthw.h>
 #include <rtdevice.h>
 #include <string.h>
+#include "wristflow_board.h"
 
 #ifndef RT_USING_PM
 #error "Manual charge sessions require the Product PM constraint"
@@ -61,7 +62,7 @@ static bool cancelled(void *context)
 static bool transfer(bool write, uint8_t reg, uint8_t *value)
 {
     uint32_t started = clock_ms(RT_NULL);
-    struct rt_i2c_bus_device *bus = rt_i2c_bus_device_find("i2c2");
+    struct rt_i2c_bus_device *bus = rt_i2c_bus_device_find(WF_BOARD_CHARGER_I2C_NAME);
     if (!bus || rt_mutex_take(&bus->lock, rt_tick_from_millisecond(50)) != RT_EOK) {
         rt_kprintf("[charger-io] %s REG%02x phase=%s elapsed_ms=%lu\n", write ? "write" : "read",
             reg, bus ? "lock" : "missing_bus", (unsigned long)(clock_ms(RT_NULL) - started));

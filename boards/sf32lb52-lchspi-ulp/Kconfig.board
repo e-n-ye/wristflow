@@ -1,0 +1,5 @@
+source "$SIFLI_SDK/customer/boards/sf32lb52-lchspi-ulp_base/Kconfig.board"
+
+config WF_BOARD_CHARGER_I2C_SHARED_SCREEN_3V3
+    bool
+    default y if BF0_HCPU

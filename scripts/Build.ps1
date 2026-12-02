@@ -36,6 +36,16 @@ New-Item -ItemType Directory -Path $runDir -Force | Out-Null
 $buildExit = 1
 $startedAt = (Get-Date).ToString('o')
 $sconsArgs = @("--board=$board", "-j$Jobs")
+$boardSources = @()
+$boardPath = Join-Path $SdkRoot "customer/boards/$board"
+if ($Example -in 'bringup', 'ui_demo', 'product') {
+    $boardSearch = Join-Path $ProjectRoot 'boards'
+    $boardPath = Join-Path $boardSearch $board
+    $boardSources = @(Get-WristFlowBoardSourceFiles $boardPath)
+    $sconsArgs += "--board_search_path=$boardSearch"
+} else {
+    $env:SIFLI_SDK_BOARD_SEARCH_PATH = $null
+}
 if ($ResourceProbe) { $sconsArgs += 'resource_probe=1' }
 if ($StorageProbe) { $sconsArgs += 'storage_probe=1' }
 if ($FsProbe) { $sconsArgs += 'fs_probe=1' }
@@ -77,9 +87,9 @@ if ($Example -in 'ui_demo', 'product') {
         $sourceFiles += @(Get-ChildItem -LiteralPath (Join-Path $ProjectRoot $directory) -Recurse -File)
     }
 }
-$sourceHashes = @($sourceFiles | Where-Object {
+$sourceHashes = @(($boardSources + @($sourceFiles | Where-Object {
     $_.Name -match '^(SConstruct|SConscript|Kconfig.*|proj.conf|rtconfig.py|ptab.json)$' -or $_.Extension -in '.c', '.h', '.xml', '.ttf', '.png'
-} | ForEach-Object {
+})) | ForEach-Object {
     [ordered]@{ path = $_.FullName; sha256 = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant() }
 })
 $firmwarePath = $null
@@ -121,6 +131,8 @@ $record = [ordered]@{
     cycle_log = [bool]$CycleLog
     ota_rollback_test = [bool]$OtaRollbackTest
     working_directory = $projectPath
+    board = $board
+    board_path = $boardPath
     sdk_commit = (Get-CheckedOutput git @('-C', $SdkRoot, 'rev-parse', 'HEAD'))
     submodules = @(Get-CheckedOutput git @('-C', $SdkRoot, 'submodule', 'status', '--recursive'))
     sdk_changes = @(Get-CheckedOutput git @('-C', $SdkRoot, 'status', '--short'))
