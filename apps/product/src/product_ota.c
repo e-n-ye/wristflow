@@ -102,12 +102,16 @@ void wf_product_ota_start(wristflow_ui_shell_t *shell, bool services_started)
 bool wf_product_ota_trial_pending(void) { return trial != 0; }
 bool wf_product_ota_exit_busy(void) { return trial || requested; }
 
-static bool reboot(void *context, uint32_t generation)
+static void trace_reboot(void *context, uint32_t generation)
+{
+    uint32_t word = *(const uint32_t *)context;
+    rt_kprintf("[ota-product] handoff_intent=%s saved_generation=%u\n",
+        word == WF_OTA_ENTER_RECEIVER ? "receiver" : "healthy", generation);
+}
+static bool reboot(void *context)
 {
     uint32_t word = *(const uint32_t *)context;
     if (HAL_Get_backup(RTC_BAKCUP_OTA_FORCE_MODE) != trial) return false;
-    rt_kprintf("[ota-product] handoff_intent=%s saved_generation=%u\n",
-        word == WF_OTA_ENTER_RECEIVER ? "receiver" : "healthy", generation);
     HAL_Set_backup(RTC_BAKCUP_OTA_FORCE_MODE, word);
     if (HAL_Get_backup(RTC_BAKCUP_OTA_FORCE_MODE) == word) HAL_PMU_Reboot();
     HAL_Set_backup(RTC_BAKCUP_OTA_FORCE_MODE, trial);
@@ -132,7 +136,7 @@ void wf_product_ota_poll(wristflow_ui_shell_t *shell)
         !wf_product_runtime_failed() && wristflow_ui_shell_settings_save_state(shell) != WRISTFLOW_SAVE_FAILED &&
         v.voltage_valid && v.millivolts > 3600 && v.millivolts <= 4350) {
         if (!trial) lv_refr_now(NULL);
-        wf_product_exit(false, radio.enabled, NULL, reboot, &word);
+        wf_product_exit(false, radio.enabled, NULL, trace_reboot, reboot, &word);
     }
     rt_kprintf("[ota-product] handoff refused slot=%c release=%u vbat=%u\n", 'A'+running, version, v.millivolts);
     if (!trial) wristflow_ui_shell_firmware_failed(shell);

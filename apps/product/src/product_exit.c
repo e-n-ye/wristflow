@@ -19,15 +19,18 @@ static bool record_saved(uint32_t generation)
         valid && !pending && current.boot == durable.boot && durable.generation == generation;
 }
 
-static bool try_commit(bool (*commit)(void *, uint32_t), void *context, uint32_t generation)
+static bool try_commit(void (*trace)(void *, uint32_t), bool (*commit)(void *),
+    void *context, uint32_t generation)
 {
     bool attempted = false;
     if (!wristflow_product_alarm_hold_saved()) return false;
     if (wf_product_storage_gate_acquire(100)) {
         if (!wristflow_product_services_storage_failed() && wf_product_flash_gate_take()) {
+            if (trace && wf_product_steps_held() && wf_product_charger_inhibited())
+                trace(context, generation);
             rt_base_t level = rt_hw_interrupt_disable();
             if (wf_product_steps_held() && wf_product_charger_inhibited())
-                attempted = commit(context, generation);
+                attempted = commit(context);
             rt_hw_interrupt_enable(level);
             wf_product_flash_gate_give();
         }
@@ -38,7 +41,7 @@ static bool try_commit(bool (*commit)(void *, uint32_t), void *context, uint32_t
 }
 
 wf_product_exit_result_t wf_product_exit(bool shutdown, bool radio_enabled,
-    bool (*prepare)(void *), bool (*commit)(void *, uint32_t), void *context)
+    bool (*prepare)(void *), void (*trace)(void *, uint32_t), bool (*commit)(void *), void *context)
 {
     bool charger = shutdown && wf_product_charger_hold(true);
     if (shutdown && !charger) return WF_EXIT_CHARGER;
@@ -65,7 +68,7 @@ wf_product_exit_result_t wf_product_exit(bool shutdown, bool radio_enabled,
                 }
                 prepared = true;
                 result = WF_EXIT_COMMIT;
-                if (try_commit(commit, context, generation)) break;
+                if (try_commit(trace, commit, context, generation)) break;
             }
             rt_thread_mdelay(50);
         }
