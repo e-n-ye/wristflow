@@ -10,6 +10,7 @@
 #include "product_charger_detect.h"
 
 static volatile bool touch_off;
+enum { KEY_HOLD_TICKS = 64000, USB_WAKE_TICKS = 5 };
 
 void __real_BSP_TP_PowerDown(void);
 void __wrap_BSP_TP_PowerDown(void)
@@ -30,7 +31,14 @@ bool wf_product_hibernate_boot(bool *key)
     return mode == PM_HIBERNATE_BOOT;
 }
 
-bool wf_product_hibernate_enter(void *context, uint32_t generation)
+void wf_product_hibernate_trace(void *context, uint32_t generation)
+{
+    (void)context;
+    rt_kprintf("[shutdown] hibernate_intent saved=%lu key_ticks=%u usb_ticks=%u\n",
+        (unsigned long)generation, KEY_HOLD_TICKS, USB_WAKE_TICKS);
+}
+
+bool wf_product_hibernate_enter(void *context)
 {
     (void)context;
     if (rt_pin_read(BSP_KEY1_PIN) != PIN_LOW || !wf_product_charger_bus_off()) return false;
@@ -39,8 +47,20 @@ bool wf_product_hibernate_enter(void *context, uint32_t generation)
     int8_t usb = HAL_HPAON_QueryWakeupPin(hwp_gpio1, WF_PRODUCT_VBUS_DET_PIN);
     if (key != 10 || usb != 20) return false;
     uint32_t control = hwp_pmuc->CR, wake = hwp_pmuc->WER, count = hwp_pmuc->WKUP_CNT;
+    if (!(control & PMUC_CR_SEL_LPCLK)) return false; /* This BSP selects LRC32. */
+    uint32_t rtc_pull_enable = hwp_rtc->PAWK1R, rtc_pull_select = hwp_rtc->PAWK2R;
+    volatile uint32_t *const pads[] = {
+        &hwp_pinmux1->PAD_PA31, &hwp_pinmux1->PAD_PA34, &hwp_pinmux1->PAD_PA38,
+        &hwp_pinmux1->PAD_PA39, &hwp_pinmux1->PAD_PA40, &hwp_pinmux1->PAD_PA44
+    };
+    uint32_t pad_settings[sizeof pads / sizeof pads[0]];
+    for (unsigned i = 0; i < sizeof pads / sizeof pads[0]; ++i) pad_settings[i] = *pads[i];
     const uint32_t sources = PMUC_WER_PIN0 | PMUC_WER_PIN1;
     const uint32_t wake_mask = sources | PMUC_WER_RTC | PMUC_WER_CHG | PMUC_WER_LOWBAT;
+    uint32_t wake_count = (KEY_HOLD_TICKS << PMUC_WKUP_CNT_PIN0_CNT_Pos) |
+        (USB_WAKE_TICKS << PMUC_WKUP_CNT_PIN1_CNT_Pos);
+    /* Slot 0 counts the sustained high while the CPU is still in Hibernate. */
+    hwp_pmuc->WKUP_CNT = wake_count;
     /* PA34 has a board pulldown. PA44's high-impedance divider must not
      * fight a PMU pull. HAL_PIN_Set also updates the 52x RTC pad pulls. */
     bool configured = HAL_PIN_Set(PAD_PA34, GPIO_A34, PIN_NOPULL, 1) == 0 &&
@@ -52,16 +72,19 @@ bool wf_product_hibernate_enter(void *context, uint32_t generation)
         HAL_PMU_EnablePinWakeup(1, AON_PIN_MODE_POS_EDGE) == HAL_OK;
     hwp_pmuc->CR &= ~PMUC_CR_PIN_RET;
     hwp_pmuc->WER &= ~(PMUC_WER_CHG | PMUC_WER_LOWBAT);
-    hwp_pmuc->WKUP_CNT = 0x00050005; /* Locked 52x SDK example. */
-    if (!configured || (hwp_pmuc->WER & wake_mask) != sources ||
+    if (!configured || (hwp_pmuc->WER & wake_mask) != sources || hwp_pmuc->WKUP_CNT != wake_count ||
         HAL_PIN_Set(PAD_PA31, GPIO_A31, PIN_NOPULL, 1) != 0 ||
         HAL_PIN_Set(PAD_PA39, GPIO_A39, PIN_NOPULL, 1) != 0 ||
         HAL_PIN_Set(PAD_PA40, GPIO_A40, PIN_NOPULL, 1) != 0 ||
         HAL_PIN_Set(PAD_PA38, GPIO_A38, PIN_PULLDOWN, 1) != 0 ||
         rt_pin_read(BSP_KEY1_PIN) != PIN_LOW) {
+        hwp_pmuc->WER &= ~sources;
+        for (unsigned i = 0; i < sizeof pads / sizeof pads[0]; ++i) *pads[i] = pad_settings[i];
+        hwp_rtc->PAWK1R = rtc_pull_enable;
+        hwp_rtc->PAWK2R = rtc_pull_select;
         hwp_pmuc->CR = control;
-        hwp_pmuc->WER = wake;
         hwp_pmuc->WKUP_CNT = count;
+        hwp_pmuc->WER = wake;
         return false;
     }
 
@@ -73,8 +96,6 @@ bool wf_product_hibernate_enter(void *context, uint32_t generation)
     HAL_GPIO_Init(hwp_gpio1, &sensor_input);
     BSP_GPIO_Set(30, 0, 1); /* Sensor LDO, downstream of VSYS_1. */
     BSP_GPIO_Set(38, 0, 1); /* Screen VBAT and upstream sensor/LCD rail. */
-    rt_kprintf("[shutdown] hibernate saved=%lu CR=%08lx WER=%08lx\n",
-        (unsigned long)generation, (unsigned long)hwp_pmuc->CR, (unsigned long)hwp_pmuc->WER);
     HAL_PMU_EnterHibernate();
     return true;
 }

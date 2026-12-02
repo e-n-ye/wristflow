@@ -820,7 +820,8 @@ static void run_shutdown(shutdown_display_t *display, lv_indev_t *pointer)
     wf_product_exit_result_t result = WF_EXIT_PERIPHERALS;
     if (wf_product_motor_hold()) {
         wf_radio_policy_t radio = wristflow_product_ble_radio();
-        result = wf_product_exit(true, radio.enabled, prepare_shutdown, wf_product_hibernate_enter, display);
+        result = wf_product_exit(true, radio.enabled, prepare_shutdown, wf_product_hibernate_trace,
+            wf_product_hibernate_enter, display);
     }
     wf_product_motor_release();
     rt_pm_release(PM_SLEEP_MODE_IDLE);
