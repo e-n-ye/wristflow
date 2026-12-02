@@ -11,7 +11,7 @@
 5. 主代理审阅 PR 最终差异、最新 head 与验证证据；验证必须对应实际源码版本。CI 不随 PR 或 push 自动运行，无 Checks 是日常 PR 的正常状态。需要干净环境证据时，在 Actions 的 `Firmware` 工作流中选择分支手动运行 `Build baselines`，把对应提交和结果写入 PR，并在该次检查成功后合并；其他独立工作可继续。源码在验证后改变时，重新验证受影响行为。
 6. 主代理在本次交付中执行 Rebase and merge，并用已审阅的 head 限定合并对象。PR 为草稿、验证失败或有真实阻断时先处理；无法处理则写明版本、原因及下一步。不能只创建 PR 就宣布完成，也不能为收尾忽略阻断。
 7. 合并后从 GitHub 回读 `state=MERGED`、`mergeCommit` 和 `mergedAt`，再 fetch 并确认远端 `main` 包含合并提交及预期变更；随后按[本地主线同步](#local-main-sync)快进主工作目录的本地 `main`，核对它与 `origin/main` 相同且工作树干净。向用户报告 PR、合并提交、本地同步结果和剩余验收；同步受阻时单独交接原因，不把远端已合入写成本地已同步。Rebase 后提交号可能改变，核对实际差异，不能只看本地旧 head。PR 创建、合并和硬件通过是三个不同状态。
-8. 按文档同步工作流保留交接记录，再从最新 `origin/main` 开下一项分支。存在未提交改动时保留原工作树并在隔离工作树继续。不直接向 `main` 推送日常修改，不强推，不为合并自动删除用户工作树或分支。
+8. 按文档同步工作流保留交接记录，再从最新 `origin/main` 开下一项分支。存在未提交改动时保留原工作树并在隔离工作树继续。不直接向 `main` 推送日常修改，不强推。合并收尾时按[本地主线同步](#local-main-sync)删除已合入的本地主题分支；不删除用户工作树，也不删除未合入的分支。
 
 首次基线初始化是上述分支流程的唯一初始例外。main 仍要求通过 PR，禁止强推和删除；不再要求自动 CI 状态，因为工作流只响应手动触发。个人项目不要求额外审批人数，但合并前仍须检查差异。
 
@@ -93,6 +93,35 @@ git -C "$primary_worktree" rev-parse HEAD
 ```
 
 以本地 `main == origin/main`、检出分支为 `main` 且工作树干净作为成功证据；不是只执行 fetch 或看到“Already up to date”就算同步。若有未提交改动、本地独有提交、其他任务占用或快进失败，不自动 stash、丢弃、reset、强制移动分支或删除工作树。记录目录、分支、HEAD、远端 SHA、阻塞及下一步，明确“远端已集成，本地同步受阻”；后续有必要的独立工作从最新 `origin/main` 使用隔离工作树。同步结果或例外写入本轮 PR 描述或最终交接，不另开回填 PR。
+
+**删除已合入的本地分支**（2026-12-02 用户决定）。GitHub 已开启合并后自动删除远端分支；本地分支在同步成功后由主代理删除。条件是：本地 `main` 已与 `origin/main` 相同，该分支没有在任何工作树中检出，且 `git cherry origin/main <分支>` 没有 `+` 开头的行，即全部提交都已进入 main。Rebase 合并会改写提交号，所以不能用 `git branch --merged` 判断。
+
+```bash
+branch='codex/<主题>'
+git worktree list --porcelain | grep -q "branch refs/heads/$branch$" && exit 1
+test -z "$(git cherry origin/main "$branch" | grep '^+')" || exit 1
+git branch -D "$branch"
+git fetch --prune origin
+```
+
+有 `+` 行时保留分支，并在交接中写明原因。只作参考、不再合入的分支，先打 `archive/<名称>` 附注标签并推送，再关闭 PR 和删除分支。
+
+<a id="archive-tags"></a>
+### 存档标签
+
+2026-12-02 清理时，未合入但仍被文档引用的分支改为标签保存。删除分支后，用 `git checkout <标签>` 或 `git log <标签>` 查看原内容。
+
+| 原分支 | 标签 | 内容 |
+|---|---|---|
+| `codex/b-r2-full-routing` | `archive/b-r2-scheme1-full-routing` | B-R2 方案一整板布线，PR #275 草稿已关闭 |
+| `codex/b-r2-pin-assignment` | `archive/b-r2-scheme2-pin-assignment` | B-R2 方案二换脚与分区布局对照，PR #276 草稿已关闭 |
+| `codex/b-r2-scheme3` | `archive/b-r2-scheme3` | B-R2 方案三逐网重布，PR #277 草稿已关闭 |
+| `codex/wearable-integrated-layout` | `archive/wearable-integrated-layout` | 11/07 外壳布局研究与规划检查点（`12bdbb0`），从未推送 |
+| `codex/ota-mapping-experiment` | `archive/ota-mapping-experiment` | 11/08–11/10 OTA 映射实验阶段分支（`264945d`），从未推送 |
+
+`codex/lab-second-callers` 和 `codex/lab-snapshots` 的内容已分别通过 #155 和 `12b707e` 进入 main，直接删除，没有打标签。其余 156 个本地分支的提交都已进入 main（逐个用 `git cherry` 核对），也已删除。同日还丢弃了两个 10 月的 stash，内容是 `.vscode` 设置和早期上板文档的几行修改，均已过时。
+
+两个 B-R2 工作树中被忽略的过程文件已移到主目录：`artifacts/b-r2-pin-assignment-worktree/` 和 `artifacts/b-r2-scheme3-worktree/`。其中方案三最终版的 KiCad 工程在 `artifacts/b-r2-scheme3-worktree/s3-night/nov29-vcc-east/`。这些文件只在本机，不在仓库中。
 
 ## 最小云端检查
 
