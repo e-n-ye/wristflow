@@ -7,12 +7,16 @@ param(
     [switch]$ResourceProbe,
     [switch]$StorageProbe,
     [switch]$FsProbe,
-    [switch]$CycleLog
+    [switch]$CycleLog,
+    [switch]$OtaRollbackTest
 )
 if ($ResourceProbe -and $Example -ne 'product') { throw '-ResourceProbe requires -Example product.' }
 if ($StorageProbe -and $Example -ne 'product') { throw '-StorageProbe requires -Example product.' }
 if ($FsProbe -and $Example -ne 'product') { throw '-FsProbe requires -Example product.' }
 if ($CycleLog -and $Example -ne 'product') { throw '-CycleLog requires -Example product.' }
+if ($OtaRollbackTest -and ($Example -ne 'product' -or $ResourceProbe -or $StorageProbe -or $FsProbe -or $CycleLog)) {
+    throw '-OtaRollbackTest requires an ordinary Product build.'
+}
 if (([int][bool]$StorageProbe + [int][bool]$ResourceProbe + [int][bool]$FsProbe + [int][bool]$CycleLog) -gt 1) { throw 'Select one diagnostic build.' }
 . "$PSScriptRoot/Set-LocalEnvironment.ps1"
 # Piped Rich output otherwise defaults to 80 columns and clips the size table.
@@ -36,6 +40,7 @@ if ($ResourceProbe) { $sconsArgs += 'resource_probe=1' }
 if ($StorageProbe) { $sconsArgs += 'storage_probe=1' }
 if ($FsProbe) { $sconsArgs += 'fs_probe=1' }
 if ($CycleLog) { $sconsArgs += 'cycle_log=1' }
+if ($OtaRollbackTest) { $sconsArgs += 'ota_rollback_test=1' }
 Push-Location $projectPath
 try {
     & scons @sconsArgs *>&1 | Tee-Object -FilePath (Join-Path $runDir 'build.log')
@@ -114,6 +119,7 @@ $record = [ordered]@{
     storage_probe = [bool]$StorageProbe
     fs_probe = [bool]$FsProbe
     cycle_log = [bool]$CycleLog
+    ota_rollback_test = [bool]$OtaRollbackTest
     working_directory = $projectPath
     sdk_commit = (Get-CheckedOutput git @('-C', $SdkRoot, 'rev-parse', 'HEAD'))
     submodules = @(Get-CheckedOutput git @('-C', $SdkRoot, 'submodule', 'status', '--recursive'))

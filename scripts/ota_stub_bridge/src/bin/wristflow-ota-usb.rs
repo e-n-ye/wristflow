@@ -223,7 +223,7 @@ impl Session<'_> {
                 Ok(n) => for &byte in &buffer[..n] {
                     if byte == b'\n' {
                         if let Ok(text) = std::str::from_utf8(&line) {
-                            let text = text.trim_end();
+                            let text = text.rsplit("msh />").next().unwrap_or(text).trim();
                             if done(text) { return Ok(text.to_owned()); }
                         }
                         line.clear();
