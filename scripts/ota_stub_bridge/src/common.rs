@@ -6,6 +6,34 @@ use serde_json::{Value,json};
 use sftool_lib::{sf32lb52::SF32LB52Tool,common::sifli_debug::{SifliDebug,SifliUartCommand}};
 use std::{thread,time::Duration};
 
+pub fn checkpoint(out: &std::path::Path, report: &Value) -> Result<()> {
+    use std::{fs, io::Write};
+    // Keep write intents even when the final report never arrives.
+    let index = fs::read_dir(out)?.filter_map(|entry| entry.ok())
+        .filter(|entry| entry.file_name().to_string_lossy().starts_with("state-")).count();
+    let mut file = fs::File::create_new(out.join(format!("state-{index:03}.json")))?;
+    file.write_all(&serde_json::to_vec_pretty(report)?)?;
+    file.sync_all()?;
+    Ok(())
+}
+
+pub fn ready_guard(value: &Value) -> Result<()> {
+    use crate::require;
+    require(value["cpuwait"] == true, "LCPU CPUWAIT not observed; stop before first write")?;
+    let channels = value["channels"].as_array().ok_or("Missing ready channels")?;
+    for channel in channels.iter().filter(|channel| channel["enabled"] == true) {
+        for key in ["source", "destination"] {
+            let address = channel[key].as_u64().ok_or("Missing DMA endpoint")?;
+            require(!(0x12000000..0x13000000).contains(&address), "Observed DMA NOR endpoint; stop before first write")?;
+        }
+        // The known UART1 receive channel is the only allowed active DMA client.
+        require(channel["address"] == 0x50081080u32 && channel["source"] == 0x50084024u32 &&
+            channel["destination"].as_u64().is_some_and(|v| (0x20000000..0x20080000).contains(&v)),
+            "Unexplained enabled DMA; stop before first write")?;
+    }
+    Ok(())
+}
+
 #[derive(Serialize)]
 struct Channel { address: u32, enabled: bool, ccr: u32, count: u32, source: u32, destination: u32 }
 

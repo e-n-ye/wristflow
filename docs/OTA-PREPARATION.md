@@ -1,5 +1,30 @@
 # OTA前置评估与恢复边界
 
+<a id="wired-ab-install-20261202"></a>
+## 2026-12-02 黄山派日常有线 A/B 安装
+
+在已安装 11/20 正式 boot 的原黄山派上，独立安装器使用锁定 SDK v2.5.1 的官方 SF52 NOR stub，500 kbit/s 写非活动槽。输入是 `offline_install.bin`、对应 Product 构建结果及当前稳定版的签名包。主机核验签名、板型、正文与构建来源。实读 FTAB、boot、双记录和稳定槽签名头后，确认稳定槽的长度、发布号和 SHA-256。完整稳定正文由 boot 在启动时核验。存储、BLE 配对及板端其他持久区在主机写入范围外。
+
+正文以 64 KiB 为上限分块擦写，然后使用 sftool 0.2.5 的 [`burn_verify`](https://github.com/OpenSiFli/sftool/blob/be2adab37bfb0ef4eb623b7e47e7b8693918b1e1/sftool-lib/src/common/write_flash.rs#L37) 做板端 CRC 对照。首块另做字节读回。候选签名扇区最后写入并读回。日常只保存双启动记录和边界扇区，保留既有整片基线。由同源 `core/ota_ab.c` 生成 `READY(g+1)`，只写交替的 8 KiB 单元并回读两份。boot 执行试启动、健康确认和自动回退。应用回稳后校时并复核 `show_date`。
+
+`wf_ota status` 查询当前 Product。`wf_ota prepare <令牌>` 由 shell 排队，UI 线程调用 `wf_product_exit()`，保存设置及运行记录、等候计步检查点和闹钟保存锁、暂停 BLE 并核实禁充后，输出令牌、槽、版本与保存代次，保留 6 秒交接窗口等待主机 RTS。超时恢复持有的服务。`wf_ota receiver` 复用菜单的接收器请求。旧 `2026120202` 首轮仍走已验证的快照和禁充流程。
+
+```text
+python -B scripts/ota_stub_build.py --usb-install --out <新工具归档> --cargo <cargo.exe> --cargo-home <缓存> --target-dir <目标目录> --cc <gcc.exe>
+python -B scripts/ota_usb_install.py plan --package <候选包> --build <Product-result.json>
+python -B scripts/ota_usb_install.py install --package <候选包> --build <Product-result.json> --stable-package <稳定签名包> --host-tools <工具-result.json> --port COM5 --location 1-1.1 --allow-time-sync --authorized <本轮确认>
+python -B scripts/ota_usb_install.py status --from <本轮目录>
+```
+
+原流、分块操作时间、写入意图、边界及记录读回保存在 `artifacts/ota-usb-install/<时间>-<发布号>/`。首轮旧版使用 `--legacy`。断开验收用 `--pause-after-first-body`，待程序落下 `media/disconnect-boundary` 再拔 USB，保持电池供电。之后另获授权使用 `--recover-from`，仅接受该测试产生且尚无记录写入意图的证据。恢复核对当时双记录和边界扇区，随后重启并校时。其他不确定写入按 [板载救援流程](#first-install-device-20261118) 取得新鲜证据后决定范围。
+
+| 验收层 | 本次结果 |
+| --- | --- |
+| 源码 | 锁版板端 CRC、槽范围、双记录切换、UI 交接和 RTC 回执已核对。 |
+| 构建 | Product `2026120203` 构建报告 `artifacts/product/20261202-200957-396/result.json`，正文明文 3,039,732 B。签名包 `artifacts/wired-ab-2026120203/offline_install.bin`，SHA-256 `72071f45b0126a595713551e1d8b66f24c521e426d4800efca0f7b4330eaf3be`，离线 `plan` 通过。 |
+| 主机 | `artifacts/wired-ab-host-05/result.json` 记录锁版 Rust 测试、Release 构建和 C 编解码器构建。模拟覆盖双向换槽、过期前态、短读、CRC 不符、断连、记录撕裂、有写入但无应答和保存令牌。既有 A/B、验签和存储相关 CTest 11 项通过，健康、05 回退及校时 Python 用例 22 项通过。翻转链接地址、签名、正文或包装 CRC 均在本机拒收。 |
+| 设备 | 等待三轮分别授权。首轮记录媒体、健康确认和校时耗时，验证三分钟目标。第二轮验证签名有效、缺健康回执时的回退。第三轮验证正文块边界断线后返回稳定版。 |
+
 初始研究为2026-11-07，基线`bee670a`；SDK仍锁`v2.5.1 / 421126d9…`。11/08从该远端主线建立`codex/ota-foundation`，开始路线验证与实施。本页保存版本化证据、候选路线和验收契约，唯一活动项及下一步见[STATUS](STATUS.md#current)。
 
 ## 阶段判断

@@ -6,19 +6,13 @@ use sftool_lib::{sf32lb52::SF32LB52Tool,ReadFlashFile,ReadFlashParams};
 use sftool_lib::read_flash::ReadFlashTrait;
 use sftool_lib::common::ram_command::{RamCommand,Command,Response};
 use std::{fs::{self,File},io::Write,path::Path};
+pub use crate::common::{checkpoint, ready_guard};
 
 pub const ADDRESS:u32=0x12420000;
 pub const SECTOR:usize=4096;
 pub const WINDOW:usize=65536;
 pub const CANDIDATE_SHA:&str="14102c47df5a8078fd934f9efaea7a271ef790eb7ffd265546abf4cf5b4440fe";
 
-pub fn checkpoint(out:&Path,report:&Value)->Result<()> {
-    // Independent append-only states survive a missing final report. Persist the
-    // possible-mutation marker before any mutating command leaves this process.
-    let index=fs::read_dir(out)?.filter_map(|v|v.ok()).filter(|v|v.file_name().to_string_lossy().starts_with("state-")).count();
-    let mut f=File::create_new(out.join(format!("state-{index:03}.json")))?;
-    f.write_all(&serde_json::to_vec_pretty(report)?)?;f.sync_all()?;Ok(())
-}
 fn read(tool:&mut SF32LB52Tool,trace:&Trace,out:&Path,name:&str)->Result<Vec<u8>> {
     trace.event(json!({"kind":"sector_read_intent","name":name,"address":ADDRESS,"bytes":WINDOW}))?;
     let path=out.join(name);require(!path.exists(),"Never reuse a readback")?;
@@ -36,24 +30,6 @@ fn write(tool:&mut SF32LB52Tool,trace:&Trace,data:&[u8],role:&str)->Result<()> {
         "Unknown write-start state; no further protocol")?;
     require(tool.send_data(data)?==Response::Ok,"Unknown write-completion state; no further protocol")?;
     trace.event(json!({"kind":"sector_write_complete","role":role}))?;Ok(())
-}
-pub fn ready_guard(value:&Value)->Result<()> {
-    require(value["cpuwait"]==true,"LCPU CPUWAIT not observed; stop before first write")?;
-    let channels=value["channels"].as_array().ok_or("Missing ready channels")?;
-    for c in channels {
-        if c["enabled"]==true {
-            for key in ["source","destination"] {
-                let address=c[key].as_u64().ok_or("Missing DMA endpoint")?;
-                require(!(0x12000000..0x13000000).contains(&address),"Observed DMA NOR endpoint; stop before first write")?;
-            }
-            // This board's only accepted enabled sample is the known UART1 RX
-            // channel. Unknown enabled hardware is not silently classified safe.
-            require(c["address"]==0x50081080u32 && c["source"]==0x50084024u32 &&
-                c["destination"].as_u64().is_some_and(|v|(0x20000000..0x20080000).contains(&v)),
-                "Unexplained enabled DMA; stop before first write")?;
-        }
-    }
-    Ok(())
 }
 pub fn execute(tool:&mut SF32LB52Tool,trace:&Trace,out:&Path,baseline:&[u8],candidate:&[u8],report:&mut Value)->Result<bool> {
     execute_with(tool,trace,out,baseline,candidate,report,checkpoint)

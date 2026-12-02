@@ -13,6 +13,8 @@
 <a id="current-flash-entry"></a>
 ## 当前下载入口（2026-10-10 源码核对）
 
+已运行项目 A/B boot 的原黄山派日常开发用 [有线 A/B 安装](OTA-PREPARATION.md#wired-ab-install-20261202)。下文的 `Flash.ps1` 适用于按原厂清单全套下载 `bootloader`、`main` 和 `ftab`。手机 OTA 用于 OTA 相关改动和里程碑验收。
+
 主线 `64c7e43` 已包含 [scripts/Flash.ps1](../scripts/Flash.ps1)，需要 PowerShell 7、目标已有构建产物和本机 sftool。脚本以对应构建目录的 `sftool_param.json` 为准，校验锁定板型、NOR、verify 标志、三份非空镜像及地址，拒绝重复项和目录外路径，输出镜像哈希。
 
 - `-Example`：目标为 `hello`、`ble`、`bringup`、`ui_demo`、`watch` 或 `product`。
