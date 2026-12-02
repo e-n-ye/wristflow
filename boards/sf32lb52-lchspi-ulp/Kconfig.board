@@ -1,0 +1,1 @@
+source "$SIFLI_SDK/customer/boards/sf32lb52-lchspi-ulp_base/Kconfig.board"

@@ -4,13 +4,16 @@ param([ValidateRange(1,32)][int]$Jobs = 4, [switch]$AndroidReceiver)
 Enable-SdkEnvironment
 $candidateProject = Join-Path $ProjectRoot 'apps/ota_loader/project'
 $candidateBoard = $SdkLock.board
+$boardSearch = Join-Path $ProjectRoot 'boards'
+$boardPath = Join-Path $boardSearch $candidateBoard
+$boardSources = @(Get-WristFlowBoardSourceFiles $boardPath)
 $uiProject = Join-Path $ProjectRoot 'ui/ota_receiver'
 $candidateRun = Join-Path $ProjectRoot ("artifacts/ota_loader/{0}" -f (Get-Date -Format 'yyyyMMdd-HHmmss-fff'))
 New-Item -ItemType Directory -Path $candidateRun -Force | Out-Null
 $candidateExit = 1
 Push-Location $candidateProject
 try {
-    $argsForScons = @("--board=$candidateBoard", "-j$Jobs")
+    $argsForScons = @("--board=$candidateBoard", "--board_search_path=$boardSearch", "-j$Jobs")
     if ($AndroidReceiver) { $argsForScons += 'wf_android_receiver=1' }
     & scons @argsForScons *>&1 | Tee-Object -FilePath (Join-Path $candidateRun 'build.log')
     $candidateExit = $LASTEXITCODE
@@ -96,6 +99,7 @@ if ($AndroidReceiver) {
         $candidateSources += Get-Item -LiteralPath (Join-Path $ProjectRoot $name)
     }
 }
+$candidateSources += $boardSources
 foreach ($name in 'apps/product/src/aw32001_inhibit.c','apps/product/src/aw32001_inhibit.h','core/ota_ab.c','core/ota_ab.h','core/ota_journal.c','core/ota_journal.h','scripts/Build-Ota-Loader.ps1','scripts/Set-LocalEnvironment.ps1','sdk.lock.json') {
     $candidateSources += Get-Item -LiteralPath (Join-Path $ProjectRoot $name)
 }
@@ -106,7 +110,7 @@ $record = [ordered]@{
     artifact_validation_error=$candidateError; deployable=$false; hardware_verified=$false
     sdk_commit=(Get-CheckedOutput git @('-C',$SdkRoot,'rev-parse','HEAD'))
     sdk_changes=@(Get-CheckedOutput git @('-C',$SdkRoot,'status','--short'))
-    board=$candidateBoard; build_directory=$candidateBuild; artifacts=$candidateFiles
+    board=$candidateBoard; board_path=$boardPath; build_directory=$candidateBuild; artifacts=$candidateFiles
     project_sources=@($candidateSources | ForEach-Object { [ordered]@{path=$_.FullName;sha256=(Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()} })
 }
 $record | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $candidateRun 'result.json') -Encoding utf8
