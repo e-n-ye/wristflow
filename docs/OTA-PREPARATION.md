@@ -16,14 +16,16 @@ python -B scripts/ota_usb_install.py install --package <候选包> --build <Prod
 python -B scripts/ota_usb_install.py status --from <本轮目录>
 ```
 
-原流、分块操作时间、写入意图、边界及记录读回保存在 `artifacts/ota-usb-install/<时间>-<发布号>/`。首轮旧版使用 `--legacy`。断开验收用 `--pause-after-first-body`，待程序落下 `media/disconnect-boundary` 再拔 USB，保持电池供电。之后另获授权使用 `--recover-from`，仅接受该测试产生且尚无记录写入意图的证据。恢复核对当时双记录和边界扇区，随后重启并校时。其他不确定写入按 [板载救援流程](#first-install-device-20261118) 取得新鲜证据后决定范围。
+原流、分块操作时间、写入意图、边界及记录读回保存在 `artifacts/ota-usb-install/<时间>-<发布号>/`。首轮旧版使用 `--legacy`。断开验收用 `--pause-after-first-body`，待程序落下 `media/disconnect-boundary` 再拔 USB，保持电池供电。程序在该边界只读等待，最长 15 分钟，退出时停在提交之前。取得覆盖重连恢复的授权后使用 `--recover-from`，仅接受该测试产生且尚无记录写入意图的证据。恢复核对当时双记录和边界扇区，随后重启并校时。其他不确定写入按 [板载救援流程](#first-install-device-20261118) 取得新鲜证据后决定范围。
 
 | 验收层 | 本次结果 |
 | --- | --- |
 | 源码 | 锁版板端 CRC、槽范围、双记录切换、UI 交接和 RTC 回执已核对。 |
 | 构建 | Product `2026120203` 构建报告 `artifacts/product/20261202-200957-396/result.json`，正文明文 3,039,732 B。签名包 `artifacts/wired-ab-2026120203/offline_install.bin`，SHA-256 `72071f45b0126a595713551e1d8b66f24c521e426d4800efca0f7b4330eaf3be`，离线 `plan` 通过。 |
 | 主机 | `artifacts/wired-ab-host-05/result.json` 记录锁版 Rust 测试、Release 构建和 C 编解码器构建。模拟覆盖双向换槽、过期前态、短读、CRC 不符、断连、记录撕裂、有写入但无应答和保存令牌。既有 A/B、验签和存储相关 CTest 11 项通过，健康、05 回退及校时 Python 用例 22 项通过。翻转链接地址、签名、正文或包装 CRC 均在本机拒收。 |
-| 设备 | [首轮](#wired-ab-first-run-20261202) 正常安装、健康确认及校时回验通过。[第二轮](#wired-ab-rollback-20261202) 保存交接和缺健康回执自动回退通过。第三轮待验证正文块边界断线后返回稳定版。 |
+| 设备 | [首轮](#wired-ab-first-run-20261202) 正常安装、健康确认及校时回验通过。[第二轮](#wired-ab-rollback-20261202) 保存交接和缺健康回执自动回退通过。[第三轮](#wired-ab-disconnect-20261202) 首块边界断线及重连恢复通过。 |
+
+全套 Python OTA 扫描 `artifacts/wired-ab-ota-tests.log` 超时，日志没有 `unittest` 汇总。验收计入 SDK Python 按文件重跑的 22 项核心用例（健康 5、历史 05 回退 4、快照和校时 13）。`TMP` / `TEMP` 指向本机 `artifacts/wired-ab-round3-host-tmp/`，避开先前系统临时目录的 `os.replace` 权限错误。[对应测试](../tests/test_ota_health_window.py) · [05 回放](../tests/test_ota_rollback_evidence.py) · [快照与校时](../tests/test_device_snapshot.py)。本机复测日志为 `artifacts/wired-ab-round3-python-focused.log`，全套扫描保留为未完成。
 
 <a id="wired-ab-first-run-20261202"></a>
 ### 首轮真机安装 `2026120203`
@@ -52,6 +54,24 @@ python -B scripts/ota_usb_install.py status --from <本轮目录>
 原板稳定 A `2026120203` 返回与本次令牌匹配的 `wf_ota prepare` 回执，确认保存代次 334，随后主机触发 RTS。物理读回第 28 代 `STABLE A`，向 `0x12DA0000` 提交第 29 代 `READY B` 并读回。完成 50 次写入、48 次板端 CRC 和 26 次短范围读回，六个边界扇区比较一致。`burn_reset` 后 4.979 秒收到 B `2026120204` 的试启动回执和专用候选标记，62.394 秒时收到稳定 A `2026120203` 的回执。该段原始 TX 只有最初的 `burn_reset`，期间无额外 RTS。回稳后依据 Product 串口核对最终版本。
 
 从媒体阶段开始至校时回验共 **172.694 秒**。运行记录已存代次 333→336，累计 2,355,435,996→2,356,238,589 ms，各场景均未倒退。计步检查点第 537 代、日标识 20789 和小时掩码 `0x100000` 一致。RTC 回到 2000-01-01 后单发 `wf_time`，回读 2026-12-02 12:55:50 UTC。应用串口关闭、媒体进程退出 0。原流、双记录和快照在 `artifacts/ota-usb-install/20261202-205255-961042-2026120204/`。
+
+<a id="wired-ab-disconnect-20261202"></a>
+### 第三轮真机正文块边界断线与重连
+
+操作者授权断开和重连恢复，保留原电池，使用同一板载 CH340／COM5（位置 `1-1.1`）。普通 Product 候选 `2026120205` 通过构建、签名和离线 `plan`。构建清单为 `artifacts/product/20261202-211130-351/result.json`，签名包在 `artifacts/wired-ab-disconnect-2026120205/`，SHA-256 为 `60dfc744f2b3c04fd9319860294135d577b00ca4f5359383c53281a4fbf955b8`。锁版 host 工具、8 项 Rust 测试及断线后的禁止续写模拟见 `artifacts/wired-ab-host-07/`。
+
+稳定 A `2026120203` 回执保存第 337 代运行记录。Flash 写入仅涉及 B 签名扇区清空（`0x1281F000`，4 KiB）与 B 首个正文块（`0x12420000`，64 KiB）。首块的板端 CRC 与独立逐字节读回均通过。到达 `disconnect-boundary` 后，操作者仅拔 USB，看到黑屏。主机记录串口断开错误，进程退出，CH340 枚举消失且端口租约释放。原始 `result.json` 因传输中断返回失败，`ready_write_intent=false`，原流也无提交或复位命令。断开证据在 `artifacts/ota-usb-install/20261202-211418-562349-2026120205/`。
+
+同端点重新插线后屏幕仍黑。`--recover-from` 复读两个 8 KiB 单元和 6 个 4 KiB 边界扇区，均与拔线前逐字节一致。启动记录仍为第 31 代 `STABLE A` 与较早的第 30 代 `TRIED B`。恢复阶段 Flash 写命令共 0 次。发出 `burn_reset` 后约 3.863 秒，Product 回执 `slot=A release=2026120203 trial=0 services=1`。原流与快照在 `artifacts/ota-usb-install/20261202-211844-959166-2026120205/`。
+
+| 计时边界 | 用时 |
+| --- | ---: |
+| 媒体工具串口追踪开始至首块 CRC 与独立读回完成 | 20.412 秒 |
+| 主机媒体阶段开始至断线退出（含等待操作者） | 78.678 秒 |
+| 重连后主机媒体阶段开始至稳定启动 | 20.221 秒 |
+| 重连后主机媒体阶段开始至校时回验 | **21.643 秒** |
+
+已存运行记录代次 336→338，启动计数 112→113，累计 2,357,350,237→2,357,354,217 ms，各场景均未倒退。计步检查点第 538 代、日标识 20789、累计 0、保存小时掩码 `0x300000` 一致。RTC 初读为 2000-01-01，`wf_time` 后 `show_date` 回验到 2026-12-02 13:19:06 UTC（北京时间 21:19:06）。前后应用串口均关闭，恢复进程退出 0。该轮覆盖电池持续供电下的 USB 块边界断开。正文块写入中、启动记录提交中及整机断电的证据仍为主机模拟或未覆盖。
 
 初始研究为2026-11-07，基线`bee670a`；SDK仍锁`v2.5.1 / 421126d9…`。11/08从该远端主线建立`codex/ota-foundation`，开始路线验证与实施。本页保存版本化证据、候选路线和验收契约，唯一活动项及下一步见[STATUS](STATUS.md#current)。
 

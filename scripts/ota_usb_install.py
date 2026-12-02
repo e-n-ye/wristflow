@@ -184,7 +184,7 @@ def install(args):
             job = root / "job-media"
             job.mkdir()
             code = run_owned([str(executable), str(config), digest(config)], job, observer, root / "cancel",
-                             260 if args.pause_after_first_body else 230)
+                             1150 if args.pause_after_first_body else 230)
             report["media_and_boot_seconds"] = time.monotonic() - started
             require(code == 0, "Media or boot failed. Read the recorded intent before opening a recovery window")
             report["boot"] = load(media / "boot-result.json")
