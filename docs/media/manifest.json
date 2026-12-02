@@ -206,6 +206,51 @@
       "removed_segments": [
         "0xe1"
       ]
+    },
+    {
+      "path": "docs/media/ota-waiting.png",
+      "bytes": 7384,
+      "sha256": "c983480718108335e11b2e2643e5ccee3e74f8f34f8acbe3d9f211821b6e03da",
+      "original_local": "artifacts/ota-exit-host/waiting.png",
+      "original_sha256": "c983480718108335e11b2e2643e5ccee3e74f8f34f8acbe3d9f211821b6e03da",
+      "kind": "主机LVGL渲染，OTA接收器等待连接",
+      "width": 390,
+      "height": 450,
+      "context_evidence": "docs/OTA-PREPARATION.md#ota-display-side-key-20261120",
+      "capture_source_commit": null,
+      "processing": "Byte-for-byte copy; no crop, resize, recompression or pixel edit.",
+      "capture_base_commit": "5e44021057c6fbd2b9f4386c323bb14d4b7e14c0",
+      "capture_version_note": "Captured 2026-11-20 19:15 from the side-key working tree before it was committed as 5e44021 (main SHA after rebase); same session as receiver build 3f0be5b3. Host render, not a device photo."
+    },
+    {
+      "path": "docs/media/ota-disconnected.png",
+      "bytes": 7408,
+      "sha256": "ff8759ed8f812b218c92ccd0baa8575cdfea4fe448f2fc7213b141eed6989db3",
+      "original_local": "artifacts/ota-exit-host/disconnected.png",
+      "original_sha256": "ff8759ed8f812b218c92ccd0baa8575cdfea4fe448f2fc7213b141eed6989db3",
+      "kind": "主机LVGL渲染，OTA接收器断连倒计时",
+      "width": 390,
+      "height": 450,
+      "context_evidence": "docs/OTA-PREPARATION.md#ota-display-side-key-20261120",
+      "capture_source_commit": null,
+      "processing": "Byte-for-byte copy; no crop, resize, recompression or pixel edit.",
+      "capture_base_commit": "5e44021057c6fbd2b9f4386c323bb14d4b7e14c0",
+      "capture_version_note": "Same capture session as ota-waiting.png. 02:00 is the initial countdown value shown by the render, not a timed device observation."
+    },
+    {
+      "path": "docs/media/b-r2-thin-section.png",
+      "bytes": 77897,
+      "sha256": "e5b025842a6c1f648cb6d1aa73fcd14b5f0cdb2ebb3dddc1afb843520a8e5559",
+      "original_local": "artifacts/wristflow-b-source-review-20261124/2026-11-25/B-thin-assembly/section.png",
+      "original_sha256": "e5b025842a6c1f648cb6d1aa73fcd14b5f0cdb2ebb3dddc1afb843520a8e5559",
+      "kind": "B-R2名义CAD几何剖面，非实物",
+      "width": 1500,
+      "height": 1050,
+      "context_evidence": "mechanical/b-enclosure/2026-11-25/B-thin-assembly/README.md",
+      "capture_source_commit": null,
+      "processing": "Byte-for-byte copy; no crop, resize, recompression or pixel edit.",
+      "capture_base_commit": "b5b74a20fef82803b5603ae6d138fd177d1ee5b1",
+      "capture_version_note": "Generated 2026-11-25 17:54 by the B-thin-assembly builder with default parameters (total 16.845 mm) before commit b5b74a2. Nominal FreeCAD geometry; no physical part, tolerance or wearing evidence."
     }
   ]
 }
