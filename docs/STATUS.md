@@ -5,13 +5,13 @@
 
 本区是活动任务和下一步的唯一权威来源；历史命令和计划不构成执行授权。
 
-**活动项**　用户 12/02 选 A 并授权[板级引脚表与黄山派板卡目录](BASELINE.md#board-pin-contract-20261202)，分支 `codex/board-pin-table`。原版、薄板切换、语义迁移矩阵各八目标通过。板卡切换所有 BIN 相同，迁移后 Product／CycleLog／Bringup／UI Demo 仅断言行号差异，其他主镜像及子镜像相同，主机 100/100。详见 [BUILD](BUILD.md#当前机器直接使用)。关机、开机和船运的既有边界见 [Hibernate 契约](PM-EVENT-WAKE.md#hibernate-20261202)。
+**板级引脚表验收**　[PR #289](https://github.com/e-n-ye/wristflow/pull/289) 按用户 12/02 选定的 A 方案实现[板级引脚表与黄山派板卡目录](BASELINE.md#board-pin-contract-20261202)。原版、薄板切换、语义迁移矩阵各八目标通过。板卡切换所有 BIN 相同，迁移后 Product／CycleLog／Bringup／UI Demo 仅断言行号差异，其他主镜像及子镜像相同，主机 100/100。详见 [BUILD](BUILD.md#当前机器直接使用)。关机、开机和船运的既有边界见 [Hibernate 契约](PM-EVENT-WAKE.md#hibernate-20261202)。
 
 **最新实机**　原黄山派通过板载 USB 安装普通 Product `2026120206`，124.221 秒完成 RTS、写入、稳定 B 槽健康确认及校时，保存记录通过。安装报告为 `artifacts/ota-usb-install/20261202-225712-472684-2026120206/result.json`。操作者确认表盘／时钟、触摸进菜单、短按 KEY1 及重新插线充电画面正常。串口确认 PG 有效、插入计数 1，IMU 计数有效且 I/O 错误为 0，光感两份有效新样本且 I/O 错误为 0。指南针前台和退出页面后的独立 `wf_mag sample encoded 10` 均确认地磁 ID `0x10`、I/O 错误为 0，原生自检状态 `0x71` 未通过，普通 XYZ 为零帧，清理完成。原流与状态在 `artifacts/board-pin-table/{pg-sensors-02,active-sensors-01,active-sensors-02,active-mag-status-01,independent-mag-01}/`。
 
 **Hibernate 实测**　仅电池关机后短按不醒，KEY1 长按约 2.2 秒松手后正常开机，`boot_mode=2`、`WSR=0x08`（槽 0）。带线关机后留线约 10 秒和拔线约 10 秒均不醒，重新插线自动开机，`boot_mode=2`、`WSR=0x10`（槽 1）。两次 RTC 分别前进 222／125 秒，主机间隔 222.4／125.5 秒。运行记录启动计数 `115→116→117`，保存代次 `344→346→348`，保存失败为 0。计步检查点第 540 代及小时掩码 `0xf00000` 保留。记录在 `artifacts/board-pin-table/wake-slot{0-before,0-after,1-after}/`。设备末态为稳定 B 槽 `2026120206`，USB 和电池连接，临时常亮和自动亮度已恢复原设置，串口已关闭。
 
-**唯一下一步**　[PR #289](https://github.com/e-n-ye/wristflow/pull/289) 等用户审阅，先不合并。
+**唯一下一步**　等用户通知开始开机动画。
 
 **已定接续顺序**　#287 日常关机与开机 → 有线 A/B 开发安装 → [板级引脚表与黄山派板卡目录](BASELINE.md#board-pin-contract-20261202) → 开机动画 → 船运 PR2 → TD1511-C 到货插入（12/03，最小出声，再接闹钟与倒计时提示音）→ 上电自检和屏幕报告 → BLE 调试通道与掉电日志（B-R2 实物返回前）→ 查 RTC 在 RTS 复位后丢时的原因 → 用户先定义卡路里、中高强度、站立指标，再实现 → 工程师焊好转接板后读取 MAX30102 原始数据 → 指南针校准与手电筒闪屏 → OTA 写入中断断电。PPK2 购买时间由用户决定。
 
