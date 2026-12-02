@@ -76,3 +76,16 @@ function Enable-SdkEnvironment {
     }
     finally { Pop-Location }
 }
+
+function Get-WristFlowBoardSourceFiles {
+    param([string]$BoardRoot)
+    $required = @('SConscript', 'Kconfig.board', 'ptab.json')
+    foreach ($core in 'hcpu', 'lcpu') {
+        $required += @("$core/Kconfig.board", "$core/board.conf", "$core/rtconfig.py", "$core/custom_mem_map.h")
+    }
+    foreach ($name in $required) {
+        Get-Item -LiteralPath (Join-Path $BoardRoot $name)
+    }
+    Get-ChildItem -LiteralPath $BoardRoot -Recurse -File -Include '*.c','*.h' |
+        Where-Object { $_.Name -ne 'custom_mem_map.h' }
+}

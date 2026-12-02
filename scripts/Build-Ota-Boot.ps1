@@ -5,6 +5,9 @@ param([ValidateRange(1,32)][int]$Jobs = 4, [string]$ProbeBinding, [string]$Evide
 Enable-SdkEnvironment
 $bootProject = Join-Path $ProjectRoot 'apps/ota_boot/project'
 $bootBoard = $SdkLock.board
+$boardSearch = Join-Path $ProjectRoot 'boards'
+$boardPath = Join-Path $boardSearch $bootBoard
+$boardSources = @(Get-WristFlowBoardSourceFiles $boardPath)
 $bootRun = if ($EvidenceDir) {[IO.Path]::GetFullPath($EvidenceDir)} else {Join-Path $ProjectRoot ("artifacts/ota_boot/{0}" -f (Get-Date -Format 'yyyyMMdd-HHmmss-fff'))}
 if (Test-Path -LiteralPath $bootRun) {throw 'Evidence directory must be new'}
 if (([int]$TraceHandoff.IsPresent + [int]$HashResumeProbe.IsPresent + [int]$TraceJournalDma.IsPresent) -gt 1) { throw 'Select one diagnostic trace mode' }
@@ -18,7 +21,7 @@ if ($ReceiverResult) {
 New-Item -ItemType Directory -Path $bootRun -Force | Out-Null
 Push-Location $bootProject
 try {
-    $bootArgs=@("--board=$bootBoard","-j$Jobs")
+    $bootArgs = @("--board=$bootBoard", "--board_search_path=$boardSearch", "-j$Jobs")
     if ($ProbeBinding) {
         $bootArgs+="wf_probe_binding=$ProbeBinding"
     }
@@ -86,6 +89,7 @@ if ($ReceiverResult) {
         $bootSources += Get-Item -LiteralPath (Join-Path $ProjectRoot $name)
     }
 }
+$bootSources += $boardSources
 foreach ($name in 'scripts/Build-Ota-Boot.ps1','scripts/ota_boot_check.py','scripts/Set-LocalEnvironment.ps1','sdk.lock.json') {
     $bootSources += Get-Item -LiteralPath (Join-Path $ProjectRoot $name)
 }
@@ -95,7 +99,7 @@ $record = [ordered]@{
     artifact_validation_error=$bootError; deployable=$false; hardware_verified=$false
     sdk_commit=(Get-CheckedOutput git @('-C',$SdkRoot,'rev-parse','HEAD'))
     sdk_changes=@(Get-CheckedOutput git @('-C',$SdkRoot,'status','--short'))
-    board=$bootBoard; build_directory=$bootBuild; artifacts=$bootArtifacts
+    board=$bootBoard; board_path=$boardPath; build_directory=$bootBuild; artifacts=$bootArtifacts
     project_sources=@($bootSources | ForEach-Object { [ordered]@{path=$_.FullName;sha256=(Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()} })
 }
 $record | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $bootRun 'result.json') -Encoding utf8

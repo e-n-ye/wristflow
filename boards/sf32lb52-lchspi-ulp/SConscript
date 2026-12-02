@@ -1,0 +1,10 @@
+from building import DefineGroup, GetCurrentDir, GetDepend
+from SCons.Script import Return, SConscript
+
+board = 'BSP_USING_BOARD_WRISTFLOW_HUANGSHAN'
+objects = DefineGroup('WristFlowBoard', [], depend=[board], CPPPATH=[GetCurrentDir()])
+if GetDepend(board):
+    # The SDK mounts this external board next to its board variants in the build tree.
+    objects += SConscript('../sf32lb52-lchspi-ulp_base/script/SConscript')
+
+Return('objects')
