@@ -71,6 +71,13 @@ WristFlow 从表盘与组件开始，逐步接入手机通知、天气、计时�
 
 <p align="center"><b>自动亮度设置 · 指南针（演示输入，不代表设备当前读数）</b></p>
 
+<p align="center">
+  <a href="docs/media/ota-waiting.png"><img src="docs/media/ota-waiting.png" width="45%" alt="OTA 接收器等待手机连接，提示在 SIFLI BLE 中选择此设备，可长按侧键3秒退出，主机渲染"></a>
+  <a href="docs/media/ota-disconnected.png"><img src="docs/media/ota-disconnected.png" width="45%" alt="OTA 接收器手机连接已断开，提示重新连接后从头发送并显示返回表盘倒计时，主机渲染"></a>
+</p>
+
+<p align="center"><b>固件升级：等待连接 · 断连倒计时（主机渲染）</b></p>
+
 照片与截图的来源和适用范围见[素材说明](docs/media/README.md)。
 
 ## 能做什么
@@ -137,6 +144,10 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File .\scripts\Simulate.ps1
 |---|---|
 | 四块电路板 | 主板、后盖柔板、表冠立板和表冠水平触点板。2026年12月1日起交给人类硬件工程师，从黄山派 V1.2 官方原理图改出的起点开始定稿；仓库中 AI 生成的源文件、KiCad 母版和评审只作参考。见[硬件设计](hardware/README.md)与[交接资料](hardware/handoff/b-r2/README.md) |
 | 外壳结构 | FreeCAD 参数化研究，包括减薄闭盖装配、居中表冠和后盖开盖复验，均为名义几何回读。已生成光固化单件试装包和检查表，尚无打印件。见[结构研究](mechanical/b-enclosure/README.md)与[试装包](mechanical/b-enclosure/2026-12-01/B-print-runner/README.md) |
+
+<p align="center"><a href="docs/media/b-r2-thin-section.png"><img src="docs/media/b-r2-thin-section.png" width="80%" alt="B-R2 减薄闭盖装配的两个 X–Z 剖面，标出屏、主板、电池和表冠的层叠，名义 CAD 几何，非实物"></a></p>
+
+<p align="center"><b>B-R2 减薄装配剖面 · 名义 CAD 几何，非实物</b></p>
 
 B-R2 没有任何样板、上板或试戴证据，上面的设计内容都不代表已验证的硬件能力。
 

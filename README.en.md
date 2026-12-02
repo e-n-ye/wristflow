@@ -73,6 +73,13 @@ Both countdown screenshots were re-rendered on 2026-10-25 from the official expo
 
 <p align="center"><b>Automatic brightness settings · Compass (demo input, not a current device reading)</b></p>
 
+<p align="center">
+  <a href="docs/media/ota-waiting.png"><img src="docs/media/ota-waiting.png" width="45%" alt="OTA receiver waiting for the phone, asking to select this device in SIFLI BLE, with a 3-second side-key hold to exit, host render"></a>
+  <a href="docs/media/ota-disconnected.png"><img src="docs/media/ota-disconnected.png" width="45%" alt="OTA receiver after the phone disconnects, asking to resend from the start and counting down to the watch face, host render"></a>
+</p>
+
+<p align="center"><b>Firmware update: waiting for connection · disconnect countdown (host render)</b></p>
+
 Sources and scope of the photos and screenshots are described in the [media notes](docs/media/README.md).
 
 ## What it does
@@ -139,6 +146,10 @@ All software verification currently happens on the Huangshanpai dev board with a
 |---|---|
 | Four circuit boards | Main board, rear flex board, crown riser board and crown horizontal contact board. Since 2026-12-01 they are handed to a human hardware engineer, who finalizes them starting from a schematic derived from the official Huangshanpai V1.2 schematic; the AI-generated sources, KiCad masters and reviews in the repository are reference only. See [hardware design](hardware/README.md) and [handoff package](hardware/handoff/b-r2/README.md) |
 | Enclosure | Parametric FreeCAD studies, including a thinned closed-lid assembly, a centered crown and a rear-cover opening re-check, all as nominal geometry readback. A one-part-per-file resin (SLA) fit-trial package and checklist have been generated; no printed parts exist yet. See [enclosure studies](mechanical/b-enclosure/README.md) and [fit-trial package](mechanical/b-enclosure/2026-12-01/B-print-runner/README.md) |
+
+<p align="center"><a href="docs/media/b-r2-thin-section.png"><img src="docs/media/b-r2-thin-section.png" width="80%" alt="Two X–Z sections of the thinned closed-lid B-R2 assembly showing the stack of display, main board, battery and crown, nominal CAD geometry, not a physical unit"></a></p>
+
+<p align="center"><b>B-R2 thinned assembly sections · nominal CAD geometry, not a physical unit</b></p>
 
 B-R2 has no prototype, on-board or wearing evidence of any kind; nothing above represents verified hardware capability.
 
