@@ -18,6 +18,7 @@
 #include "product_power.h"
 #include "offline_receiver.h"
 #include "ota_display.h"
+#include "wristflow_board.h"
 
 /* The extra two bytes align the signed header and main body after FCES. */
 static uint8_t package[2 + WF_DFU_ENVELOPE + WF_DFU_SLOT_BYTES]
@@ -56,8 +57,8 @@ static void key_event(int32_t pin, button_action_t action)
 static void key_start(void)
 {
     button_cfg_t key = {
-        .pin = BSP_KEY1_PIN,
-#ifdef BSP_KEY1_ACTIVE_HIGH
+        .pin = WF_BOARD_SIDE_KEY_PIN,
+#if WF_BOARD_SIDE_KEY_ACTIVE_HIGH
         .active_state = BUTTON_ACTIVE_HIGH,
 #else
         .active_state = BUTTON_ACTIVE_LOW,

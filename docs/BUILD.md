@@ -896,6 +896,12 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File .\scripts\Build.ps1 -Example bring
 
 环境仅作用于当前进程，未永久改系统 PATH 或执行策略。安装仍调用官方 `install.ps1` 并使用已有 uv；首次官方 `uv python install` 也生成了用户目录下的便利入口，当前包装脚本已将后续 Python 入口限定到 `.tools/python-bin`。
 
+项目自有目标（Product、Bringup、UI Demo、OTA Loader／Boot／Slot Probe）使用 `--board=sf32lb52-lchspi-ulp`，并显式传入项目 `boards/` 的绝对 `--board_search_path`。Hello/BLE 保留官方板卡基线。同名本地板的独有 Kconfig 激活符号避免 SDK 自动扫描与外部板卡选择重复加入 `_base`。构建清单包含 `board_path` 及本地板卡文件哈希，应用的 `project/sf32lb52-lchspi-ulp_hcpu/ptab.json` 等覆盖继续生效。手动从 Product 工程运行时使用 `scons --board=sf32lb52-lchspi-ulp --board_search_path=../../../boards -j4`。
+
+2026-12-02 板卡迁移验证：基线 `834d7d4`、板卡切换 `1d59f05`，全矩阵为普通 Product、CycleLog、Bringup、UI Demo、只读 Loader、Android Receiver、绑定 Receiver 的 Boot（TraceStartup）、Slot Probe。原版和板卡切换的八个主 BIN 与对应子镜像逐字节一致，分区头、内存映射、链接脚本及下载清单一致。四份 Product 配置仅板卡激活符号变化，map 中 Product HCPU、LCPU、bootloader 的四个官方 `_base` 对象各加载一次，FTAB 无 BSP 对象。其他目标 map 同样每个实际使用 BSP 的镜像四个对象各一次。语义迁移后的八目标也全部通过，Loader／Receiver／Boot／Slot Probe BIN 一致，Product、CycleLog、Bringup、UI Demo 的主 BIN 差异仅为 RT_ASSERT 源码行号：Product 两种配置的五个函数、Bringup 和 UI Demo 各两个函数，逐函数反汇编核对，无新增或删除符号。各目标子镜像、分区、链接和下载清单一致。生成配置新增 HCPU 共享供电能力。`artifacts/board-pin-table/{baseline,thin,final}/` 保存原始产物和清单，`thin-compare.json`、`final-compare.json` 及 `*-disasm.txt` 保存比较。主机 `scripts/Simulate.ps1 -BuildOnly -Jobs 8` 100/100 通过。
+
+基线 StorageProbe 链接缺 `wf_product_flash_gate_take/give`，日志保存于 `artifacts/board-pin-table/baseline-storage-probe-link-error/`，矩阵采用 CycleLog。SDK 导出时系统临时目录偶发 WinError 5，使用本机 artifacts 下临时目录重试。首次绑定 Boot 的构建目录尚未创建 `src/`，本机补建后成功。以上为基线问题，均保留失败日志。真机证据回 STATUS 当前区。
+
 包装脚本最终调用的官方命令：
 
 ```powershell

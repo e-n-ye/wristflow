@@ -5,11 +5,11 @@
 
 本区是活动任务和下一步的唯一权威来源；历史命令和计划不构成执行授权。
 
-**活动项**　黄山派有线 A/B 开发安装，分支 `codex/wired-ab-install`。[PR #287](https://github.com/e-n-ye/wristflow/pull/287) 已合入，关机、开机和船运的既有边界见 [Hibernate 契约](PM-EVENT-WAKE.md#hibernate-20261202)。
+**活动项**　用户 12/02 选 A 并授权[板级引脚表与黄山派板卡目录](BASELINE.md#board-pin-contract-20261202)，分支 `codex/board-pin-table`。原版、薄板切换、语义迁移矩阵各八目标通过。板卡切换所有 BIN 相同，迁移后 Product／CycleLog／Bringup／UI Demo 仅断言行号差异，其他主镜像及子镜像相同，主机 100/100。详见 [BUILD](BUILD.md#当前机器直接使用)。关机、开机和船运的既有边界见 [Hibernate 契约](PM-EVENT-WAKE.md#hibernate-20261202)。
 
 **最新实机**　原黄山派运行稳定 A **2026120203**。首轮有线正常安装至校时回验共 122.239 秒，操作者确认 KEY1 唤醒、触摸、表盘和时间均正常。第二轮 B `2026120204` 试验版复位后约 62.4 秒自动回到稳定 A。第三轮在 B 首块核验后拔线，重连读回确认双记录和 6 个边界扇区一致，随后启动稳定 A 并校时。[首轮](OTA-PREPARATION.md#wired-ab-first-run-20261202) · [第二轮](OTA-PREPARATION.md#wired-ab-rollback-20261202) · [第三轮](OTA-PREPARATION.md#wired-ab-disconnect-20261202)
 
-**唯一下一步**　等待用户通知开始[板级引脚表与黄山派板卡目录](BASELINE.md#board-pin-contract-20261202)。[PR #288](https://github.com/e-n-ye/wristflow/pull/288) 三轮验收完成，用户已审阅并同意合并。
+**唯一下一步**　普通 Product 2026120206 已签名且离线 plan 通过（`artifacts/board-pin-table/release-2026120206/offline_install.bin`，构建 `artifacts/product/20261202-224637-176/result.json`）。请操作者确认原黄山派、供电、写入／RTS／校时窗口。一轮有线安装后集中检查表盘、触摸、KEY1、插线 PG 与充电画面、传感器有效样本、两种 Hibernate 唤醒。PR 保持待审，用户要求先不合并。
 
 **已定接续顺序**　#287 日常关机与开机 → 有线 A/B 开发安装 → [板级引脚表与黄山派板卡目录](BASELINE.md#board-pin-contract-20261202) → 开机动画 → 船运 PR2 → TD1511-C 到货插入（12/03，最小出声，再接闹钟与倒计时提示音）→ 上电自检和屏幕报告 → BLE 调试通道与掉电日志（B-R2 实物返回前）→ 查 RTC 在 RTS 复位后丢时的原因 → 用户先定义卡路里、中高强度、站立指标，再实现 → 工程师焊好转接板后读取 MAX30102 原始数据 → 指南针校准与手电筒闪屏 → OTA 写入中断断电。PPK2 购买时间由用户决定。
 

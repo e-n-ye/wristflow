@@ -7,6 +7,10 @@
 
 从有线 A/B 开发安装 PR 起，新代码通过板级宏引用引脚，应用使用信号语义名，外设差异通过板级功能开关表达。新增 PA 编号集中在板级定义中。#287 中已有的 PA30／31／38／39／40 等编号随板级引脚表在独立 PR 迁移。该 PR 将黄山派板卡目录纳入项目，由 `--board_search_path` 选用。B-R2 板卡目录等工程师定稿引脚后再建。
 
+用户 12/02 审阅选 A：同名薄板卡 `boards/sf32lb52-lchspi-ulp/`，两核采用锁定 SDK 配置和默认分区，使用本地独有 `BSP_USING_BOARD_WRISTFLOW_HUANGSHAN` 选择官方 `_base` 源码组；保留协议板型、应用分区覆盖及 SDK 锁。`wristflow_board.h` 定义项目语义信号，Kconfig 的 `WF_BOARD_CHARGER_I2C_SHARED_SCREEN_3V3` 表达共享供电前提。侧键松手和 Hibernate 触发模式使用板级极性。一个 PR，先切板卡验证等价，再迁移手写引用。
+
+B-R2 预留能力草案：`HAS_USB_UART_BRIDGE`、`HAS_ROM_UART_RESCUE`、`HAS_TF_CARD`、`HAS_KEY2`、`HAS_RGB_LED`、`HAS_CROWN_ENCODER`（`CROWN_A/B`）、`HAS_PPG`（`PPG_INT`、`PPG_DEDICATED_I2C`）、`HAS_IMU_INT2`、`HAS_CHARGE_PRESENT`（`CHARGE_PRESENT`）、`HAS_CHARGER_IRQ`（`CHG_INT`）、`SENSOR_RAIL_DEPENDS_ON_DISPLAY_MAIN`。沿用显示主电源、屏侧 3.3 V、传感器电源语义；B-R2 要求独立供电，保留充电插入的 Hibernate 唤醒和独立 CHG_INT 的 DEEP 唤醒。实际 GPIO、极性、供电拓扑以[工程师交接](../hardware/handoff/b-r2/README.md)定稿为准。
+
 <a id="b-handoff-20261201"></a>
 ## 2026-12-01 B-R2 交给人类硬件工程师
 

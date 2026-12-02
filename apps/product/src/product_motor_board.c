@@ -3,11 +3,11 @@
 #include <rthw.h>
 #include "bf0_hal.h"
 #include "drv_gpio.h"
+#include "wristflow_board.h"
 
 /* Official Huangshan V1.2 design: PA20 -> R37 -> Q2 gate, active high.
  * MT1 uses VDD33_VOUT/R36; PCB assembly and load limits still need verification.
  * Do not use the SDK generic motor defaults (44/45): PA44 is VBUS_DET here. */
-#define MOTOR_PIN GET_PIN(1, 20)
 #ifdef RGB_SK6812MINI_HS_ENABLE
 #error "Motor supply borrowing requires RGB disabled; add a shared owner before enabling RGB."
 #endif
@@ -44,18 +44,18 @@ static bool initialize_off(void *context)
     (void)context;
     configured = false;
     supply_prepared = false;
-    rt_pin_mode(MOTOR_PIN, PIN_MODE_INPUT);
-    rt_pin_write(MOTOR_PIN, PIN_LOW); /* Preload LOW before selecting/enabling output. */
-    if (HAL_PIN_Set(PAD_PA20, GPIO_A20, PIN_PULLDOWN, 1) != 0) return false;
-    rt_pin_mode(MOTOR_PIN, PIN_MODE_OUTPUT);
-    configured = rt_pin_read(MOTOR_PIN) == PIN_LOW;
+    rt_pin_mode(WF_BOARD_MOTOR_PIN, PIN_MODE_INPUT);
+    rt_pin_write(WF_BOARD_MOTOR_PIN, PIN_LOW); /* Preload LOW before selecting/enabling output. */
+    if (HAL_PIN_Set(WF_BOARD_MOTOR_PAD, WF_BOARD_MOTOR_GPIO, PIN_PULLDOWN, WF_BOARD_GPIO_PORT_A) != 0) return false;
+    rt_pin_mode(WF_BOARD_MOTOR_PIN, PIN_MODE_OUTPUT);
+    configured = rt_pin_read(WF_BOARD_MOTOR_PIN) == PIN_LOW;
     return configured && release_supply();
 }
 
 static bool prepare(void *context)
 {
     (void)context;
-    if (!configured || supply_leased || rt_pin_read(MOTOR_PIN) != PIN_LOW) return false;
+    if (!configured || supply_leased || rt_pin_read(WF_BOARD_MOTOR_PIN) != PIN_LOW) return false;
     supply_prepared = false;
     rt_base_t level = rt_hw_interrupt_disable();
     uint32_t raw = hwp_pmuc->PERI_LDO;
@@ -84,9 +84,9 @@ static bool set_enabled(void *context, bool enabled)
     if (enabled && (!supply_leased || !supply_prepared ||
             (hwp_pmuc->PERI_LDO & SUPPLY_CONFIG) != active_supply())) return false;
     if (!enabled) supply_prepared = false;
-    rt_pin_write(MOTOR_PIN, enabled ? PIN_HIGH : PIN_LOW);
+    rt_pin_write(WF_BOARD_MOTOR_PIN, enabled ? PIN_HIGH : PIN_LOW);
     /* The fixed SDK reads the DOR latch in output mode, not physical pad voltage. */
-    bool matched = rt_pin_read(MOTOR_PIN) == (enabled ? PIN_HIGH : PIN_LOW);
+    bool matched = rt_pin_read(WF_BOARD_MOTOR_PIN) == (enabled ? PIN_HIGH : PIN_LOW);
     return matched && (enabled || release_supply());
 }
 const wristflow_motor_io_t *wristflow_product_motor_board_io(void)
