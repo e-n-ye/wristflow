@@ -7,13 +7,13 @@
 
 **活动项**　黄山派有线 A/B 开发安装，分支 `codex/wired-ab-install`。[PR #287](https://github.com/e-n-ye/wristflow/pull/287) 已合入，关机、开机和船运的既有边界见 [Hibernate 契约](PM-EVENT-WAKE.md#hibernate-20261202)。
 
-**最新实机**　原黄山派运行稳定 A **2026120203**。首轮有线正常安装至校时回验共 122.239 秒，操作者确认 KEY1 唤醒、触摸、表盘和时间均正常。第二轮通过新版保存交接启动 B `2026120204` 试验版，复位约 62.4 秒后自动回到稳定 A，校时回验通过。[首轮](OTA-PREPARATION.md#wired-ab-first-run-20261202) · [第二轮](OTA-PREPARATION.md#wired-ab-rollback-20261202)
+**最新实机**　原黄山派运行稳定 A **2026120203**。首轮有线正常安装至校时回验共 122.239 秒，操作者确认 KEY1 唤醒、触摸、表盘和时间均正常。第二轮 B `2026120204` 试验版复位后约 62.4 秒自动回到稳定 A。第三轮在 B 首块核验后拔线，重连读回确认双记录和 6 个边界扇区一致，随后启动稳定 A 并校时。[首轮](OTA-PREPARATION.md#wired-ab-first-run-20261202) · [第二轮](OTA-PREPARATION.md#wired-ab-rollback-20261202) · [第三轮](OTA-PREPARATION.md#wired-ab-disconnect-20261202)
 
-**唯一下一步**　[草稿 PR #288](https://github.com/e-n-ye/wristflow/pull/288) 等待第三轮独立授权，验证正文块边界断线及重连后返回稳定 A `2026120203`。三轮完成后由用户审阅。接续开发项是[板级引脚表和黄山派板卡目录](BASELINE.md#board-pin-contract-20261202)。
+**唯一下一步**　[PR #288](https://github.com/e-n-ye/wristflow/pull/288) 三轮验收完成，等待用户审阅及合并指示。接续开发项是板级引脚表和黄山派板卡目录。[板级引脚契约](BASELINE.md#board-pin-contract-20261202)
 
 **已定接续顺序**　#287 日常关机与开机 → 有线 A/B 开发安装 → [板级引脚表与黄山派板卡目录](BASELINE.md#board-pin-contract-20261202) → 开机动画 → 船运 PR2 → TD1511-C 到货插入（12/03，最小出声，再接闹钟与倒计时提示音）→ 上电自检和屏幕报告 → BLE 调试通道与掉电日志（B-R2 实物返回前）→ 查 RTC 在 RTS 复位后丢时的原因 → 用户先定义卡路里、中高强度、站立指标，再实现 → 工程师焊好转接板后读取 MAX30102 原始数据 → 指南针校准与手电筒闪屏 → OTA 写入中断断电。PPK2 购买时间由用户决定。
 
-**有线 A/B 开发安装**　安装器用锁定官方 stub 写空闲槽，以板端 CRC 逐块校验，另读回首块、签名扇区和双记录。已验正常安装、健康确认、三分钟目标、新版 `wf_ota prepare` 及无健康回执自动回退。断线恢复待第三轮。[安装边界与证据](OTA-PREPARATION.md#wired-ab-install-20261202)
+**有线 A/B 开发安装**　安装器用锁定官方 stub 写空闲槽，以板端 CRC 逐块校验，另读回首块、签名扇区和双记录。已验正常安装、健康确认、三分钟目标、新版 `wf_ota prepare`、无健康回执自动回退及首块边界断线恢复。[安装边界与证据](OTA-PREPARATION.md#wired-ab-install-20261202)
 
 **开机动画**　独立 PR，覆盖长按开机、插线开机、船运退出、复位及 OTA 后重启。WristFlow 字样淡入、停留、淡出，下方显示固件版本，约 1.5 秒，尽量与初始化并行。使用官方 LVGL 编辑器／XML 导出，动画在 OTA 版本成功提示之前。
 

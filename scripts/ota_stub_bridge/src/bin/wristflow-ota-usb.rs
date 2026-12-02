@@ -147,7 +147,10 @@ fn stage(nor: &mut impl Nor, cfg: &Config, header: &[u8], body: &[u8], stable_he
             require(nor.read("first-body-readback.bin", address, block.len())? == block,
                     "First body block disagrees with board CRC")?;
         }
-        if index == 0 && cfg.pause_after_first_body { nor.pause()?; }
+        if index == 0 && cfg.pause_after_first_body {
+            nor.pause()?;
+            return Err("Stopped at the first body block boundary".into());
+        }
     }
     let mut signed_tail = erased_tail;
     signed_tail[..body.len() - main_end].copy_from_slice(&body[main_end..]);
@@ -298,10 +301,11 @@ impl Nor for Session<'_> {
     }
 
     fn pause(&mut self) -> Result<()> {
-        self.trace.event(json!({"kind":"operator-disconnect-boundary"}))?;
-        save(&self.cfg.out.join("disconnect-boundary"), b"")?;
-        let end = Instant::now() + Duration::from_secs(60);
         self.tool.port.set_timeout(Duration::from_millis(100))?;
+        let wait_seconds = 900;
+        self.trace.event(json!({"kind":"operator-disconnect-boundary", "wait_seconds":wait_seconds}))?;
+        save(&self.cfg.out.join("disconnect-boundary"), b"")?;
+        let end = Instant::now() + Duration::from_secs(wait_seconds);
         while Instant::now() < end {
             self.check()?;
             let mut value = [0];
@@ -434,7 +438,12 @@ mod tests {
             require(self.fault != "crc" && self.bytes[offset..offset + data.len()] == *data, "CRC mismatch")
         }
 
-        fn pause(&mut self) -> Result<()> { Err("USB disconnected".into()) }
+        fn pause(&mut self) -> Result<()> {
+            if self.fault == "pause-returned" {
+                return Ok(());
+            }
+            Err("USB disconnected".into())
+        }
     }
 
     fn manifest(body: &[u8], version: u32) -> Vec<u8> {
@@ -465,7 +474,7 @@ mod tests {
         let codec = PathBuf::from(std::env::var_os("WF_OTA_JOURNAL_CODEC").expect("Build the codec with ota_stub_build.py"));
         // Keep one output per case in the build archive for independent inspection.
         for (index, (stable, fault)) in [(0, ""), (1, ""), (1, "stale"), (1, "short"), (1, "crc"),
-            (0, "disconnect"), (0, "torn"), (0, "lost-ack"), (1, "running-mismatch")].into_iter().enumerate() {
+            (0, "disconnect"), (0, "pause-returned"), (0, "torn"), (0, "lost-ack"), (1, "running-mismatch")].into_iter().enumerate() {
             let out = codec.parent().unwrap().join(format!("simulation-{index}"));
             fs::create_dir(&out).unwrap();
             let body = vec![0xa5; CHUNK + 93];
@@ -474,7 +483,7 @@ mod tests {
             save(&out.join("candidate-header.bin"), &header).unwrap();
             let cfg = Config {port:"SIMULATED".into(), out:out.clone(), cancel:out.join("cancel"), stub:PathBuf::new(),
                 codec:codec.clone(), codec_sha:hash(&fs::read(&codec).unwrap()), candidate_sha:String::new(),
-                stable_header_sha:String::new(), legacy:false, token:1, pause_after_first_body:fault == "disconnect", recovery:false};
+                stable_header_sha:String::new(), legacy:false, token:1, pause_after_first_body:matches!(fault, "disconnect" | "pause-returned"), recovery:false};
             let mut memory = vec![0x5a; 0x1000000];
             let meta = (META - 0x1200_0000) as usize;
             let old = record(stable, &stable_header);
@@ -498,6 +507,11 @@ mod tests {
             } else {
                 assert!(!cfg.out.join("ready-write-intent.bin").exists());
                 assert_eq!(&nor.bytes[meta..meta + 2 * UNIT], &memory[meta..meta + 2 * UNIT]);
+            }
+            if matches!(fault, "disconnect" | "pause-returned") {
+                assert_eq!(nor.writes, vec![(SLOTS[1] + (SLOT_BYTES - SECTOR) as u32, SECTOR),
+                                           (SLOTS[1], CHUNK)]);
+                assert_eq!(&nor.bytes[candidate + CHUNK..target_tail], &memory[candidate + CHUNK..target_tail]);
             }
             if fault == "running-mismatch" { assert!(nor.writes.is_empty()); }
         }

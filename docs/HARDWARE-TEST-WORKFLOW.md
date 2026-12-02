@@ -77,7 +77,7 @@ python scripts/serial_awake.py stop --start-result <准备目录>/awake.json --o
 
 `scripts/ota_usb_install.py plan|install|status` 接收普通 Product 的签名 `offline_install.bin`。`plan` 读取本机包和构建清单。`install` 每轮用问题对话框确认设备、供电、RTS、写入和校时，再由后台程序独占 `PortLease`。先获取运行记录和计步快照。支持 `wf_ota` 的固件须回执本次保存代次，首装时旧 `2026120202` 使用历史快照和禁充回读。临时亮屏按[串口亮屏流程](#serial-awake)处理。
 
-`status --from <目录>` 查本机证据。`install --pause-after-first-body` 在首块核验后等待一次操作者拔线。确认重连后，另行授权 `install --recover-from <目录>`，读取双记录和相邻扇区并重启稳定槽。已发起 `READY` 写入的异常走单独的受控救援。命令和验收记录见[有线安装专题](OTA-PREPARATION.md#wired-ab-install-20261202)。
+`status --from <目录>` 查本机证据。`install --pause-after-first-body` 在首块核验后只读等待拔线，最长 15 分钟。拔线或超时均结束进程。授权已覆盖重连恢复时，确认重连后执行 `install --recover-from <目录>`，核对双记录和相邻扇区并重启稳定槽。已发起 `READY` 写入的异常走单独的受控救援。[命令和验收记录](OTA-PREPARATION.md#wired-ab-install-20261202)
 
 新会话先由PROJECT_INDEX按任务进入本节，再用工程地图确定模块；活动任务仍只读STATUS当前区。先查已有入口及`--help`，只有协议、会话归属或清理语义确实不同才增加小型器件适配。版本、端口、时长和动作说明差异优先用参数；一次性探索可保留执行源码快照，但不得成为后续工具的运行时代码依赖。
 
