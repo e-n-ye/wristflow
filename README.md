@@ -1,5 +1,7 @@
 <div align="center">
 
+**简体中文** | [English](README.en.md)
+
 # WristFlow
 
 **从界面交互到板载传感器，逐步做一块可运行的智能手表。**
