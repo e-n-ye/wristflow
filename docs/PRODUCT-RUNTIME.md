@@ -1,5 +1,7 @@
 # 产品固件框架
 
+2026-12-02 日常关机候选复用 OTA 保存屏障，再完成停充与板级停机，唤醒走正常启动。[Hibernate 关机、交互与验收](PM-EVENT-WAKE.md#hibernate-20261202)
+
 2026-10-20用户要求正式接入[原生翻腕亮屏](HARDWARE-CAPABILITIES.md#native-wrist-wake)：原IMU worker持有持续AWT及PA31 IRQ/AON，ISR只通知、worker验证配置并清源后投递独立`WF_EVENT_WRIST=128`，UI专用入口只提亮。设置[v8／24B默认关闭开关](PRODUCT-SETTINGS.md#native-wrist-wake-20261020)沿用保存队列，KEY同批优先，提醒／通知／充电及草稿保持；持续等待不持IDLE、不强制100ms轮询，失败清理保留责任。源码／主机54/54、Release相关7/7及Product／Demo编译通过，精确Product`751de5f5…`；本软件轮未下载，IRQ／AON及真机亮屏仍待同版验收。下文无IRQ／UI的描述分别属于旧诊断版本。
 
 随后10月21日同BIN已[下载并有界验收](evidence/2026-10-21/native-wrist-wake-hardware.json)：默认关闭、开启／关闭保存、自然息屏后真实动作的IRQ→清源→专用亮屏及关闭后不亮通过，用户确认留原页；一次普通reboot保持RTC并自动恢复已保存开启，用户最终确认UI／触摸／KEY1／时间及步数0正常。14:15:55关闭串口，当前腕保持开启；本轮PM DEEP计数均0，不证明物理DEEP、从深睡唤醒或功耗，效果重复性／佩戴另验。

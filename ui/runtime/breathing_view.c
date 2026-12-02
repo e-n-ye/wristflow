@@ -197,7 +197,7 @@ bool wristflow_breathing_view_cancel_leave(wristflow_breathing_view_t *v)
 static void cancel(lv_event_t *event)
 { wristflow_breathing_view_cancel_leave(lv_event_get_user_data(event)); }
 
-static void accept(lv_event_t *event)
+static void accept_breathing_exit(lv_event_t *event)
 {
     wristflow_breathing_view_t *v = lv_event_get_user_data(event);
     if (v->covered) return;
@@ -223,7 +223,7 @@ bool wristflow_breathing_view_confirm_leave(wristflow_breathing_view_t *v, void 
     lv_obj_set_name(v->dialog, "breathing_exit_confirm");
     lv_label_set_text(lv_obj_find_by_name(v->dialog, "confirm_text"), "结束本次呼吸训练？");
     lv_obj_add_event_cb(lv_obj_find_by_name(v->dialog, "confirm_cancel"), cancel, LV_EVENT_SHORT_CLICKED, v);
-    lv_obj_add_event_cb(lv_obj_find_by_name(v->dialog, "confirm_accept"), accept, LV_EVENT_SHORT_CLICKED, v);
+    lv_obj_add_event_cb(lv_obj_find_by_name(v->dialog, "confirm_accept"), accept_breathing_exit, LV_EVENT_SHORT_CLICKED, v);
     lv_obj_remove_flag(v->dialog, LV_OBJ_FLAG_EVENT_BUBBLE | LV_OBJ_FLAG_GESTURE_BUBBLE);
     return true;
 }

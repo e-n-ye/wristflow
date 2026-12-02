@@ -11,6 +11,7 @@ static rt_tick_t deadline;
 static rt_tick_t group_deadline, second_at, gap_until;
 static uint32_t stop_sequence, handled_stop;
 static uint32_t request_sequence;
+static bool exit_hold;
 static struct { uint32_t id; rt_tick_t started; bool enhanced; } pending_reminder;
 static rt_tick_t reminder_started, reminder_deadline;
 static uint32_t reminder_slot;
@@ -236,7 +237,8 @@ static uint32_t submit(uint32_t duration, bool preview, bool enhanced)
     if (!duration || duration > WRISTFLOW_MOTOR_MAX_MS) return 0;
     rt_tick_t ticks = milliseconds(duration);
     rt_base_t level = rt_hw_interrupt_disable();
-    if (!ready || state.state != WRISTFLOW_MOTOR_OFF || state.busy || pending_reminder.id || stop_sequence != handled_stop) {
+    if (!ready || exit_hold || state.state != WRISTFLOW_MOTOR_OFF || state.busy ||
+        pending_reminder.id || stop_sequence != handled_stop) {
         rt_hw_interrupt_enable(level); return 0;
     }
     state.request_id = request_sequence = next_id(request_sequence);
@@ -277,7 +279,7 @@ bool wristflow_product_motor_cancel_preview(uint32_t request)
 uint32_t wristflow_product_motor_reminder(bool enhanced)
 {
     rt_base_t level = rt_hw_interrupt_disable();
-    if (!ready || state.state == WRISTFLOW_MOTOR_UNAVAILABLE || state.state == WRISTFLOW_MOTOR_FAULT) {
+    if (!ready || exit_hold || state.state == WRISTFLOW_MOTOR_UNAVAILABLE || state.state == WRISTFLOW_MOTOR_FAULT) {
         rt_hw_interrupt_enable(level); return 0;
     }
     uint32_t id = request_sequence = next_id(request_sequence);
@@ -334,6 +336,21 @@ wristflow_motor_snapshot_t wristflow_product_motor_snapshot(void)
     result.pending_reminder = pending_reminder.id;
     rt_hw_interrupt_enable(level);
     return result;
+}
+bool wf_product_motor_hold(void)
+{
+    rt_base_t level = rt_hw_interrupt_disable();
+    exit_hold = true;
+    bool off = !ready && state.off_latched;
+    rt_hw_interrupt_enable(level);
+    return off || wristflow_product_motor_stop();
+}
+
+void wf_product_motor_release(void)
+{
+    rt_base_t level = rt_hw_interrupt_disable();
+    exit_hold = false;
+    rt_hw_interrupt_enable(level);
 }
 static bool unavailable(wristflow_motor_reason_t reason)
 {

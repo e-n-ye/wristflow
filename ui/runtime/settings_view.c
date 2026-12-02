@@ -199,6 +199,30 @@ static void confirm_update(lv_event_t *event)
     lv_obj_add_event_cb(named(dialog, "confirm_cancel"), cancel, LV_EVENT_SHORT_CLICKED, NULL);
     lv_obj_add_event_cb(named(dialog, "confirm_accept"), accept_update, LV_EVENT_SHORT_CLICKED, lv_event_get_user_data(event));
 }
+
+static void accept_shutdown(lv_event_t *event)
+{
+    wristflow_ui_shell_t *shell = lv_event_get_user_data(event);
+    lv_obj_t *root = lv_screen_active();
+    wristflow_settings_dismiss(root);
+    if (!wristflow_ui_shell_request_shutdown(shell))
+        label(named(named(root, "system_shutdown"), "row_detail"), "稍后重试");
+}
+
+static void confirm_shutdown(lv_event_t *event)
+{
+    lv_obj_t *root = lv_screen_active();
+    if (lv_obj_find_by_name(root, "settings_confirm")) return;
+    lv_obj_t *dialog = component_confirm_create(root);
+    lv_obj_set_name(dialog, "settings_confirm");
+    lv_obj_t *body = named(dialog, "confirm_text");
+    lv_label_set_text(body, "保存记录并关机？关机期间闹钟和倒计时不会提醒。按侧键或重新插入充电线可开机。");
+    lv_obj_set_style_text_font(body, notification_22, 0);
+    lv_obj_remove_flag(dialog, LV_OBJ_FLAG_EVENT_BUBBLE | LV_OBJ_FLAG_GESTURE_BUBBLE);
+    lv_obj_add_event_cb(named(dialog, "confirm_cancel"), cancel, LV_EVENT_SHORT_CLICKED, NULL);
+    lv_obj_add_event_cb(named(dialog, "confirm_accept"), accept_shutdown, LV_EVENT_SHORT_CLICKED,
+                        lv_event_get_user_data(event));
+}
 static void optimize_wrist(lv_event_t *event)
 {
     wristflow_ui_shell_t *shell = lv_event_get_user_data(event);
@@ -437,9 +461,14 @@ lv_obj_t *wristflow_settings_screen(wristflow_ui_shell_t *shell, wristflow_surfa
             lv_obj_set_style_text_font(named(obj, "row_title"), notification_22, 0);
             lv_obj_set_style_text_font(named(obj, "row_detail"), notification_22, 0);
             lv_obj_add_event_cb(obj, confirm_update, LV_EVENT_SHORT_CLICKED, shell);
-        } else settings_note_create(list, "以下系统操作暂未开放。");
+        } else if (!wristflow_ui_shell_shutdown_available(shell))
+            settings_note_create(list, "以下系统操作暂未开放。");
         unavailable(list, "restart_disabled", "重启", "暂未开放");
-        unavailable(list, "shutdown_disabled", "关机", "暂未开放");
+        if (wristflow_ui_shell_shutdown_available(shell)) {
+            obj = row(list, "system_shutdown", "关机", "");
+            lv_obj_set_style_text_font(named(obj, "row_detail"), notification_22, 0);
+            lv_obj_add_event_cb(obj, confirm_shutdown, LV_EVENT_SHORT_CLICKED, shell);
+        } else unavailable(list, "shutdown_disabled", "关机", "暂未开放");
         unavailable(list, "phone_disabled", "连接新手机", "暂未开放");
         unavailable(list, "reset_disabled", "恢复出厂", "暂未开放"); break;
     case WRISTFLOW_SURFACE_ABOUT:

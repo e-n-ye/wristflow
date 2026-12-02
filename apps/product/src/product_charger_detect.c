@@ -6,7 +6,7 @@
 
 /* Locked Huangshan board.conf / bsp_pinmux: PA44 is VBUS_DET. Only restore
  * the SDK's detection/wakeup path, never its automatic 4215mV setup. */
-#define DETECT_PIN GET_PIN(1, 44)
+#define DETECT_PIN GET_PIN(1, WF_PRODUCT_VBUS_DET_PIN)
 static void (*notify)(void);
 static int8_t wake_pin = -1;
 static bool attached;

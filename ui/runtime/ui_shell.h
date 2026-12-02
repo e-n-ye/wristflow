@@ -122,6 +122,9 @@ typedef struct { uint32_t version; bool (*request)(void); } wristflow_firmware_p
 void wristflow_ui_shell_bind_firmware(wristflow_ui_shell_t *, uint32_t version, bool (*request)(void));
 const wristflow_firmware_port_t *wristflow_ui_shell_firmware(const wristflow_ui_shell_t *);
 void wristflow_ui_shell_firmware_failed(wristflow_ui_shell_t *);
+void wristflow_ui_shell_bind_shutdown(wristflow_ui_shell_t *, bool (*request)(void));
+bool wristflow_ui_shell_shutdown_available(const wristflow_ui_shell_t *);
+bool wristflow_ui_shell_request_shutdown(wristflow_ui_shell_t *);
 /* Editor commits rebuild the ring outside pointer dispatch on its old cards. */
 void wristflow_ui_shell_rebuild_components(wristflow_ui_shell_t *shell, unsigned selected);
 bool wristflow_ui_shell_finish_edit(wristflow_ui_shell_t *shell, unsigned selected);
@@ -164,6 +167,7 @@ bool wristflow_ui_shell_acquire_awake(wristflow_ui_shell_t *shell, void *owner,
 void wristflow_ui_shell_release_awake(wristflow_ui_shell_t *shell, void *owner);
 bool wristflow_ui_shell_set_breathing_minutes(wristflow_ui_shell_t *shell, unsigned minutes);
 void wristflow_ui_shell_display_retry(wristflow_ui_shell_t *shell);
+void wristflow_ui_shell_display_force_off(wristflow_ui_shell_t *shell);
 /* UI-thread only. The caller supplies a synchronized, bounded copy. Returns
  * true if an off display now needs a notification preview. */
 bool wristflow_ui_shell_notifications(wristflow_ui_shell_t *shell,

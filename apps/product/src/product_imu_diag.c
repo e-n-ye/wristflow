@@ -56,6 +56,7 @@ static wristflow_steps_snapshot_t daily_cached;
 static wristflow_steps_store_t checkpoint, checkpoint_cached;
 static bool checkpoint_initialized, checkpoint_enabled;
 static uint32_t handoff_sequence, handoff_requested, handoff_saved;
+static bool handoff_shutdown, handoff_restart, handoff_auto_light;
 static wf_imu_wrist_tilt_t wrist;
 static wf_imu_wrist_snapshot_t wrist_cached;
 static bool wrist_pending, wrist_busy;
@@ -523,7 +524,8 @@ static void daily_work(rt_uint32_t events)
             wristflow_product_wrist_irq_snapshot().owned) wrist_stop(false);
         wrist_cancel_requested = false;
     }
-    bool boot_seed = false;
+    bool boot_seed = handoff_restart && (events & EV_DAILY_START);
+    if (boot_seed) handoff_restart = false;
     if (!checkpoint_initialized) {
         checkpoint_enabled = wristflow_product_services_storage_ready();
         boot_seed = checkpoint_enabled && wristflow_steps_store_restore(&checkpoint,
@@ -575,6 +577,12 @@ static void daily_work(rt_uint32_t events)
         if (events & EV_SAVE) wristflow_steps_store_flush(&checkpoint, now);
     }
     if (!(events & EV_STOP)) {
+        if (boot_seed && handoff_auto_light) {
+            rt_base_t level = rt_hw_interrupt_disable();
+            auto_requested = auto_retry = true;
+            handoff_auto_light = false;
+            rt_hw_interrupt_enable(level);
+        }
         light_work(events & ~EV_DAILY_START);
         mag_work(events & ~EV_DAILY_START);
     }
@@ -1157,13 +1165,14 @@ static void report(void)
         (unsigned long)f.failures, f.write, f.address, f.reg, (unsigned long)f.requested,
         (unsigned long)f.returned, (unsigned long)f.started_ms, (unsigned long)f.completed_ms);
 }
-bool wf_product_steps_hold(void)
+bool wf_product_steps_hold(bool shutdown)
 {
     rt_base_t level = rt_hw_interrupt_disable();
     if (!ready || !daily_mode || handoff_requested) { rt_hw_interrupt_enable(level); return false; }
     if (!++handoff_sequence) ++handoff_sequence;
     handoff_requested = handoff_sequence;
     handoff_saved = 0;
+    handoff_shutdown = shutdown;
     bool ok = rt_event_send(&work, EV_OTA_HOLD) == RT_EOK;
     if (!ok) handoff_requested = 0;
     rt_hw_interrupt_enable(level);
@@ -1187,6 +1196,24 @@ static void hold_checkpoint(uint32_t id)
 {
     if (!id || !checkpoint_enabled || checkpoint.dirty || checkpoint.failed ||
         device.snapshot.phase != WF_IMU_RUNNING || !device.snapshot.counter_valid) return;
+    rt_base_t level = rt_hw_interrupt_disable();
+    bool shutdown = handoff_requested == id && handoff_shutdown;
+    rt_hw_interrupt_enable(level);
+    if (shutdown) {
+        /* The same worker owns the bus. Persist the last valid total first,
+         * then perform the normal explicit stop sequence before parking. */
+        handoff_restart = true;
+        level = rt_hw_interrupt_disable();
+        handoff_auto_light = auto_requested;
+        rt_hw_interrupt_enable(level);
+        daily_work(EV_STOP);
+        if (!device.snapshot.stop_verified || wrist.changed ||
+            wristflow_product_wrist_irq_snapshot().owned || light.snapshot.owned ||
+            mag.snapshot.owned || cprobe.snapshot.active) {
+            rt_event_send(&work, EV_DAILY_START);
+            return;
+        }
+    }
     rt_tick_t start = rt_tick_get(), limit = rt_tick_from_millisecond(16000);
     for (;;) {
         rt_base_t level = rt_hw_interrupt_disable();
@@ -1194,11 +1221,12 @@ static void hold_checkpoint(uint32_t id)
         rt_tick_t elapsed = rt_tick_get() - start;
         if (active) handoff_saved = elapsed < limit ? id : 0;
         rt_hw_interrupt_enable(level);
-        if (!active || elapsed >= limit) return;
+        if (!active || elapsed >= limit) break;
         rt_uint32_t events;
         /* All ordinary sensor requests stay on the event object until release. */
         rt_event_recv(&work, EV_OTA_RESUME, RT_EVENT_FLAG_OR | RT_EVENT_FLAG_CLEAR, limit - elapsed, &events);
     }
+    if (shutdown) rt_event_send(&work, EV_DAILY_START);
 }
 static void worker(void *context)
 {

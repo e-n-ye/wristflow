@@ -17,6 +17,9 @@
 #include "product_light.h"
 #include "product_compass.h"
 #include "product_charger.h"
+#include "product_charger_bus.h"
+#include "product_exit.h"
+#include "product_hibernate.h"
 #include "product_power.h"
 #include "product_ota.h"
 #include "battery_estimate.h"
@@ -530,7 +533,7 @@ static bool lab_awake_eligible(void)
     return !reserved && !wf_product_ota_trial_pending() && !wf_product_cycle_sampling();
 }
 
-static void screen_off(rt_device_t lcd, rt_device_t touch, lv_indev_t *pointer)
+static void screen_off(rt_device_t lcd, rt_device_t touch, lv_indev_t *pointer, bool charge_monitor)
 {
     wristflow_product_compass_active(false);
     wf_compass_snapshot_t compass = wristflow_product_compass_snapshot();
@@ -580,7 +583,8 @@ static void screen_off(rt_device_t lcd, rt_device_t touch, lv_indev_t *pointer)
         resident.snapshot.utc_seconds = wall.utc_seconds;
         resident.style = settings.aod_style;
         events = 0;
-        bool show_aod = !aod.failed && wristflow_settings_aod_active(&settings, &resident.snapshot);
+        bool show_aod = !charge_monitor && !aod.failed &&
+            wristflow_settings_aod_active(&settings, &resident.snapshot);
         /* Only the corner style consumes battery data. Neither this request
          * nor its POWER completion creates a timer or another request. */
         bool needs_power = show_aod && settings.aod_style == WRISTFLOW_AOD_CORNER;
@@ -634,7 +638,8 @@ static void screen_off(rt_device_t lcd, rt_device_t touch, lv_indev_t *pointer)
         power_updated = false;
         clock = wristflow_product_services_time();
         wall = wristflow_product_snapshot(clock.valid, clock.utc);
-        uint32_t wait_ms = aod.failed ? UINT32_MAX : wristflow_aod_wait_ms(&settings, &wall, clock.subsecond_ms);
+        uint32_t wait_ms = charge_monitor || aod.failed ? UINT32_MAX :
+            wristflow_aod_wait_ms(&settings, &wall, clock.subsecond_ms);
         if (wall.time_unavailable != resident.snapshot.time_unavailable ||
             wall.utc_seconds / 60U != resident.snapshot.utc_seconds / 60U) wait_ms = 1;
         if (!events) events = wristflow_product_event_wait(wait_ms == UINT32_MAX ? RT_WAITING_FOREVER :
@@ -730,10 +735,118 @@ static uint32_t reminder_vibration(wristflow_vibration_mode_t mode, void *contex
 static void reminder_vibration_cancel(uint32_t request, void *context)
 { (void)context; (void)wristflow_product_motor_cancel_reminder(request); }
 
+typedef struct {
+    rt_device_t lcd, touch;
+    bool touch_requested, lcd_requested;
+} shutdown_display_t;
+static bool shutdown_requested;
+
+static bool lcd_idle(rt_device_t lcd)
+{
+    bool busy = true;
+    return rt_device_control(lcd, RTGRAPHIC_CTRL_GET_BUSY, &busy) == RT_EOK && !busy;
+}
+
+static bool request_shutdown(void)
+{
+    if (shutdown_requested || !lab_awake_eligible() || wf_product_ota_exit_busy() ||
+        wristflow_ui_shell_endurance(product_shell)) return false;
+    shutdown_requested = true;
+    return true;
+}
+
+static bool prepare_shutdown(void *context)
+{
+    shutdown_display_t *display = context;
+    rt_tick_t start = rt_tick_get();
+    while (rt_tick_get() - start < rt_tick_from_millisecond(1000)) {
+        wristflow_motor_snapshot_t motor = wristflow_product_motor_snapshot();
+        if (motor.off_latched && !motor.busy && !motor.stop_pending && lcd_idle(display->lcd)) break;
+        rt_thread_mdelay(5);
+    }
+    if (rt_tick_get() - start >= rt_tick_from_millisecond(1000)) return false;
+    wf_product_touch_off_begin();
+    display->touch_requested = rt_device_control(display->touch, RTGRAPHIC_CTRL_POWEROFF, NULL) == RT_EOK;
+    if (!display->touch_requested) return false;
+    start = rt_tick_get();
+    while (!wf_product_touch_off() && rt_tick_get() - start < rt_tick_from_millisecond(1000))
+        rt_thread_mdelay(5);
+    if (!wf_product_touch_off()) return false;
+    display->lcd_requested = rt_device_control(display->lcd, RTGRAPHIC_CTRL_POWEROFF, NULL) == RT_EOK;
+    if (!display->lcd_requested) return false;
+    start = rt_tick_get();
+    while (rt_tick_get() - start < rt_tick_from_millisecond(1000)) {
+        if (wf_product_lcd_off() && lcd_idle(display->lcd)) return true;
+        rt_thread_mdelay(5);
+    }
+    return false;
+}
+
+static void restore_shutdown_display(shutdown_display_t *display)
+{
+    if (display->lcd_requested) {
+        if (!lcd_idle(display->lcd)) return;
+        if (rt_device_control(display->lcd, RTGRAPHIC_CTRL_POWERON, NULL) != RT_EOK) return;
+        display->lcd_requested = false;
+        lcd_on = true;
+        return; /* Touch supply follows the LCD rail. */
+    }
+    if (display->touch_requested && lcd_idle(display->lcd) && wf_product_touch_off() &&
+        rt_device_control(display->touch, RTGRAPHIC_CTRL_POWERON, NULL) == RT_EOK) {
+        display->touch_requested = false;
+    }
+}
+
+static lv_obj_t *shutdown_message(const char *message)
+{
+    lv_obj_t *dialog = component_confirm_create(lv_layer_top());
+    lv_obj_t *body = lv_obj_find_by_name(dialog, "confirm_text");
+    lv_obj_add_flag(lv_obj_find_by_name(dialog, "confirm_cancel"), LV_OBJ_FLAG_HIDDEN);
+    lv_obj_add_flag(lv_obj_find_by_name(dialog, "confirm_accept"), LV_OBJ_FLAG_HIDDEN);
+    lv_obj_set_style_text_font(body, notification_22, 0);
+    lv_label_set_text(body, message);
+    lv_refr_now(NULL);
+    return dialog;
+}
+
+static void run_shutdown(shutdown_display_t *display, lv_indev_t *pointer)
+{
+    shutdown_requested = false;
+    wristflow_ui_shell_display_retry(product_shell);
+    wristflow_ui_shell_sync_settings_save(product_shell);
+    lv_obj_t *notice = shutdown_message("正在确认停充。确认完成后关机。");
+    lv_timer_enable(false);
+    rt_pm_request(PM_SLEEP_MODE_IDLE);
+    wf_product_exit_result_t result = WF_EXIT_PERIPHERALS;
+    if (wf_product_motor_hold()) {
+        wf_radio_policy_t radio = wristflow_product_ble_radio();
+        result = wf_product_exit(true, radio.enabled, prepare_shutdown, wf_product_hibernate_enter, display);
+    }
+    wf_product_motor_release();
+    rt_pm_release(PM_SLEEP_MODE_IDLE);
+    lv_timer_enable(true);
+    lv_obj_delete(notice);
+    restore_shutdown_display(display);
+    rt_kprintf("[shutdown] aborted stage=%u\n", result);
+    bool monitor = result == WF_EXIT_CHARGER;
+    notice = shutdown_message(monitor ? "未能确认停充，手表仍在监控。请拔下充电线后重试。" :
+        result == WF_EXIT_SAVE ? "记录未能保存，关机已取消。" : "关机准备未完成，请重试。");
+    if (monitor && !display->touch_requested && !display->lcd_requested) {
+        rt_thread_mdelay(2500);
+        wristflow_ui_shell_display_force_off(product_shell);
+        screen_off(display->lcd, display->touch, pointer, true);
+        lv_obj_delete(notice);
+    } else {
+        lv_obj_delete_delayed(notice, 3500);
+    }
+}
+
 int main(void)
 {
     wristflow_product_charger_report();
     wristflow_product_pm_start();
+    bool key_boot;
+    bool hibernate_boot = wf_product_hibernate_boot(&key_boot);
     bool motor_ready = wristflow_product_motor_start(wristflow_product_motor_board_io());
     if (!motor_ready)
         rt_kprintf("[motor] unavailable; manual pulse disabled\n");
@@ -785,7 +898,8 @@ int main(void)
     key.button_handler = button_callback;
     int32_t key_id = button_init(&key);
     RT_ASSERT(key_id >= 0);
-    RT_ASSERT(button_enable(key_id) == SF_EOK);
+    bool key_enabled = !key_boot || rt_pin_read(BSP_KEY1_PIN) == PIN_LOW;
+    if (key_enabled) RT_ASSERT(button_enable(key_id) == SF_EOK);
     bool power_started = wristflow_product_power_start();
     bool steps_started = wristflow_product_steps_start();
     if (!power_started) rt_kprintf("[power] service unavailable; display unknown\n");
@@ -797,15 +911,31 @@ int main(void)
     }
     sync_wrist_setting();
     sync_endurance_services();
-    bool charger_started = wristflow_product_charger_service_start();
+    /* On a Hibernate boot expose the normal first frame before qualifying VIN. */
+    if (hibernate_boot) {
+        lv_refr_now(NULL);
+        rt_tick_t start = rt_tick_get();
+        while (!lcd_idle(lcd) && rt_tick_get() - start < rt_tick_from_millisecond(1000))
+            rt_thread_mdelay(5);
+    }
+    bool charger_started = (!hibernate_boot || lcd_idle(lcd)) && wristflow_product_charger_service_start();
     if (!charger_started) rt_kprintf("[charger] control service unavailable; no manual start\n");
     wf_product_ota_start(shell, power_started && steps_started && charger_started);
+#ifdef WF_OTA_PRODUCT
+    if (steps_started && charger_started) wristflow_ui_shell_bind_shutdown(shell, request_shutdown);
+#endif
     rt_kprintf("[product] RTC=%s, %s, voltage_valid=%u VBAT=%umV, BLE active, PM auto when off\n",
                snapshot.time_unavailable ? "not synchronized" : "in range",
                wristflow_power_input_text(&snapshot.power), snapshot.power.voltage_valid,
                snapshot.power.millivolts);
     uint32_t sampled = lv_tick_get();
+    shutdown_display_t shutdown_display = { .lcd = lcd, .touch = touch };
     for (;;) {
+        if (!key_enabled && rt_pin_read(BSP_KEY1_PIN) == PIN_LOW) {
+            RT_ASSERT(button_enable(key_id) == SF_EOK);
+            key_enabled = true;
+        }
+        restore_shutdown_display(&shutdown_display);
         /* The bounded panel diagnostic owns LCD state while this loop blocks. */
         rt_base_t light_level = rt_hw_interrupt_disable();
         bool probing = probe_reserved;
@@ -822,16 +952,21 @@ int main(void)
         sync_compass();
         wf_product_storage_notice_poll();
         uint32_t wait_ms = lv_timer_handler();
+        if (shutdown_requested) {
+            run_shutdown(&shutdown_display, pointer);
+            continue;
+        }
         wf_product_ota_poll(shell);
         wf_product_resource_poll();
         sync_compass();
         uint32_t now = lv_tick_get();
         capture_battery();
-        if (wristflow_ui_shell_display_phase(shell) == WRISTFLOW_DISPLAY_OFF && !wf_product_ota_trial_pending()) {
+        if (wristflow_ui_shell_display_phase(shell) == WRISTFLOW_DISPLAY_OFF && !wf_product_ota_trial_pending() &&
+            !shutdown_display.touch_requested && !shutdown_display.lcd_requested) {
             capture_carousel();
             wristflow_ui_shell_sync_settings_save(shell);
             sync_wrist_setting();
-            screen_off(lcd, touch, pointer);
+            screen_off(lcd, touch, pointer, false);
             continue;
         }
         if (now - sampled >= 250) {

@@ -10,11 +10,14 @@
  * on LCD power-down. R42/R43 pull charger I2C up to shared VCC_3V3. Serialize
  * LCD transitions with all registered I2C clients; never blink that rail under
  * an active/unconfirmed charger session. No SDK source is modified. */
-static bool leased;
+static volatile bool leased;
 static bool prepared;
-static bool lcd_on = true;
+static volatile bool lcd_on = true;
 void __real_BSP_LCD_PowerDown(void);
 void __real_BSP_LCD_PowerUp(void);
+
+bool wf_product_lcd_off(void) { return !lcd_on; }
+bool wf_product_charger_bus_off(void) { return !lcd_on && !leased; }
 
 bool wristflow_product_charger_bus_prepare_locked(void)
 {
@@ -64,7 +67,15 @@ void __wrap_BSP_LCD_PowerDown(void)
 {
     struct rt_i2c_bus_device *bus = lcd_lock();
     if (!bus) return; /* Product always configures i2c2; do not cut unknown ownership. */
-    if (!leased) __real_BSP_LCD_PowerDown();
+    if (!leased) {
+        /* Remove the internal pull-ups before the BSP cuts their rail. */
+        if (HAL_PIN_Set(PAD_PA10, GPIO_A10, PIN_PULLDOWN, 1) != 0 ||
+            HAL_PIN_Set(PAD_PA11, GPIO_A11, PIN_PULLDOWN, 1) != 0) {
+            rt_mutex_release(&bus->lock);
+            return;
+        }
+        __real_BSP_LCD_PowerDown();
+    }
     else {
         /* Same locked board's CO5300 sequence, omitting only PA26 LOW and the
          * PA10/11 GPIO remap. The panel/reset/audio and LCD pins still go off. */

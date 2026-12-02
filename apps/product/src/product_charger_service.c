@@ -27,6 +27,8 @@ static uint32_t input_insertions, cached_input_insertions;
 static uint32_t detect_after_ms;
 static bool auto_preparing;
 static volatile bool handoff_hold;
+static bool shutdown_hold, shutdown_unconfirmed, shutdown_verified;
+static uint32_t shutdown_epoch, retry_at;
 static uint32_t presentation_cycle, cached_presentation_cycle;
 static wristflow_charge_display_t published_charge;
 #define INPUT_SETTLE_MS 150u
@@ -35,8 +37,8 @@ static void input_changed(void)
 {
     rt_base_t level = rt_hw_interrupt_disable();
     ++input_epoch;
-    /* INT also pulses for status changes. Coalesce from the first edge so a
-     * stream of pulses cannot postpone the actual PG check indefinitely. */
+    /* PA44 is the board's VBUS divider. Qualify insertion with charger PG
+     * after a fixed settling window measured from the first edge. */
     if (!detect_pending) detect_after_ms = rt_tick_get() + INPUT_SETTLE_MS;
     detect_pending = true;
     rt_hw_interrupt_enable(level);
@@ -212,8 +214,7 @@ void wristflow_product_charger_display(wristflow_power_snapshot_t *power)
 static void detect_input(uint32_t generation)
 {
     hold();
-    /* An INT edge is not a VBUS level. Only confirmed PG=0 rearms a cycle;
-     * PG=1 while active is a status notification, not a new charge session. */
+    /* PA44 wakes the worker; only confirmed PG=0 rearms a charge cycle. */
     if (session.state == WF_CHARGE_UNCONFIRMED) return;
     uint8_t id, status;
     if (!read_reg(RT_NULL, 0x0a, &id) || id != 0x49 || !read_reg(RT_NULL, 8, &status)) {
@@ -228,7 +229,7 @@ static void detect_input(uint32_t generation)
     bool stale = input_epoch != generation || stop_pending;
     rt_hw_interrupt_enable(level);
     if (stale) {
-        /* Keep the newer event, but INT traffic must not starve active fault,
+        /* Keep the newer event, but input changes must not starve active fault,
          * voltage and deadline monitoring while input qualification is stale. */
         if (session.state == WF_CHARGE_ENABLED) wristflow_charge_poll(&session, &port);
         return;
@@ -284,23 +285,58 @@ static void raw_snapshot(void)
     rt_kprintf("[charger] sequential raw snapshot; REG09 may clear exited fault latches\n");
 }
 
+static void shutdown_stop(uint32_t epoch)
+{
+    wristflow_aw32001_result_t result = {0};
+    uint8_t id = 0;
+    bool id_read = read_reg(RT_NULL, 0x0a, &id);
+    bool verified = id_read && id == 0x49 &&
+        wristflow_aw32001_inhibit(&port.io, &result) == WF_AW32001_OK;
+    session.sample_valid = false;
+    session.reason = WF_CHARGE_MANUAL;
+    session.state = verified ? WF_CHARGE_STOPPED : WF_CHARGE_UNCONFIRMED;
+    session.id = id;
+    session.power = result.power_on;
+    session.timer = result.timer;
+    session.stop_error = verified ? WF_AW32001_OK :
+        (!id_read ? WF_AW32001_READ_FAILED :
+         id != 0x49 ? WF_AW32001_ID_MISMATCH : result.error);
+    session.stop_reg = id_read && id == 0x49 ? result.error_reg : 0x0a;
+    session.observed_ms = clock_ms(RT_NULL);
+    rt_base_t level = rt_hw_interrupt_disable();
+    shutdown_verified = verified;
+    shutdown_epoch = epoch;
+    shutdown_unconfirmed = !verified;
+    retry_at = clock_ms(RT_NULL) + 2000;
+    rt_hw_interrupt_enable(level);
+    rt_kprintf("[shutdown] charger verified=%u CEB=%02x timer=%02x epoch=%u\n",
+        verified, result.power_on, result.timer, epoch);
+}
+
 static void step(void)
 {
     rt_base_t level = rt_hw_interrupt_disable();
     bool stop = stop_pending, start = start_pending, status = status_pending;
     bool pending = detect_pending;
     bool detect = pending && (int32_t)(clock_ms(RT_NULL) - detect_after_ms) >= 0 && (!start || stop);
+    bool full_stop = (shutdown_hold && (stop || detect)) ||
+        (shutdown_unconfirmed && (detect || (int32_t)(clock_ms(RT_NULL) - retry_at) >= 0));
     uint32_t generation = input_epoch;
     if (detect) detect_pending = false;
     unsigned seconds = start_seconds;
     uint32_t accepted = accepted_ms;
     start_pending = status_pending = false;
-    if (stop || start || detect || session.state == WF_CHARGE_ENABLED) busy = true;
+    if (stop || start || detect || full_stop || session.state == WF_CHARGE_ENABLED) busy = true;
     /* Stop requests coalesce; no queued start survives a stop. */
     if (stop) stop_pending = false;
     rt_hw_interrupt_enable(level);
     if (pending) hold();
-    if (stop) {
+    if (full_stop) {
+        auto_blocked = true;
+        hold();
+        shutdown_stop(generation);
+        if (detect) detect_input(generation);
+    } else if (stop) {
         auto_blocked = true;
         hold();
         wristflow_charge_stop(&session, &port, WF_CHARGE_MANUAL);
@@ -311,7 +347,7 @@ static void step(void)
         wristflow_charge_begin(&session, &port, seconds, accepted);
         if (session.reason == WF_CHARGE_MANUAL) {
             level = rt_hw_interrupt_disable();
-            stop_pending = false; /* This coalesced request already attempted inhibition. */
+            if (!shutdown_hold) stop_pending = false;
             rt_hw_interrupt_enable(level);
         }
         /* Pending input is left for the next turn and cannot extend this request. */
@@ -321,7 +357,7 @@ static void step(void)
         wristflow_charge_poll(&session, &port);
         if (session.reason == WF_CHARGE_MANUAL) {
             level = rt_hw_interrupt_disable();
-            stop_pending = false;
+            if (!shutdown_hold) stop_pending = false;
             rt_hw_interrupt_enable(level);
         }
     }
@@ -337,6 +373,10 @@ static rt_int32_t worker_wait(void)
 {
     rt_int32_t wait = session.state == WF_CHARGE_ENABLED ? 1000 : RT_WAITING_FOREVER;
     rt_base_t level = rt_hw_interrupt_disable();
+    if (shutdown_unconfirmed) {
+        wait = (int32_t)(retry_at - clock_ms(RT_NULL));
+        if (wait < 0) wait = 0;
+    }
     if (detect_pending) {
         int32_t remaining = (int32_t)(detect_after_ms - clock_ms(RT_NULL));
         if (remaining < 0) remaining = 0;
@@ -383,30 +423,49 @@ static bool request_stop(void)
     return rt_event_send(&commands, 1) == RT_EOK;
 }
 
-bool wf_product_charger_hold(void)
+bool wf_product_charger_hold(bool shutdown)
 {
     rt_base_t level = rt_hw_interrupt_disable();
-    if (!ready || handoff_hold || start_pending || (cached.state == WF_CHARGE_ENABLED && !cached.automatic)) {
+    if (!ready || handoff_hold || (!shutdown &&
+        (start_pending || (cached.state == WF_CHARGE_ENABLED && !cached.automatic)))) {
         rt_hw_interrupt_enable(level);
         return false;
     }
     handoff_hold = true;
+    shutdown_hold = shutdown;
+    shutdown_verified = false;
+    if (shutdown) {
+        stop_pending = busy = true;
+        start_pending = false;
+        shutdown_unconfirmed = true;
+        retry_at = clock_ms(RT_NULL);
+    }
     rt_hw_interrupt_enable(level);
-    if (request_stop()) return true;
+    if (shutdown ? rt_event_send(&commands, 1) == RT_EOK : request_stop()) return true;
     wf_product_charger_release();
     return false;
 }
 bool wf_product_charger_inhibited(void)
 {
     rt_base_t level = rt_hw_interrupt_disable();
-    bool ok = handoff_hold && !busy && !stop_pending && cached.state == WF_CHARGE_STOPPED;
+    bool ok = handoff_hold && !busy && !stop_pending && cached.state == WF_CHARGE_STOPPED &&
+        (!shutdown_hold || (shutdown_verified && shutdown_epoch == input_epoch));
     rt_hw_interrupt_enable(level);
     return ok;
 }
+bool wf_product_charger_shutdown_unknown(void)
+{
+    rt_base_t level = rt_hw_interrupt_disable();
+    bool unknown = !shutdown_verified || shutdown_epoch != input_epoch;
+    rt_hw_interrupt_enable(level);
+    return unknown;
+}
+
 void wf_product_charger_release(void)
 {
     rt_base_t level = rt_hw_interrupt_disable();
     handoff_hold = false;
+    shutdown_hold = false;
     rt_hw_interrupt_enable(level);
     /* A stopped input cycle retains its normal no-automatic-restart policy. */
 }
