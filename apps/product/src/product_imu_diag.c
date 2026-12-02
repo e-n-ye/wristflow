@@ -23,6 +23,7 @@
 #include <string.h>
 #include <math.h>
 #include <limits.h>
+#include "wristflow_board.h"
 
 #ifndef BSP_USING_I2C3
 #error "Product native IMU diagnostic requires BSP_USING_I2C3"
@@ -231,14 +232,14 @@ static bool wrist_cancelled(void *context)
 static void wrist_delay(void *context, uint32_t ms)
 { (void)context; rt_thread_mdelay((rt_int32_t)ms); }
 static int wrist_int1_read(void *context)
-{ (void)context; return rt_pin_read(GET_PIN(1, 31)); }
+{ (void)context; return rt_pin_read(WF_BOARD_IMU_INT1_PIN); }
 static bool wrist_int1_prepare(void)
 {
     if (!rt_device_find("pin")) return false;
     /* Board V1.2 schematic: IMU INT1 -> PA31. Passive input only; this
      * diagnostic never attaches an IRQ/AON source or drives the line. */
-    HAL_PIN_Set(PAD_PA31, GPIO_A31, PIN_NOPULL, 1);
-    rt_pin_mode(GET_PIN(1, 31), PIN_MODE_INPUT);
+    HAL_PIN_Set(WF_BOARD_IMU_INT1_PAD, WF_BOARD_IMU_INT1_GPIO, PIN_NOPULL, WF_BOARD_GPIO_PORT_A);
+    rt_pin_mode(WF_BOARD_IMU_INT1_PIN, PIN_MODE_INPUT);
     return true;
 }
 static void record_io_failure(bool write, uint8_t reg, size_t requested,
@@ -605,15 +606,15 @@ static void daily_work(rt_uint32_t events)
 }
 static bool prepare_bus(void)
 {
-    bus = rt_i2c_bus_device_find("i2c3");
+    bus = rt_i2c_bus_device_find(WF_BOARD_SENSOR_I2C_NAME);
     if (!bus) {
         rt_kprintf("[imu-steps] bus i2c3 unavailable\n");
         return false;
     }
-    HAL_PIN_Set(PAD_PA39, I2C3_SDA, PIN_PULLUP, 1);
-    HAL_PIN_Set(PAD_PA40, I2C3_SCL, PIN_PULLUP, 1);
+    HAL_PIN_Set(WF_BOARD_SENSOR_SDA_PAD, WF_BOARD_SENSOR_SDA_MUX, PIN_PULLUP, WF_BOARD_GPIO_PORT_A);
+    HAL_PIN_Set(WF_BOARD_SENSOR_SCL_PAD, WF_BOARD_SENSOR_SCL_MUX, PIN_PULLUP, WF_BOARD_GPIO_PORT_A);
     /* Shared LTR/MMC/IMU supply: enable for I/O, never power-cycle on exit. */
-    BSP_GPIO_Set(30, 1, 1);
+    BSP_GPIO_Set(WF_BOARD_SENSOR_EN_NUMBER, 1, WF_BOARD_GPIO_PORT_A);
     rt_thread_mdelay(10);
     struct rt_i2c_configuration config = {0, 0, 50, 100000};
     int result = rt_i2c_configure(bus, &config);

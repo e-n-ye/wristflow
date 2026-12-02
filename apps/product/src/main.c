@@ -39,6 +39,7 @@
 #ifdef RT_USING_FINSH
 #include <finsh.h>
 #endif
+#include "wristflow_board.h"
 
 static wristflow_ui_shell_t *product_shell;
 static lv_indev_read_cb_t original_pointer_read;
@@ -889,8 +890,8 @@ int main(void)
     wf_product_resource_init(shell, pointer, &probe_reserved);
     lv_obj_delete(initial);
     button_cfg_t key = {0};
-    key.pin = BSP_KEY1_PIN;
-#ifdef BSP_KEY1_ACTIVE_HIGH
+    key.pin = WF_BOARD_SIDE_KEY_PIN;
+#if WF_BOARD_SIDE_KEY_ACTIVE_HIGH
     key.active_state = BUTTON_ACTIVE_HIGH;
 #else
     key.active_state = BUTTON_ACTIVE_LOW;
@@ -899,7 +900,8 @@ int main(void)
     key.button_handler = button_callback;
     int32_t key_id = button_init(&key);
     RT_ASSERT(key_id >= 0);
-    bool key_enabled = !key_boot || rt_pin_read(BSP_KEY1_PIN) == PIN_LOW;
+    const int key_released_level = WF_BOARD_SIDE_KEY_ACTIVE_HIGH ? PIN_LOW : PIN_HIGH;
+    bool key_enabled = !key_boot || rt_pin_read(WF_BOARD_SIDE_KEY_PIN) == key_released_level;
     if (key_enabled) RT_ASSERT(button_enable(key_id) == SF_EOK);
     bool power_started = wristflow_product_power_start();
     bool steps_started = wristflow_product_steps_start();
@@ -932,7 +934,7 @@ int main(void)
     uint32_t sampled = lv_tick_get();
     shutdown_display_t shutdown_display = { .lcd = lcd, .touch = touch };
     for (;;) {
-        if (!key_enabled && rt_pin_read(BSP_KEY1_PIN) == PIN_LOW) {
+        if (!key_enabled && rt_pin_read(WF_BOARD_SIDE_KEY_PIN) == key_released_level) {
             RT_ASSERT(button_enable(key_id) == SF_EOK);
             key_enabled = true;
         }

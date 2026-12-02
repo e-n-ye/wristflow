@@ -79,7 +79,7 @@
 | 板端指南针候选实验 | `apps/product/src/compass_probe.c/h`持有有限窗／输入／库输出和前轴投影；`memsic_math_bridge.c`持有实验ABI桥，Product SConscript精确链接锁定库；`product_imu_diag.c`在现有worker内协调前台代次、新鲜XYZ复用及只读补采 | [实验边界](COMPASS.md#device-probe-20261027)；默认关闭、参数只在RAM，日常页面仍消费原未校准模型，不改SDK或新增I2C拥有者，离页／到期／故障结束 |
 | 指南针板端协作适配 | `scripts/compass_probe_lab.py`复用MagClient的原始行记录及Console／Journal／RecordedSession和serial_lab绑定；持有连续报告解析、三种实验窗及本次探针清理，替身测试在`tests/test_compass_probe_lab.py` | [工具选择](HARDWARE-TEST-WORKFLOW.md#local-experiment-tools)；真实窗口显式绑定已写入BIN、USB端点与当前人工确认，控制单发、缓存有界重读，只停自身窗口；不发复位／校时／PM／持久化命令 |
 
-板型、SDK 提交、子模块及工具锁来源以 [sdk.lock.json](../sdk.lock.json) 为准；应用配置源为各 `apps/<目标>/project/` 下实际文件，包括存在时的板型覆盖目录。构建产生的 `.config` / `rtconfig.h` 是结果，不是手工维护配置源。厂商 `vendor/SiFli-SDK` 为固定 gitlink，功能任务不改厂商与子模块；确需进入时先读该目录适用规则。
+板型、SDK 提交、子模块及工具锁来源以 [sdk.lock.json](../sdk.lock.json) 为准；应用配置源为各 `apps/<目标>/project/` 下实际文件，包括存在时的板型覆盖目录。项目自有固件通过 [黄山派薄板卡](../boards/sf32lb52-lchspi-ulp/) 选择锁版官方 `_base`。本地 `hcpu/`、`lcpu/` 保存两核配置，`wristflow_board.h` 持有应用信号与总线、Hibernate 槽和 AON 映射，Kconfig 持有共享供电能力。官方 BSP 自身的 pinmux 和驱动由锁定 SDK 持有，应用分区仍由各工程覆盖。构建产生的 `.config` / `rtconfig.h` 是结果，不是手工维护配置源。厂商 `vendor/SiFli-SDK` 为固定 gitlink，功能任务不改厂商与子模块；确需进入时先读该目录适用规则。
 
 ## XML、资源与生成输出
 

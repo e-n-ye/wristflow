@@ -5,8 +5,8 @@
 #include <board.h>
 #include "bf0_pm.h"
 #include "drv_gpio.h"
+#include "wristflow_board.h"
 
-#define WRIST_PIN GET_PIN(1, 31)
 static bool attached, gpio_owned, aon_owned, armed;
 static uint32_t generation, irqs;
 static int8_t wake_pin = -1;
@@ -44,11 +44,11 @@ bool wristflow_product_wrist_irq_stop(void)
     }
 #endif
     if (gpio_owned) {
-        if (rt_pin_irq_enable(WRIST_PIN, PIN_IRQ_DISABLE) == RT_EOK) gpio_owned = false;
+        if (rt_pin_irq_enable(WF_BOARD_IMU_INT1_PIN, PIN_IRQ_DISABLE) == RT_EOK) gpio_owned = false;
         else ok = false;
     }
     if (attached && !gpio_owned) {
-        if (rt_pin_detach_irq(WRIST_PIN) == RT_EOK) attached = false;
+        if (rt_pin_detach_irq(WF_BOARD_IMU_INT1_PIN) == RT_EOK) attached = false;
         else ok = false;
     }
     return ok;
@@ -60,19 +60,19 @@ bool wristflow_product_wrist_irq_start(void (*signal)(void))
     uint32_t next = generation + 1U;
     if (!next) next = 1;
     /* Claim the callback before touching PA31. EBUSY must leave its owner alone. */
-    if (rt_pin_attach_irq(WRIST_PIN, PIN_IRQ_MODE_RISING, interrupt, (void *)(uintptr_t)next) != RT_EOK)
+    if (rt_pin_attach_irq(WF_BOARD_IMU_INT1_PIN, PIN_IRQ_MODE_RISING, interrupt, (void *)(uintptr_t)next) != RT_EOK)
         return false;
     attached = true;
     generation = next;
 #ifdef RT_USING_PM
-    wake_pin = HAL_HPAON_QueryWakeupPin(GET_GPIO_INSTANCE(WRIST_PIN), GET_GPIOx_PIN(WRIST_PIN));
+    wake_pin = HAL_HPAON_QueryWakeupPin(GET_GPIO_INSTANCE(WF_BOARD_IMU_INT1_PIN), GET_GPIOx_PIN(WF_BOARD_IMU_INT1_PIN));
     if (wake_pin < 0) goto fail;
     /* No AON reference counting: refuse an existing source instead of taking
      * responsibility for somebody else's enabled wakeup. PA31 maps to pin7. */
     if (HAL_HPAON_GET_WER() & (HPSYS_AON_WER_PIN0 << wake_pin)) goto fail;
 #endif
-    HAL_PIN_Set(PAD_PA31, GPIO_A31, PIN_PULLDOWN, 1);
-    rt_pin_mode(WRIST_PIN, PIN_MODE_INPUT);
+    HAL_PIN_Set(WF_BOARD_IMU_INT1_PAD, WF_BOARD_IMU_INT1_GPIO, PIN_PULLDOWN, WF_BOARD_GPIO_PORT_A);
+    rt_pin_mode(WF_BOARD_IMU_INT1_PIN, PIN_MODE_INPUT);
 #ifdef RT_USING_PM
     /* Treat even a failed enable as a cleanup responsibility. */
     aon_owned = true;
@@ -84,7 +84,7 @@ bool wristflow_product_wrist_irq_start(void (*signal)(void))
     rt_hw_interrupt_enable(level);
     gpio_owned = true;
     /* SDK rising mode applies PULLDOWN too; a latched high is checked by worker. */
-    if (rt_pin_irq_enable(WRIST_PIN, PIN_IRQ_ENABLE) != RT_EOK) goto fail;
+    if (rt_pin_irq_enable(WF_BOARD_IMU_INT1_PIN, PIN_IRQ_ENABLE) != RT_EOK) goto fail;
     return true;
 fail:
     (void)wristflow_product_wrist_irq_stop();

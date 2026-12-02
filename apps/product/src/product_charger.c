@@ -6,6 +6,7 @@
 #include "bsp_board.h"
 #include <rtthread.h>
 #include <rtdevice.h>
+#include "wristflow_board.h"
 
 #ifdef BSP_USING_CHARGER
 #error "Product charger inhibition requires the SDK charger driver to be excluded"
@@ -46,16 +47,16 @@ static bool early_write(void *context, uint8_t reg, uint8_t value)
 HAL_RAM_RET_CODE_SECT(wf_charger_power, void BSP_PowerUpCustom(bool is_deep_sleep))
 {
     if (!is_deep_sleep) return; /* ordinary DEEP preserves the existing board path */
-    BSP_GPIO_Set(38, 1, 1);
-    BSP_GPIO_Set(26, 1, 1);
-    BSP_GPIO_Set(30, 1, 1);
+    BSP_GPIO_Set(WF_BOARD_DISPLAY_MAIN_EN_NUMBER, 1, WF_BOARD_GPIO_PORT_A);
+    BSP_GPIO_Set(WF_BOARD_SCREEN_3V3_EN_NUMBER, 1, WF_BOARD_GPIO_PORT_A);
+    BSP_GPIO_Set(WF_BOARD_SENSOR_EN_NUMBER, 1, WF_BOARD_GPIO_PORT_A);
     HAL_Delay_us(500);
 
     early_attempted = true;
     early_result = (wristflow_aw32001_result_t){ .error = WF_AW32001_BAD_ARGUMENT };
     I2C_HandleTypeDef handle = {0};
-    HAL_RCC_EnableModule(RCC_MOD_I2C2);
-    handle.Instance = I2C2;
+    HAL_RCC_EnableModule(WF_BOARD_CHARGER_I2C_RCC);
+    handle.Instance = WF_BOARD_CHARGER_I2C_INSTANCE;
     handle.Mode = HAL_I2C_MODE_MASTER;
     handle.Init.AddressingMode = I2C_ADDRESSINGMODE_7BIT;
     handle.Init.ClockSpeed = 400000;

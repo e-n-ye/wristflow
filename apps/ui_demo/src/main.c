@@ -5,6 +5,7 @@
 #include "littlevgl2rtt.h"
 #include "wristflow_ui.h"
 #include "ui_demo.h"
+#include "wristflow_board.h"
 
 static struct rt_event key_events;
 /* Diagnostic totals are reported once per 2 seconds, never per frame. */
@@ -83,8 +84,8 @@ int main(void)
     wristflow_demo_start();
     RT_ASSERT(rt_event_init(&key_events, "ui_key", RT_IPC_FLAG_FIFO) == RT_EOK);
     button_cfg_t key = {0};
-    key.pin = BSP_KEY1_PIN;
-#ifdef BSP_KEY1_ACTIVE_HIGH
+    key.pin = WF_BOARD_SIDE_KEY_PIN;
+#if WF_BOARD_SIDE_KEY_ACTIVE_HIGH
     key.active_state = BUTTON_ACTIVE_HIGH;
 #else
     key.active_state = BUTTON_ACTIVE_LOW;
