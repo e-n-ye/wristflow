@@ -136,7 +136,7 @@ Read the [project rules](AGENTS.md) first, then find the target module through t
 | Display and touch | 390×450 AMOLED, CO5300 / FT6146 |
 | On-board capabilities in use | Native step counting and wrist events, LTR-303 ambient light, MMC5603NJ magnetometer, AW32001E charge management |
 | Power | Per-version records exist for battery-only and USB conditions; wiring and actual conditions are in the [hardware notes](docs/HARDWARE.md) |
-| Firmware and UI | Locked SiFli-SDK, official SCons, LVGL 9.4.0; the project's own A/B bootloader and update receiver; UI design sources use the official XML editor / export flow |
+| Firmware and UI | Locked SiFli-SDK, official SCons, LVGL 9.4.0; project firmware selects the official Huangshanpai `_base` through the thin board in [boards/](boards/sf32lb52-lchspi-ulp/); the project's own A/B bootloader and update receiver; UI design sources use the official XML editor / export flow |
 
 All software verification currently happens on the Huangshanpai dev board with an off-the-shelf display. Plans for audio, TF card and other resources are in the [on-board resource plan](docs/BOARD-RESOURCES.md).
 
@@ -165,6 +165,7 @@ apps/                    Firmware and simulator entry points
   ota_boot/              Project A/B bootloader: signature check, trial boot and automatic rollback
   ota_loader/            Standalone update receiver and on-watch progress UI
   ota_slot_probe/ etc.   Experimental probes from the OTA stage
+boards/                  Project-local thin Huangshanpai board reusing the locked SDK's official _base; wristflow_board.h centralizes board signal definitions
 core/                    Platform-independent models, protocols and state logic
 ui/                      UI design and interaction
   xml/                   XML design sources and official generated output

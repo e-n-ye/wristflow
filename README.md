@@ -134,7 +134,7 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File .\scripts\Simulate.ps1
 | 显示与触控 | 390×450 AMOLED，CO5300／FT6146 |
 | 已接入的板载能力 | 原生计步与腕部事件、LTR-303环境光、MMC5603NJ地磁、AW32001E充电管理 |
 | 供电 | 已有原电池独立供电及 USB 条件下的分版本记录，接线与实际条件见[硬件文档](docs/HARDWARE.md) |
-| 固件与界面 | 锁定的 SiFli-SDK、官方 SCons、LVGL 9.4.0；项目自有 A/B 启动程序与升级接收器；UI设计源使用官方 XML 编辑／导出流程 |
+| 固件与界面 | 锁定的 SiFli-SDK、官方 SCons、LVGL 9.4.0；项目固件经 [boards/](boards/sf32lb52-lchspi-ulp/) 中的薄板卡选用官方黄山派 `_base`；项目自有 A/B 启动程序与升级接收器；UI设计源使用官方 XML 编辑／导出流程 |
 
 现在的软件验证全部在黄山派开发板与现成屏幕上进行。音频、TF等资源的后续路线见[板载资源规划](docs/BOARD-RESOURCES.md)。
 
@@ -163,6 +163,7 @@ apps/                    固件与模拟器入口
   ota_boot/              项目自有 A/B 启动程序：验签、试启动与自动回退
   ota_loader/            独立升级接收器及表端进度界面
   ota_slot_probe/ 等     OTA 阶段的实验探针
+boards/                  项目内黄山派薄板卡：复用锁定 SDK 官方 _base，wristflow_board.h 集中板级信号定义
 core/                    平台无关的模型、协议与状态逻辑
 ui/                      界面设计与交互
   xml/                   XML设计源与官方生成输出
