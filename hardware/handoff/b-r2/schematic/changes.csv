@@ -1,0 +1,203 @@
+原图页,原位号,处理,B-R2 图页,B-R2 位号,说明
+P1,C1,删除,,,取消独立屏板、排线及重复去耦或安装件
+P1,C2,删除,,,取消独立屏板、排线及重复去耦或安装件
+P1,C3,删除,,,取消独立屏板、排线及重复去耦或安装件
+P1,CN1,搬移,LCM_QSPI AND TP,J201,屏座原符号并入主板
+P1,FPC1,删除,,,取消独立屏板、排线及重复去耦或安装件
+P1,M1,删除,,,取消独立屏板、排线及重复去耦或安装件
+P1,M2,删除,,,取消独立屏板、排线及重复去耦或安装件
+P1,M3,删除,,,取消独立屏板、排线及重复去耦或安装件
+P1,M4,删除,,,取消独立屏板、排线及重复去耦或安装件
+P1,R1,搬移,LCM_QSPI AND TP,R201,并入屏页，区分原主板重号
+P1,R2,搬移,LCM_QSPI AND TP,R202,并入屏页，区分原主板重号
+P1,R3,搬移,LCM_QSPI AND TP,R203,并入屏页，区分原主板重号
+P1,R4,搬移,LCM_QSPI AND TP,R204,并入屏页，区分原主板重号
+P1,R5,搬移,LCM_QSPI AND TP,R205,并入屏页，区分原主板重号
+P1,R6,搬移,LCM_QSPI AND TP,R206,并入屏页，区分原主板重号
+SF32LB52-MOD-1,C1,保留,SF32LB52-MOD-1,C1,沿用黄山派器件及主要连接
+SF32LB52-MOD-1,C38,保留,SF32LB52-MOD-1,C38,沿用黄山派器件及主要连接
+SF32LB52-MOD-1,R1,保留,SF32LB52-MOD-1,R1,沿用黄山派器件及主要连接
+SF32LB52-MOD-1,R55,删除,,,取消原生 USB
+SF32LB52-MOD-1,R56,删除,,,取消原生 USB
+SF32LB52-MOD-1,R58,修改,SF32LB52-MOD-1,R58,更新暂定网络和救援开漏使能
+SF32LB52-MOD-1,R59,保留,SF32LB52-MOD-1,R59,沿用黄山派器件及主要连接
+SF32LB52-MOD-1,U1,修改,SF32LB52-MOD-1,U1,更新暂定网络和救援开漏使能
+SF32LB52-MOD-1,U19,修改,SF32LB52-MOD-1,U19,更新暂定网络和救援开漏使能
+POWER,C10,保留,POWER,C10,沿用黄山派器件及主要连接
+POWER,C2,修改,POWER,C2,按名义磁吸输入、三独立电源和充电域改网
+POWER,C3,保留,POWER,C3,沿用黄山派器件及主要连接
+POWER,C4,保留,POWER,C4,沿用黄山派器件及主要连接
+POWER,C5,保留,POWER,C5,沿用黄山派器件及主要连接
+POWER,C6,修改,POWER,C6,按名义磁吸输入、三独立电源和充电域改网
+POWER,C7,保留,POWER,C7,沿用黄山派器件及主要连接
+POWER,C8,保留,POWER,C8,沿用黄山派器件及主要连接
+POWER,C9,修改,POWER,C9,按名义磁吸输入、三独立电源和充电域改网
+POWER,CN1,修改,POWER,J1,沿用原两线插座，改位号
+POWER,D17,保留,POWER,D17,沿用黄山派器件及主要连接
+POWER,D18,保留,POWER,D18,沿用黄山派器件及主要连接
+POWER,LED1,删除,,,取消电源灯；两线电池 NTC 直接接 VDD
+POWER,R2,保留,POWER,R2,沿用黄山派器件及主要连接
+POWER,R3,保留,POWER,R3,沿用黄山派器件及主要连接
+POWER,R4,修改,POWER,R4,按名义磁吸输入、三独立电源和充电域改网
+POWER,R42,修改,POWER,R42,按名义磁吸输入、三独立电源和充电域改网
+POWER,R43,修改,POWER,R43,按名义磁吸输入、三独立电源和充电域改网
+POWER,R5,修改,POWER,R5,按名义磁吸输入、三独立电源和充电域改网
+POWER,R6,删除,,,取消电源灯；两线电池 NTC 直接接 VDD
+POWER,R60,删除,,,取消电源灯；两线电池 NTC 直接接 VDD
+POWER,R7,保留,POWER,R7,沿用黄山派器件及主要连接
+POWER,TP1,保留,POWER,TP1,沿用黄山派器件及主要连接
+POWER,TP2,保留,POWER,TP2,沿用黄山派器件及主要连接
+POWER,TP3,保留,POWER,TP3,沿用黄山派器件及主要连接
+POWER,TP7,保留,POWER,TP7,沿用黄山派器件及主要连接
+POWER,U17,修改,POWER,U17,按名义磁吸输入、三独立电源和充电域改网
+POWER,U2,修改,POWER,U2,按名义磁吸输入、三独立电源和充电域改网
+POWER,U3,修改,POWER,U3,按名义磁吸输入、三独立电源和充电域改网
+POWER,U4,修改,POWER,U4,按名义磁吸输入、三独立电源和充电域改网
+DEBUG,C11,删除,,,由五针救援测试点替代 USB 调试
+DEBUG,C12,删除,,,由五针救援测试点替代 USB 调试
+DEBUG,C36,删除,,,由五针救援测试点替代 USB 调试
+DEBUG,C37,删除,,,由五针救援测试点替代 USB 调试
+DEBUG,D3,删除,,,由五针救援测试点替代 USB 调试
+DEBUG,D4,删除,,,由五针救援测试点替代 USB 调试
+DEBUG,R11,修改,DEBUG,R11,保留串阻和分压，改为救援及保护后座电
+DEBUG,R12,修改,DEBUG,R12,保留串阻和分压，改为救援及保护后座电
+DEBUG,R13,删除,,,由五针救援测试点替代 USB 调试
+DEBUG,R14,修改,DEBUG,R14,保留串阻和分压，改为救援及保护后座电
+DEBUG,R15,修改,DEBUG,R15,保留串阻和分压，改为救援及保护后座电
+DEBUG,R8,删除,,,由五针救援测试点替代 USB 调试
+DEBUG,TP4,删除,,,由五针救援测试点替代 USB 调试
+DEBUG,TP5,删除,,,由五针救援测试点替代 USB 调试
+DEBUG,TP6,删除,,,由五针救援测试点替代 USB 调试
+DEBUG,U18,删除,,,由五针救援测试点替代 USB 调试
+DEBUG,U5,删除,,,由五针救援测试点替代 USB 调试
+DEBUG,USB1,删除,,,由五针救援测试点替代 USB 调试
+LCM_QSPI AND TP,C13,修改,LCM_QSPI AND TP,C13,用具名网络直达 J201，保留器件和测流位置
+LCM_QSPI AND TP,C14,修改,LCM_QSPI AND TP,C14,用具名网络直达 J201，保留器件和测流位置
+LCM_QSPI AND TP,C15,修改,LCM_QSPI AND TP,C15,用具名网络直达 J201，保留器件和测流位置
+LCM_QSPI AND TP,D5,保留,LCM_QSPI AND TP,D5,沿用黄山派器件及主要连接
+LCM_QSPI AND TP,D6,保留,LCM_QSPI AND TP,D6,沿用黄山派器件及主要连接
+LCM_QSPI AND TP,D7,保留,LCM_QSPI AND TP,D7,沿用黄山派器件及主要连接
+LCM_QSPI AND TP,D8,保留,LCM_QSPI AND TP,D8,沿用黄山派器件及主要连接
+LCM_QSPI AND TP,FPC1,删除,,,取消核心板一侧板间 FPC
+LCM_QSPI AND TP,R16,修改,LCM_QSPI AND TP,R16,用具名网络直达 J201，保留器件和测流位置
+LCM_QSPI AND TP,R17,修改,LCM_QSPI AND TP,R17,用具名网络直达 J201，保留器件和测流位置
+LCM_QSPI AND TP,R18,修改,LCM_QSPI AND TP,R18,用具名网络直达 J201，保留器件和测流位置
+LCM_QSPI AND TP,R19,修改,LCM_QSPI AND TP,R19,用具名网络直达 J201，保留器件和测流位置
+LCM_QSPI AND TP,R20,修改,LCM_QSPI AND TP,R20,用具名网络直达 J201，保留器件和测流位置
+LCM_QSPI AND TP,R46,修改,LCM_QSPI AND TP,R46,用具名网络直达 J201，保留器件和测流位置
+LCM_QSPI AND TP,R47,修改,LCM_QSPI AND TP,R47,用具名网络直达 J201，保留器件和测流位置
+LCM_QSPI AND TP,R48,修改,LCM_QSPI AND TP,R48,用具名网络直达 J201，保留器件和测流位置
+LCM_QSPI AND TP,R49,修改,LCM_QSPI AND TP,R49,用具名网络直达 J201，保留器件和测流位置
+LCM_QSPI AND TP,R50,修改,LCM_QSPI AND TP,R50,用具名网络直达 J201，保留器件和测流位置
+MicroSD_Card,C16,删除,,,取消整页 MicroSD 卡电路
+MicroSD_Card,C17,删除,,,取消整页 MicroSD 卡电路
+MicroSD_Card,CARD1,删除,,,取消整页 MicroSD 卡电路
+MicroSD_Card,D10,删除,,,取消整页 MicroSD 卡电路
+MicroSD_Card,D11,删除,,,取消整页 MicroSD 卡电路
+MicroSD_Card,D12,删除,,,取消整页 MicroSD 卡电路
+MicroSD_Card,D13,删除,,,取消整页 MicroSD 卡电路
+MicroSD_Card,D9,删除,,,取消整页 MicroSD 卡电路
+MicroSD_Card,R21,删除,,,取消整页 MicroSD 卡电路
+MicroSD_Card,R22,删除,,,取消整页 MicroSD 卡电路
+MicroSD_Card,R23,删除,,,取消整页 MicroSD 卡电路
+MicroSD_Card,R24,删除,,,取消整页 MicroSD 卡电路
+MicroSD_Card,R25,删除,,,取消整页 MicroSD 卡电路
+AUDIO,C18,保留,AUDIO,C18,沿用黄山派器件及主要连接
+AUDIO,C19,保留,AUDIO,C19,沿用黄山派器件及主要连接
+AUDIO,C20,保留,AUDIO,C20,沿用黄山派器件及主要连接
+AUDIO,C21,保留,AUDIO,C21,沿用黄山派器件及主要连接
+AUDIO,C22,保留,AUDIO,C22,沿用黄山派器件及主要连接
+AUDIO,C23,保留,AUDIO,C23,沿用黄山派器件及主要连接
+AUDIO,C24,保留,AUDIO,C24,沿用黄山派器件及主要连接
+AUDIO,C25,保留,AUDIO,C25,沿用黄山派器件及主要连接
+AUDIO,C26,保留,AUDIO,C26,沿用黄山派器件及主要连接
+AUDIO,C27,保留,AUDIO,C27,沿用黄山派器件及主要连接
+AUDIO,CN2,删除,,,扬声器改走后盖柔板 J2 第 1、2 脚
+AUDIO,D1,保留,AUDIO,D1,沿用黄山派器件及主要连接
+AUDIO,D2,保留,AUDIO,D2,沿用黄山派器件及主要连接
+AUDIO,L1,保留,AUDIO,L1,沿用黄山派器件及主要连接
+AUDIO,L2,保留,AUDIO,L2,沿用黄山派器件及主要连接
+AUDIO,L3,保留,AUDIO,L3,沿用黄山派器件及主要连接
+AUDIO,L4,保留,AUDIO,L4,沿用黄山派器件及主要连接
+AUDIO,R26,保留,AUDIO,R26,沿用黄山派器件及主要连接
+AUDIO,R27,保留,AUDIO,R27,沿用黄山派器件及主要连接
+AUDIO,R28,保留,AUDIO,R28,沿用黄山派器件及主要连接
+AUDIO,R29,保留,AUDIO,R29,沿用黄山派器件及主要连接
+AUDIO,R30,保留,AUDIO,R30,沿用黄山派器件及主要连接
+AUDIO,U6,保留,AUDIO,U6,沿用黄山派器件及主要连接
+AUDIO,U9,保留,AUDIO,U9,沿用黄山派器件及主要连接
+GPIO,C28,保留,GPIO,C28,沿用黄山派器件及主要连接
+GPIO,CN3,删除,,,取消开发板功能；按键由 K4 接入
+GPIO,D14,删除,,,取消开发板功能；按键由 K4 接入
+GPIO,D15,修改,GPIO,D15,两条按键功能支路断开，待补极性转换及船运驱动
+GPIO,D16,保留,GPIO,D16,沿用黄山派器件及主要连接
+GPIO,LED3,删除,,,取消开发板功能；按键由 K4 接入
+GPIO,M1,删除,,,取消开发板功能；按键由 K4 接入
+GPIO,M2,删除,,,取消开发板功能；按键由 K4 接入
+GPIO,M3,删除,,,取消开发板功能；按键由 K4 接入
+GPIO,M4,删除,,,取消开发板功能；按键由 K4 接入
+GPIO,MT1,保留,GPIO,MT1,沿用黄山派器件及主要连接
+GPIO,MT2,保留,GPIO,MT2,沿用黄山派器件及主要连接
+GPIO,Q1,修改,GPIO,Q1,两条按键功能支路断开，待补极性转换及船运驱动
+GPIO,Q2,保留,GPIO,Q2,沿用黄山派器件及主要连接
+GPIO,R31,删除,,,取消开发板功能；按键由 K4 接入
+GPIO,R32,删除,,,取消开发板功能；按键由 K4 接入
+GPIO,R33,删除,,,取消开发板功能；按键由 K4 接入
+GPIO,R34,修改,GPIO,R34,两条按键功能支路断开，待补极性转换及船运驱动
+GPIO,R35,修改,GPIO,R35,两条按键功能支路断开，待补极性转换及船运驱动
+GPIO,R36,保留,GPIO,R36,沿用黄山派器件及主要连接
+GPIO,R37,保留,GPIO,R37,沿用黄山派器件及主要连接
+GPIO,R38,保留,GPIO,R38,沿用黄山派器件及主要连接
+GPIO,R51,删除,,,取消开发板功能；按键由 K4 接入
+GPIO,SW1,删除,,,取消开发板功能；按键由 K4 接入
+GPIO,SW2,删除,,,取消开发板功能；按键由 K4 接入
+GPIO,TP8,修改,GPIO,TP8,两条按键功能支路断开，待补极性转换及船运驱动
+GPIO,TP9,删除,,,取消开发板功能；按键由 K4 接入
+GPIO,U20,删除,,,取消开发板功能；按键由 K4 接入
+Sensor,C29,保留,Sensor,C29,沿用黄山派器件及主要连接
+Sensor,C30,保留,Sensor,C30,沿用黄山派器件及主要连接
+Sensor,C31,保留,Sensor,C31,沿用黄山派器件及主要连接
+Sensor,C33,修改,Sensor,C33,传感器轨改独立取电
+Sensor,C34,保留,Sensor,C34,沿用黄山派器件及主要连接
+Sensor,C35,保留,Sensor,C35,沿用黄山派器件及主要连接
+Sensor,R41,保留,Sensor,R41,沿用黄山派器件及主要连接
+Sensor,R44,保留,Sensor,R44,沿用黄山派器件及主要连接
+Sensor,R45,保留,Sensor,R45,沿用黄山派器件及主要连接
+Sensor,R52,保留,Sensor,R52,沿用黄山派器件及主要连接
+Sensor,R54,保留,Sensor,R54,沿用黄山派器件及主要连接
+Sensor,R57,保留,Sensor,R57,沿用黄山派器件及主要连接
+Sensor,U13,保留,Sensor,U13,沿用黄山派器件及主要连接
+Sensor,U14,保留,Sensor,U14,沿用黄山派器件及主要连接
+Sensor,U15,修改,Sensor,U15,传感器轨改独立取电
+Sensor,U16,保留,Sensor,U16,沿用黄山派器件及主要连接
+,,新增,GPIO,K1,B-R2 核心器件或结构接口
+,,新增,GPIO,K2,B-R2 核心器件或结构接口
+,,新增,GPIO,K3,B-R2 核心器件或结构接口
+,,新增,GPIO,K4,B-R2 核心器件或结构接口
+,,新增,DEBUG,TP11,B-R2 核心器件或结构接口
+,,新增,DEBUG,TP12,B-R2 核心器件或结构接口
+,,新增,DEBUG,TP13,B-R2 核心器件或结构接口
+,,新增,DEBUG,TP14,B-R2 核心器件或结构接口
+,,新增,DEBUG,TP15,B-R2 核心器件或结构接口
+,,新增,POWER,D19,B-R2 核心器件或结构接口
+,,新增,Sensor,J2,B-R2 核心器件或结构接口
+,,新增,Sensor,U302,B-R2 核心器件或结构接口
+,,新增,表冠立板,ENC1,B-R2 核心器件或结构接口
+,,新增,表冠立板,JC1,B-R2 核心器件或结构接口
+,,新增,表冠立板,JC2,B-R2 核心器件或结构接口
+,,新增,表冠立板,JC3,B-R2 核心器件或结构接口
+,,新增,表冠立板,JC4,B-R2 核心器件或结构接口
+,,新增,水平触点板,JC11,B-R2 核心器件或结构接口
+,,新增,水平触点板,JC12,B-R2 核心器件或结构接口
+,,新增,水平触点板,JC13,B-R2 核心器件或结构接口
+,,新增,水平触点板,JC14,B-R2 核心器件或结构接口
+,,新增,水平触点板,P1,B-R2 核心器件或结构接口
+,,新增,水平触点板,P2,B-R2 核心器件或结构接口
+,,新增,水平触点板,P3,B-R2 核心器件或结构接口
+,,新增,水平触点板,P4,B-R2 核心器件或结构接口
+,,新增,后盖柔板,CH1,B-R2 核心器件或结构接口
+,,新增,后盖柔板,CH2,B-R2 核心器件或结构接口
+,,新增,后盖柔板,JF1,B-R2 核心器件或结构接口
+,,新增,后盖柔板,SP1,B-R2 核心器件或结构接口
+,,新增,后盖柔板,SP2,B-R2 核心器件或结构接口
+,,新增,后盖柔板,U301,B-R2 核心器件或结构接口
