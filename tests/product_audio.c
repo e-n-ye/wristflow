@@ -10,6 +10,13 @@ void rt_timer_init(struct rt_timer *, const char *, void (*)(void *), void *, rt
 int rt_timer_start(struct rt_timer *);
 int rt_timer_stop(struct rt_timer *);
 
+/* The rest of the PM declarations come from the shared Product host double. */
+enum {
+    PM_RUN_MODE_HIGH_SPEED, PM_RUN_MODE_NORMAL_SPEED,
+    PM_RUN_MODE_MEDIUM_SPEED, PM_RUN_MODE_LOW_SPEED
+};
+uint8_t rt_pm_run_mode_get(void);
+
 #include "../apps/product/src/product_audio.c"
 
 typedef enum {
@@ -75,6 +82,20 @@ rt_thread_t rt_thread_create(const char *name, void (*entry)(void *), void *cont
 { (void)name; (void)stack; (void)priority; (void)slice; worker.entry = entry; worker.context = context; return &worker; }
 int rt_thread_startup(rt_thread_t thread) { assert(thread == &worker); return RT_EOK; }
 int rt_thread_delete(rt_thread_t thread) { assert(thread == &worker); return RT_EOK; }
+static struct rt_thread server = { .name = "audiosvr" };
+static rt_thread_t caller = &worker;
+static unsigned irq_nest, run_changes;
+static uint8_t run_mode = PM_RUN_MODE_HIGH_SPEED;
+
+rt_thread_t rt_thread_self(void) { return caller; }
+unsigned rt_interrupt_get_nest(void) { return irq_nest; }
+uint8_t rt_pm_run_mode_get(void) { return run_mode; }
+int __real_rt_pm_run_enter(uint8_t mode)
+{
+    ++run_changes;
+    run_mode = mode;
+    return RT_EOK;
+}
 void rt_kprintf(const char *fmt, ...) { (void)fmt; }
 rt_device_t rt_device_find(const char *name) { assert(!strcmp(name, "pin")); return &gpio; }
 void rt_pm_request(unsigned mode) { assert(!irq && mode == PM_SLEEP_MODE_IDLE && !idle++); }
@@ -160,7 +181,12 @@ int audio_close(audio_client_t client)
         advance(1000);
         assert(!gpio.latch && active && !beep());
     }
-    return test_case == FAIL_CLOSE ? -1 : 0;
+    if (test_case == FAIL_CLOSE) return -1;
+    /* The last client's SDK cleanup requests Medium in the server thread. */
+    caller = &server;
+    assert(__wrap_rt_pm_run_enter(PM_RUN_MODE_MEDIUM_SPEED) == RT_EOK);
+    caller = &worker;
+    return 0;
 }
 
 static void run_play(test_case_t scenario, audio_end_t reason, unsigned playback, unsigned en_count)
@@ -170,7 +196,10 @@ static void run_play(test_case_t scenario, audio_end_t reason, unsigned playback
     assert(beep() && !beep() && !gpio.latch);
     assert(request.bits == PLAY_REQUEST);
     request.bits = 0;
+    uint8_t before = run_mode;
+    unsigned before_changes = run_changes;
     play();
+    assert(run_mode == before && run_changes == before_changes);
     assert(end_reason == reason && !active && !idle && !timer_armed);
     assert(writes - prev_writes == playback && enable_count - prev_enables == en_count);
     if (scenario != FAIL_PA_LOW) assert(!gpio.latch);
@@ -184,6 +213,22 @@ int main(void)
     assert(!pcm[0] && !pcm[BEEP_SAMPLES - 1] && pcm[4] > 0 && pcm[4] < 1638);
     assert(pcm[164] == 1638 && pcm[172] == -1638 && pcm[164 + 16] == pcm[164]);
     for (unsigned i = 0; i < BEEP_SAMPLES; ++i) assert(pcm[i] >= -1638 && pcm[i] <= 1638);
+
+    /* Other threads and interrupts retain the SDK's run-mode policy. */
+    assert(__wrap_rt_pm_run_enter(PM_RUN_MODE_MEDIUM_SPEED) == RT_EOK);
+    assert(run_mode == PM_RUN_MODE_MEDIUM_SPEED && run_changes == 1);
+    caller = &server;
+    assert(__wrap_rt_pm_run_enter(PM_RUN_MODE_HIGH_SPEED) == RT_EOK);
+    assert(run_mode == PM_RUN_MODE_HIGH_SPEED && run_changes == 2);
+    irq_nest = 1;
+    assert(__wrap_rt_pm_run_enter(PM_RUN_MODE_MEDIUM_SPEED) == RT_EOK);
+    assert(run_mode == PM_RUN_MODE_MEDIUM_SPEED && run_changes == 3);
+    irq_nest = 0;
+    assert(__wrap_rt_pm_run_enter(PM_RUN_MODE_NORMAL_SPEED) == RT_EOK);
+    assert(__wrap_rt_pm_run_enter(PM_RUN_MODE_MEDIUM_SPEED) == RT_EOK);
+    assert(run_mode == PM_RUN_MODE_NORMAL_SPEED && run_changes == 4);
+    caller = &worker;
+    assert(__wrap_rt_pm_run_enter(PM_RUN_MODE_HIGH_SPEED) == RT_EOK);
 
     now = UINT32_MAX - 200;
     run_play(NORMAL, END_DONE, 1, 1);

@@ -36,6 +36,22 @@ static rt_tick_t started;
 static bool ready, active, exit_held, pa_on, fault;
 static audio_end_t end_reason;
 
+int __real_rt_pm_run_enter(uint8_t mode);
+
+int __wrap_rt_pm_run_enter(uint8_t mode)
+{
+    /* The locked SDK's audiosvr requests Medium when the last client closes.
+     * Keep the current clocks, including the board's boot MPI dividers. Let
+     * the SDK finish clearing its audio scenario and DeepWFI clock override. */
+    if (mode == PM_RUN_MODE_MEDIUM_SPEED && mode > rt_pm_run_mode_get() &&
+        rt_interrupt_get_nest() == 0) {
+        rt_thread_t caller = rt_thread_self();
+        if (caller && strncmp(caller->name, "audiosvr", RT_NAME_MAX) == 0)
+            return RT_EOK;
+    }
+    return __real_rt_pm_run_enter(mode);
+}
+
 static bool set_pa_locked(bool on)
 {
     unsigned value = on ? WF_BOARD_AUDIO_PA_ON_LEVEL : WF_BOARD_AUDIO_PA_OFF_LEVEL;
