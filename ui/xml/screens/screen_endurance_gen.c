@@ -141,7 +141,7 @@ lv_obj_t * screen_endurance_create(void)
         lv_arc_set_bg_start_angle(endurance_ring, 0);
         lv_arc_set_bg_end_angle(endurance_ring, 360);
         lv_arc_set_rotation(endurance_ring, 270);
-        lv_obj_set_style_arc_color(endurance_ring, lv_color_hex(0x303030), 0);
+        lv_obj_set_style_arc_color(endurance_ring, LEGACY_RGB_303030, 0);
         lv_obj_set_style_arc_width(endurance_ring, 10, 0);
         lv_obj_add_style(endurance_ring, &hidden_knob, LV_PART_KNOB);
 

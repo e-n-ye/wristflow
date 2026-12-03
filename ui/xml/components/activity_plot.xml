@@ -1,8 +1,8 @@
 <component>
-    <view extends="lv_obj" width="302" height="110" scrollable="false" clickable="false" style_bg_color="0x121519" style_bg_opa="100%" style_border_width="0" style_radius="6" style_pad_all="0">
-        <lv_obj x="0" y="0" width="1" height="110" scrollable="false" clickable="false" style_bg_color="0x363b43" style_bg_opa="100%" style_border_width="0" style_pad_all="0" />
-        <lv_obj x="150" y="0" width="1" height="110" scrollable="false" clickable="false" style_bg_color="0x363b43" style_bg_opa="100%" style_border_width="0" style_pad_all="0" />
-        <lv_obj x="301" y="0" width="1" height="110" scrollable="false" clickable="false" style_bg_color="0x363b43" style_bg_opa="100%" style_border_width="0" style_pad_all="0" />
+    <view extends="lv_obj" width="302" height="110" scrollable="false" clickable="false" style_bg_color="#legacy_rgb_121519" style_bg_opa="100%" style_border_width="0" style_radius="6" style_pad_all="0">
+        <lv_obj x="0" y="0" width="1" height="110" scrollable="false" clickable="false" style_bg_color="#legacy_rgb_363b43" style_bg_opa="100%" style_border_width="0" style_pad_all="0" />
+        <lv_obj x="150" y="0" width="1" height="110" scrollable="false" clickable="false" style_bg_color="#legacy_rgb_363b43" style_bg_opa="100%" style_border_width="0" style_pad_all="0" />
+        <lv_obj x="301" y="0" width="1" height="110" scrollable="false" clickable="false" style_bg_color="#legacy_rgb_363b43" style_bg_opa="100%" style_border_width="0" style_pad_all="0" />
         <lv_obj name="hour_0" x="3" y="108" width="7" height="2" hidden="true" scrollable="false" clickable="false" style_bg_opa="100%" style_border_width="0" style_radius="2" style_pad_all="0" />
         <lv_obj name="hour_1" x="15" y="108" width="7" height="2" hidden="true" scrollable="false" clickable="false" style_bg_opa="100%" style_border_width="0" style_radius="2" style_pad_all="0" />
         <lv_obj name="hour_2" x="27" y="108" width="7" height="2" hidden="true" scrollable="false" clickable="false" style_bg_opa="100%" style_border_width="0" style_radius="2" style_pad_all="0" />

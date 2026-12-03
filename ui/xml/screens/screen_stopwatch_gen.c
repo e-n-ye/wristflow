@@ -119,7 +119,7 @@ lv_obj_t * screen_stopwatch_create(void)
         lv_obj_set_height(stopwatch_reset, 72);
         lv_obj_set_flag(stopwatch_reset, LV_OBJ_FLAG_HIDDEN, true);
         lv_obj_set_style_radius(stopwatch_reset, 36, 0);
-        lv_obj_set_style_bg_color(stopwatch_reset, lv_color_hex(0x252525), 0);
+        lv_obj_set_style_bg_color(stopwatch_reset, LEGACY_RGB_252525, 0);
         lv_obj_set_style_shadow_width(stopwatch_reset, 0, 0);
         lv_obj_set_style_pad_all(stopwatch_reset, 0, 0);
         lv_obj_set_style_text_color(stopwatch_reset, FG_PRIMARY, 0);
@@ -136,7 +136,7 @@ lv_obj_t * screen_stopwatch_create(void)
         lv_obj_set_width(stopwatch_toggle, 342);
         lv_obj_set_height(stopwatch_toggle, 72);
         lv_obj_set_style_radius(stopwatch_toggle, 36, 0);
-        lv_obj_set_style_bg_color(stopwatch_toggle, lv_color_hex(0x252525), 0);
+        lv_obj_set_style_bg_color(stopwatch_toggle, LEGACY_RGB_252525, 0);
         lv_obj_set_style_shadow_width(stopwatch_toggle, 0, 0);
         lv_obj_set_style_pad_all(stopwatch_toggle, 0, 0);
         lv_obj_set_style_text_color(stopwatch_toggle, FG_PRIMARY, 0);

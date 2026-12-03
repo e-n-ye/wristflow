@@ -46,9 +46,9 @@ lv_obj_t * notification_banner_create(lv_obj_t * parent)
         lv_obj_set_width(lv_button_0, 358);
         lv_obj_set_height(lv_button_0, 124);
         lv_obj_set_flag(lv_button_0, LV_OBJ_FLAG_SCROLLABLE, false);
-        lv_obj_set_style_bg_color(lv_button_0, lv_color_hex(0x25292e), 0);
+        lv_obj_set_style_bg_color(lv_button_0, BG_SURFACE_SUBTLE, 0);
         lv_obj_set_style_bg_opa(lv_button_0, (255 * 100 / 100), 0);
-        lv_obj_set_style_border_color(lv_button_0, lv_color_hex(0x4b5563), 0);
+        lv_obj_set_style_border_color(lv_button_0, LEGACY_RGB_4B5563, 0);
         lv_obj_set_style_border_width(lv_button_0, 1, 0);
         lv_obj_set_style_radius(lv_button_0, 24, 0);
         lv_obj_set_style_pad_all(lv_button_0, 0, 0);

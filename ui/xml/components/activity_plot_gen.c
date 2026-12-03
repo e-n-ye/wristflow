@@ -45,7 +45,7 @@ lv_obj_t * activity_plot_create(lv_obj_t * parent)
         lv_obj_set_height(lv_obj_0, 110);
         lv_obj_set_flag(lv_obj_0, LV_OBJ_FLAG_SCROLLABLE, false);
         lv_obj_set_flag(lv_obj_0, LV_OBJ_FLAG_CLICKABLE, false);
-        lv_obj_set_style_bg_color(lv_obj_0, lv_color_hex(0x121519), 0);
+        lv_obj_set_style_bg_color(lv_obj_0, LEGACY_RGB_121519, 0);
         lv_obj_set_style_bg_opa(lv_obj_0, (255 * 100 / 100), 0);
         lv_obj_set_style_border_width(lv_obj_0, 0, 0);
         lv_obj_set_style_radius(lv_obj_0, 6, 0);
@@ -58,7 +58,7 @@ lv_obj_t * activity_plot_create(lv_obj_t * parent)
         lv_obj_set_height(lv_obj_1, 110);
         lv_obj_set_flag(lv_obj_1, LV_OBJ_FLAG_SCROLLABLE, false);
         lv_obj_set_flag(lv_obj_1, LV_OBJ_FLAG_CLICKABLE, false);
-        lv_obj_set_style_bg_color(lv_obj_1, lv_color_hex(0x363b43), 0);
+        lv_obj_set_style_bg_color(lv_obj_1, LEGACY_RGB_363B43, 0);
         lv_obj_set_style_bg_opa(lv_obj_1, (255 * 100 / 100), 0);
         lv_obj_set_style_border_width(lv_obj_1, 0, 0);
         lv_obj_set_style_pad_all(lv_obj_1, 0, 0);
@@ -70,7 +70,7 @@ lv_obj_t * activity_plot_create(lv_obj_t * parent)
         lv_obj_set_height(lv_obj_2, 110);
         lv_obj_set_flag(lv_obj_2, LV_OBJ_FLAG_SCROLLABLE, false);
         lv_obj_set_flag(lv_obj_2, LV_OBJ_FLAG_CLICKABLE, false);
-        lv_obj_set_style_bg_color(lv_obj_2, lv_color_hex(0x363b43), 0);
+        lv_obj_set_style_bg_color(lv_obj_2, LEGACY_RGB_363B43, 0);
         lv_obj_set_style_bg_opa(lv_obj_2, (255 * 100 / 100), 0);
         lv_obj_set_style_border_width(lv_obj_2, 0, 0);
         lv_obj_set_style_pad_all(lv_obj_2, 0, 0);
@@ -82,7 +82,7 @@ lv_obj_t * activity_plot_create(lv_obj_t * parent)
         lv_obj_set_height(lv_obj_3, 110);
         lv_obj_set_flag(lv_obj_3, LV_OBJ_FLAG_SCROLLABLE, false);
         lv_obj_set_flag(lv_obj_3, LV_OBJ_FLAG_CLICKABLE, false);
-        lv_obj_set_style_bg_color(lv_obj_3, lv_color_hex(0x363b43), 0);
+        lv_obj_set_style_bg_color(lv_obj_3, LEGACY_RGB_363B43, 0);
         lv_obj_set_style_bg_opa(lv_obj_3, (255 * 100 / 100), 0);
         lv_obj_set_style_border_width(lv_obj_3, 0, 0);
         lv_obj_set_style_pad_all(lv_obj_3, 0, 0);

@@ -57,7 +57,7 @@ lv_obj_t * alarm_reminder_create(lv_obj_t * parent)
         lv_obj_set_width(lv_label_0, 88);
         lv_label_set_text(lv_label_0, "");
         lv_obj_set_style_text_font(lv_label_0, icons_44, 0);
-        lv_obj_set_style_text_color(lv_label_0, lv_color_hex(0x008cff), 0);
+        lv_obj_set_style_text_color(lv_label_0, ACCENT_SYSTEM, 0);
         lv_obj_set_style_text_align(lv_label_0, LV_TEXT_ALIGN_CENTER, 0);
 
         lv_obj_t * alarm_reminder_time = lv_label_create(lv_obj_0);

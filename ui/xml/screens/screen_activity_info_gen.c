@@ -82,7 +82,7 @@ lv_obj_t * screen_activity_info_create(void)
         lv_obj_set_width(lv_label_0, 342);
         lv_label_set_text(lv_label_0, "步数");
         lv_obj_set_style_text_font(lv_label_0, title_24, 0);
-        lv_obj_set_style_text_color(lv_label_0, lv_color_hex(0xe2db48), 0);
+        lv_obj_set_style_text_color(lv_label_0, LEGACY_RGB_E2DB48, 0);
 
         lv_obj_t * lv_label_1 = lv_label_create(activity_info_scroll);
         lv_obj_set_width(lv_label_1, 342);
@@ -92,7 +92,7 @@ lv_obj_t * screen_activity_info_create(void)
         lv_obj_set_width(lv_label_2, 342);
         lv_label_set_text(lv_label_2, "卡路里");
         lv_obj_set_style_text_font(lv_label_2, title_24, 0);
-        lv_obj_set_style_text_color(lv_label_2, lv_color_hex(0xf97316), 0);
+        lv_obj_set_style_text_color(lv_label_2, ACCENT_ORANGE, 0);
 
         lv_obj_t * lv_label_3 = lv_label_create(activity_info_scroll);
         lv_obj_set_width(lv_label_3, 342);
@@ -102,7 +102,7 @@ lv_obj_t * screen_activity_info_create(void)
         lv_obj_set_width(lv_label_4, 342);
         lv_label_set_text(lv_label_4, "中高强度活动");
         lv_obj_set_style_text_font(lv_label_4, title_24, 0);
-        lv_obj_set_style_text_color(lv_label_4, lv_color_hex(0x38bdf8), 0);
+        lv_obj_set_style_text_color(lv_label_4, ACCENT_BLUE, 0);
 
         lv_obj_t * lv_label_5 = lv_label_create(activity_info_scroll);
         lv_obj_set_width(lv_label_5, 342);
@@ -112,7 +112,7 @@ lv_obj_t * screen_activity_info_create(void)
         lv_obj_set_width(lv_label_6, 342);
         lv_label_set_text(lv_label_6, "站立");
         lv_obj_set_style_text_font(lv_label_6, title_24, 0);
-        lv_obj_set_style_text_color(lv_label_6, lv_color_hex(0x10d6b0), 0);
+        lv_obj_set_style_text_color(lv_label_6, LEGACY_RGB_10D6B0, 0);
 
         lv_obj_t * lv_label_7 = lv_label_create(activity_info_scroll);
         lv_obj_set_width(lv_label_7, 342);
