@@ -1308,6 +1308,14 @@ bool wristflow_ui_shell_acquire_awake(wristflow_ui_shell_t *shell, void *owner,
     return true;
 }
 
+bool wristflow_ui_shell_renew_awake(wristflow_ui_shell_t *shell, void *owner, uint32_t duration_ms)
+{
+    uint32_t now = lv_tick_get();
+    if (!shell || !owner || shell->display.lease_owner != owner ||
+        wristflow_display_expired(&shell->display, now)) return false;
+    return wristflow_display_acquire(&shell->display, now, owner, shell->display.lease_reason, duration_ms);
+}
+
 void wristflow_ui_shell_release_awake(wristflow_ui_shell_t *shell, void *owner)
 {
     if (shell && wristflow_display_release(&shell->display, lv_tick_get(), owner))

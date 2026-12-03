@@ -37,6 +37,12 @@ int main(void)
     int owner;
     assert(wristflow_ui_shell_acquire_awake(shell, &owner, "other", 1000, expired));
     assert(!wf_resource_probe_start(&probe, shell, 3, 100));
+    int other_owner;
+    assert(!wristflow_ui_shell_renew_awake(shell, &other_owner, 1000));
+    ticks += 500;
+    assert(wristflow_ui_shell_renew_awake(shell, &owner, 1000));
+    ticks += 1000;
+    assert(!wristflow_ui_shell_renew_awake(shell, &owner, 1000));
     wristflow_ui_shell_release_awake(shell, &owner);
     assert(!wf_resource_probe_start(&probe, shell, 15, 100));
     assert(wf_resource_probe_start(&probe, shell, 14, 100));

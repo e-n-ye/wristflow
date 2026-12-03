@@ -22,6 +22,7 @@ from ota_preflight import crc32_mpeg2
 from ota_rom_backup import application, recovery
 from ota_rom_device import FileCancel
 from ota_rom_transport import BoundedSerial
+from serial_awake import AwakeLease
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -100,6 +101,31 @@ def clock_sync(client, _records, replies, deadline):
     replies["clock_checked_ns"] = time.time_ns()
 
 
+class InstallAwake:
+    def __init__(self, journal, identity, phase, legacy):
+        self.journal = journal
+        self.identity = identity
+        self.phase = phase
+        self.legacy = legacy
+        self.lease = None
+        self.keep = False
+
+    def start(self, client):
+        self.lease = AwakeLease(client, self.identity)
+        probe = "show_date" if self.legacy else "wf_ota status"
+        self.lease.start(probe, lambda: (self.journal.directory / "waiting-key1").touch())
+
+    def finish(self):
+        if self.phase == "before":
+            self.lease.ensure(45)
+            write_json(self.journal.directory / "awake-handoff.json", {"deadline": self.lease.deadline})
+            self.keep = True
+
+    def close(self):
+        if self.lease is not None and not self.keep:
+            self.lease.close()
+
+
 def snapshot_worker(config_path, expected_sha, phase):
     require(digest(config_path) == expected_sha and phase in ("before", "after"), "Unexpected application worker input")
     config = load(config_path)
@@ -115,7 +141,9 @@ def snapshot_worker(config_path, expected_sha, phase):
 
     action = inhibit if phase == "before" and config["legacy"] else clock_sync if phase == "after" else None
     transport = BoundedSerial(config["port"], phase, journal, check, identity)
-    application(phase, transport, journal, SimpleNamespace(cancelled=cancel), identity, cycle=False, before_close=action)
+    awake = InstallAwake(journal, identity, phase, config["legacy"] and phase == "before")
+    application(phase, transport, journal, SimpleNamespace(cancelled=cancel), identity,
+                cycle=False, before_close=action, awake=awake)
 
 
 def install(args):
@@ -171,8 +199,16 @@ def install(args):
     def snapshot(phase):
         job = root / ("job-" + phase)
         job.mkdir()
+        prompted = False
+
+        def observe():
+            nonlocal prompted
+            if not prompted and (root / f"app-{phase}/waiting-key1").exists():
+                print("等待唤醒，请短按 KEY1 一次。", flush=True)
+                prompted = True
+
         code = run_owned([sys.executable, "-B", str(Path(__file__).resolve()), "_snapshot",
-                          str(app_config), digest(app_config), phase], job, observer, root / "cancel", 70)
+                          str(app_config), digest(app_config), phase], job, observer, root / "cancel", 100, observe=observe)
         require(code == 0, f"Application {phase} query failed")
         return load(root / f"app-{phase}/{phase}-snapshot.json")
 
@@ -181,6 +217,9 @@ def install(args):
             before = load(prior / "app-before/before-snapshot.json") if prior else snapshot("before")
             require(port_identity(args.port, args.location) == endpoint, "CH340 endpoint changed before ROM worker")
             started = time.monotonic()
+            if not prior:
+                handoff = load(root / "app-before/awake-handoff.json")
+                require(handoff["deadline"] - started >= 40, "UART screen hold expired before media worker")
             job = root / "job-media"
             job.mkdir()
             code = run_owned([str(executable), str(config), digest(config)], job, observer, root / "cancel",

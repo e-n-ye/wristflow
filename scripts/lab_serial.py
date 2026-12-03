@@ -140,13 +140,14 @@ class RecordedClient:
             lines.append(line.decode("ascii", errors="replace"))
         return lines
 
-    def request(self, command, completion, *, cleanup=False, deadline=None):
+    def request(self, command, completion, *, cleanup=False, deadline=None, drain_before=True):
         if self.COMMAND_PATTERN is None or not re.fullmatch(self.COMMAND_PATTERN, command):
             raise ValueError("Command outside collection allowlist")
         if not cleanup and self.cancel.is_set():
             raise Cancelled("Collection cancelled")
         self.last_bytes = bytearray()
-        self.drain()
+        if drain_before:
+            self.drain()
         if not cleanup and self.cancel.is_set():
             raise Cancelled("Cancelled during pre-request capture")
         if deadline is not None and time.monotonic() >= deadline:

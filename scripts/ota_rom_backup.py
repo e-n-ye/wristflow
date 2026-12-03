@@ -52,7 +52,7 @@ def healthy(records):
         raise ValueError("A running recorder with verified saved state and no storage failure is required")
 
 
-def application(phase, transport, journal, console, identity, *, cycle, before_close=None):
+def application(phase, transport, journal, console, identity, *, cycle, before_close=None, awake=None):
     """One UART open/close under the caller's continuous outer PortLease."""
     if console.cancelled.is_set():
         raise Cancelled("Cancelled before application snapshot")
@@ -67,6 +67,8 @@ def application(phase, transport, journal, console, identity, *, cycle, before_c
         try:
             transport.open()
             journal.event("transport_open", phase=phase, reset=False)
+            if awake is not None:
+                awake.start(client)
             deadline = time.monotonic() + 60
             request_snapshot(client, nonce, deadline)
             records = decode_capture(path.read_bytes(), nonce)
@@ -91,14 +93,20 @@ def application(phase, transport, journal, console, identity, *, cycle, before_c
                 raise Cancelled("Cancelled while preserving application state")
             if before_close is not None:
                 before_close(client, records, replies, deadline)
+            if awake is not None:
+                awake.finish()
         finally:
             # Also close a partially acquired handle when open() raises.
             try:
-                transport.close()
-                journal.event("transport_closed", phase=phase)
-            except BaseException as exc:
-                journal.event("transport_close_failed", phase=phase, error=repr(exc))
-                raise
+                if awake is not None:
+                    awake.close()
+            finally:
+                try:
+                    transport.close()
+                    journal.event("transport_closed", phase=phase)
+                except BaseException as exc:
+                    journal.event("transport_close_failed", phase=phase, error=repr(exc))
+                    raise
     # Cache queries append to the same raw stream. Bind final records to its
     # complete bytes, while preserving the independently CRC-checked prefix.
     records = decode_capture(path.read_bytes(), nonce)

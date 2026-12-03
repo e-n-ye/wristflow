@@ -13,12 +13,13 @@ typedef struct {
     uint32_t token;
     unsigned seconds;
     rt_tick_t queued_at;
-    bool start;
+    bool start, renew;
 } awake_request_t;
 
 /* The shell only writes this mailbox. The UI thread owns the display lease. */
 static awake_request_t pending;
 static uint32_t owner_token, wake_ack;
+static rt_tick_t owner_started;
 static char owner;
 
 static void reply(uint32_t token, const char *result)
@@ -55,16 +56,17 @@ static unsigned decode_seconds(const char *text)
 static int wf_awake(int argc, char **argv)
 {
     bool start = argc == 4 && !strcmp(argv[1], "start");
+    bool renew = argc == 4 && !strcmp(argv[1], "renew");
     bool stop = argc == 3 && !strcmp(argv[1], "stop");
-    uint32_t token = start || stop ? decode_token(argv[2]) : 0;
-    unsigned seconds = start ? decode_seconds(argv[3]) : 0;
-    if (!token || (start && !seconds)) {
-        rt_kprintf("wf_awake start <8 hex digits> <1..1200 seconds> | stop <8 hex digits>\n");
+    uint32_t token = start || renew || stop ? decode_token(argv[2]) : 0;
+    unsigned seconds = start || renew ? decode_seconds(argv[3]) : 0;
+    if (!token || ((start || renew) && !seconds)) {
+        rt_kprintf("wf_awake start|renew <8 hex digits> <1..1200 seconds> | stop <8 hex digits>\n");
         return -RT_EINVAL;
     }
     rt_base_t level = rt_hw_interrupt_disable();
     bool busy = pending.token != 0;
-    if (!busy) pending = (awake_request_t){token, seconds, rt_tick_get(), start};
+    if (!busy) pending = (awake_request_t){token, seconds, rt_tick_get(), start, renew};
     rt_hw_interrupt_enable(level);
     if (busy) reply(token, "busy");
     else wristflow_product_event_send(WF_EVENT_LAB_AWAKE);
@@ -72,6 +74,12 @@ static int wf_awake(int argc, char **argv)
 }
 MSH_CMD_EXPORT(wf_awake, Start or stop one temporary screen hold over UART);
 #endif
+
+static void active(uint32_t token)
+{
+    rt_kprintf("[wf-awake] token=%08lx renew=1\n", (unsigned long)token);
+    reply(token, "active");
+}
 
 static void expired(void *context)
 {
@@ -88,7 +96,7 @@ bool wf_product_awake_apply(wristflow_ui_shell_t *shell, bool eligible, bool scr
     rt_hw_interrupt_enable(level);
     if (!request.token) return false;
 
-    if (!request.start) {
+    if (!request.start && !request.renew) {
         if (owner_token == request.token) {
             wristflow_ui_shell_release_awake(shell, &owner);
             expired(NULL);
@@ -100,20 +108,41 @@ bool wf_product_awake_apply(wristflow_ui_shell_t *shell, bool eligible, bool scr
         reply(request.token, "expired");
         return false;
     }
-    if (!eligible || owner_token || wristflow_ui_shell_endurance(shell) ||
-        wristflow_ui_shell_reminder_active(shell) ||
-        !wristflow_ui_shell_acquire_awake(shell, &owner, "serial-lab", request.seconds * 1000u, expired)) {
+    if (request.renew && owner_token != request.token) {
+        reply(request.token, owner_token ? "other_owner" : "inactive");
+        return false;
+    }
+    if (!eligible || (owner_token && !request.renew) || wristflow_ui_shell_endurance(shell) ||
+        wristflow_ui_shell_reminder_active(shell)) {
         reply(request.token, "busy");
         return false;
     }
+    rt_tick_t now = rt_tick_get();
+    rt_tick_t maximum = rt_tick_from_millisecond(AWAKE_MAX_SECONDS * 1000u);
+    rt_tick_t elapsed = request.renew ? now - owner_started : 0;
+    unsigned seconds_left = elapsed < maximum ? (maximum - elapsed) / RT_TICK_PER_SECOND : 0;
+    if (request.seconds > seconds_left) {
+        reply(request.token, "expired");
+        return false;
+    }
+    uint32_t duration = request.seconds * 1000u;
+    if (request.renew) {
+        reply(request.token, wristflow_ui_shell_renew_awake(shell, &owner, duration) ? "renewed" : "expired");
+        return false;
+    }
+    if (!wristflow_ui_shell_acquire_awake(shell, &owner, "serial-lab", duration, expired)) {
+        reply(request.token, "busy");
+        return false;
+    }
+    owner_started = now;
     owner_token = request.token;
     if (screen_off) wake_ack = request.token;
-    else reply(request.token, "active");
+    else active(request.token);
     return screen_off;
 }
 
 void wf_product_awake_screen_on(void)
 {
-    if (wake_ack) reply(wake_ack, "active");
+    if (wake_ack) active(wake_ack);
     wake_ack = 0;
 }

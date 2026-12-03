@@ -25,7 +25,7 @@
 
 **CO5300 候选验收**　主会话已审阅并同意合并 [PR #305](https://github.com/e-n-ye/wristflow/pull/305)。候选 `2026120311` 已通过完整 CTest、Product 构建、签名、有线安装、三组 `wf_bench` 及全页面目视清单。串口常亮已释放、COM5 已关闭，操作者确认呼吸动画、AOD 进出、亮灭屏及正常关开机画面均正常。呼吸「开始」偶发无响应在释放常亮后未复现，作为独立后续项。[测量、目视与诊断线索](BUILD.md#co5300-te-product-20261203)
 
-**唯一下一步**　方案 A `2026120313` 的软件和原黄山派同版验收通过。设备保持稳定槽 A，电池与 USB 接回，COM5 已关闭。[PR #309](https://github.com/e-n-ye/wristflow/pull/309) 等待主会话审阅通知后合并。[真机记录](HARDWARE.md#dev-usb-uart-device-20261203) · [构建](BUILD.md#dev-usb-uart-idle)
+**唯一下一步**　方案 B 的默认开发构建和候选 `2026120314` 均已构建，完整 CTest 102/102，Rust 安装器测试和离线 `plan` 通过。等待授权在原黄山派做一次旧版兼容安装、KEY1 等待和同令牌续期。[构建](BUILD.md#serial-wait-wake-build) · [工具流程](HARDWARE-TEST-WORKFLOW.md#serial-wait-wake)
 
 **并行 UI 改版（12/03）**　UI-0 已经由 [PR #308](https://github.com/e-n-ye/wristflow/pull/308) 合入 `3bc3d74`，UI-2 棱镜试样已关闭，UI 改版仍排在开机动画前，后续批次依次为 UI-1 粗体数字 → UI-3 图标（承接渲染候选 2）→ UI-4 呼吸 → UI-5 指南针 → UI-6 2048 → UI-7 已确认小修 → UI-8 专属 AOD 样式注册及「栈」「刻」「大字」，各批开始前复核依赖，真机由主会话排期。[规范与棱镜收尾](UI-DESIGN.md#prism-closeout-20261203)
 
@@ -33,7 +33,7 @@
 
 **main 帧率基线**　`2026120302` 从稳定 A `2026120301` 通过有线 A/B 装到稳定 B，试启动、健康、RTC 和运行记录检查通过。测前 HCLK 240 MHz，MPI1／MPI2 144／72 MHz，PM 为 High Speed。主会话从操作者照片读得静态叠层约 60 FPS；表盘横滑 30–33 FPS、CPU 90–95%、30–31 ms（render 17–18｜flush 13）；单列菜单纵滚 29–43 FPS、CPU 58–96%、29–31 ms（23–25｜6）；原照片录得 25 FPS、CPU 96%、37 ms（32｜5），主会话复核归为主页卡片列表上下滑动经过「活力指标」半高卡片，卡片疑似 `activity_summary`。当前主线的该组件挂在横向轮播上，历史动作待现场复现。开发诊断版 `2026120305` 单组基线中，首页横滑经过活力半高卡为 27.84 FPS、render 中位 30 ms。活力指标应用页（`screen_activity`）总览→首卡纵滚为 29.22 FPS、render 中位 24 ms。[完整分段](BUILD.md#dev-render-bench)操作者认为比喇叭版 `2026120301` 顺。这里的 CPU 是 LVGL 定时器口径。安装与时钟原证据在本机 `artifacts/ota-usb-install/20261203-150508-039402-2026120302/`、`artifacts/dev-fps-overlay/main-clock-before/`。
 
-**板载串口 A → B（12/03 决定）**　CO5300 [PR #305](https://github.com/e-n-ye/wristflow/pull/305) 已合入 `ecf4f59`。当前推进 A，普通开发构建带线息屏维持串口接收，发布和功耗基线关闭。A 经主会话审阅并合入后再做 B，统一安装器等工具的等待唤醒与临时常亮续期。两项均在 TD1511-C PR-B 之前。[决定](BASELINE.md#dev-usb-uart-decision-20261203) · [构建](BUILD.md#dev-usb-uart-idle)
+**板载串口 A → B（12/03 决定）**　CO5300 [PR #305](https://github.com/e-n-ye/wristflow/pull/305) 已合入 `ecf4f59`。方案 A `2026120313` 的软件与原黄山派验收通过。经主会话审阅，等价替代 [PR #310](https://github.com/e-n-ye/wristflow/pull/310) Rebase 合入 `c2d01e2`，本地主线已同步。设备保持稳定槽 A，电池和 USB 已接，COM5 已关闭。当前推进 B，统一有线安装器和滚动测量的等待唤醒与临时常亮续期。两项均在 TD1511-C PR-B 之前。[决定](BASELINE.md#dev-usb-uart-decision-20261203) · [构建](BUILD.md#dev-usb-uart-idle)
 
 **渲染验收口径（12/03）**　同一黄山派同条件 A/B 每场景三组，目标场景至少两组改善且其余场景无可重复回退才建议保留。不设固定帧率目标。UI-3 延用该性能口径，视觉验收按该批次的用户确认执行。[开发版滚动测量](BUILD.md#dev-render-bench)
 

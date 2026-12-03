@@ -921,6 +921,13 @@ PowerShell 将解析出的 `product_profile` 与 `dev_usb_uart` 显式传给 SCo
 - **主机**　`scripts/Simulate.ps1 -BuildOnly -Jobs 8` 完整 CTest 102/102，日志为同目录 `ctest-main.log`。启用和关闭两套测试直接编译 Product PM 与充电检测代码，模拟带线开机、息屏后插拔、重复边沿、检测停止及与亮屏／手动 `hold` 的组合。已离线签名和执行 `ota_usb_install.py plan`，候选 **`2026120313`**，包 SHA-256 `17d4feb90cc17795e52ef1c63900d5ff9713f361739ac760a5535e4aae078fae`。冻结清单和包在同目录 `2026120313/`。此前基于 `ecf4f59` 的 `2026120312` 保留为本机记录，两版固件正文 SHA-256 一致，前版 `2026120311` 签名包及 `wired-ab-host-lf` 工具输入复核通过。
 - **真机**　`2026120313` 安装至稳定槽 A，带线息屏串口查询和 `prepare` 同令牌回执通过。拔线对照确认恢复进入 SDK Deep 路径。[当前真机记录](HARDWARE.md#dev-usb-uart-device-20261203)
 
+<a id="serial-wait-wake-build"></a>
+### 有线工具等待唤醒候选 `2026120314`
+
+开发版 `Build.ps1 -Example product -Jobs 8` 的构建记录为 `20261203-225941-491`。真机候选用同一命令增加 `-DevUsbUart:$false`，得到 `20261203-230049-677`。该候选可在原黄山派复现 USB 接通时进入 Deep，便于验证 KEY1 等待。主镜像 3,070,568 B，SHA-256 `8b659032a521c2ef931cee746cf53a62fa4595a5933ad629ca6d48ae40548277`。离线已签为 `2026120314` 并通过有线安装 `plan`，包与冻结清单在本机 `artifacts/serial-wake-session/2026120314/`。
+
+`scripts/Simulate.ps1 -BuildOnly -Jobs 8` 完整 CTest 102/102。Python 的串口常亮、设备快照、ROM 快照和断连相关用例共 38 项通过，1 项按测试原有条件跳过。`ota_stub_build.py --usb-install` 冻结安装工具，8 项 Rust 测试与 Release 构建通过。日志在本机 `artifacts/serial-wake-session/`，首次 Product 编译失败及后续构建均保留。真机窗口等待授权。[操作流程](HARDWARE-TEST-WORKFLOW.md#serial-wait-wake)
+
 <a id="dev-fps-overlay"></a>
 ### Product 开发版帧率显示
 
