@@ -166,14 +166,14 @@ def diffusion_art(mask, side):
     return result.resize(SIZE, Image.Resampling.LANCZOS).convert("RGB")
 
 
-def prism_art(silhouette_mask, seam, center_zoom):
+def prism_art(silhouette_mask, seam, vertical_scales):
     """Project shifted copies of one silhouette through five fixed panes."""
     max_shift = PRISM_SAMPLE_SHIFT
     # Leave three black pixels inside each edge of the artwork.
     glyph_width = SIZE[0] - 2 * max_shift - 6
     glyph_left = (SIZE[0] - glyph_width) * SCALE // 2
     glyph_right = glyph_left + glyph_width * SCALE
-    left, top, right, bottom = silhouette_mask.getbbox()
+    left, _, right, _ = silhouette_mask.getbbox()
     silhouette_strip = silhouette_mask.crop((left, 0, right, silhouette_mask.height))
     silhouette_strip = silhouette_strip.resize((glyph_width * SCALE, silhouette_mask.height),
                                                Image.Resampling.LANCZOS)
@@ -188,23 +188,16 @@ def prism_art(silhouette_mask, seam, center_zoom):
     inner_shift = round(max_shift * .45)
     start = (SIZE[0] - expanded_width) // 2
     result = Image.new("L", mask.size)
-    for pane_width, shift in zip((outer, inner, center, inner, outer),
-                                 (-max_shift, -inner_shift, 0, inner_shift, max_shift)):
+    center_scale, inner_scale, outer_scale = vertical_scales
+    for pane_width, shift, y_scale in zip(
+        (outer, inner, center, inner, outer),
+        (-max_shift, -inner_shift, 0, inner_shift, max_shift),
+        (outer_scale, inner_scale, center_scale, inner_scale, outer_scale),
+    ):
         # Choose each pane's visible interval first. Then look up the entire
         # translated mask behind it, so the outer pane includes the outer arc.
         width = pane_width * SCALE
-        source_width = width * glyph_width / lit_width
-        projected_height = mask.height
-        if shift == 0:
-            # Keep the optical axis fixed. The vertical gain is gentler and
-            # bounded so tall glyphs cannot clip at the artwork edges.
-            source_width /= center_zoom
-            half_height = mask.height / 2
-            glyph_extent = max(half_height - top, bottom - half_height)
-            vertical_limit = (half_height - 3 * SCALE) / glyph_extent
-            vertical_zoom = min(1 + (center_zoom - 1) / 3, vertical_limit)
-            projected_height = round(mask.height * vertical_zoom)
-        source_width = round(source_width)
+        source_width = round(width * glyph_width / lit_width)
         source_start = round((start - shift) * SCALE + (width - source_width) / 2)
         # Stretch the narrower source interval to the projected pane width.
         # Pin outer intervals to the glyph edge so the full contour moves by
@@ -213,10 +206,14 @@ def prism_art(silhouette_mask, seam, center_zoom):
             source_start = glyph_left
         elif shift == max_shift:
             source_start = glyph_right - source_width
-        piece = mask.crop((source_start, 0, source_start + source_width, mask.height))
-        piece = piece.resize((width, projected_height), Image.Resampling.BILINEAR)
-        trim = (projected_height - mask.height) // 2
-        piece = piece.crop((0, trim, width, trim + mask.height))
+        # Inverse-map this pane into the full glyph. Vertical scaling is
+        # centered on the artwork; the horizontal projection is unchanged.
+        y_origin = (mask.height / 2) * (1 - 1 / y_scale)
+        piece = mask.transform(
+            (width, mask.height), Image.Transform.AFFINE,
+            (source_width / width, 0, source_start, 0, 1 / y_scale, y_origin),
+            resample=Image.Resampling.BILINEAR,
+        )
 
         # A flat face with a small bevel at each edge.
         profile = Image.new("L", (width, 1))
@@ -236,29 +233,30 @@ def prism_art(silhouette_mask, seam, center_zoom):
 
 def write_prism_samples(output):
     output.mkdir(parents=True)
-    center_zooms = (1.0, 1.15, 1.25)
-    seams = (6, 8)
-    hours = (10, 7)
+    gradients = (("mild", (1.0, .94, .86)), ("strong", (1.0, .90, .78)))
+    seams = (2, 6)
+    hours = (10, 7, 9)
     masks = {hour: hour_mask(hour) for hour in hours}
     gap, label_height = 12, 36
     width, height = SIZE
-    group_height = label_height + len(hours) * (height + gap)
-    sheet = Image.new("RGB", (gap + len(center_zooms) * (width + gap),
-                              len(seams) * group_height))
+    variant_count = len(gradients) * len(seams)
+    sheet = Image.new("RGB", (gap + variant_count * (width + gap),
+                              label_height + len(hours) * (height + gap)))
     labels = ImageDraw.Draw(sheet)
-    for group, seam in enumerate(seams):
-        top = group * group_height
-        for column, center_zoom in enumerate(center_zooms):
+    for gradient_index, (name, scales) in enumerate(gradients):
+        scale_label = " / ".join(f"{scale:.2f}" for scale in scales)
+        for seam_index, seam in enumerate(seams):
+            column = gradient_index * len(seams) + seam_index
             x = gap + column * (width + gap)
-            labels.text((x + width // 2, top + label_height // 2),
-                        f"5  /  {PRISM_SAMPLE_SHIFT} px  /  {seam} px  /  {center_zoom:.2f}x",
+            labels.text((x + width // 2, label_height // 2),
+                        f"{seam} px  |  {scale_label}",
                         fill="white", anchor="mm", font_size=18)
             for row, hour in enumerate(hours):
-                art = prism_art(masks[hour], seam, center_zoom)
-                art.save(output / f"prism-{seam}-{center_zoom:.2f}-{hour:02d}.png")
-                sheet.paste(art, (x, top + label_height + row * (height + gap)))
+                art = prism_art(masks[hour], seam, scales)
+                art.save(output / f"prism-{name}-{seam}-{hour:02d}.png")
+                sheet.paste(art, (x, label_height + row * (height + gap)))
     sheet.save(output / "comparison.png")
-    print(f"Generated {len(center_zooms) * len(seams) * len(hours)} prism samples in {output}")
+    print(f"Generated {variant_count * len(hours)} prism samples in {output}")
 
 
 if __name__ == "__main__":
