@@ -34,6 +34,8 @@ if cycle == '1':
 ordinary = not any(flag == '1' for flag in (cycle, fs, storage, probe))
 if ordinary:
     local_defines.append('WF_OTA_PRODUCT')
+    if ARGUMENTS.get('wf_fps_overlay', '1') == '1':
+        local_defines.append('WF_RENDER_BENCH')
 rollback_test = ARGUMENTS.get('ota_rollback_test', '0')
 if rollback_test not in ('0', '1') or (rollback_test == '1' and not ordinary):
     raise ValueError('ota_rollback_test requires an ordinary Product build')

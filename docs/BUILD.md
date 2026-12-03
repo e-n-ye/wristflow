@@ -917,6 +917,45 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File .\scripts\Build.ps1 -Example bring
 
 两份诊断镜像均通过签名及有线安装 `plan`。main 诊断版为 **2026120302**。#293 以 `847674d` 为基线，在本机 `D:/MY_Desk/project/wristflow-fps-293` 用相同叠层源和同一份锁定 SDK 编译，构建记录 `20261203-144956-087`，诊断版为 **2026120303**。两份反汇编均确认 LVGL 监视器按 `LV_ALIGN_TOP_RIGHT` 对齐。本机 `artifacts/dev-fps-overlay/plan-{main,293}.json` 保存包、构建和正文指纹。两份随后均已上板，结果见[帧率对照记录](STATUS.md#current)。旧诊断工作树已移除，构建和设备原始记录保存在本机 `artifacts/speaker-pr-a/fps-fix/worktree-archives/wristflow-fps-293.zip`。
 
+<a id="dev-render-bench"></a>
+### Product 开发版滚动测量
+
+普通开发构建带帧率叠层和 `wf_bench`，发布构建的 `-DisableFpsOverlay` 同时裁剪命令、采集代码和 RAM 缓冲。命令从亮屏静止表盘开始，经 UI 线程导航和程序化滚动，走实际的 LVGL 布局、无效区、渲染和提交路径，绕过触摸驱动。表盘和卡片使用现有 LVGL 吸附，分别输出拖动和吸附。动画准备和结束后的页面恢复位于采样窗口外。
+
+| FinSH 场景 | 路径 |
+| --- | --- |
+| `wf_bench menu` / `menu-images` | 单列菜单纵滚 440 px，分别取顶部和尾部。选择具体资源前，按区间与菜单条目布局确认两段实际覆盖范围 |
+| `wf_bench watch` | 表盘与右侧首个组件页之间往返 |
+| `wf_bench cards` | 在当前布局定位半卡 `activity_summary`，测相邻页与该卡所在页的横滑。原照片中纵向动作的入口待现场复现 |
+| `wf_bench activity-overview` / `activity-metrics` | 活力应用纵滚 0 ↔ 450 px 或 450 ↔ 876 px，分别覆盖总览至首卡和指标卡之间 |
+
+每组四段交替方向，线性段各 1,200 ms。横滑线性段走 ¾ 页，然后交给原生吸附。保持设备、供电、亮度、表盘、布局、分钟与活力数据条件一致。用 [serial_awake.py](../scripts/serial_awake.py) 申请有期常亮，采完以本次令牌释放。采集脚本使用同一个串口租约，检查稳定版和服务状态，保存原始 UART 和逐组报告。每组前后会读取 `sysinfo` 和 `pm_dump`，时钟或档位读数不同的组单列。
+
+```text
+python -B scripts/render_bench.py --port COM5 --location 1-1.1 --release <开发版发布号> --out <新目录> --scene menu --scene watch --scene cards --scene activity-overview --scene activity-metrics --repeat 3
+```
+
+每帧记录刷新起点、扣除提交回调及等待的 render 时长、flush 回调时长、等待、提交块数和累加像素。提交回调和等待度量的是 LVGL 侧耗时。LVGL 定时器忙碌百分比取同窗口内 `lv_timer_handler` 的墙钟占比，包括其等待。时基 1 ms，帧间隔统计跳过跨段边界，P95 使用 nearest-rank。A/B 两侧使用相同的测量工具和场景。严格的 `e209124` 主线构建用于产物核对，采样 A 在这份主线上叠加同一测量工具。按三组中至少两组改善比较，并检查其余场景和最终人工画面。
+
+从 e209124 重建的开发基线报告为 `artifacts/product/20261203-171007-017/result.json`，正文 3,065,348 B。ELF 中 SW 与旧 EPIC 初始化入口均在，片上绘制块仍是 1 × 78,000 B，PSRAM 暂存帧仍是 351,000 B。片上 RAM 链接区从 BSS 末端至区末为 237,532 B。诊断版 `2026120305` 报告 `artifacts/product/20261203-172605-210/result.json`，正文 3,070,240 B，SHA-256 为 `6bc8029cf6b5dd9e436f366b04b2afbeea2d55063c7625d2af083f3f15b64abc`，BSS 末端至区末为 228,204 B，实际堆峰值还需测量。发布构建报告 `artifacts/product/20261203-172235-843/result.json`，ELF 无采集命令或采集入口。SDK 锁仍为 `421126d9`。
+
+主机 `scripts/Simulate.ps1 -BuildOnly -Jobs 8` 的现有回归 101/101 通过。串口解析复用历史 `sysinfo` 与 `pm_dump` 原流，验证同档、跨档标记以及帧导出行缺失时的拒收。构建日志在本机 `artifacts/render-bench/`。
+
+黄山派经有线 A/B 安装器从稳定 B `2026120304` 到稳定 A `2026120305`，总耗时 125.618 秒，健康、校时以及运行记录保留检查通过。安装报告在本机 `artifacts/ota-usb-install/20261203-173052-813268-2026120305/result.json`。真机用以上脚本将六个场景各采一组。每组前后均为 HCLK 240 MHz、MPI1 144 MHz、MPI2 72 MHz、High Speed。UART 原流与逐组 JSON 在本机 `artifacts/render-bench/bench-05/`，采样后临时常亮已释放，COM5 已关闭。
+
+| 场景与阶段 | FPS | LVGL 定时器忙碌 | 帧间隔中位 / P95（ms） | render 中位 / P95（ms） |
+| --- | ---: | ---: | ---: | ---: |
+| 单列菜单顶部 | 29.52 | 94% | 34 / 37 | 24 / 28 |
+| 单列菜单尾部 | 29.32 | 95% | 34 / 37 | 25 / 30 |
+| 表盘横滑 | 30.07 | 95% | 34 / 35 | 24 / 27 |
+| 表盘吸附 | 29.32 | 90% | 33 / 34 | 22 / 26 |
+| 首页活力半高卡横滑 | 27.84 | 96% | 35 / 45 | 30 / 34 |
+| 首页活力半高卡吸附 | 26.02 | 89% | 35 / 46 | 30 / 34 |
+| 活力应用总览到首卡 | 29.22 | 95% | 34 / 36 | 24 / 32 |
+| 活力应用指标卡之间 | 29.33 | 93% | 34 / 36 | 22 / 24 |
+
+这些读数用于确认场景和采集口径。触摸手感、显示瑕疵和亮灭屏回归仍由各候选最终真机窗口核对。历史照片的纵滚入口仍待复现。
+
 <a id="td1511c-build-20261203"></a>
 ### 2026-12-03 TD1511-C 诊断软件核验
 

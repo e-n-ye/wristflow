@@ -12,6 +12,9 @@
 #include "product_ble.h"
 #include "product_pm.h"
 #include "product_awake.h"
+#ifdef WF_RENDER_BENCH
+#include "product_render_bench.h"
+#endif
 #include "product_steps.h"
 #include "product_wrist.h"
 #include "product_light.h"
@@ -312,6 +315,9 @@ static bool sync_notifications(void)
 static void read_pointer(lv_indev_t *input, lv_indev_data_t *data)
 {
     original_pointer_read(input, data);
+#ifdef WF_RENDER_BENCH
+    if (data->state == LV_INDEV_STATE_PRESSED) wf_render_bench_interrupt();
+#endif
     if (!wristflow_ui_shell_filter_touch(product_shell, data->state == LV_INDEV_STATE_PRESSED))
         data->state = LV_INDEV_STATE_RELEASED;
 }
@@ -950,14 +956,28 @@ int main(void)
             wristflow_product_light_active(false);
             wristflow_ui_shell_auto_brightness_sample(shell, false, 0);
         }
+#ifdef WF_RENDER_BENCH
+        if (probing) wf_render_bench_poll(shell, false);
+#endif
         run_panel_probe(lcd, pointer);
         if (wristflow_ui_shell_endurance(shell)) sync_endurance_key();
         sync_endurance_services();
         sync_automatic_brightness();
         sync_compass();
         wf_product_storage_notice_poll();
+#ifdef WF_RENDER_BENCH
+        bool measuring = wf_render_bench_poll(shell, !probing && !shutdown_requested &&
+                                              !wf_product_ota_exit_busy());
+        rt_tick_t timer_started = measuring ? rt_tick_get() : 0;
+#endif
         uint32_t wait_ms = lv_timer_handler();
+#ifdef WF_RENDER_BENCH
+        if (measuring) wf_render_bench_timer_elapsed(rt_tick_get() - timer_started);
+#endif
         if (shutdown_requested) {
+#ifdef WF_RENDER_BENCH
+            wf_render_bench_poll(shell, false);
+#endif
             run_shutdown(&shutdown_display, pointer);
             continue;
         }
@@ -968,6 +988,9 @@ int main(void)
         capture_battery();
         if (wristflow_ui_shell_display_phase(shell) == WRISTFLOW_DISPLAY_OFF && !wf_product_ota_trial_pending() &&
             !shutdown_display.touch_requested && !shutdown_display.lcd_requested) {
+#ifdef WF_RENDER_BENCH
+            wf_render_bench_poll(shell, false);
+#endif
             capture_carousel();
             wristflow_ui_shell_sync_settings_save(shell);
             sync_wrist_setting();
@@ -1003,6 +1026,9 @@ int main(void)
         }
         rt_uint32_t events = wristflow_product_event_wait(rt_tick_from_millisecond(LV_CLAMP(1, wait_ms, 20)));
         events = wf_product_resource_events(events);
+#ifdef WF_RENDER_BENCH
+        if (events & (WF_EVENT_KEY | WF_EVENT_KEY_STATE | WF_EVENT_TEST_WAKE)) wf_render_bench_interrupt();
+#endif
         if (events & WF_EVENT_PM_SAMPLE) wristflow_product_pm_report();
         if ((events & WF_EVENT_WRIST) && wristflow_product_wrist_take_wake() &&
             !(events & (WF_EVENT_KEY | WF_EVENT_TEST_WAKE | WF_EVENT_KEY_STATE)))
