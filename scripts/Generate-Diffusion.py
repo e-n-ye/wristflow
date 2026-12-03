@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "ui/xml/images"
 SCALE = 4
 SIZE = (342, 282)
+PRISM_SAMPLE_SHIFTS = (24, 40, 60)
 
 
 def contour(start, commands):
@@ -165,69 +166,86 @@ def diffusion_art(mask, side):
     return result.resize(SIZE, Image.Resampling.LANCZOS).convert("RGB")
 
 
-def prism_art(mask, pane_count, max_shift, shift_exponent, edge_darkening):
-    """Translate the whole silhouette behind each pane and light its cylindrical face."""
-    half_count = pane_count // 2
-    left, _, right, _ = mask.getbbox()
-    middle = (left + right) / 2
-    center_half_width = (right - left) * .125
-    outer_edge = (right - left) / 2 + max_shift * SCALE + 2 * SCALE
-    side_width = (outer_edge - center_half_width) / half_count
+def prism_art(silhouette_mask, max_shift, seam, edge_darkening):
+    """Project shifted copies of one silhouette through five fixed panes."""
+    # The outer panes move the outline past the unexpanded glyph. Reserve the
+    # same space for every sample so changing max_shift still changes its width.
+    glyph_width = SIZE[0] - 2 * max(PRISM_SAMPLE_SHIFTS) - 6
+    left, _, right, _ = silhouette_mask.getbbox()
+    silhouette_strip = silhouette_mask.crop((left, 0, right, silhouette_mask.height))
+    silhouette_strip = silhouette_strip.resize((glyph_width * SCALE, silhouette_mask.height),
+                                               Image.Resampling.LANCZOS)
+    mask = Image.new("L", silhouette_mask.size)
+    mask.paste(silhouette_strip, ((SIZE[0] - glyph_width) * SCALE // 2, 0))
 
-    # The middle pane is straight through. The side panes sample the same
-    # complete mask, translated outward by increasing horizontal offsets.
-    cuts = [round(middle - center_half_width - i * side_width)
-            for i in range(half_count, -1, -1)]
-    cuts += [round(middle + center_half_width + i * side_width)
-             for i in range(half_count + 1)]
+    expanded_width = glyph_width + 2 * max_shift
+    lit_width = expanded_width - 4 * seam
+    outer = round(lit_width * .12)
+    inner = round(lit_width * .18)
+    center = lit_width - 2 * (outer + inner)
+    inner_shift = round(max_shift * .45)
+    start = (SIZE[0] - expanded_width) // 2
+    glyph_left = (SIZE[0] - glyph_width) * SCALE // 2
+    glyph_right = glyph_left + glyph_width * SCALE
     result = Image.new("L", mask.size)
-    for index, (start, end) in enumerate(zip(cuts, cuts[1:])):
-        distance = index - half_count
-        magnitude = max_shift * SCALE * (abs(distance) / half_count) ** shift_exponent
-        shift = round(math.copysign(magnitude, distance))
-        piece = mask.crop((start - shift, 0, end - shift, mask.height))
+    for pane_width, shift in zip((outer, inner, center, inner, outer),
+                                 (-max_shift, -inner_shift, 0, inner_shift, max_shift)):
+        # Choose each pane's visible interval first. Then look up the entire
+        # translated mask behind it, so the outer pane includes the outer arc.
+        width = pane_width * SCALE
+        source_width = round(width * glyph_width / lit_width)
+        source_start = round((start - shift) * SCALE + (width - source_width) / 2)
+        # Stretch the narrower source interval to the projected pane width.
+        # Pin outer intervals to the glyph edge so the full contour moves by
+        # max_shift, without revealing a second copy of an entire stroke.
+        if shift == -max_shift:
+            source_start = glyph_left
+        elif shift == max_shift:
+            source_start = glyph_right - source_width
+        piece = mask.crop((source_start, 0, source_start + source_width, mask.height))
+        piece = piece.resize((width, mask.height), Image.Resampling.BILINEAR)
 
         # Orthographic projection of a convex cylinder. With the light facing
         # the screen, its diffuse contribution is the normal's z component.
-        width = end - start
         profile = Image.new("L", (width, 1))
         for x in range(width):
             u = 2 * (x + .5) / width - 1
             normal_z = math.sqrt(1 - u * u)
-            profile.putpixel((x, 0), round(252 - edge_darkening * (1 - normal_z)))
+            profile.putpixel((x, 0), round(252 - edge_darkening * (1 - normal_z**1.5)))
         shading = profile.resize(piece.size, Image.Resampling.NEAREST)
-        result.paste(ImageChops.multiply(piece, shading), (start, 0))
+        result.paste(ImageChops.multiply(piece, shading), (start * SCALE, 0))
+        start += pane_width + seam
 
-    return result.resize(SIZE, Image.Resampling.LANCZOS).convert("RGB")
+    # Pane edges are aligned to whole output pixels. Area averaging keeps
+    # the requested black columns intact while antialiasing glyph contours.
+    return result.resize(SIZE, Image.Resampling.BOX).convert("RGB")
 
 
 def write_prism_samples(output):
     output.mkdir(parents=True)
-    variants = (
-        ("A", 5, 1),
-        ("B", 5, 2),
-        ("C", 7, 1),
-        ("D", 7, 2),
-    )
+    shifts = PRISM_SAMPLE_SHIFTS
+    seams = (0, 3)
     hours = (10, 7)
     masks = {hour: hour_mask(hour) for hour in hours}
     gap, label_height = 12, 36
     width, height = SIZE
-    sheet = Image.new("RGB", (gap + len(variants) * (width + gap),
-                              label_height + len(hours) * (height + gap)))
+    group_height = label_height + len(hours) * (height + gap)
+    sheet = Image.new("RGB", (gap + len(shifts) * (width + gap),
+                              len(seams) * group_height))
     labels = ImageDraw.Draw(sheet)
-    for column, (name, panes, exponent) in enumerate(variants):
-        x = gap + column * (width + gap)
-        labels.text((x + width // 2, label_height // 2),
-                    f"{name}  /  {panes}  /  x^{exponent}",
-                    fill="white", anchor="mm", font_size=18)
-        for row, hour in enumerate(hours):
-            art = prism_art(masks[hour], panes, max_shift=12,
-                            shift_exponent=exponent, edge_darkening=80)
-            art.save(output / f"prism-{name}-{hour:02d}.png")
-            sheet.paste(art, (x, label_height + row * (height + gap)))
+    for group, seam in enumerate(seams):
+        top = group * group_height
+        for column, max_shift in enumerate(shifts):
+            x = gap + column * (width + gap)
+            labels.text((x + width // 2, top + label_height // 2),
+                        f"5  /  {max_shift} px  /  {seam} px",
+                        fill="white", anchor="mm", font_size=18)
+            for row, hour in enumerate(hours):
+                art = prism_art(masks[hour], max_shift, seam, edge_darkening=132)
+                art.save(output / f"prism-{max_shift:02d}-{seam}-{hour:02d}.png")
+                sheet.paste(art, (x, top + label_height + row * (height + gap)))
     sheet.save(output / "comparison.png")
-    print(f"Generated {len(variants) * len(hours)} prism samples in {output}")
+    print(f"Generated {len(shifts) * len(seams) * len(hours)} prism samples in {output}")
 
 
 if __name__ == "__main__":
