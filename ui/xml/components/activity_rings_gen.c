@@ -54,9 +54,9 @@ lv_obj_t * activity_rings_create(lv_obj_t * parent)
         lv_style_set_arc_rounded(&ring_progress, true);
         lv_style_set_bg_opa(&no_knob, (255 * 0 / 100));
         lv_style_set_pad_all(&no_knob, 0);
-        lv_style_set_arc_color(&calorie_progress, lv_color_hex(0xf97316));
-        lv_style_set_arc_color(&steps_progress, lv_color_hex(0xe2db48));
-        lv_style_set_arc_color(&minutes_progress, lv_color_hex(0x38bdf8));
+        lv_style_set_arc_color(&calorie_progress, ACCENT_ORANGE);
+        lv_style_set_arc_color(&steps_progress, LEGACY_RGB_E2DB48);
+        lv_style_set_arc_color(&minutes_progress, ACCENT_BLUE);
 
         style_inited = true;
     }
@@ -88,7 +88,7 @@ lv_obj_t * activity_rings_create(lv_obj_t * parent)
         lv_arc_set_bg_start_angle(activity_ring_0, 180);
         lv_arc_set_bg_end_angle(activity_ring_0, 360);
         lv_obj_set_style_arc_width(activity_ring_0, 22, 0);
-        lv_obj_set_style_arc_color(activity_ring_0, lv_color_hex(0x492819), 0);
+        lv_obj_set_style_arc_color(activity_ring_0, LEGACY_RGB_492819, 0);
         lv_obj_add_style(activity_ring_0, &ring_progress, LV_PART_INDICATOR);
         lv_obj_add_style(activity_ring_0, &calorie_progress, LV_PART_INDICATOR);
         lv_obj_add_style(activity_ring_0, &no_knob, LV_PART_KNOB);
@@ -104,7 +104,7 @@ lv_obj_t * activity_rings_create(lv_obj_t * parent)
         lv_arc_set_bg_start_angle(activity_ring_1, 180);
         lv_arc_set_bg_end_angle(activity_ring_1, 360);
         lv_obj_set_style_arc_width(activity_ring_1, 22, 0);
-        lv_obj_set_style_arc_color(activity_ring_1, lv_color_hex(0x3d3b1a), 0);
+        lv_obj_set_style_arc_color(activity_ring_1, LEGACY_RGB_3D3B1A, 0);
         lv_obj_add_style(activity_ring_1, &ring_progress, LV_PART_INDICATOR);
         lv_obj_add_style(activity_ring_1, &steps_progress, LV_PART_INDICATOR);
         lv_obj_add_style(activity_ring_1, &no_knob, LV_PART_KNOB);
@@ -120,7 +120,7 @@ lv_obj_t * activity_rings_create(lv_obj_t * parent)
         lv_arc_set_bg_start_angle(activity_ring_2, 180);
         lv_arc_set_bg_end_angle(activity_ring_2, 360);
         lv_obj_set_style_arc_width(activity_ring_2, 22, 0);
-        lv_obj_set_style_arc_color(activity_ring_2, lv_color_hex(0x163847), 0);
+        lv_obj_set_style_arc_color(activity_ring_2, LEGACY_RGB_163847, 0);
         lv_obj_add_style(activity_ring_2, &ring_progress, LV_PART_INDICATOR);
         lv_obj_add_style(activity_ring_2, &minutes_progress, LV_PART_INDICATOR);
         lv_obj_add_style(activity_ring_2, &no_knob, LV_PART_KNOB);

@@ -69,34 +69,34 @@ lv_obj_t * screen_product_settings_create(void)
         lv_obj_set_style_pad_all(settings_scroll, 0, 0);
         lv_obj_set_style_pad_row(settings_scroll, 12, 0);
         lv_obj_set_style_pad_bottom(settings_scroll, 20, 0);
-        lv_obj_t * settings_faces = settings_entry_create(settings_scroll, "表盘管理", "", lv_color_hex(0x388bfa));
+        lv_obj_t * settings_faces = settings_entry_create(settings_scroll, "表盘管理", "", LEGACY_RGB_388BFA);
         lv_obj_set_name(settings_faces, "settings_faces");
 
-        lv_obj_t * settings_display = settings_entry_create(settings_scroll, "显示与亮度", "", lv_color_hex(0xd4b641));
+        lv_obj_t * settings_display = settings_entry_create(settings_scroll, "显示与亮度", "", LEGACY_RGB_D4B641);
         lv_obj_set_name(settings_display, "settings_display");
 
-        lv_obj_t * settings_sound = settings_entry_create(settings_scroll, "声音与振动", "", lv_color_hex(0x10b981));
+        lv_obj_t * settings_sound = settings_entry_create(settings_scroll, "声音与振动", "", ACCENT_GREEN);
         lv_obj_set_name(settings_sound, "settings_sound");
 
-        lv_obj_t * settings_dnd = settings_entry_create(settings_scroll, "勿扰模式", "", lv_color_hex(0x388bfa));
+        lv_obj_t * settings_dnd = settings_entry_create(settings_scroll, "勿扰模式", "", LEGACY_RGB_388BFA);
         lv_obj_set_name(settings_dnd, "settings_dnd");
 
-        lv_obj_t * settings_notifications = settings_entry_create(settings_scroll, "消息通知", "", lv_color_hex(0x388bfa));
+        lv_obj_t * settings_notifications = settings_entry_create(settings_scroll, "消息通知", "", LEGACY_RGB_388BFA);
         lv_obj_set_name(settings_notifications, "settings_notifications");
 
-        lv_obj_t * settings_keys = settings_entry_create(settings_scroll, "按键设置", "", lv_color_hex(0x388bfa));
+        lv_obj_t * settings_keys = settings_entry_create(settings_scroll, "按键设置", "", LEGACY_RGB_388BFA);
         lv_obj_set_name(settings_keys, "settings_keys");
 
-        lv_obj_t * settings_layout = settings_entry_create(settings_scroll, "应用布局", "", lv_color_hex(0x388bfa));
+        lv_obj_t * settings_layout = settings_entry_create(settings_scroll, "应用布局", "", LEGACY_RGB_388BFA);
         lv_obj_set_name(settings_layout, "settings_layout");
 
-        lv_obj_t * settings_battery = settings_entry_create(settings_scroll, "电池", "", lv_color_hex(0xd4b641));
+        lv_obj_t * settings_battery = settings_entry_create(settings_scroll, "电池", "", LEGACY_RGB_D4B641);
         lv_obj_set_name(settings_battery, "settings_battery");
 
-        lv_obj_t * settings_system = settings_entry_create(settings_scroll, "系统操作", "", lv_color_hex(0x388bfa));
+        lv_obj_t * settings_system = settings_entry_create(settings_scroll, "系统操作", "", LEGACY_RGB_388BFA);
         lv_obj_set_name(settings_system, "settings_system");
 
-        lv_obj_t * settings_about = settings_entry_create(settings_scroll, "关于", "", lv_color_hex(0x388bfa));
+        lv_obj_t * settings_about = settings_entry_create(settings_scroll, "关于", "", LEGACY_RGB_388BFA);
         lv_obj_set_name(settings_about, "settings_about");
 
         the_root = lv_obj_0;

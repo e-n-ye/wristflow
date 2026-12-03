@@ -67,12 +67,12 @@ lv_obj_t * screen_picker_quarter_create(void)
         lv_obj_set_style_text_font(lv_label_0, body_20, 0);
         lv_obj_set_style_text_color(lv_label_0, FG_SECONDARY, 0);
 
-        lv_obj_t * heart_dark = card_container_create(choices, "心率", "68", "", BG_SURFACE, FG_PRIMARY, FG_SECONDARY, lv_color_hex(0xff5678));
+        lv_obj_t * heart_dark = card_container_create(choices, "心率", "68", "", BG_SURFACE, FG_PRIMARY, FG_SECONDARY, LEGACY_RGB_FF5678);
         lv_obj_set_name(heart_dark, "heart_dark");
         lv_obj_set_x(heart_dark, 0);
         lv_obj_set_y(heart_dark, 36);
 
-        lv_obj_t * heart_color = card_container_create(choices, "心率", "68", "", lv_color_hex(0xff648a), lv_color_hex(0x24111b), lv_color_hex(0x4c2435), lv_color_hex(0x24111b));
+        lv_obj_t * heart_color = card_container_create(choices, "心率", "68", "", LEGACY_RGB_FF648A, LEGACY_RGB_24111B, LEGACY_RGB_4C2435, LEGACY_RGB_24111B);
         lv_obj_set_name(heart_color, "heart_color");
         lv_obj_set_x(heart_color, 177);
         lv_obj_set_y(heart_color, 36);
@@ -86,12 +86,12 @@ lv_obj_t * screen_picker_quarter_create(void)
         lv_obj_set_style_text_font(lv_label_1, body_20, 0);
         lv_obj_set_style_text_color(lv_label_1, FG_SECONDARY, 0);
 
-        lv_obj_t * battery_dark = card_container_create(choices, "电池", "53%", "", BG_SURFACE, FG_PRIMARY, FG_SECONDARY, lv_color_hex(0x67e1f7));
+        lv_obj_t * battery_dark = card_container_create(choices, "电池", "53%", "", BG_SURFACE, FG_PRIMARY, FG_SECONDARY, LEGACY_RGB_67E1F7);
         lv_obj_set_name(battery_dark, "battery_dark");
         lv_obj_set_x(battery_dark, 0);
         lv_obj_set_y(battery_dark, 270);
 
-        lv_obj_t * battery_color = card_container_create(choices, "电池", "53%", "", lv_color_hex(0x67e1f7), lv_color_hex(0x09272c), lv_color_hex(0x234b54), lv_color_hex(0x09272c));
+        lv_obj_t * battery_color = card_container_create(choices, "电池", "53%", "", LEGACY_RGB_67E1F7, LEGACY_RGB_09272C, LEGACY_RGB_234B54, LEGACY_RGB_09272C);
         lv_obj_set_name(battery_color, "battery_color");
         lv_obj_set_x(battery_color, 177);
         lv_obj_set_y(battery_color, 270);

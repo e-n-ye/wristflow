@@ -54,22 +54,22 @@ lv_obj_t * screen_product_health_create(void)
         lv_obj_set_name(tile_slots, "tile_slots");
         lv_obj_set_x(tile_slots, TILE_AREA_X);
         lv_obj_set_y(tile_slots, TILE_AREA_Y);
-        lv_obj_t * slot_0 = card_container_create(tile_slots, "心率", "--", "", lv_color_hex(0xef4770), FG_PRIMARY, lv_color_hex(0xffffff), lv_color_hex(0xffffff));
+        lv_obj_t * slot_0 = card_container_create(tile_slots, "心率", "--", "", LEGACY_RGB_EF4770, FG_PRIMARY, FG_PRIMARY, FG_PRIMARY);
         lv_obj_set_name(slot_0, "slot_0");
         lv_obj_set_style_grid_cell_column_pos(slot_0, 0, 0);
         lv_obj_set_style_grid_cell_row_pos(slot_0, 0, 0);
 
-        lv_obj_t * slot_1 = card_container_create(tile_slots, "血氧", "--", "", BG_SURFACE, FG_PRIMARY, FG_SECONDARY, lv_color_hex(0xef4770));
+        lv_obj_t * slot_1 = card_container_create(tile_slots, "血氧", "--", "", BG_SURFACE, FG_PRIMARY, FG_SECONDARY, LEGACY_RGB_EF4770);
         lv_obj_set_name(slot_1, "slot_1");
         lv_obj_set_style_grid_cell_column_pos(slot_1, 1, 0);
         lv_obj_set_style_grid_cell_row_pos(slot_1, 0, 0);
 
-        lv_obj_t * slot_2 = card_container_create(tile_slots, "电量", "USB", "", BG_SURFACE, FG_PRIMARY, FG_SECONDARY, lv_color_hex(0x10b981));
+        lv_obj_t * slot_2 = card_container_create(tile_slots, "电量", "USB", "", BG_SURFACE, FG_PRIMARY, FG_SECONDARY, ACCENT_GREEN);
         lv_obj_set_name(slot_2, "slot_2");
         lv_obj_set_style_grid_cell_column_pos(slot_2, 0, 0);
         lv_obj_set_style_grid_cell_row_pos(slot_2, 1, 0);
 
-        lv_obj_t * slot_3 = card_container_create(tile_slots, "压力", "--", "", lv_color_hex(0x38bdf8), FG_PRIMARY, lv_color_hex(0xffffff), lv_color_hex(0xffffff));
+        lv_obj_t * slot_3 = card_container_create(tile_slots, "压力", "--", "", ACCENT_BLUE, FG_PRIMARY, FG_PRIMARY, FG_PRIMARY);
         lv_obj_set_name(slot_3, "slot_3");
         lv_obj_set_style_grid_cell_column_pos(slot_3, 1, 0);
         lv_obj_set_style_grid_cell_row_pos(slot_3, 1, 0);

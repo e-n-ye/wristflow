@@ -93,7 +93,7 @@ lv_obj_t * screen_activity_create(void)
         lv_obj_set_y(lv_label_0, 158);
         lv_label_set_text(lv_label_0, "");
         lv_obj_set_style_text_font(lv_label_0, icons_44, 0);
-        lv_obj_set_style_text_color(lv_label_0, lv_color_hex(0xf97316), 0);
+        lv_obj_set_style_text_color(lv_label_0, ACCENT_ORANGE, 0);
 
         lv_obj_t * overview_calories = lv_label_create(activity_overview);
         lv_obj_set_name(overview_calories, "overview_calories");
@@ -118,7 +118,7 @@ lv_obj_t * screen_activity_create(void)
         lv_obj_set_y(lv_label_1, 222);
         lv_label_set_text(lv_label_1, "");
         lv_obj_set_style_text_font(lv_label_1, icons_44, 0);
-        lv_obj_set_style_text_color(lv_label_1, lv_color_hex(0xe2db48), 0);
+        lv_obj_set_style_text_color(lv_label_1, LEGACY_RGB_E2DB48, 0);
 
         lv_obj_t * overview_steps = lv_label_create(activity_overview);
         lv_obj_set_name(overview_steps, "overview_steps");
@@ -143,7 +143,7 @@ lv_obj_t * screen_activity_create(void)
         lv_obj_set_y(lv_label_2, 286);
         lv_label_set_text(lv_label_2, "");
         lv_obj_set_style_text_font(lv_label_2, icons_44, 0);
-        lv_obj_set_style_text_color(lv_label_2, lv_color_hex(0x38bdf8), 0);
+        lv_obj_set_style_text_color(lv_label_2, ACCENT_BLUE, 0);
 
         lv_obj_t * overview_minutes = lv_label_create(activity_overview);
         lv_obj_set_name(overview_minutes, "overview_minutes");
@@ -163,22 +163,22 @@ lv_obj_t * screen_activity_create(void)
         lv_obj_set_style_text_font(overview_goal_2, body_20, 0);
         lv_obj_set_style_text_color(overview_goal_2, FG_SECONDARY, 0);
 
-        lv_obj_t * activity_calories = activity_metric_create(activity_scroll, "卡路里", "", lv_color_hex(0xf97316), "千卡");
+        lv_obj_t * activity_calories = activity_metric_create(activity_scroll, "卡路里", "", ACCENT_ORANGE, "千卡");
         lv_obj_set_name(activity_calories, "activity_calories");
         lv_obj_set_x(activity_calories, 24);
         lv_obj_set_y(activity_calories, 450);
 
-        lv_obj_t * activity_steps = activity_metric_create(activity_scroll, "步数", "", lv_color_hex(0xe2db48), "步");
+        lv_obj_t * activity_steps = activity_metric_create(activity_scroll, "步数", "", LEGACY_RGB_E2DB48, "步");
         lv_obj_set_name(activity_steps, "activity_steps");
         lv_obj_set_x(activity_steps, 24);
         lv_obj_set_y(activity_steps, 876);
 
-        lv_obj_t * activity_minutes = activity_metric_create(activity_scroll, "中高强度活动", "", lv_color_hex(0x38bdf8), "分钟");
+        lv_obj_t * activity_minutes = activity_metric_create(activity_scroll, "中高强度活动", "", ACCENT_BLUE, "分钟");
         lv_obj_set_name(activity_minutes, "activity_minutes");
         lv_obj_set_x(activity_minutes, 24);
         lv_obj_set_y(activity_minutes, 1302);
 
-        lv_obj_t * activity_standing = activity_metric_create(activity_scroll, "站立", "", lv_color_hex(0x10d6b0), "小时");
+        lv_obj_t * activity_standing = activity_metric_create(activity_scroll, "站立", "", LEGACY_RGB_10D6B0, "小时");
         lv_obj_set_name(activity_standing, "activity_standing");
         lv_obj_set_x(activity_standing, 24);
         lv_obj_set_y(activity_standing, 1728);

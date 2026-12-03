@@ -4,7 +4,7 @@
         <picker_list name="choices" x="24" y="74">
             <lv_label x="0" y="0" width="342" text="今日活动" style_text_align="center" style_text_font="body_20" style_text_color="#fg_secondary" />
             <metric_half name="activity_dark" x="0" y="36" />
-            <metric_half name="activity_color" x="0" y="228" surface_color="0x67e1f7" text_color="0x09272c" accent_color="0x09272c" />
+            <metric_half name="activity_color" x="0" y="228" surface_color="#legacy_rgb_67e1f7" text_color="#legacy_rgb_09272c" accent_color="#legacy_rgb_09272c" />
         </picker_list>
     </view>
 </screen>

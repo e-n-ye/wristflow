@@ -65,7 +65,7 @@ lv_obj_t * activity_full_create(lv_obj_t * parent)
         lv_label_set_long_mode(value_label, LV_LABEL_LONG_MODE_DOTS);
         lv_obj_set_style_text_font(value_label, value_36, 0);
         lv_obj_set_style_text_align(value_label, LV_TEXT_ALIGN_CENTER, 0);
-        lv_obj_set_style_text_color(value_label, lv_color_hex(0xf97316), 0);
+        lv_obj_set_style_text_color(value_label, ACCENT_ORANGE, 0);
 
         lv_obj_t * activity_value_1 = lv_label_create(tile_full_0);
         lv_obj_set_name(activity_value_1, "activity_value_1");
@@ -76,7 +76,7 @@ lv_obj_t * activity_full_create(lv_obj_t * parent)
         lv_label_set_long_mode(activity_value_1, LV_LABEL_LONG_MODE_DOTS);
         lv_obj_set_style_text_font(activity_value_1, value_36, 0);
         lv_obj_set_style_text_align(activity_value_1, LV_TEXT_ALIGN_CENTER, 0);
-        lv_obj_set_style_text_color(activity_value_1, lv_color_hex(0xe2db48), 0);
+        lv_obj_set_style_text_color(activity_value_1, LEGACY_RGB_E2DB48, 0);
 
         lv_obj_t * activity_value_2 = lv_label_create(tile_full_0);
         lv_obj_set_name(activity_value_2, "activity_value_2");
@@ -87,7 +87,7 @@ lv_obj_t * activity_full_create(lv_obj_t * parent)
         lv_label_set_long_mode(activity_value_2, LV_LABEL_LONG_MODE_DOTS);
         lv_obj_set_style_text_font(activity_value_2, value_36, 0);
         lv_obj_set_style_text_align(activity_value_2, LV_TEXT_ALIGN_CENTER, 0);
-        lv_obj_set_style_text_color(activity_value_2, lv_color_hex(0x38bdf8), 0);
+        lv_obj_set_style_text_color(activity_value_2, ACCENT_BLUE, 0);
 
         lv_obj_t * lv_label_0 = lv_label_create(tile_full_0);
         lv_obj_set_x(lv_label_0, 18);

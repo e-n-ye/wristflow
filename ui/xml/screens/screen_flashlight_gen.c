@@ -45,7 +45,7 @@ lv_obj_t * screen_flashlight_create(void)
         lv_obj_set_height(lv_obj_0, 450);
         lv_obj_set_flag(lv_obj_0, LV_OBJ_FLAG_CLICKABLE, true);
         lv_obj_set_flag(lv_obj_0, LV_OBJ_FLAG_SCROLLABLE, false);
-        lv_obj_set_style_bg_color(lv_obj_0, lv_color_hex(0xffffff), 0);
+        lv_obj_set_style_bg_color(lv_obj_0, FG_PRIMARY, 0);
         lv_obj_set_style_bg_opa(lv_obj_0, (255 * 100 / 100), 0);
         lv_obj_set_style_border_width(lv_obj_0, 0, 0);
         lv_obj_set_style_pad_all(lv_obj_0, 0, 0);
