@@ -15,7 +15,9 @@
 
 **PR-A 修复复测（`2026120304`）**　原黄山派有线安装到稳定槽 B，校时及运行记录保留通过。一次 300 ms 短音前后均为 HCLK 240 MHz、MPI1 144 MHz、MPI2 72 MHz、High Speed，表盘横滑和单列菜单滚动均约 30 FPS，无明显卡顿。操作员确认自然黑屏后短按 KEY1 正常亮屏。唤醒后 UART 无回执，息屏段 PM 计数增量和唤醒后时钟回读待补。设备末次确认稳定 B，临时常亮已释放，COM5 已关闭，本轮结束设备占用。[同版真机记录](HARDWARE.md#td1511c-fps-fix-device-20261203)
 
-**唯一下一步**　PR-A 的实测证据已随[接续 PR #295](https://github.com/e-n-ye/wristflow/pull/295)收尾。渲染性能优化的第一个 PR 已接入开发版自动测试工具。黄山派现为稳定槽 A `2026120305`，健康、RTC 和运行记录检查通过。已采六个场景各一组自动基线，已释放本次临时常亮并关闭 COM5。等工具 PR 审阅合入后，首项对照只试双绘制块，先核实际系统堆峰值，再在同一黄山派上做配对三组。[命令与结果](BUILD.md#dev-render-bench)
+**双绘制块（候选 1）已结束**　开发版 `wf_bench` 已随 [PR #298](https://github.com/e-n-ye/wristflow/pull/298) 合入。黄山派末次确认是 `2026120306` 稳定槽 B，临时常亮已释放。18 对 A/B 结果和人工验收已归档。帧率增幅小、手滑无可感知改善，实测系统堆峰值余量从 119,572 B 降至 41,540 B。用户决定不采用，[PR #299](https://github.com/e-n-ye/wristflow/pull/299) 已关闭且未合并。[双块对照与复用边界](BUILD.md#render-double-buffer-20261203)
+
+**唯一下一步**　经已授权的有线 A/B 安装器恢复不带双块的 main 开发基线，再用 `wf_bench menu` 和 `menu-images` 定位单列菜单热点。必要时用 `WF_RENDER_BENCH` 限定的分项计时复核。候选 2 只改一种视觉资源并保持外观，若证据指向 CPU 软件绘制，先独立对照候选 4，只对已证实的热点模块测试 `-Oz` 到 `-O2`。同版 A/B 每场景三组，至少两组改善且其余场景无可重复回退才建议保留。每项实测结束停下汇报，候选 PR 等主会话审阅通知后合并。[开发版滚动测量](BUILD.md#dev-render-bench)
 
 **短音降帧对照（`2026120303`）**　操作者当时授权安装 #293 对照版 `2026120303` 及安装后一次低音量短音。短按 KEY1 唤醒后，已按 plan → install → status 完成有线 A/B 安装，从 `2026120302` 稳定槽 B 切到 `2026120303` 稳定槽 A，启动回执 `trial=0 services=1`。短音前已采到 HCLK 240 MHz、MPI1 144 MHz、MPI2 72 MHz，PM 为 High Speed。操作者报告短音前静态约 60 FPS、动态约 30 FPS，表盘横滑和单列应用菜单滚动的手感与 `2026120302` 相当。已触发一次 300 ms 短音，串口接收的应答被音频驱动日志打断，随后只读确认会话正常结束（`end=1 active=0 pa_on_latch=0 fault=0`）。短音后 HCLK 48 MHz、MPI1 24 MHz、MPI2 48 MHz，PM 为 Medium Speed，LCD 链路仍为 200 Mbps。操作者回报静态仍约 60 FPS，动态降至约 9 FPS且明显卡顿。[原 PR #293](https://github.com/e-n-ye/wristflow/pull/293) 保留当时暂停合并的降帧记录。[叠层对照方法（PR #294）](https://github.com/e-n-ye/wristflow/pull/294) · [首轮短音与显式停止记录](HARDWARE.md#td1511c-first-window-20261203)
 
