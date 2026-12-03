@@ -85,7 +85,7 @@ lv_obj_t * activity_metric_create(lv_obj_t * parent, const char * title, const c
         lv_obj_set_height(lv_obj_2, 1);
         lv_obj_set_flag(lv_obj_2, LV_OBJ_FLAG_SCROLLABLE, false);
         lv_obj_set_flag(lv_obj_2, LV_OBJ_FLAG_CLICKABLE, false);
-        lv_obj_set_style_bg_color(lv_obj_2, lv_color_hex(0x363b43), 0);
+        lv_obj_set_style_bg_color(lv_obj_2, LEGACY_RGB_363B43, 0);
         lv_obj_set_style_bg_opa(lv_obj_2, (255 * 100 / 100), 0);
         lv_obj_set_style_border_width(lv_obj_2, 0, 0);
         lv_obj_set_style_pad_all(lv_obj_2, 0, 0);

@@ -70,7 +70,7 @@ lv_obj_t * breathing_result_create(lv_obj_t * parent)
         lv_obj_set_y(lv_label_1, 59);
         lv_label_set_text(lv_label_1, "");
         lv_obj_set_style_text_font(lv_label_1, icons_20, 0);
-        lv_obj_set_style_text_color(lv_label_1, lv_color_hex(0xf43f8d), 0);
+        lv_obj_set_style_text_color(lv_label_1, LEGACY_RGB_F43F8D, 0);
 
         lv_obj_t * breathing_after = lv_label_create(lv_obj_0);
         lv_obj_set_name(breathing_after, "breathing_after");
@@ -111,7 +111,7 @@ lv_obj_t * breathing_result_create(lv_obj_t * parent)
         lv_obj_set_y(breathing_done, 289);
         lv_obj_set_width(breathing_done, 330);
         lv_obj_set_height(breathing_done, 66);
-        lv_obj_set_style_bg_color(breathing_done, lv_color_hex(0x252525), 0);
+        lv_obj_set_style_bg_color(breathing_done, LEGACY_RGB_252525, 0);
         lv_obj_set_style_radius(breathing_done, 33, 0);
         lv_obj_set_style_shadow_width(breathing_done, 0, 0);
         lv_obj_set_style_pad_all(breathing_done, 0, 0);

@@ -88,7 +88,7 @@ lv_obj_t * screen_battery_create(void)
         lv_obj_set_flag(battery_badge, LV_OBJ_FLAG_CLICKABLE, false);
         lv_obj_set_style_bg_opa(battery_badge, (255 * 0 / 100), 0);
         lv_obj_set_style_border_width(battery_badge, 3, 0);
-        lv_obj_set_style_border_color(battery_badge, lv_color_hex(0x00dfc0), 0);
+        lv_obj_set_style_border_color(battery_badge, LEGACY_RGB_00DFC0, 0);
         lv_obj_set_style_radius(battery_badge, 27, 0);
         lv_obj_set_style_pad_all(battery_badge, 0, 0);
         lv_obj_t * battery_icon = lv_label_create(battery_badge);
@@ -96,7 +96,7 @@ lv_obj_t * screen_battery_create(void)
         lv_obj_set_align(battery_icon, LV_ALIGN_CENTER);
         lv_label_set_text(battery_icon, "");
         lv_obj_set_style_text_font(battery_icon, icons_20, 0);
-        lv_obj_set_style_text_color(battery_icon, lv_color_hex(0x00dfc0), 0);
+        lv_obj_set_style_text_color(battery_icon, LEGACY_RGB_00DFC0, 0);
 
         lv_obj_t * battery_percent = lv_label_create(battery_scroll);
         lv_obj_set_name(battery_percent, "battery_percent");
@@ -115,7 +115,7 @@ lv_obj_t * screen_battery_create(void)
         lv_obj_set_height(battery_status, 30);
         lv_label_set_text(battery_status, "充电中");
         lv_obj_set_style_text_align(battery_status, LV_TEXT_ALIGN_CENTER, 0);
-        lv_obj_set_style_text_color(battery_status, lv_color_hex(0x00dfc0), 0);
+        lv_obj_set_style_text_color(battery_status, LEGACY_RGB_00DFC0, 0);
 
         lv_obj_t * battery_reason = lv_label_create(battery_scroll);
         lv_obj_set_name(battery_reason, "battery_reason");
@@ -135,7 +135,7 @@ lv_obj_t * screen_battery_create(void)
         lv_obj_set_height(battery_details, 98);
         lv_obj_set_flag(battery_details, LV_OBJ_FLAG_SCROLLABLE, false);
         lv_obj_set_flag(battery_details, LV_OBJ_FLAG_CLICKABLE, false);
-        lv_obj_set_style_bg_color(battery_details, lv_color_hex(0x252525), 0);
+        lv_obj_set_style_bg_color(battery_details, LEGACY_RGB_252525, 0);
         lv_obj_set_style_bg_opa(battery_details, (255 * 100 / 100), 0);
         lv_obj_set_style_border_width(battery_details, 0, 0);
         lv_obj_set_style_pad_all(battery_details, 0, 0);
@@ -183,7 +183,7 @@ lv_obj_t * screen_battery_create(void)
         lv_obj_set_y(battery_endurance, 368);
         lv_obj_set_width(battery_endurance, 342);
         lv_obj_set_height(battery_endurance, 90);
-        lv_obj_set_style_bg_color(battery_endurance, lv_color_hex(0x252525), 0);
+        lv_obj_set_style_bg_color(battery_endurance, LEGACY_RGB_252525, 0);
         lv_obj_set_style_border_width(battery_endurance, 0, 0);
         lv_obj_set_style_radius(battery_endurance, 22, 0);
         lv_obj_set_style_shadow_width(battery_endurance, 0, 0);
@@ -199,7 +199,7 @@ lv_obj_t * screen_battery_create(void)
         lv_obj_set_y(battery_optimize, 470);
         lv_obj_set_width(battery_optimize, 342);
         lv_obj_set_height(battery_optimize, 90);
-        lv_obj_set_style_bg_color(battery_optimize, lv_color_hex(0x252525), 0);
+        lv_obj_set_style_bg_color(battery_optimize, LEGACY_RGB_252525, 0);
         lv_obj_set_style_border_width(battery_optimize, 0, 0);
         lv_obj_set_style_radius(battery_optimize, 22, 0);
         lv_obj_set_style_shadow_width(battery_optimize, 0, 0);
@@ -215,7 +215,7 @@ lv_obj_t * screen_battery_create(void)
         lv_obj_set_y(battery_info, 582);
         lv_obj_set_width(battery_info, 68);
         lv_obj_set_height(battery_info, 54);
-        lv_obj_set_style_bg_color(battery_info, lv_color_hex(0x252525), 0);
+        lv_obj_set_style_bg_color(battery_info, LEGACY_RGB_252525, 0);
         lv_obj_set_style_border_width(battery_info, 0, 0);
         lv_obj_set_style_radius(battery_info, 27, 0);
         lv_obj_set_style_shadow_width(battery_info, 0, 0);

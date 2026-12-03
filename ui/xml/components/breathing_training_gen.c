@@ -84,7 +84,7 @@ lv_obj_t * breathing_training_create(lv_obj_t * parent)
         lv_obj_set_width(lv_obj_2, 8);
         lv_obj_set_height(lv_obj_2, 8);
         lv_obj_set_flag(lv_obj_2, LV_OBJ_FLAG_SCROLLABLE, false);
-        lv_obj_set_style_bg_color(lv_obj_2, lv_color_hex(0x164e80), 0);
+        lv_obj_set_style_bg_color(lv_obj_2, LEGACY_RGB_164E80, 0);
         lv_obj_set_style_bg_opa(lv_obj_2, (255 * 100 / 100), 0);
         lv_obj_set_style_border_width(lv_obj_2, 0, 0);
         lv_obj_set_style_radius(lv_obj_2, 4, 0);

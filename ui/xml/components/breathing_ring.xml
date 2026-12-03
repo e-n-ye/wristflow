@@ -14,9 +14,9 @@
         </lv_arc>
     </view>
     <styles>
-        <style name="breath_glow" arc_color="0x0065ff" arc_width="26" arc_opa="15%" arc_rounded="true" />
-        <style name="breath_halo" arc_color="0x008cff" arc_width="14" arc_opa="40%" arc_rounded="true" />
-        <style name="breath_line" arc_color="0x58e7ff" arc_width="4" arc_opa="100%" arc_rounded="true" />
+        <style name="breath_glow" arc_color="#legacy_rgb_0065ff" arc_width="26" arc_opa="15%" arc_rounded="true" />
+        <style name="breath_halo" arc_color="#accent_system" arc_width="14" arc_opa="40%" arc_rounded="true" />
+        <style name="breath_line" arc_color="#legacy_rgb_58e7ff" arc_width="4" arc_opa="100%" arc_rounded="true" />
         <style name="breath_knob" bg_opa="0%" pad_all="0" />
     </styles>
 </component>

@@ -48,7 +48,7 @@ lv_obj_t * aod_thumbnail_create(lv_obj_t * parent, bool center_hidden, bool corn
         lv_obj_set_flag(lv_obj_0, LV_OBJ_FLAG_SCROLLABLE, false);
         lv_obj_set_style_bg_color(lv_obj_0, BG_BLACK, 0);
         lv_obj_set_style_border_width(lv_obj_0, 1, 0);
-        lv_obj_set_style_border_color(lv_obj_0, lv_color_hex(0x454a50), 0);
+        lv_obj_set_style_border_color(lv_obj_0, LEGACY_RGB_454A50, 0);
         lv_obj_set_style_radius(lv_obj_0, 28, 0);
         lv_obj_set_style_pad_all(lv_obj_0, 0, 0);
         lv_obj_set_style_text_color(lv_obj_0, FG_PRIMARY, 0);

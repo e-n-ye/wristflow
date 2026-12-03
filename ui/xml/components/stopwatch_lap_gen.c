@@ -45,7 +45,7 @@ lv_obj_t * stopwatch_lap_create(lv_obj_t * parent)
         lv_obj_set_height(lv_obj_0, 56);
         lv_obj_set_flag(lv_obj_0, LV_OBJ_FLAG_SCROLLABLE, false);
         lv_obj_set_flag(lv_obj_0, LV_OBJ_FLAG_CLICKABLE, false);
-        lv_obj_set_style_bg_color(lv_obj_0, lv_color_hex(0x252525), 0);
+        lv_obj_set_style_bg_color(lv_obj_0, LEGACY_RGB_252525, 0);
         lv_obj_set_style_bg_opa(lv_obj_0, (255 * 100 / 100), 0);
         lv_obj_set_style_border_width(lv_obj_0, 0, 0);
         lv_obj_set_style_radius(lv_obj_0, 28, 0);
