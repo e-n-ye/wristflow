@@ -1017,6 +1017,29 @@ python -B scripts/render_bench.py --port COM5 --location 1-1.1 --release <开发
 
 收尾时以仓库 `main@8929a59` 的固件源码重建普通 Product 开发版，构建报告为 `artifacts/product/20261203-195156-898/result.json`。离线 `plan` 核对正文与单块 `2026120305` 签名包一致。原黄山派首轮常亮申请无串口回执，操作者短按 KEY1 并确认亮屏后，常亮申请成功，经有线 A/B 安装从 `2026120308` 稳定槽 A 恢复到 `2026120305` 稳定槽 B。试启动、健康（`trial=0 services=1`）、RTC 及运行记录检查通过，安装至校时共 124.295 秒。新版短时常亮收到 `stopped`，COM5 已关闭。本机安装报告为 `artifacts/ota-usb-install/20261203-195430-121644-2026120305/result.json`，常亮回执在 `artifacts/render-bench/menu-hotspot-20261203/restore-main-stop-0305/`。
 
+<a id="co5300-te-20261203"></a>
+### 2026-12-03 CO5300 垂直同步对照
+
+- **源码**　基线为 `ed12082`。对比两次构建记录的 658 个源输入，B 仅在 Product `proj.conf` 关闭 `CONFIG_LCD_CO5300_VSYNC_ENABLE`。锁定 SDK 的 CO5300 驱动据此选择 `HAL_LCDC_SYNC_VER` 或 `HAL_LCDC_SYNC_DISABLE`。设备、驱动代码和 SDK 锁沿用同一基线。
+- **编译**　使用 `scripts/Build.ps1 -Example product` 的两份 SCons 构建，A `2026120309` 的 ELF `syn_mode=1`，B `2026120310` 为 `0`。正文分别为 3,070,240 和 3,070,240 字节，签名包和 `ota_usb_install.py plan` 均核验通过。普通开发版 `2026120305` 与 A 正文一致，发布号不同。B 安装时仅临时套用与构建清单哈希相符的 `proj.conf`，安装器结束即按字节恢复原文件。
+- **主机**　既有 `host-ctest.log` 记录 CTest 101/101 通过。冻结构建及签名包独立复核通过。命令、清单和日志在主工作树 `artifacts/render-bench/co5300-te-20261203/`。
+- **真机恢复**　首次 A 安装在 `500 kbaud` 读取 boot 时超时。板端尾部仍有 `CRC:0xb21ca93b` 和 `OK`，与成功窗口一致。主机串口原流只记录 59,976 B，较成功读回的 61,440 B 少 1,464 B。FTAB 与成功窗口逐字节一致，未发出 Flash 擦写命令，也未提交 READY。随后一次获准的 `burn_reset` 收到应用 shell 的 `command not found`，复位未获证实。常亮请求无回执，黑屏经短按、长按 KEY1 和拔插 USB 均未恢复。接续时在 USB 和电池连接的原黄山派上核对 COM5／`1-1.1`，只发一次 100 ms RTS 脉冲，以 1 Mbaud 采集到 Product 启动。立即取得 1,200 秒常亮回执，确认稳定槽 B `2026120305`、`trial=0 services=1`。恢复期间主机未发出 Flash 擦写命令，启动报告 RTC 未同步。启动原流和命令事件在本机 `artifacts/render-bench/co5300-te-20261203/rts-recovery-01/`。
+- **真机安装**　A 版复试及 B 版均完整读回 boot 并核对 SHA-256。稳定槽依次为 A `2026120309`、B `2026120310`，试启动、健康、RTC 和运行记录检查通过，两次安装至校时分别 124.707 秒和 124.275 秒。两版均在安装完成后立即重新申请常亮。本机安装报告在 `artifacts/ota-usb-install/` 的 `20261203-203720-237287-2026120309/`、`20261203-204056-722121-2026120310/`，首轮超时证据在 `20261203-202231-759215-2026120309/`。
+
+`wf_bench watch`、`menu`、`cards` 各三组。表盘和首页卡片分别比较横拖与松手吸附。两版各组前后均为 HCLK 240 MHz、MPI1／MPI2 144／72 MHz、LCD 200 Mbps，PM 为 High Speed。串口原流与逐组报告在本机 `artifacts/render-bench/co5300-te-20261203/` 的 `a-retry-01/bench/` 和 `b-run-01/bench/`，独立原流解析与配对为 `comparison-0309-0310.json`。
+
+| 场景 | 第 1 对 FPS A → B | 第 2 对 FPS A → B | 第 3 对 FPS A → B | 帧间隔 P95 三组中位 A → B（ms） |
+| --- | ---: | ---: | ---: | ---: |
+| 表盘横拖 | 29.88 → 33.82 | 30.07 → 35.94 | 29.98 → 35.88 | 35 → 31 |
+| 表盘吸附 | 29.39 → 33.59 | 29.25 → 36.58 | 29.79 → 36.42 | 34 → 30 |
+| 单列菜单纵拖 | 29.49 → 35.28 | 29.42 → 35.31 | 29.54 → 35.09 | 37 → 33 |
+| 首页卡片横拖 | 27.54 → 28.90 | 27.61 → 28.78 | 27.46 → 29.06 | 45 → 38 |
+| 首页卡片吸附 | 25.76 → 27.52 | 25.84 → 27.41 | 25.70 → 27.42 | 45 → 38 |
+
+15 对 FPS 均上升。表盘横拖和吸附的每帧 flush 三组中位均从 6 ms 降至 1 ms，相应 render 为 24 ms 和 23 ms。菜单 flush 从 6.5 ms 降至 1 ms。操作者在 B 版实看表盘横滑及吸附、菜单纵滚和首页卡片横滑，报告三处均未见撕裂、残影或丢字。目视结果覆盖这次手势和现场条件。
+
+操作者反馈后用有线 A/B 安装器恢复普通 Product 开发版 `2026120305`，回读稳定槽 A（`trial=0 services=1`），试启动、RTC 和运行记录保留检查通过，安装至校时用时 124.112 秒。恢复版临时常亮随后收到 `stopped`，COM5 已关闭。末态记录在本机 `artifacts/ota-usb-install/20261203-204826-295443-2026120305/result.json`，常亮清理证据在 `artifacts/render-bench/co5300-te-20261203/restore-after-visual-01/awake-stop/`。
+
 <a id="td1511c-build-20261203"></a>
 ### 2026-12-03 TD1511-C 诊断软件核验
 
