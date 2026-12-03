@@ -11,7 +11,7 @@
 
 官方 V1.2 核心板 AUDIO 页标 U6 为 **NS4150B**。PCB 回读确认 CN2 1 脚为 `SPK_OUTN`，2 脚为 `SPK_OUTP`；喇叭跨接两个 BTL 输出，端子均与地分开。单只喇叭的红黑互换只改变电声相位。[官方 EDA 包出处](../hardware/handoff/b-r2/schematic/README.md) · [立创板卡音频接口](https://wiki.lckfb.com/zh-hans/hspi-sf32lb52/hardware/board.html#音频接口)
 
-用户 12/03 补拍确认喇叭两针插头已插入核心板右侧 **SPK／CN2**，线束用胶带固定。照片中电池在左侧 BAT，USB 已接。核心板修订和实装 U6 丝印仍看不清，现板历史口述 V1.1。静态拉高 CTRL 是官方 V1.2 NS4150B 的使能方式；从低到高后保持的动作也与锁定 AW8155 模式 1 的单脉冲逻辑一致。[播放契约](BOARD-RESOURCES.md#td1511c-playback-20261203) · [喇叭结构实测](../mechanical/b-enclosure/2026-12-01/B-retainer-fastening/README.md#parts-observation-20261203)
+用户 12/03 补拍确认喇叭两针插头已插入核心板右侧 **SPK／CN2**，线束用胶带固定。照片中电池在左侧 BAT，USB 已接。12/03 用户确认 V1.1 是屏板丝印，核心板无版本号，U6 实装型号尚未由丝印核实。静态拉高 CTRL 是官方 V1.2 NS4150B 的使能方式；从低到高后保持的动作也与锁定 AW8155 模式 1 的单脉冲逻辑一致。[播放契约](BOARD-RESOURCES.md#td1511c-playback-20261203) · [喇叭结构实测](../mechanical/b-enclosure/2026-12-01/B-retainer-fastening/README.md#parts-observation-20261203)
 
 <a id="td1511c-first-window-20261203"></a>
 ### PR-A 有线安装与首次短音
@@ -31,7 +31,7 @@
 <a id="td1511c-fps-fix-device-20261203"></a>
 ### PR-A 短音降帧修复复测 2026120304
 
-原黄山派接 USB 和电池。操作者在场授权 RTS、写非活动槽、校时、一次低音量短音和一次自然息屏后的短按 KEY1。先用串口申请临时常亮。签名候选从 `2026120303` 稳定槽 A 安装到 `2026120304` 稳定槽 B，回执 `trial=0 services=1`。写入至校时共 124.781 秒，试启动、健康、RTC 和运行记录检查通过。安装原始报告在诊断工作树 `wristflow-fps-293-fix/artifacts/ota-usb-install/20261203-161316-725712-2026120304/result.json`。[构建和签名](BUILD.md#td1511c-fps-fix-20261203)
+原黄山派接 USB 和电池。操作者在场授权 RTS、写非活动槽、校时、一次低音量短音和一次自然息屏后的短按 KEY1。先用串口申请临时常亮。签名候选从 `2026120303` 稳定槽 A 安装到 `2026120304` 稳定槽 B，回执 `trial=0 services=1`。写入至校时共 124.781 秒，试启动、健康、RTC 和运行记录检查通过。安装原始报告归档于本机 `artifacts/speaker-pr-a/fps-fix/worktree-archives/wristflow-fps-293-fix.zip`，包内路径为 `artifacts/ota-usb-install/20261203-161316-725712-2026120304/result.json`。[构建和签名](BUILD.md#td1511c-fps-fix-20261203)
 
 安装后 UART 一度无回执，经操作者另行同意并短按 KEY1 后，串口临时常亮回执成功。只触发一次 300 ms 短音，板端确认接受及清理 `end=1 active=0 pa_on_latch=0 fault=0`。短音前后 HCLK／MPI1／MPI2 均为 240／144／72 MHz、PM 均为 High Speed。操作者分别对照表盘横滑和单列菜单滚动，两组在短音前后都约 30 FPS，无明显卡顿。未提供 CPU 百分比。两份回读及 UART 在主目录 `artifacts/speaker-pr-a/fps-fix/` 的 `clock-before-beep-02/` 和 `beep-clock-2026120304/`。
 
