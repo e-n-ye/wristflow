@@ -25,6 +25,7 @@
 | 核心外设与黄山派差异 | [peripherals.md](peripherals.md) | 型号要求、立创编号、黄山派对应页、差异、外围电路需求 |
 | 信号说明 | [signals.md](signals.md) | 每类信号的作用、速率和布局提醒 |
 | 供电与倒灌需求 | [power.md](power.md) | 电源轨划分、各运行状态的要求、充电 I2C 与 CHG_INT 接法、黄山派不要照抄的地方、首板验收 |
+| PPK2 实测计划 | [ppk2-measurement.md](ppk2-measurement.md) | CN3 首轮测量、后续支路对照、三档续航换算和首板测试点 |
 | 黄山派供电结构 | 外发包 `huangshanpai-power.html`、`huangshanpai-power-详细.html` | 黄山派供电树（点器件看原理图局部），以及各状态通断表和倒灌检查表 |
 | 原理图起点 | 外发包 `WristFlow-B-R2-原理图起点.epro` 及逐页 PDF（[说明、修改清单与复现](schematic/README.md)） | 由黄山派 V1.2 改出的四份原理图共 11 页，每页有修改说明，需补齐处用粉色标注 |
 | 四块板起点工程 | 外发包 `WristFlow-B-R2-起点.epro`（[说明、坐标表与复现](boards/README.md)） | 正确板框和孔，固定件已锁定，建议件已摆好，并标出限高区 |
