@@ -23,6 +23,9 @@ void wristflow_product_pm_start(void);
 void wristflow_product_event_send(rt_uint32_t events);
 rt_uint32_t wristflow_product_event_wait(rt_int32_t timeout);
 void wristflow_product_pm_screen(bool off);
+#if defined(RT_USING_PM) && defined(WF_DEV_USB_UART)
+void wristflow_product_pm_usb_uart(bool vbus_present);
+#endif
 void wristflow_product_pm_phone_event(void);
 void wristflow_product_pm_background(void);
 void wristflow_product_pm_report(void);

@@ -9,3 +9,4 @@ uint8_t rt_pm_sleep_mode_state_get(uint8_t);
 uint32_t pm_get_power_mode(void);
 uint32_t pm_get_wakeup_src(void);
 rt_err_t pm_enable_pin_wakeup(uint8_t, int);
+rt_err_t pm_disable_pin_wakeup(uint8_t);
