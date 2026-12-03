@@ -25,7 +25,7 @@
 
 **CO5300 候选验收**　主会话已审阅并同意合并 [PR #305](https://github.com/e-n-ye/wristflow/pull/305)。候选 `2026120311` 已通过完整 CTest、Product 构建、签名、有线安装、三组 `wf_bench` 及全页面目视清单。串口常亮已释放、COM5 已关闭，操作者确认呼吸动画、AOD 进出、亮灭屏及正常关开机画面均正常。呼吸「开始」偶发无响应在释放常亮后未复现，作为独立后续项。[测量、目视与诊断线索](BUILD.md#co5300-te-product-20261203)
 
-**唯一下一步**　方案 B 的默认开发构建和候选 `2026120314` 均已构建，完整 CTest 102/102，Rust 安装器测试和离线 `plan` 通过。等待授权在原黄山派做一次旧版兼容安装、KEY1 等待和同令牌续期。[构建](BUILD.md#serial-wait-wake-build) · [工具流程](HARDWARE-TEST-WORKFLOW.md#serial-wait-wake)
+**唯一下一步**　方案 B 的默认开发构建和候选 `2026120314` 均已构建，完整 CTest 102/102，Rust 安装器测试和离线 `plan` 通过。原黄山派已授权安装、验证及恢复。`2026120314` 在稳定槽 B 健康运行。安装器首次安装后快照受 BLE 日志插行影响，随后单独核对 RTC 与运行记录通过。KEY1 已触发唤醒，首次常亮命令被探测残片污染。共享工具已改用空行探测并在首次常亮前同步 MSH。下一步在协作页补验一次同令牌申请、续期与释放，随后在既有授权内恢复主线普通开发版 `2026120313`。[构建](BUILD.md#serial-wait-wake-build) · [工具流程](HARDWARE-TEST-WORKFLOW.md#serial-wait-wake)
 
 **并行 UI 改版（12/03）**　UI-0 已经由 [PR #308](https://github.com/e-n-ye/wristflow/pull/308) 合入 `3bc3d74`，UI-2 棱镜试样已关闭，UI 改版仍排在开机动画前，后续批次依次为 UI-1 粗体数字 → UI-3 图标（承接渲染候选 2）→ UI-4 呼吸 → UI-5 指南针 → UI-6 2048 → UI-7 已确认小修 → UI-8 专属 AOD 样式注册及「栈」「刻」「大字」，各批开始前复核依赖，真机由主会话排期。[规范与棱镜收尾](UI-DESIGN.md#prism-closeout-20261203)
 

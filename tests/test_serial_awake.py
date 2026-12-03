@@ -62,28 +62,51 @@ class AwakeReceiptTest(unittest.TestCase):
 
 
 class WakeTransport(Replies):
-    def __init__(self, respond=True, renewable=True):
+    # Excerpts from the 2026120314 KEY1 UART recording, before the first request.
+    WAKE_LOG = (b'[product] wake event=KEY1\r\n'
+                b'[pm-p1] tick=826540 allow=1 off=0 own_idle=1 sdk_idle=1\r\n'
+                b'[I/DBG] Power on\r\n')
+
+    def __init__(self, respond=True, renewable=True, synchronize=True, residual=b''):
         super().__init__()
         self.now = 10.0
         self.respond = respond
         self.renewable = renewable
+        self.synchronize = synchronize
+        self.line = residual
+        self.awake = False
         self.events = []
+        self.split_prompt = False
 
     def write(self, wire):
         self.writes.append(wire)
-        fields = wire.decode('ascii').split()
-        if fields[0] == 'wf_ota' and self.respond and self.now >= 12.5:
-            self.buffer = b'msh />[ota-usb] protocol=1 slot=A release=1 trial=0 services=1\n'
-        if fields[0] == 'wf_awake':
-            action, token = fields[1:3]
-            result = {'start': 'active', 'renew': 'renewed', 'stop': 'stopped'}[action]
-            marker = f'[wf-awake] token={token} renew=1\n' if self.renewable else ''
-            self.buffer = (marker + f'[wf-awake] token={token} result={result}\n').encode()
+        if not self.awake:
+            return len(wire)
+        self.split_prompt = wire == b'\r\n'
+        for byte in wire:
+            if byte not in (ord('\r'), ord('\n')):
+                self.line += bytes([byte])
+                continue
+            fields = self.line.decode('ascii').split()
+            self.line = b''
+            if fields and fields[0] == 'wf_awake':
+                action, token = fields[1:3]
+                result = {'start': 'active', 'renew': 'renewed', 'stop': 'stopped'}[action]
+                marker = f'[wf-awake] token={token} renew=1\n' if self.renewable else ''
+                self.buffer += (marker + f'[wf-awake] token={token} result={result}\n').encode()
+            elif fields:
+                self.buffer += f'{fields[0]}: command not found.\r\n'.encode()
+            if self.synchronize:
+                self.buffer += b'msh />'
         return len(wire)
 
     def read(self, count):
         self.now += .025
-        return super().read(count)
+        if self.respond and not self.awake and self.now >= 12.5:
+            self.awake = True
+            self.buffer += self.WAKE_LOG + b'msh />'  # Pre-sync prompt must not satisfy the guard.
+            return super().read(count)
+        return super().read(min(count, 4) if self.split_prompt else count)
 
     def event(self, event, **fields):
         self.events.append((event, fields))
@@ -105,9 +128,9 @@ class WakeLeaseTest(unittest.TestCase):
         transport = WakeTransport()
 
         def test(lease, prompt):
-            lease.start('wf_ota status', prompt)
+            lease.start(prompt)
             self.assertTrue(lease.client.can_renew)
-            self.assertEqual(transport.writes[-2:], [b'wf_ota status\r\n',
+            self.assertEqual(transport.writes[-2:], [b'\r\n',
                 f'wf_awake start {lease.token} 30\r\n'.encode()])
             transport.now = lease.deadline - 3
             lease.ensure(10)
@@ -120,15 +143,43 @@ class WakeLeaseTest(unittest.TestCase):
 
         self.run_lease(transport, test)
 
+    def test_recorded_probe_fragment_is_flushed_before_start(self):
+        # The actual failure was "wwwwf_awake: command not found.".
+        # Its leading three characters were already buffered in MSH when start arrived.
+        transport = WakeTransport(residual=b'www')
+
+        def test(lease, prompt):
+            lease.start(prompt)
+            self.assertIn(b'www: command not found.\r\n', lease.client.raw.getvalue())
+            self.assertNotIn(b'wwwwf_awake', lease.client.raw.getvalue())
+            events = [name for name, _ in transport.events]
+            self.assertLess(events.index('wake_bytes'), events.index('wake_sync'))
+            self.assertLess(events.index('wake_sync_ready'), events.index('tx'))
+            lease.close()
+
+        self.run_lease(transport, test)
+
+    def test_wake_log_and_old_prompt_alone_never_send_control(self):
+        transport = WakeTransport(synchronize=False)
+
+        def test(lease, prompt):
+            with self.assertRaisesRegex(TimeoutError, 'MSH'):
+                lease.start(prompt)
+            lease.close()
+            self.assertEqual(set(transport.writes), {b'\r\n'})
+            self.assertTrue(any(name == 'wake_sync' for name, _ in transport.events))
+
+        self.run_lease(transport, test)
+
     def test_silence_stops_without_control_commands(self):
         transport = WakeTransport(respond=False)
 
         def test(lease, prompt):
             with self.assertRaises(TimeoutError):
-                lease.start('wf_ota status', prompt)
+                lease.start(prompt)
             lease.close()
             self.assertTrue(transport.writes)
-            self.assertEqual(set(transport.writes), {b'wf_ota status\r\n'})
+            self.assertEqual(set(transport.writes), {b'\r\n'})
             self.assertLessEqual(len(transport.writes), 34)
 
         self.run_lease(transport, test)
@@ -137,7 +188,7 @@ class WakeLeaseTest(unittest.TestCase):
         transport = WakeTransport(renewable=False)
 
         def test(lease, prompt):
-            lease.start('wf_ota status', prompt)
+            lease.start(prompt)
             transport.now = lease.deadline - 2
             with self.assertRaises(TimeoutError):
                 lease.ensure(10)

@@ -69,9 +69,7 @@ class AwakeLease:
         self.started = self.deadline = 0
         self.attempted = False
 
-    def start(self, probe, prompt):
-        if probe not in ("wf_ota status", "show_date"):
-            raise ValueError("Wake probe must be read-only")
+    def start(self, prompt):
         self.identity()
         client = self.client
         started = time.monotonic()
@@ -86,23 +84,46 @@ class AwakeLease:
                 prompted = True
             if now >= next_probe:
                 self.identity()
-                wire = (probe + "\r\n").encode("ascii")
-                client.journal.event("wake_probe", command=probe, raw_offset=client.raw.tell())
-                if client.transport.write(wire) != len(wire):
-                    raise ProtocolError("Partial wake probe")
+                self._send_line_boundary("wake_probe")
                 next_probe = now + .75
             if client.read_chunk():
                 client.journal.event("wake_bytes", prompted=prompted)
+                self._synchronize()
                 self.started = time.monotonic()
                 self.attempted = True
-                self._request_window(self.seconds, drain_before=False)
+                self._request_window()
                 return
         raise TimeoutError("等待唤醒超时，串口没有回传字节")
 
-    def _request_window(self, seconds, *, drain_before=True):
+    def _send_line_boundary(self, event):
+        client = self.client
+        client.journal.event(event, raw_offset=client.raw.tell())
+        # MSH accepts CR and LF independently. Interrupted probes leave no command text.
+        wire = b"\r\n"
+        if client.transport.write(wire) != len(wire):
+            raise ProtocolError("Partial MSH line boundary")
+
+    def _synchronize(self):
+        client = self.client
+        self.identity()
+        if client.cancel.is_set():
+            raise ProtocolError("Wake synchronization cancelled")
+        start_offset = len(client.buffer)
+        self._send_line_boundary("wake_sync")
+        deadline = time.monotonic() + 1.5
+        while time.monotonic() < deadline:
+            if client.cancel.is_set():
+                raise ProtocolError("Wake synchronization cancelled")
+            if client.read_chunk() and client.buffer.find(b"msh />", start_offset) >= 0:
+                self.identity()
+                client.journal.event("wake_sync_ready", raw_offset=client.raw.tell())
+                return
+        raise TimeoutError("唤醒后未收到 MSH 提示符，未申请常亮")
+
+    def _request_window(self):
         sent = time.monotonic()
-        self.client.start(self.token, seconds, drain_before=drain_before)
-        self.deadline = sent + seconds
+        self.client.start(self.token, self.seconds)
+        self.deadline = sent + self.seconds
         self.source.tail = self.client.tail
 
     def ensure(self, seconds):
