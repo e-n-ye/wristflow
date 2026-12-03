@@ -6,6 +6,37 @@
 
 已验证的最低 EDA 版本为嘉立创 EDA 专业版 **4.1.105** 和 KiCad CLI **10.0.8**。恢复评审版时按硬件入口核对本地系统库哈希。
 
+<a id="td1511c-huangshan-20261203"></a>
+## 2026-12-03 黄山派 TD1511-C 接线
+
+官方 V1.2 核心板 AUDIO 页标 U6 为 **NS4150B**。PCB 回读确认 CN2 1 脚为 `SPK_OUTN`，2 脚为 `SPK_OUTP`；喇叭跨接两个 BTL 输出，端子均与地分开。单只喇叭的红黑互换只改变电声相位。[官方 EDA 包出处](../hardware/handoff/b-r2/schematic/README.md) · [立创板卡音频接口](https://wiki.lckfb.com/zh-hans/hspi-sf32lb52/hardware/board.html#音频接口)
+
+用户 12/03 补拍确认喇叭两针插头已插入核心板右侧 **SPK／CN2**，线束用胶带固定。照片中电池在左侧 BAT，USB 已接。核心板修订和实装 U6 丝印仍看不清，现板历史口述 V1.1。静态拉高 CTRL 是官方 V1.2 NS4150B 的使能方式；从低到高后保持的动作也与锁定 AW8155 模式 1 的单脉冲逻辑一致。[播放契约](BOARD-RESOURCES.md#td1511c-playback-20261203) · [喇叭结构实测](../mechanical/b-enclosure/2026-12-01/B-retainer-fastening/README.md#parts-observation-20261203)
+
+<a id="td1511c-first-window-20261203"></a>
+### PR-A 有线安装与首次短音
+
+用户授权本轮上板且人在现场，确认 USB、电池、喇叭均已接好并固定。电机线脱落，电机回归不可测。完整主机 CTest 101/101 后，为 PR #293 的 `656d610` 构建签发 `2026120301`，正文 SHA-256 `7c77f516b8ff8318addd71daeb345c5443daf2f5f766c6f1b8584fbb6622d2df`，包 SHA-256 `1f611a77796692e107f312bd62800f720ad76e59b13ed73ef7c6e7b3d3653182`。签名包离线 `plan` 通过，COM5／`1-1.1` 与上次同端点。首个 `install` 使用旧工具清单，在主机输入哈希处拒绝且未进 ROM。改用已核验的 `artifacts/board-pin-table/wired-ab-host-lf/result.json` 后完成本轮唯一一次设备写入。[构建和主机结果](BUILD.md#td1511c-build-20261203) · [有线安装命令](OTA-PREPARATION.md#wired-ab-install-20261202)
+
+`status` 回读从稳定 B `2026120206` 切到稳定 A `2026120301`，串口依次取得 `trial=1`、`handoff_intent=healthy saved_generation=372` 和最终 `slot=A release=2026120301 trial=0 services=1`。READY 回读、RTC 和运行记录保留核对均通过，写入至校时共 125.431 秒。原始报告在本机 `artifacts/ota-usb-install/20261203-142526-940765-2026120301/`，辅助日志在 `artifacts/speaker-pr-a/hardware/`。
+
+同版首次提交 `wf_audio beep`。板端前态 `ready=1 active=0 pa_on_latch=0 fault=0 end=0`，结束回读 `active=0 pa_on_latch=0 fault=0 end=1`。临时常亮已释放，COM5 已关闭。原始串口及摘要在本机 `artifacts/speaker-pr-a/hardware/beep-01/`。操作者当时没留意，该窗只计板端回读。
+
+用户确认就绪后，同版以相同参数补播一次。操作者靠近喇叭，清楚听到、偏轻（PCM 5%、固定低档，喇叭未装入腔体），无爆音或杂音，结束后立即安静。回读 `active=0 pa_on_latch=0 fault=0 end=1`，临时常亮已释放，COM5 已关闭。证据在本机 `artifacts/speaker-pr-a/hardware/beep-02/`。锁存回读只代表软件状态，输出功率、峰值电流和温升待仪测。
+
+显式停止首窗黑屏时，串口在查固件状态阶段超时，只发出 `wf_ota status`，COM5 已关闭。操作者确认原本黑屏，短按 KEY1 后亮起。第二窗重新确认稳定 A `2026120301` 后申请短时常亮，播放中发出 `wf_audio stop`。立即回读 `active=1 pa_on_latch=0 fault=0 end=2`，随后 `active=0 pa_on_latch=0 fault=0 end=2`，该窗口内无重播。临时常亮已释放，COM5 已关闭。证据在本机 `artifacts/speaker-pr-a/hardware/stop-01/` 和 `stop-02/`。操作者无法分辨截短、停止后静默及爆音，按用户决定以板端关断和清理作为核心证据，本项结束。
+
+用户报告安装 `2026120301` 后所有页面明显变慢，安装前没有同等程度的降帧。当前是同机主观反馈，FPS、CPU 及原因待对照。PR #293 暂停合并，本轮到显式停止为止，亮屏后的触摸和按键回归留待修复版。
+
+<a id="td1511c-fps-fix-device-20261203"></a>
+### PR-A 短音降帧修复复测 2026120304
+
+原黄山派接 USB 和电池。操作者在场授权 RTS、写非活动槽、校时、一次低音量短音和一次自然息屏后的短按 KEY1。先用串口申请临时常亮。签名候选从 `2026120303` 稳定槽 A 安装到 `2026120304` 稳定槽 B，回执 `trial=0 services=1`。写入至校时共 124.781 秒，试启动、健康、RTC 和运行记录检查通过。安装原始报告在诊断工作树 `wristflow-fps-293-fix/artifacts/ota-usb-install/20261203-161316-725712-2026120304/result.json`。[构建和签名](BUILD.md#td1511c-fps-fix-20261203)
+
+安装后 UART 一度无回执，经操作者另行同意并短按 KEY1 后，串口临时常亮回执成功。只触发一次 300 ms 短音，板端确认接受及清理 `end=1 active=0 pa_on_latch=0 fault=0`。短音前后 HCLK／MPI1／MPI2 均为 240／144／72 MHz、PM 均为 High Speed。操作者分别对照表盘横滑和单列菜单滚动，两组在短音前后都约 30 FPS，无明显卡顿。未提供 CPU 百分比。两份回读及 UART 在主目录 `artifacts/speaker-pr-a/fps-fix/` 的 `clock-before-beep-02/` 和 `beep-clock-2026120304/`。
+
+常亮释放回执为 `stopped`。释放前 PM 记录 `allow=1 off=0 own_idle=1 sdk_idle=1`，累计 `enter=4 exit=4 deep_elapsed=4 deep_ticks=198776`。释放后的 45 秒采集未见息屏日志。其后操作者确认自然黑屏，约 10 秒后短按 KEY1，画面正常亮起。唤醒后 `wf_pm status` 与有界临时常亮申请都没有收到 UART 字节，故本次息屏的 PM 计数增量和唤醒后的 HCLK／MPI 回读仍缺。设备末次确认稳定槽 B，无已确认生效的临时常亮申请，串口已关闭。原始记录在同一目录下的 `sleep-before-key1/`、`after-key1/` 和 `after-key1-awake/`。
+
 ## 2026-11-21 带线启动的充电页修正版
 
 原表经安卓签名包更新到稳定 B 2026112101。板载 USB 在 OTA 试启动和健康确认重启之间持续连接。操作者看到表盘两次出现、中间短暂黑屏及最终成功提醒；两次串口启动记录分别为同一 B 版 `trial=1` 和 `trial=0`。[充电展示验证与原始记录](CHARGING-UI.md#2026-11-21-带线启动与运行中插线)
