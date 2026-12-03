@@ -919,7 +919,7 @@ PowerShell 将解析出的 `product_profile` 与 `dev_usb_uart` 显式传给 SCo
 
 - **编译**　基于 `3bc3d74`，`Build.ps1 -Example product -Jobs 8` 默认开发版通过，构建 `20261203-223205-084`，主镜像 3,070,456 B，SHA-256 `da59cdeb25fdb14368bb55aa3cacf502cb89b0c14d747d74bf4b9f5996d90184`。同命令分别附加 `-ProductProfile release` 和 `-ProductProfile power_baseline`，构建 `20261203-222919-701`、`20261203-223058-731` 均通过，主镜像 SHA-256 同为 `1d544c735f0db3659fde9d3413ac12fda23a4e765efa5ebba9bd4ae39c6b5908`。三组各核对 658 项源码输入和 29 项产物，只有开发版 ELF 含 VBUS PM 接口和串口诊断。发布配置显式开启被拒。Hello／BLE／Bringup 本地基线通过，UI Demo 在 `3bc3d74` 上复编通过，日志在本机 `artifacts/dev-usb-uart-idle/`。
 - **主机**　`scripts/Simulate.ps1 -BuildOnly -Jobs 8` 完整 CTest 102/102，日志为同目录 `ctest-main.log`。启用和关闭两套测试直接编译 Product PM 与充电检测代码，模拟带线开机、息屏后插拔、重复边沿、检测停止及与亮屏／手动 `hold` 的组合。已离线签名和执行 `ota_usb_install.py plan`，候选 **`2026120313`**，包 SHA-256 `17d4feb90cc17795e52ef1c63900d5ff9713f361739ac760a5535e4aae078fae`。冻结清单和包在同目录 `2026120313/`。此前基于 `ecf4f59` 的 `2026120312` 保留为本机记录，两版固件正文 SHA-256 一致，前版 `2026120311` 签名包及 `wired-ab-host-lf` 工具输入复核通过。
-- **真机**　当前候选待授权和上板。[验收范围](PM-EVENT-WAKE.md#dev-usb-uart-idle)
+- **真机**　`2026120313` 安装至稳定槽 A，带线息屏串口查询和 `prepare` 同令牌回执通过。拔线对照确认恢复进入 SDK Deep 路径。[当前真机记录](HARDWARE.md#dev-usb-uart-device-20261203)
 
 <a id="dev-fps-overlay"></a>
 ### Product 开发版帧率显示

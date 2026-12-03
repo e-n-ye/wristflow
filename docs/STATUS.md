@@ -25,7 +25,7 @@
 
 **CO5300 候选验收**　主会话已审阅并同意合并 [PR #305](https://github.com/e-n-ye/wristflow/pull/305)。候选 `2026120311` 已通过完整 CTest、Product 构建、签名、有线安装、三组 `wf_bench` 及全页面目视清单。串口常亮已释放、COM5 已关闭，操作者确认呼吸动画、AOD 进出、亮灭屏及正常关开机画面均正常。呼吸「开始」偶发无响应在释放常亮后未复现，作为独立后续项。[测量、目视与诊断线索](BUILD.md#co5300-te-product-20261203)
 
-**唯一下一步**　带线息屏串口候选 `2026120313` 已通过三种 Product 构建、本地基线、完整 CTest 102/102 和签名包离线计划。等待授权对原黄山派做同版有线安装和一次插拔对照。[构建](BUILD.md#dev-usb-uart-idle) · [验收范围](PM-EVENT-WAKE.md#dev-usb-uart-idle)
+**唯一下一步**　方案 A `2026120313` 的软件和原黄山派同版验收通过。设备保持稳定槽 A，电池与 USB 接回，COM5 已关闭。[PR #309](https://github.com/e-n-ye/wristflow/pull/309) 等待主会话审阅通知后合并。[真机记录](HARDWARE.md#dev-usb-uart-device-20261203) · [构建](BUILD.md#dev-usb-uart-idle)
 
 **并行 UI 改版（12/03）**　排在渲染优化之后、开机动画之前。设备线继续既定接续，独立 UI 工作树先做 UI-0 色值等值令牌化，再做 UI-2 扩散棱镜样张，逐批交主会话审阅。UI-2 由用户选样后才做 13 张正式资源。此后为 UI-1 字体 → UI-3 图标（承接渲染候选 2）→ UI-4 呼吸 → UI-5 指南针 → UI-6 2048 → UI-7 其余已确认小修 → UI-8 专属 AOD 样式注册及「栈」「刻」。每批开始前复核依赖，涉及真机的批次由主会话排期。[规范与选图](UI-DESIGN.md) [UI-0 草稿 PR #306](https://github.com/e-n-ye/wristflow/pull/306) 的 Product、UI Demo 编译与 Flash 核算已通过，等待主会话审阅通知。
 

@@ -6,6 +6,15 @@
 
 已验证的最低 EDA 版本为嘉立创 EDA 专业版 **4.1.105** 和 KiCad CLI **10.0.8**。恢复评审版时按硬件入口核对本地系统库哈希。
 
+<a id="dev-usb-uart-device-20261203"></a>
+## 2026-12-03 Product 带线息屏串口候选
+
+原黄山派接原电池和板载 USB，操作者在场并授权有线安装 `2026120313` 及一次插拔对照。`COM5 / 1-1.1` CH340 和禁 Modem 握手 `1` 已核对。旧版首轮在应用快照阶段 6 秒收到 0 字节，端口正常关闭，未触发 RTS 或写 Flash。操作者短按 KEY1 后，串口取得 300 秒临时常亮用于安装前态。随后从稳定 B `2026120311` 安装至稳定 A `2026120313`，READY、试启动、稳定启动 `trial=0 services=1`、校时及运行记录保留通过。媒体启动至校时用时 125.278 秒。两次原始记录在本机 `artifacts/ota-usb-install/20261203-223638-199713-2026120313/` 和 `artifacts/ota-usb-install/20261203-224221-518404-2026120313/`。
+
+新版启动后等待自然息屏，查询得到 `off=1 allow=1 own_idle=1 vbus_hold=1`。息屏时 `wf_ota prepare` 回同令牌 `488767387` 的 `ready`，保存代为 444。约六秒后回 `expired`。初次查询时正在自动充电，`prepare` 沿用既有停充交接。随后充电服务回读 `state=inhibited busy=0`、`REG01=ac`、`input_valid=1 good=1`，再查 `wf_pm status` 和 `wf_ota status` 均回执。`sdk_idle=1`、`deep_elapsed=0`、`deep_ticks=0`，息屏计数 1，复亮计数 0。该窗口未发送 RTS 或常亮命令，COM5 已关闭。原流与报告为本机 `artifacts/dev-usb-uart-idle/cabled-01/`。[构建与签名](BUILD.md#dev-usb-uart-idle)
+
+操作者保持电池连接，拔 USB 约 30 秒，期间未按 KEY1。接回后看到屏幕亮起。随后串口仍回稳定槽 A `2026120313`、`trial=0 services=1`。对照前后，`enter/exit` 从 `0/0` 到 `5/5`，`deep_elapsed` 从 `0` 到 `5`，`deep_ticks` 从 `0` 到 `41515`，最后一次 `wake=0x10000002` 对应 AON PIN20（VBUS）和 GPIO1。这组结果满足仅电池期间恢复进入 SDK Deep 路径的验收。补偿 tick 包含休眠准备及恢复，拔线时长为人工估计。接回复测时屏幕已再次息屏，`off=1 vbus_hold=1`，COM5 已关闭。原流与报告为本机 `artifacts/dev-usb-uart-idle/reconnected-01/`。
+
 <a id="co5300-te-candidate-device-20261203"></a>
 ## 2026-12-03 Product CO5300 候选上板
 
