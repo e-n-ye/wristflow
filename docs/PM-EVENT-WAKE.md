@@ -38,6 +38,15 @@
 
 本机原流为同目录下 `longpress-ota`、`longpress-before`、`longpress-after`、`longpress-timed-before`、`longpress-timed-after` 各自的 `uart.bin`。末次 SHA-256 `41f4ec758800d8383e74b851eff15d1510c7cb25264e8a0e4245bcd1929d63cd`。采集结束已释放临时亮屏并关闭 COM5。PA44 保留原版证据，修订版没有再做带线关机。
 
+<a id="dev-usb-uart-idle"></a>
+## 2026-12-03 黄山派开发版带线息屏串口
+
+原版板载 CH340N 无 DTR，RTS# 接复位。HCPU UART1 使用 PA18／PA19，PA18 超出锁定 SDK 的专用 HPAON 唤醒脚范围。开发版复用 `WF_BOARD_CHARGE_PRESENT_PIN` 的启动采样及双沿 GPIO／AON 检测，将 VBUS 纳入 Product 持有 `PM_SLEEP_MODE_IDLE` 的条件。无论是否在充电，VBUS 高电平都维持 IDLE 请求，供电线或墙充也会触发。充电资格仍由 AW32001E 的 PG 等条件判定。拔线释放 VBUS 条件，亮屏或 `wf_pm hold` 仍可独立保持。既有 KEY1、显示策略、Hibernate 和 AW32001E 配置沿用原路径。`wf_pm status` 的 `[pm-usb]` 行的 `vbus_hold` 字段只在开关启用时输出，值随 VBUS 条件变化。[板卡资料](https://wiki.sifli.com/board/sf32lb52x/SF32LB52-%E9%BB%84%E5%B1%B1%E6%B4%BE.html) · [构建口径](BUILD.md#dev-usb-uart-idle)
+
+`wf_ota status` 在串口命令线程直接回执。`wf_ota prepare <token>` 到达息屏 UI 循环时，只有有线请求进入原有保存交接流程。该入口使用一次串行化的实际 VBAT 读数，保留原电压、保存与停充守卫，跳过 LVGL 刷帧。六秒交接窗内如果没有 RTS，原流程释放占用并回 `expired`。支持情形限于运行期开发版，主机等待唤醒与常亮续期按 [STATUS 当前区](STATUS.md#current) 接续。
+
+同版实机验收分两段。先在原黄山派接电池及板载 USB，关闭 AOD 和临时常亮，确认 PG 有效且无活动充电，等待自然息屏。用串口状态、PM 计数及有线 `prepare` 的同令牌 `ready`／`expired` 验证，保持 KEY1 未按下。然后关串口并让设备拔线继续息屏，留足观察时间后接回，用串口复核 Deep 计数或补偿 ticks 增量与恢复时的 VBUS 请求。必要时记录充电画面自动点亮与计数的时序。PM 计数只记录 SDK 路径。电流与续航用关闭此开关的功耗基线另测。
+
 <a id="current-power-system"></a>
 ## 2026-10-14 当前系统与低功耗说明
 
@@ -81,7 +90,7 @@ flowchart TD
 |---|---|
 | 自动变暗、息屏 | [display_policy.c](../core/display_policy.c) 按设置推进显示状态；手电筒、临时常亮及呼吸训练等亮屏申请有独立条件。测量要记下这些状态 |
 | 息屏停止 UI 定时处理 | [main.c](../apps/product/src/main.c) 的 `screen_off()` 停 LVGL timers，等 LCD 空闲，关闭触摸／显示，主线程阻塞等待事件；不是继续每 20ms 刷一遍黑画面 |
-| 自动放开深睡限制 | [product_pm.c](../apps/product/src/product_pm.c) 为 `allowed = true`；`hold = !allowed || !display_off`。亮屏及恢复首帧期间持有 idle 请求，屏灭才释放应用自己的请求；其他驱动仍可阻止深睡 |
+| 自动放开深睡限制 | [product_pm.c](../apps/product/src/product_pm.c) 为 `allowed = true`；基础条件为 `!allowed || !display_off`，亮屏及恢复首帧期间持有 idle 请求。息屏后的最终选择还取决于其他服务的请求及[开发版 VBUS 条件](#dev-usb-uart-idle) |
 | KEY1 与事件恢复 | KEY1 配为 AON 唤醒；手机后台事件、闹钟、倒计时可唤醒处理。事件发生不必亮屏：是否预览由通知／勿扰／当前会话决定。需亮屏时先持锁、恢复显示触摸、画完首帧再提亮 |
 | 后台计时不依赖画面刷新 | [product_countdown.c](../apps/product/src/product_countdown.c) 与 [product_alarm.c](../apps/product/src/product_alarm.c) 使用独立 RT 软 timer 和权威状态；息屏仍可到期，再投递事件给 UI |
 | 减少无意义重画 | 亮屏主循环仍有 1–20ms 事件等待、250ms 数据检查，但时间等字段未变化时不因此重画静态页；息屏不走这个亮屏循环 |

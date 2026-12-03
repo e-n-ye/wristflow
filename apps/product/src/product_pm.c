@@ -21,6 +21,9 @@ static bool ready, display_off;
 static bool allowed = true;
 #ifdef RT_USING_PM
 static bool idle_held;
+#ifdef WF_DEV_USB_UART
+static bool usb_vbus_present;
+#endif
 static rt_tick_t entered_at;
 
 /* Called with interrupts disabled by RT-Thread: counters only, never log. */
@@ -44,15 +47,28 @@ static void pm_notify(uint8_t event, uint8_t mode, void *context)
     }
 }
 
-/* Both the command thread and UI thread use this under the IRQ lock. */
+/* UI, FinSH and VBUS detection update the same request under the IRQ lock. */
 static void update_gate(void)
 {
     bool hold = !allowed || !display_off;
+#ifdef WF_DEV_USB_UART
+    hold = hold || usb_vbus_present;
+#endif
     if (hold == idle_held) return;
     if (hold) rt_pm_request(PM_SLEEP_MODE_IDLE);
     else rt_pm_release(PM_SLEEP_MODE_IDLE);
     idle_held = hold;
 }
+
+#ifdef WF_DEV_USB_UART
+void wristflow_product_pm_usb_uart(bool vbus_present)
+{
+    rt_base_t level = rt_hw_interrupt_disable();
+    usb_vbus_present = vbus_present;
+    update_gate();
+    rt_hw_interrupt_enable(level);
+}
+#endif
 #endif
 
 void wristflow_product_event_send(rt_uint32_t mask)
@@ -83,7 +99,7 @@ void wristflow_product_pm_start(void)
         rt_tick_from_millisecond(5000), RT_TIMER_FLAG_ONE_SHOT | RT_TIMER_FLAG_SOFT_TIMER);
 #ifdef RT_USING_PM
     rt_base_t level = rt_hw_interrupt_disable();
-    update_gate(); /* Initialization and every lit frame hold idle; only OFF releases it. */
+    update_gate(); /* Protect initialization before the first screen transition. */
     rt_pm_notify_set(pm_notify, NULL);
     rt_hw_interrupt_enable(level);
     int8_t pin = HAL_HPAON_QueryWakeupPin(GET_GPIO_INSTANCE(WF_BOARD_SIDE_KEY_PIN), GET_GPIOx_PIN(WF_BOARD_SIDE_KEY_PIN));
@@ -135,11 +151,17 @@ void wristflow_product_pm_report(void)
 #ifdef RT_USING_PM
     held = idle_held;
     idle = rt_pm_sleep_mode_state_get(PM_SLEEP_MODE_IDLE);
+#ifdef WF_DEV_USB_UART
+    bool usb_uart = usb_vbus_present;
+#endif
 #endif
     rt_hw_interrupt_enable(level);
     /* Each call stays below the SDK's 128-byte console buffer at uint32 maxima. */
     rt_kprintf("[pm-p1] tick=%u allow=%u off=%u own_idle=%u sdk_idle=%u\n",
         rt_tick_get(), allow, off, held, idle);
+#if defined(RT_USING_PM) && defined(WF_DEV_USB_UART)
+    rt_kprintf("[pm-usb] dev_usb_uart=1 vbus_hold=%u\n", usb_uart);
+#endif
     rt_kprintf("[pm-p1] enter=%u exit=%u deep_elapsed=%u\n", s.enter, s.exit, s.deep_elapsed);
     rt_kprintf("[pm-p1] deep_ticks=%u max_ticks=%u wake=0x%x\n", s.deep_ticks, s.max_deep_ticks, s.last_wake_source);
     rt_kprintf("[pm-p1] screen_off=%u screen_on=%u tick_hz=%u\n", s.screen_off, s.screen_on, RT_TICK_PER_SECOND);

@@ -41,6 +41,17 @@ if rollback_test not in ('0', '1') or (rollback_test == '1' and not ordinary):
     raise ValueError('ota_rollback_test requires an ordinary Product build')
 if rollback_test == '1':
     local_defines.append('WF_OTA_ROLLBACK_TEST')
+product_profile = ARGUMENTS.get('product_profile', 'development')
+if product_profile not in ('development', 'release', 'power_baseline'):
+    raise ValueError('product_profile must be development, release or power_baseline')
+allow_dev_usb_uart = ordinary and product_profile == 'development'
+dev_usb_uart = ARGUMENTS.get('dev_usb_uart', '1' if allow_dev_usb_uart else '0')
+if dev_usb_uart not in ('0', '1'):
+    raise ValueError('dev_usb_uart must be 0 or 1')
+if dev_usb_uart == '1' and not allow_dev_usb_uart:
+    raise ValueError('dev_usb_uart=1 requires an ordinary Product development build')
+if dev_usb_uart == '1':
+    local_defines.append('WF_DEV_USB_UART')
 lfs = os.path.join(SIFLI_SDK, 'rtos/rtthread/components/dfs/filesystems/littlefs')
 extra_link = ['-Wl,--wrap=rt_flash_read', '-Wl,--wrap=rt_flash_write', '-Wl,--wrap=rt_flash_erase'] if ordinary or cycle == '1' else []
 objs = DefineGroup('WristFlowProduct', Glob('*.c'), depend=[''],

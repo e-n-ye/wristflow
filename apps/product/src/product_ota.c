@@ -157,12 +157,13 @@ static bool usb_expired(void *context)
     return ((usb_handoff_t *)context)->ready;
 }
 
-void wf_product_ota_poll(wristflow_ui_shell_t *shell)
+void wf_product_ota_poll(wristflow_ui_shell_t *shell, bool display_active)
 {
     rt_base_t level = rt_hw_interrupt_disable();
     enum ota_request kind = requested;
     uint32_t token = request_token;
     rt_hw_interrupt_enable(level);
+    if (!display_active && kind != OTA_USB) return;
     if ((!trial || attempted) && kind == OTA_IDLE) return;
     wf_radio_policy_t radio = wristflow_product_ble_radio();
     if (trial) {
@@ -170,7 +171,10 @@ void wf_product_ota_poll(wristflow_ui_shell_t *shell)
         if (rt_tick_get() - first_frame < rt_tick_from_millisecond(3000) || !wf_radio_settled(&radio) ||
             !display || rt_device_control(display, RTGRAPHIC_CTRL_GET_BUSY, &busy) != RT_EOK || busy) return;
     }
-    wristflow_power_snapshot_t v = wristflow_product_power_snapshot();
+    /* The screen-off path clears and pauses the UI power cache. Sample VBAT
+     * once for this wired request without resuming display sampling. */
+    wristflow_power_snapshot_t v = display_active ? wristflow_product_power_snapshot() :
+        wristflow_product_power_voltage();
     if (trial && !v.voltage_valid) return;
     uint32_t word = trial ? WF_OTA_TRIAL_HEALTHY | (trial & WF_OTA_TRIAL_PAYLOAD) : WF_OTA_ENTER_RECEIVER;
     attempted = !!trial;
@@ -179,7 +183,7 @@ void wf_product_ota_poll(wristflow_ui_shell_t *shell)
     if (wristflow_product_services_storage_ready() && !wristflow_product_services_storage_failed() &&
         !wf_product_runtime_failed() && wristflow_ui_shell_settings_save_state(shell) != WRISTFLOW_SAVE_FAILED &&
         v.voltage_valid && v.millivolts > 3600 && v.millivolts <= 4350) {
-        if (!trial) lv_refr_now(NULL);
+        if (!trial && display_active) lv_refr_now(NULL);
         if (kind == OTA_USB)
             wf_product_exit(false, radio.enabled, NULL, usb_ready, usb_expired, &handoff);
         else

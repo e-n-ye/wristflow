@@ -4,14 +4,34 @@
 #include "bf0_pm.h"
 #include "drv_gpio.h"
 #include "wristflow_board.h"
+#if defined(RT_USING_PM) && defined(WF_DEV_USB_UART)
+#include "product_pm.h"
+#include <rthw.h>
+#endif
 
 /* Locked Huangshan board.conf / bsp_pinmux: PA44 is VBUS_DET. Only restore
  * the SDK's detection/wakeup path, never its automatic 4215mV setup. */
 static void (*notify)(void);
 static int8_t wake_pin = -1;
 static bool attached;
+#if defined(RT_USING_PM) && defined(WF_DEV_USB_UART)
+static void update_usb_uart(void)
+{
+    /* Sample and publish together so startup cannot overwrite a newer edge. */
+    rt_base_t level = rt_hw_interrupt_disable();
+    wristflow_product_pm_usb_uart(rt_pin_read(WF_BOARD_CHARGE_PRESENT_PIN) == PIN_HIGH);
+    rt_hw_interrupt_enable(level);
+}
+#endif
+
 static void changed(void *context)
-{ (void)context; if (notify) notify(); }
+{
+    (void)context;
+#if defined(RT_USING_PM) && defined(WF_DEV_USB_UART)
+    update_usb_uart();
+#endif
+    if (notify) notify();
+}
 
 void wristflow_product_charger_detect_stop(void)
 {
@@ -21,6 +41,9 @@ void wristflow_product_charger_detect_stop(void)
     if (wake_pin >= 0) pm_disable_pin_wakeup(wake_pin);
     wake_pin = -1;
     notify = RT_NULL;
+#if defined(RT_USING_PM) && defined(WF_DEV_USB_UART)
+    wristflow_product_pm_usb_uart(false);
+#endif
 }
 
 bool wristflow_product_charger_detect_start(void (*callback)(void))
@@ -37,6 +60,9 @@ bool wristflow_product_charger_detect_start(void (*callback)(void))
         goto failed;
     attached = true;
     if (rt_pin_irq_enable(WF_BOARD_CHARGE_PRESENT_PIN, 1) != RT_EOK) goto failed;
+#if defined(RT_USING_PM) && defined(WF_DEV_USB_UART)
+    update_usb_uart();
+#endif
     return true;
 failed:
     wristflow_product_charger_detect_stop();

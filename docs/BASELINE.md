@@ -2,6 +2,11 @@
 
 更新日期：2026-12-03。本文件记录已确认边界；当前进度见 STATUS，不替代原始需求细节。
 
+<a id="dev-usb-uart-decision-20261203"></a>
+## 2026-12-03 板载串口接收与工具等待唤醒
+
+用户决定在 TD1511-C PR-B 前分两个独立 PR。先让普通 Product 开发版接 USB 且息屏时保留串口接收，拔线恢复原 PM 策略。独立开关在发布和功耗基线构建关闭，PPK2 与续航沿用该基线。固件 PR 合入后，再让有线安装器和 `render_bench` 等工具在无回执时提示短按 KEY1，收到首批字节即申请临时常亮，按期续期，达到上限或遇到异常时按协议阶段安全停止。[构建口径](BUILD.md#dev-usb-uart-idle) · [PM 范围](PM-EVENT-WAKE.md#dev-usb-uart-idle)
+
 <a id="ui-redesign-20261203"></a>
 ## 2026-12-03 UI 改版
 

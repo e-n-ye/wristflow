@@ -2,9 +2,13 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include "../apps/product/src/product_pm.c"
+#include "../apps/product/src/product_charger_detect.h"
 
 static int irq_masked, idle_requests, logs;
 static uint32_t test_tick, test_mode = PM_SLEEP_MODE_DEEP;
+static bool vbus_present, vbus_irq_enabled;
+static unsigned charger_notices;
+static void (*vbus_irq)(void *);
 static void (*notify_callback)(uint8_t, uint8_t, void *);
 rt_base_t rt_hw_interrupt_disable(void) { int old = irq_masked; irq_masked = 1; return old; }
 void rt_hw_interrupt_enable(rt_base_t old) { irq_masked = old; }
@@ -27,10 +31,52 @@ void rt_kprintf(const char *f, ...)
     assert(size>=0 && size<(int)sizeof buffer);
     ++logs;
 }
-int8_t HAL_HPAON_QueryWakeupPin(int port, int pin) { assert(port==1 && pin==34); return 4; }
-rt_err_t pm_enable_pin_wakeup(uint8_t pin, int mode) { assert(pin==4 && mode==3); return 0; }
-void rt_pm_request(uint8_t mode) { assert(mode==PM_SLEEP_MODE_IDLE); ++idle_requests; }
-void rt_pm_release(uint8_t mode) { assert(mode==PM_SLEEP_MODE_IDLE && idle_requests>0); --idle_requests; }
+int8_t HAL_HPAON_QueryWakeupPin(int port, int pin)
+{
+    assert(port == WF_BOARD_GPIO_PORT_A);
+    assert(pin == WF_BOARD_SIDE_KEY_PIN || pin == WF_BOARD_CHARGE_PRESENT_PIN);
+    return pin == WF_BOARD_SIDE_KEY_PIN ? WF_BOARD_SIDE_KEY_AON_INDEX : WF_BOARD_CHARGE_PRESENT_AON_INDEX;
+}
+rt_err_t pm_enable_pin_wakeup(uint8_t pin, int mode)
+{
+    assert(pin == WF_BOARD_SIDE_KEY_AON_INDEX || pin == WF_BOARD_CHARGE_PRESENT_AON_INDEX);
+    assert(mode == AON_PIN_MODE_DOUBLE_EDGE);
+    return RT_EOK;
+}
+rt_err_t pm_disable_pin_wakeup(uint8_t pin) { assert(pin == WF_BOARD_CHARGE_PRESENT_AON_INDEX); return RT_EOK; }
+void rt_pin_mode(int pin, int mode) { assert(pin == WF_BOARD_CHARGE_PRESENT_PIN && mode == PIN_MODE_INPUT); }
+int rt_pin_read(int pin)
+{
+    assert(pin == WF_BOARD_CHARGE_PRESENT_PIN && irq_masked);
+    return vbus_present ? PIN_HIGH : 0;
+}
+int rt_pin_attach_irq(int pin, unsigned mode, void (*callback)(void *), void *arg)
+{
+    assert(pin == WF_BOARD_CHARGE_PRESENT_PIN && mode == PIN_IRQ_MODE_RISING_FALLING && !arg);
+    vbus_irq = callback;
+    return RT_EOK;
+}
+int rt_pin_detach_irq(int pin)
+{
+    assert(pin == WF_BOARD_CHARGE_PRESENT_PIN && !vbus_irq_enabled);
+    vbus_irq = NULL;
+    return RT_EOK;
+}
+int rt_pin_irq_enable(int pin, unsigned enabled)
+{
+    assert(pin == WF_BOARD_CHARGE_PRESENT_PIN);
+    vbus_irq_enabled = enabled;
+    return RT_EOK;
+}
+static void charger_notice(void) { ++charger_notices; }
+static void vbus_edge(bool present)
+{
+    assert(vbus_irq_enabled && vbus_irq);
+    vbus_present = present;
+    vbus_irq(NULL);
+}
+void rt_pm_request(uint8_t mode) { assert(irq_masked && mode==PM_SLEEP_MODE_IDLE); ++idle_requests; }
+void rt_pm_release(uint8_t mode) { assert(irq_masked && mode==PM_SLEEP_MODE_IDLE && idle_requests>0); --idle_requests; }
 void rt_pm_notify_set(void (*cb)(uint8_t,uint8_t,void *), void *ctx) { assert(!ctx); notify_callback=cb; }
 uint8_t rt_pm_sleep_mode_state_get(uint8_t mode) { assert(mode==PM_SLEEP_MODE_IDLE); return idle_requests; }
 uint32_t pm_get_power_mode(void) { return test_mode; }
@@ -50,6 +96,37 @@ int main(void)
 {
     wristflow_product_pm_start();
     assert(idle_requests==1); /* Initialization is protected even with auto sleep. */
+#ifdef WF_DEV_USB_UART
+    const int cabled_idle_requests = 1;
+#else
+    const int cabled_idle_requests = 0;
+#endif
+    vbus_present = true;
+    assert(wristflow_product_charger_detect_start(charger_notice));
+    wristflow_product_pm_screen(true);
+    command("allow");
+    assert(idle_requests == cabled_idle_requests);
+    vbus_edge(true);
+    assert(idle_requests == cabled_idle_requests);
+    vbus_edge(false);
+    vbus_edge(false);
+    assert(idle_requests == 0);
+    vbus_edge(true);
+    assert(idle_requests == cabled_idle_requests);
+    command("hold");
+    vbus_edge(false);
+    assert(idle_requests == 1);
+    command("allow");
+    assert(idle_requests == 0);
+    wristflow_product_pm_screen(false);
+    vbus_edge(true);
+    vbus_edge(false);
+    assert(idle_requests == 1);
+    wristflow_product_pm_screen(true);
+    vbus_edge(true);
+    assert(idle_requests == cabled_idle_requests && charger_notices == 8);
+    wristflow_product_charger_detect_stop();
+    assert(idle_requests == 0 && !vbus_irq_enabled && !vbus_irq);
     wristflow_product_pm_screen(true);
     assert(idle_requests==0); /* The first OFF can sleep without a serial command. */
     command("hold"); assert(idle_requests==1);

@@ -653,6 +653,10 @@ static void screen_off(rt_device_t lcd, rt_device_t touch, lv_indev_t *pointer, 
         if (!events) events = wristflow_product_event_wait(wait_ms == UINT32_MAX ? RT_WAITING_FOREVER :
             (rt_int32_t)rt_tick_from_millisecond(wait_ms));
 arbitrate_sleep_events:
+#ifdef WF_DEV_USB_UART
+        if (!charge_monitor && (events & WF_EVENT_TIME))
+            wf_product_ota_poll(product_shell, false);
+#endif
         /* Rebuild from service state on every wake: event bits can coalesce.
          * An acknowledged reminder stays pending without repeatedly waking. */
         reminder = wristflow_ui_shell_reminder_event(product_shell) || reminder;
@@ -981,7 +985,7 @@ int main(void)
             run_shutdown(&shutdown_display, pointer);
             continue;
         }
-        wf_product_ota_poll(shell);
+        wf_product_ota_poll(shell, true);
         wf_product_resource_poll();
         sync_compass();
         uint32_t now = lv_tick_get();

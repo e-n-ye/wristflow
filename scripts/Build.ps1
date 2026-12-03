@@ -9,7 +9,10 @@ param(
     [switch]$FsProbe,
     [switch]$CycleLog,
     [switch]$OtaRollbackTest,
-    [switch]$DisableFpsOverlay
+    [switch]$DisableFpsOverlay,
+    [ValidateSet('development', 'release', 'power_baseline')]
+    [string]$ProductProfile = 'development',
+    [switch]$DevUsbUart
 )
 if ($DisableFpsOverlay -and $Example -ne 'product') { throw '-DisableFpsOverlay requires -Example product.' }
 if ($ResourceProbe -and $Example -ne 'product') { throw '-ResourceProbe requires -Example product.' }
@@ -19,6 +22,15 @@ if ($CycleLog -and $Example -ne 'product') { throw '-CycleLog requires -Example 
 if ($OtaRollbackTest -and ($Example -ne 'product' -or $ResourceProbe -or $StorageProbe -or $FsProbe -or $CycleLog)) {
     throw '-OtaRollbackTest requires an ordinary Product build.'
 }
+if ($PSBoundParameters.ContainsKey('ProductProfile') -and $Example -ne 'product') {
+    throw '-ProductProfile requires -Example product.'
+}
+$allowDevUsbUart = $Example -eq 'product' -and $ProductProfile -eq 'development' -and
+    -not ($ResourceProbe -or $StorageProbe -or $FsProbe -or $CycleLog)
+if ($DevUsbUart -and -not $allowDevUsbUart) {
+    throw '-DevUsbUart requires an ordinary Product development build.'
+}
+$devUsbUartEnabled = $allowDevUsbUart -and (-not $PSBoundParameters.ContainsKey('DevUsbUart') -or $DevUsbUart)
 if (([int][bool]$StorageProbe + [int][bool]$ResourceProbe + [int][bool]$FsProbe + [int][bool]$CycleLog) -gt 1) { throw 'Select one diagnostic build.' }
 . "$PSScriptRoot/Set-LocalEnvironment.ps1"
 # Piped Rich output otherwise defaults to 80 columns and clips the size table.
@@ -54,6 +66,10 @@ if ($FsProbe) { $sconsArgs += 'fs_probe=1' }
 if ($CycleLog) { $sconsArgs += 'cycle_log=1' }
 if ($OtaRollbackTest) { $sconsArgs += 'ota_rollback_test=1' }
 if ($DisableFpsOverlay) { $sconsArgs += 'wf_fps_overlay=0' }
+if ($Example -eq 'product') {
+    $sconsArgs += "product_profile=$($ProductProfile.ToLowerInvariant())"
+    $sconsArgs += "dev_usb_uart=$([int]$devUsbUartEnabled)"
+}
 Push-Location $projectPath
 try {
     & scons @sconsArgs *>&1 | Tee-Object -FilePath (Join-Path $runDir 'build.log')
@@ -133,6 +149,8 @@ $record = [ordered]@{
     fs_probe = [bool]$FsProbe
     cycle_log = [bool]$CycleLog
     ota_rollback_test = [bool]$OtaRollbackTest
+    product_profile = if ($Example -eq 'product') { $ProductProfile.ToLowerInvariant() } else { $null }
+    dev_usb_uart = $devUsbUartEnabled
     working_directory = $projectPath
     board = $board
     board_path = $boardPath
