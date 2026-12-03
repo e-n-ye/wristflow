@@ -20,7 +20,13 @@
 
 `status` 回读从稳定 B `2026120206` 切到稳定 A `2026120301`，串口依次取得 `trial=1`、`handoff_intent=healthy saved_generation=372` 和最终 `slot=A release=2026120301 trial=0 services=1`。READY 回读、RTC 和运行记录保留核对均通过，写入至校时共 125.431 秒。原始报告在本机 `artifacts/ota-usb-install/20261203-142526-940765-2026120301/`，辅助日志在 `artifacts/speaker-pr-a/hardware/`。
 
-同版成功提交一次 `wf_audio beep`。板端前态 `ready=1 active=0 pa_on_latch=0 fault=0 end=0`，结束回读 `active=0 pa_on_latch=0 fault=0 end=1`。临时常亮已释放，COM5 已关闭。原始串口及摘要在本机 `artifacts/speaker-pr-a/hardware/beep-01/`。操作者当时没留意，声音、爆音／杂音和静默均未取得听辨结果。按用户补充授权，待操作者就绪后以同参数补播一次，再接续显式停止及息屏再亮、触摸和 KEY1 回归。锁存回读只代表软件状态，听感和温升等现场结果另记。
+同版首次提交 `wf_audio beep`。板端前态 `ready=1 active=0 pa_on_latch=0 fault=0 end=0`，结束回读 `active=0 pa_on_latch=0 fault=0 end=1`。临时常亮已释放，COM5 已关闭。原始串口及摘要在本机 `artifacts/speaker-pr-a/hardware/beep-01/`。操作者当时没留意，该窗只计板端回读。
+
+用户确认就绪后，同版以相同参数补播一次。操作者靠近喇叭，清楚听到、偏轻（PCM 5%、固定低档，喇叭未装入腔体），无爆音或杂音，结束后立即安静。回读 `active=0 pa_on_latch=0 fault=0 end=1`，临时常亮已释放，COM5 已关闭。证据在本机 `artifacts/speaker-pr-a/hardware/beep-02/`。锁存回读只代表软件状态，输出功率、峰值电流和温升待仪测。
+
+显式停止首窗黑屏时，串口在查固件状态阶段超时，只发出 `wf_ota status`，COM5 已关闭。操作者确认原本黑屏，短按 KEY1 后亮起。第二窗重新确认稳定 A `2026120301` 后申请短时常亮，播放中发出 `wf_audio stop`。立即回读 `active=1 pa_on_latch=0 fault=0 end=2`，随后 `active=0 pa_on_latch=0 fault=0 end=2`，该窗口内无重播。临时常亮已释放，COM5 已关闭。证据在本机 `artifacts/speaker-pr-a/hardware/stop-01/` 和 `stop-02/`。操作者无法分辨截短、停止后静默及爆音，按用户决定以板端关断和清理作为核心证据，本项结束。
+
+用户报告安装 `2026120301` 后所有页面明显变慢，安装前没有同等程度的降帧。当前是同机主观反馈，FPS、CPU 及原因待对照。PR #293 暂停合并，本轮到显式停止为止，亮屏后的触摸和按键回归留待修复版。
 
 ## 2026-11-21 带线启动的充电页修正版
 
