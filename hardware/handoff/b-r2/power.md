@@ -33,6 +33,8 @@
 2. **屏和触摸的断电、上电有明确顺序。**
    - 断电：停刷新和触摸事务 → 屏按组件要求退出显示 → 撤中断 → 复位脚和总线置为断电安全状态 → 确认完成 → 切两路电。
    - 上电：电源稳定后再释放复位、恢复复用功能和中断。
+   - **芯片资料。** CO5300 V0.01 §5.6 规定芯片侧 VDDI 先于 VCI 上电，断电时 VCI 先于 VDDI，并给出复位与显示指令的时序。BV6802/A §12.1、§12.3 给出 VIN、AVDD_EN、SWIRE 与输出的时序及放电／高阻配置。工程师按 W-010 实际连线核对各芯片电源和信号，采波形确认。见 [CO5300 手册](https://download.kamami.pl/p1199750-Co5300_Datasheet.pdf#page=99)和 [BV6802/A 手册](https://uploadcdn.oneyac.com/attachments/files/brand_pdf/bravotek/38/FF/Bravotek-BV6802.pdf#page=9)。
+   - **模组要求待查。** SiFli 资料确认 W-010 的 CO5300AF-01 和 BV6802W。已查资料中，模组连接器侧 VBAT 与 3.3 V 的上电顺序、双轨切断后的最短断电时间、允许残压和放电要求仍待确认。采用双轨断电候选前，由屏供应商或工程师确认整组要求并核对波形。见 [SiFli 1.85 英寸 AMOLED 模组资料](https://wiki.sifli.com/board/sf32lb52x/SF-DevKit-LCM-Adapter.html#inch-amoled-module)。
    - 黄山派里触摸驱动会把复位脚 PA09 拉低，但没有“完成后才切电”的确认，见 SDK `ft6146.c`、`drv_touch.c`。
    - 复位类慢速信号可以用“屏侧上拉加开漏拉低”，前提是模组端掉电时能耐受；也可以串 100 Ω～1 kΩ 限流。QSPI 的 22 Ω 阻尼电阻不起掉电隔离作用，主要靠时序保证。
 3. **充电 I2C 专用；屏和传感器都关时也要能访问充电芯片。**
