@@ -23,7 +23,7 @@
 
 **CO5300 垂直同步对照**　单次 100 ms RTS 恢复原稳定版后完成 A `2026120309` 与 B `2026120310` 的有线安装和配对采集。表盘、菜单、首页卡片的 15 对 FPS 均上升。操作者在 B 版三处手滑均未见撕裂、残影或丢字。已装回普通开发版 `2026120305`，稳定槽 A，`trial=0 services=1`，校时和运行记录检查通过。常亮已释放，COM5 已关闭。诊断配置未入主线。[构建、恢复和真机对照](BUILD.md#co5300-te-20261203)
 
-**唯一下一步**　等待操作者授权将仅 Product 关闭 CO5300 垂直同步的候选 `2026120311` 有线安装到原黄山派。完整 CTest 101/101，Product 构建、签名和离线安装 `plan` 均通过，ELF `syn_mode=0`。授权后补主要场景 `wf_bench`，再由主会话转达全页面目视检查，等主会话审阅通知后才能合并。[用户决定](BASELINE.md#co5300-te-candidate-20261203) · [构建与验收清单](BUILD.md#co5300-te-product-20261203)
+**唯一下一步**　由主会话转达并收取 [PR #305](https://github.com/e-n-ye/wristflow/pull/305) 的全页面目视结果。候选 `2026120311` 已有线安装至稳定槽 B，RTC 和运行记录保留通过，`wf_bench watch`、`menu`、`cards` 各一组已采集。亮屏页面检查期间续接串口临时常亮，AOD、亮灭屏及关开机检查前释放。每项记录有无撕裂、残影、丢字，若有异常交用户决定。全通过后等主会话审阅通知再合并。[安装记录](HARDWARE.md#co5300-te-candidate-device-20261203) · [测量与目视清单](BUILD.md#co5300-te-product-20261203)
 
 **短音降帧对照（`2026120303`）**　操作者当时授权安装 #293 对照版 `2026120303` 及安装后一次低音量短音。短按 KEY1 唤醒后，已按 plan → install → status 完成有线 A/B 安装，从 `2026120302` 稳定槽 B 切到 `2026120303` 稳定槽 A，启动回执 `trial=0 services=1`。短音前已采到 HCLK 240 MHz、MPI1 144 MHz、MPI2 72 MHz，PM 为 High Speed。操作者报告短音前静态约 60 FPS、动态约 30 FPS，表盘横滑和单列应用菜单滚动的手感与 `2026120302` 相当。已触发一次 300 ms 短音，串口接收的应答被音频驱动日志打断，随后只读确认会话正常结束（`end=1 active=0 pa_on_latch=0 fault=0`）。短音后 HCLK 48 MHz、MPI1 24 MHz、MPI2 48 MHz，PM 为 Medium Speed，LCD 链路仍为 200 Mbps。操作者回报静态仍约 60 FPS，动态降至约 9 FPS且明显卡顿。[原 PR #293](https://github.com/e-n-ye/wristflow/pull/293) 保留当时暂停合并的降帧记录。[叠层对照方法（PR #294）](https://github.com/e-n-ye/wristflow/pull/294) · [首轮短音与显式停止记录](HARDWARE.md#td1511c-first-window-20261203)
 

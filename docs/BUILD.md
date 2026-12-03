@@ -1046,11 +1046,13 @@ python -B scripts/render_bench.py --port COM5 --location 1-1.1 --release <开发
 - **源码**　基于 `main@d006e55`，固件改动仅在 [Product proj.conf](../apps/product/project/proj.conf) 关闭 `CONFIG_LCD_CO5300_VSYNC_ENABLE`。驱动仍发送面板初始化命令 `0x35`，`HAL_LCDC_SYNC_DISABLE` 使 LCDC 提交不再等 TE 信号。保持 SDK、板卡默认配置以及 UI Demo、Bringup、OTA 接收器等独立目标原有配置，现有 A/B 和目视证据针对 Product；同用 Product 工程配置的诊断构建也继承此开关。[范围决定](BASELINE.md#co5300-te-candidate-20261203)
 - **编译**　`pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/Build.ps1 -Example product -Jobs 10` 通过，原构建报告为本机 `artifacts/product/20261203-205851-081/result.json`。生成 `.config` 显式关闭，`rtconfig.h` 无对应宏，仍选择 CO5300，LVGL 刷新周期仍为 16 ms。GDB 从 ELF 读出 `lcdc_int_cfg_qadspi.cfg.spi.syn_mode=0`（`HAL_LCDC_SYNC_DISABLE`），并定位 `wf_bench`。与已上板的诊断 B `2026120310` 比较，658 项记录的源输入、主 BIN、主 ELF、`.config` 和 `rtconfig.h` 均一致。冻结副本复核 29 项产物的原始哈希。
 - **主机**　`pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/Simulate.ps1 -BuildOnly -Jobs 8` 的完整 CTest 101/101，44.98 秒。使用 `scripts/ota_release.py --build-result <冻结 result.json> --release 2026120311 --out-dir <发布目录>` 签名，`scripts/ota_usb_install.py plan --package <offline_install.bin> --build <冻结 result.json>` 离线通过。正文 3,070,240 B，SHA-256 为 `174c2ea68b3a60fa49fe38116df45e0efba066f3d30dfce1d3b27b0cb36d572d`。签名包 SHA-256 为 `bab9bcb9c30c969d3cb334ddaee443cf723b4d7a4445c0cb8c4977339fa2b273`。冻结报告、包及核验日志在本机 `artifacts/product-co5300-vsync/`。离线复核了原 `2026120305` 签名包和既有 `wired-ab-host-lf` 安装工具。
-- **真机**　候选 `2026120311` 待授权安装。既有 B 版提供同一固件正文的性能对照，本候选只需在有线安装和稳定版确认后补 `wf_bench watch`、`menu`、`cards` 各一组。页内检查期间在需要亮屏的环节续接串口限时常亮。检查 AOD、亮灭屏和关开机时按场景先释放常亮，返回正常亮屏后按需申请。下方各项由操作者逐项报告。
+- **真机**　操作者授权后完成 `2026120311` 有线安装，稳定槽 B，试启动、健康确认、RTC 和运行记录保留通过。安装至校时 125.428 秒。[安装与现场条件](HARDWARE.md#co5300-te-candidate-device-20261203)
+
+同版由 `scripts/render_bench.py --port COM5 --location 1-1.1 --release 2026120311 --out <新目录> --scene watch --scene menu --scene cards --repeat 1` 各采一组。每组前后均为 HCLK 240 MHz、MPI1／MPI2 144／72 MHz、LCD 200 Mbps、High Speed。表盘横滑 34.91 FPS、吸附 35.51，单列菜单 35.16，首页活力半高卡横滑 29.05、吸附 26.97。前四项落在历史 B 版范围，卡片吸附较历史 B 最低值 27.41 低 0.44 FPS，帧间隔 P95 为 42 ms（历史 B 三组中位 38 ms、A 为 45 ms），FPS 仍高于历史 A 的 25.70–25.84。三组各阶段的每帧 flush 中位均为 1 ms。保留三组原始对照，本次单组用于同版复核。串口原流和报告在本机 `artifacts/product-co5300-vsync/device-01/bench/`，采集串口已关闭。所有目视检查项待操作者回报。
 
 **功耗边界**　历史对照中表盘横滑、吸附和单列菜单的 LVGL 刷新约多两成，首页活力半高卡增幅较小。在同样时长的手势中，渲染与 LCD 提交会更频繁，每帧等待也缩短，提交块数和像素受无效区影响。帧率增幅无法换算为电流或续航。静止画面仍由 [LVGL 无效区](../vendor/SiFli-SDK/external/lvgl_v9/src/core/lv_refr.c#L749) 驱动，零无效区时不会提交像素；时钟、状态更新、动画及开发版性能叠层仍会产生局部刷新。关闭的是 LCDC 等待，面板自身扫描与 TE 输出功耗未经测量。本轮不测功耗。
 
-**全页面目视检查**　逐项记录撕裂、残影和丢字的有无。发现异常时记场景、触发动作及是否可复现。
+**全页面目视检查**　逐项记录撕裂、残影和丢字的有无。发现异常时记场景、触发动作及是否可复现。先看亮屏页面，由电脑续接限时常亮。看完亮屏页面后通知电脑释放常亮，再切换 AOD、检查亮灭屏及关开机。
 
 | 场景 | 场景 |
 | --- | --- |
