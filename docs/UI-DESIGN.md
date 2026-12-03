@@ -71,6 +71,28 @@
 
 其余外观变化先出图确认。表盘日期、电量缺失处理、天气黑底、公共页头和小修范围按实际批次确认。
 
+<a id="ui-3-icon-samples-20261203"></a>
+### UI-3 首批图标样张（12/03）
+
+活力指标、站立、步数、电池和血氧沿用 r2 分色，分别以阶梯柱、立姿人物、双足迹、电池外框与触点、带 O₂ 的水滴区分轮廓。常态圆底为 `#1A1A1A`，按下态试用 `#303030`。按设计审阅尺寸绘制列表 56 px 和三列 88 px，分别在现有 80／100 px 图标槽中居中。用 390×450 px 黑底画面对照 r2 原样、重绘常态和按下态，并附 56 px 灰度对照。首批五个的形状与按下态由用户看图确认，再扩展至 20 个并安排 EZIP 和性能验收。
+
+本机样张目录为 `D:/MY_Desk/project/wristflow-ui/artifacts/ui-3-icons-c/`。`comparison.png` 为总览，`list-56.png`、`grid-88.png` 为布局对照，`shapes-56.png` 为灰度对照。六张 PNG 两次生成逐字节一致。样张绘制使用本机 `draw.py`，制图数据和图像仅保存在本机。
+
+<a id="external-ui-references"></a>
+## 外部参考与许可
+
+用户在 12/03 看过 Helios、OSW Faces、InfiniTime、AsteroidOS、ZSWatch 与 Wear OS 的截图，仍觉得红米 Watch 4 的画面最简洁。继续优化 WristFlow 自有克制风格，沿用纯黑底与现有色彩和排版方向。外部资源用于比较布局密度、AOD 描边、刻度对比和通用图标轮廓。商业表盘和品牌素材仅用于观察。外部截图、预览、源文件和字体原件留在本机。
+
+| 参考 | 许可边界 | WristFlow 用法 |
+|---|---|---|
+| [Helios UI](https://github.com/fbiego/helios_ui) 与 [Helios SF32](https://github.com/fbiego/helios-sf32) | 未查到明确的仓库级再分发许可 | 观察 390×450 圆角屏的布局密度、页面结构和表盘注册。 |
+| [OSW Faces](https://github.com/fbiego/osw_faces) | 上游原创 XML 为 [MIT](https://github.com/fbiego/osw_faces/blob/master/LICENSE)，随附资产须单独核对 | 参考时间、日期及小指标槽位与绑定组织。 |
+| [InfiniTime 表盘](https://github.com/InfiniTimeOrg/InfiniTime/blob/main/doc/gettingStarted/Watchfaces.md) 与 [ZSWatch](https://github.com/ZSWatch/ZSWatch) | GPL-3.0 | 观察表盘主读数、应用菜单和附加信息的层级。 |
+| [AsteroidOS 社区表盘](https://github.com/AsteroidOS/unofficial-watchfaces) | 社区素材逐件授权，Launcher 为 BSD 三条款并含 MIT 上游部分 | 观察表盘信息密度、刻度对比和状态层级。 |
+| [Wear OS AOD](https://developer.android.com/training/wearables/always-on#recommendations_for_ambient_mode)、[表盘槽位](https://developer.android.com/training/wearables/wff/complications) 与 [watchOS HIG](https://developer.apple.com/design/human-interface-guidelines/always-on) | Wear OS 文档按 [Android 内容许可](https://developer.android.com/license) 默认 Apache-2.0，套件另核。Apple 公开指南用于观察 | 参考 AOD 保留时间锚点、减少发光面积、使用固定指标槽位的原则。 |
+| [Tabler](https://tabler.io/icons)、[Lucide](https://lucide.dev/icons/) 与 [Phosphor](https://github.com/phosphor-icons/core) | [Tabler MIT](https://github.com/tabler/tabler-icons/blob/main/LICENSE)、[Lucide ISC 与 Feather 派生项 MIT](https://github.com/lucide-icons/lucide/blob/main/LICENSE)、[Phosphor MIT](https://github.com/phosphor-icons/core/blob/main/LICENSE) | 对照通用符号的轮廓、线重和留白。C 版首批形状自行绘制。 |
+| [LVGL 9.4 样式](https://github.com/lvgl/lvgl/blob/v9.4.0/examples/styles/lv_example_style_1.c) 与 [SiFli EZIP](https://docs.sifli.com/projects/sdk/latest/en/sf32lb52x/example/multimedia/lvgl/ezip_v9/README.html) | [LVGL MIT](https://github.com/lvgl/lvgl/blob/v9.4.0/LICENCE.txt)、[锁定 SDK 源码 Apache-2.0](https://github.com/OpenSiFli/SiFli-SDK/blob/421126d9/LICENSE) | 工程上参考局部控件样式、按下态和 RGB565 资源路径。 |
+
 <a id="prism-closeout-20261203"></a>
 ## 12/03 棱镜试样收尾
 
