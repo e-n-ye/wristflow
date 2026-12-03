@@ -904,6 +904,19 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File .\scripts\Build.ps1 -Example bring
 
 有线 A/B 安装器的受版本管理冻结输入由根 `.gitattributes` 统一检出为 LF，构建与安装仍核对原始字节 SHA-256。此前 Windows 上的冻结清单混用了 LF 与 CRLF。更新工作树行尾后，含原 CRLF 哈希的旧主机工具或 Product 构建清单须用原快照核验，或重新构建、冻结后再用于安装器 plan。在 `core.autocrlf=true` 的新检出中，18 项受版本管理输入均匹配新清单的原始字节哈希。锁定 Rust 工具链离线通过 8 项安装器测试。普通 Product 用 LF 输入重构建（`artifacts/product/20261202-232823-193/result.json`），HCPU、LCPU、bootloader、FTAB 的 BIN 哈希均与上板构建相同，原 `2026120206` 签名包的离线 plan 通过。证据保存在 `artifacts/board-pin-table/wired-ab-host-lf/`。
 
+<a id="dev-fps-overlay"></a>
+### Product 开发版帧率显示
+
+普通 Product 构建默认在右上角启用锁定 LVGL 的性能监视器。项目配置是 [wristflow_lv_conf.h](../apps/product/project/wristflow_lv_conf.h)。发布构建可在 `scripts/Build.ps1 -Example product` 后加 `-DisableFpsOverlay`，直接用 SCons 时传 `wf_fps_overlay=0`。构建清单的命令行保留开关，非 Product 工程沿用原配置。
+
+显示每约 300 ms 刷新一次，统计上个窗口的 LVGL 刷新次数。屏上 CPU 百分比来自 LVGL 定时器处理时间，适合在同一动作下比较 LVGL 负载。它与整个 HCPU 的利用率及物理面板扫描频率各有不同口径。叠层本身会使标签区域重绘。比较两份固件时保持叠层、亮度与页面一致，只取操作进行中的读数。[锁定 LVGL 性能监视器](../vendor/SiFli-SDK/external/lvgl_v9/src/others/sysmon/lv_sysmon.c#L258) · [定时器负载统计](../vendor/SiFli-SDK/external/lvgl_v9/src/misc/lv_timer.c#L131)
+
+12/03 从 `aaf1a92` 执行上面的 Product 构建，开关关、开分别通过。主 BIN 从 3,039,732 B 到 3,041,716 B，增加 **1,984 B**。链接统计 ROM 增加 2,026 B，静态 HCPU RAM 均为 260,516 B。目标 ABI 下，每显示器结构增加 132 B，标签和定时器至少再用 104 B 和 28 B，合计 **至少 264 B 运行期堆**，另有观察者、事件、样式、文本与分配器开销。实际重绘耗时待实机测量。本机日志为 `artifacts/dev-fps-overlay/main-{off,on}.log`，Product 构建记录分别为 `20261203-144757-283` 和 `20261203-145052-573`。
+
+帧率回归对照在同一黄山派上使用 `main+overlay` 和 `#293+overlay`。每份在正常亮屏表盘左右滑动和同一个应用列表滚动时各记录三组 FPS／CPU，并保留屏幕现象及供电条件。两版本各在手势窗口前后用只读 `sysinfo` 和 `pm_dump` 读取 HCLK／MPI 和 PM 运行档位。比较音频开始前与单次音频清理后的变化时，分别留同样两组手势窗口。软件构建独立于现场授权。[有线 A/B 安装](OTA-PREPARATION.md#wired-ab-install-20261202)
+
+两份诊断镜像均通过签名及有线安装 `plan`。main 诊断版为 **2026120302**。#293 以 `847674d` 为基线，在本机 `D:/MY_Desk/project/wristflow-fps-293` 用相同叠层源和同一份锁定 SDK 编译，构建记录 `20261203-144956-087`，诊断版为 **2026120303**。两份反汇编均确认 LVGL 监视器按 `LV_ALIGN_TOP_RIGHT` 对齐。本机 `artifacts/dev-fps-overlay/plan-{main,293}.json` 保存包、构建和正文指纹。当前两份均待上板。
+
 包装脚本最终调用的官方命令：
 
 ```powershell

@@ -8,8 +8,10 @@ param(
     [switch]$StorageProbe,
     [switch]$FsProbe,
     [switch]$CycleLog,
-    [switch]$OtaRollbackTest
+    [switch]$OtaRollbackTest,
+    [switch]$DisableFpsOverlay
 )
+if ($DisableFpsOverlay -and $Example -ne 'product') { throw '-DisableFpsOverlay requires -Example product.' }
 if ($ResourceProbe -and $Example -ne 'product') { throw '-ResourceProbe requires -Example product.' }
 if ($StorageProbe -and $Example -ne 'product') { throw '-StorageProbe requires -Example product.' }
 if ($FsProbe -and $Example -ne 'product') { throw '-FsProbe requires -Example product.' }
@@ -51,6 +53,7 @@ if ($StorageProbe) { $sconsArgs += 'storage_probe=1' }
 if ($FsProbe) { $sconsArgs += 'fs_probe=1' }
 if ($CycleLog) { $sconsArgs += 'cycle_log=1' }
 if ($OtaRollbackTest) { $sconsArgs += 'ota_rollback_test=1' }
+if ($DisableFpsOverlay) { $sconsArgs += 'wf_fps_overlay=0' }
 Push-Location $projectPath
 try {
     & scons @sconsArgs *>&1 | Tee-Object -FilePath (Join-Path $runDir 'build.log')
