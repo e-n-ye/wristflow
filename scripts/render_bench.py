@@ -11,6 +11,7 @@ from battery_device import port_identity
 from battery_lab import Journal
 from lab_evidence import write_json
 from lab_serial import ProtocolError, RecordedClient, RecordedSession, SerialTransport
+from serial_awake import AwakeLease, MAX_SECONDS
 
 
 SCENES = ("menu", "menu-images", "watch", "cards", "activity-overview", "activity-metrics")
@@ -74,6 +75,9 @@ def main():
     parser.add_argument("--repeat", type=int, choices=(1, 2, 3), default=1)
     args = parser.parse_args()
 
+    seconds = max(60, 25 + 18 * len(args.scene) * args.repeat)
+    if seconds >= MAX_SECONDS:
+        parser.error("拆分场景批次，使单次采集保持在 20 分钟以内")
     endpoint = port_identity(args.port, args.location)
 
     def same_endpoint():
@@ -89,14 +93,21 @@ def main():
                               identity=same_endpoint, timeout=16)
     try:
         with session as client:
-            report["slot"] = client.status(args.release)
-            for scene in args.scene:
-                for group in range(1, args.repeat + 1):
-                    lines = client.request(f"wf_bench {scene}", lambda line: END.fullmatch(clean(line)))
-                    report["groups"].append({"group": group, **parse_run(lines, scene)})
-                    time.sleep(.6)  # Let the normal return-to-watchface transition finish.
-            if client.status(args.release) != report["slot"]:
-                raise ProtocolError("Running slot changed during collection")
+            lease = AwakeLease(client, same_endpoint, seconds=seconds)
+            try:
+                lease.start("wf_ota status", lambda: print("等待唤醒，请短按 KEY1 一次。", flush=True))
+                report["slot"] = client.status(args.release)
+                for scene in args.scene:
+                    for group in range(1, args.repeat + 1):
+                        lease.ensure(18)
+                        lines = client.request(f"wf_bench {scene}", lambda line: END.fullmatch(clean(line)))
+                        report["groups"].append({"group": group, **parse_run(lines, scene)})
+                        time.sleep(.6)  # Let the normal return-to-watchface transition finish.
+                lease.ensure(18)
+                if client.status(args.release) != report["slot"]:
+                    raise ProtocolError("Running slot changed during collection")
+            finally:
+                lease.close()
         report["passed"] = True
     except (Exception, KeyboardInterrupt) as exc:
         report["error"] = repr(exc)

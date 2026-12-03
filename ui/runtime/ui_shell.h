@@ -164,6 +164,7 @@ unsigned wristflow_ui_shell_keep_minutes(const wristflow_ui_shell_t *shell);
  * before release. One foreground lease, separate from user keep-awake. */
 bool wristflow_ui_shell_acquire_awake(wristflow_ui_shell_t *shell, void *owner,
     const char *reason, uint32_t duration_ms, void (*expired)(void *));
+bool wristflow_ui_shell_renew_awake(wristflow_ui_shell_t *shell, void *owner, uint32_t duration_ms);
 void wristflow_ui_shell_release_awake(wristflow_ui_shell_t *shell, void *owner);
 bool wristflow_ui_shell_set_breathing_minutes(wristflow_ui_shell_t *shell, unsigned minutes);
 void wristflow_ui_shell_display_retry(wristflow_ui_shell_t *shell);

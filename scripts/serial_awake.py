@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import secrets
 import threading
+import time
 
 from battery_device import port_identity
 from battery_lab import Journal
@@ -25,29 +26,109 @@ def hold_seconds(text):
 
 
 class AwakeClient(RecordedClient):
-    COMMAND_PATTERN = rf"wf_awake (?:start {TOKEN} [1-9][0-9]{{0,3}}|stop {TOKEN})"
+    can_renew = False
+    COMMAND_PATTERN = rf"wf_awake (?:(?:start|renew) {TOKEN} [1-9][0-9]{{0,3}}|stop {TOKEN})"
 
-    def _action(self, command, token, accepted):
+    def _action(self, command, token, accepted, *, drain_before=True):
         response = re.compile(rf"\[wf-awake\] token={re.escape(token)} result=([a-z_]+)")
 
         def match(line):
             return response.fullmatch(line.rsplit("msh />", 1)[-1].strip())
 
-        lines = self.request(command, match)
+        lines = self.request(command, match, drain_before=drain_before)
         results = [reply[1] for line in lines if (reply := match(line))]
         if len(results) != 1:
             raise ProtocolError("Expected one fresh display response for this token")
         if results[0] not in accepted:
             raise ProtocolError(f"Product rejected the display request: {results[0]}")
+        marker = f"[wf-awake] token={token} renew=1"
+        self.can_renew = self.can_renew or any(line.rsplit("msh />", 1)[-1].strip() == marker for line in lines)
         return results[0]
 
-    def start(self, token, seconds):
+    def start(self, token, seconds, *, drain_before=True):
         if type(seconds) is not int or not 1 <= seconds <= MAX_SECONDS:
             raise ValueError(f"Temporary screen hold must be 1–{MAX_SECONDS} seconds")
-        return self._action(f"wf_awake start {token} {seconds}", token, {"active"})
+        return self._action(f"wf_awake start {token} {seconds}", token, {"active"}, drain_before=drain_before)
+
+    def renew(self, token, seconds):
+        return self._action(f"wf_awake renew {token} {seconds}", token, {"renewed"})
 
     def stop(self, token):
         return self._action(f"wf_awake stop {token}", token, {"stopped", "inactive"})
+
+
+class AwakeLease:
+    """Use the already owned UART and the same token until exit or handoff."""
+
+    def __init__(self, client, identity, *, seconds=120):
+        self.source = client
+        self.client = AwakeClient(client.transport, client.raw, client.journal, client.cancel, timeout=5)
+        self.identity = identity
+        self.seconds = seconds
+        self.token = f"{secrets.randbelow(0xffffffff) + 1:08x}"
+        self.started = self.deadline = 0
+        self.attempted = False
+
+    def start(self, probe, prompt):
+        if probe not in ("wf_ota status", "show_date"):
+            raise ValueError("Wake probe must be read-only")
+        self.identity()
+        client = self.client
+        started = time.monotonic()
+        next_probe = started
+        prompted = False
+        while time.monotonic() < started + 25:
+            if client.cancel.is_set():
+                raise ProtocolError("Wake wait cancelled")
+            now = time.monotonic()
+            if now >= started + 1.5 and not prompted:
+                prompt()
+                prompted = True
+            if now >= next_probe:
+                self.identity()
+                wire = (probe + "\r\n").encode("ascii")
+                client.journal.event("wake_probe", command=probe, raw_offset=client.raw.tell())
+                if client.transport.write(wire) != len(wire):
+                    raise ProtocolError("Partial wake probe")
+                next_probe = now + .75
+            if client.read_chunk():
+                client.journal.event("wake_bytes", prompted=prompted)
+                self.started = time.monotonic()
+                self.attempted = True
+                self._request_window(self.seconds, drain_before=False)
+                return
+        raise TimeoutError("等待唤醒超时，串口没有回传字节")
+
+    def _request_window(self, seconds, *, drain_before=True):
+        sent = time.monotonic()
+        self.client.start(self.token, seconds, drain_before=drain_before)
+        self.deadline = sent + seconds
+        self.source.tail = self.client.tail
+
+    def ensure(self, seconds):
+        self.identity()
+        now = time.monotonic()
+        if now + seconds >= self.started + MAX_SECONDS:
+            raise TimeoutError("串口常亮达到本次会话上限")
+        if now + seconds < self.deadline:
+            return
+        if not self.client.can_renew or now >= self.deadline:
+            raise TimeoutError("设备常亮剩余时间不足")
+        window = min(120, int(self.started + MAX_SECONDS - now) - 1)
+        if window <= seconds:
+            raise TimeoutError("设备常亮剩余时间不足")
+        self.client.renew(self.token, window)
+        self.deadline = now + window
+        self.source.tail = self.client.tail
+
+    def close(self):
+        if not self.attempted or self.client.booted or self.source.booted or self.client.cancel.is_set():
+            return
+        try:
+            self.identity()
+            self.client.stop(self.token)
+        except Exception as error:
+            self.client.journal.event("awake_release_pending_expiry", error=repr(error))
 
 
 def operate(args):
