@@ -1015,6 +1015,8 @@ python -B scripts/render_bench.py --port COM5 --location 1-1.1 --release <开发
 
 候选 2 的分项计时确认 80×80 圆底的软件绘制约 4.05–4.15 ms／帧，在圆底、图标字形和缩放彩图三类菜单资源中最高。资源替换并入 UI 改版图标批次 UI-3，复用 `wf_bench menu` 和 `menu-images` 验收。
 
+收尾时以仓库 `main@8929a59` 的固件源码重建普通 Product 开发版，构建报告为 `artifacts/product/20261203-195156-898/result.json`。离线 `plan` 核对正文与单块 `2026120305` 签名包一致。原黄山派首轮常亮申请无串口回执，操作者短按 KEY1 并确认亮屏后，常亮申请成功，经有线 A/B 安装从 `2026120308` 稳定槽 A 恢复到 `2026120305` 稳定槽 B。试启动、健康（`trial=0 services=1`）、RTC 及运行记录检查通过，安装至校时共 124.295 秒。新版短时常亮收到 `stopped`，COM5 已关闭。本机安装报告为 `artifacts/ota-usb-install/20261203-195430-121644-2026120305/result.json`，常亮回执在 `artifacts/render-bench/menu-hotspot-20261203/restore-main-stop-0305/`。
+
 <a id="td1511c-build-20261203"></a>
 ### 2026-12-03 TD1511-C 诊断软件核验
 

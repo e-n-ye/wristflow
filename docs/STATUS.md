@@ -19,7 +19,9 @@
 
 **候选 2 并入 UI-3（12/03 决定）**　三类菜单资源中，80×80 圆底的软件绘制调用耗时最高，约 4.05–4.15 ms／帧。资源替换移入 UI 改版的应用图标批次 UI-3。采用自有、克制的风格统一重画，圆底与符号烘焙进黑底不透明 RGB565 EZIP 图，替代运行时圆底绘制。图标外观须经用户看效果图确认，性能沿用 `wf_bench menu` 和 `menu-images` 配对验收。[分项计时](BUILD.md#render-menu-round-fill-20261203)
 
-**唯一下一步**　候选评估已收尾，设备只剩已授权的主线开发版恢复。黄山派末次确认是 `2026120308` 稳定槽 A，原常亮已释放。本次恢复前 `wf_awake` 无 UART 回执，COM5 已关闭。操作者短按 KEY1 唤醒后，经有线 A/B 安装器恢复当前 `main` 开发版，回读健康、释放常亮并关闭串口后停下。候选 3 活力页按既定单独立项，候选 5 EPIC Render List 留作后续选择。[串口常亮流程](HARDWARE-TEST-WORKFLOW.md#serial-awake)
+**渲染轮设备末态**　黄山派已通过有线 A/B 安装器恢复主线单块开发版 `2026120305`，回读稳定槽 B，`trial=0 services=1`，RTC 和运行记录保留通过。临时常亮已释放，COM5 已关闭。[恢复证据](BUILD.md#render-menu-round-fill-20261203)
+
+**唯一下一步**　本轮到此结束。后续按既定顺序接续 PR-B，UI 改版含 UI-3，安排在开机动画之前。候选 3（活力页）按既定单独立项，候选 5（EPIC Render List）留作后续选择。
 
 **短音降帧对照（`2026120303`）**　操作者当时授权安装 #293 对照版 `2026120303` 及安装后一次低音量短音。短按 KEY1 唤醒后，已按 plan → install → status 完成有线 A/B 安装，从 `2026120302` 稳定槽 B 切到 `2026120303` 稳定槽 A，启动回执 `trial=0 services=1`。短音前已采到 HCLK 240 MHz、MPI1 144 MHz、MPI2 72 MHz，PM 为 High Speed。操作者报告短音前静态约 60 FPS、动态约 30 FPS，表盘横滑和单列应用菜单滚动的手感与 `2026120302` 相当。已触发一次 300 ms 短音，串口接收的应答被音频驱动日志打断，随后只读确认会话正常结束（`end=1 active=0 pa_on_latch=0 fault=0`）。短音后 HCLK 48 MHz、MPI1 24 MHz、MPI2 48 MHz，PM 为 Medium Speed，LCD 链路仍为 200 Mbps。操作者回报静态仍约 60 FPS，动态降至约 9 FPS且明显卡顿。[原 PR #293](https://github.com/e-n-ye/wristflow/pull/293) 保留当时暂停合并的降帧记录。[叠层对照方法（PR #294）](https://github.com/e-n-ye/wristflow/pull/294) · [首轮短音与显式停止记录](HARDWARE.md#td1511c-first-window-20261203)
 
