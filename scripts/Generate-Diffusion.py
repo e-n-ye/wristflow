@@ -3,7 +3,7 @@ from pathlib import Path
 import argparse
 import math
 import random
-from PIL import Image, ImageChops, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "ui/xml/images"
@@ -259,12 +259,134 @@ def write_prism_samples(output):
     print(f"Generated {variant_count * len(hours)} prism samples in {output}")
 
 
+# Pane intervals are in the 342 px artwork, placed at screen x=24. Two-pixel
+# seams sit around the four observed boundaries at screen x=65/130/262/326.
+# The center pane is the reference frame for both silhouette variants.
+FITTED_PANES = (
+    (0, 40, -59, .93, .91),
+    (42, 105, -22, .95, .96),
+    (107, 237, 0, 1.0, 1.0),
+    (239, 301, 22, .95, .96),
+    (303, 342, 59, .93, .91),
+)
+FITTED_WIDTH = 220
+FITTED_HEIGHT = 274
+
+
+def fitted_glyph(digit):
+    """Draw independent test contours on a 220 x 274 design grid."""
+    mask = Image.new("L", (FITTED_WIDTH * SCALE, FITTED_HEIGHT * SCALE))
+    draw = ImageDraw.Draw(mask)
+    if digit == 9:
+        outer = contour((117, 0), [((47, 0), (1, 39), (1, 94)),
+            ((1, 151), (47, 184), (109, 184)), ((151, 184), (185, 167), (197, 144)),
+            ((190, 204), (160, 234), (107, 234)), ((78, 234), (51, 224), (31, 199)),
+            (0, 220), ((24, 255), (68, 274), (108, 274)),
+            ((187, 274), (220, 216), (220, 137)), ((220, 58), (191, 0), (117, 0))])
+        holes = [(60, 44, 164, 140)]
+    elif digit == 8:
+        outer = contour((110, 0), [((51, 0), (10, 30), (10, 68)),
+            ((10, 97), (27, 119), (61, 131)), ((23, 142), (0, 164), (0, 190)),
+            ((0, 243), (43, 274), (110, 274)), ((177, 274), (220, 243), (220, 190)),
+            ((220, 164), (197, 142), (159, 131)), ((193, 119), (210, 97), (210, 68)),
+            ((210, 30), (169, 0), (110, 0))])
+        holes = [(40, 40, 180, 106), (32, 145, 188, 228)]
+    elif digit == 7:
+        outer = contour((0, 0), [(220, 0), (220, 42),
+            ((166, 100), (134, 184), (123, 274)), (78, 274),
+            ((90, 181), (122, 100), (174, 42)), (0, 42)])
+        holes = []
+    elif digit == 1:
+        outer = contour((47, 42), [(121, 0), (173, 0), (173, 274),
+                                  (120, 274), (120, 55), (47, 91)])
+        holes = []
+    elif digit == 0:
+        outer = contour((110, 0), [((42, 0), (0, 52), (0, 137)),
+            ((0, 222), (42, 274), (110, 274)), ((178, 274), (220, 222), (220, 137)),
+            ((220, 52), (178, 0), (110, 0))])
+        holes = [(48, 45, 172, 229)]
+    else:
+        raise ValueError(digit)
+    draw.polygon(outer, fill=255)
+    for box in holes:
+        draw.ellipse(tuple(value * SCALE for value in box), fill=0)
+    return mask.crop(mask.getbbox())
+
+
+def fitted_mask(hour, use_project_glyphs):
+    if use_project_glyphs:
+        mask = hour_mask(hour)
+        mask = mask.crop(mask.getbbox())
+    else:
+        pieces = [fitted_glyph(int(digit)) for digit in str(hour)]
+        gap = 24 * SCALE
+        mask = Image.new("L", (sum(piece.width for piece in pieces) + gap * (len(pieces) - 1),
+                               max(piece.height for piece in pieces)))
+        x = 0
+        for piece in pieces:
+            mask.paste(piece, (x, (mask.height - piece.height) // 2))
+            x += piece.width + gap
+    return mask.resize((FITTED_WIDTH * SCALE, FITTED_HEIGHT * SCALE), Image.Resampling.LANCZOS)
+
+
+def fitted_prism_art(glyph):
+    width, height = (length * SCALE for length in SIZE)
+    result = Image.new("L", (width, height))
+    for left, right, shift, x_scale, y_scale in FITTED_PANES:
+        pane_width = (right - left) * SCALE
+        source_x = glyph.width / 2 + ((left - shift) * SCALE - width / 2) / x_scale
+        source_y = glyph.height / 2 - height / (2 * y_scale)
+        piece = glyph.transform(
+            (pane_width, height), Image.Transform.AFFINE,
+            (1 / x_scale, 0, source_x, 0, 1 / y_scale, source_y),
+            resample=Image.Resampling.BILINEAR,
+        )
+        profile = Image.new("L", (pane_width, 1))
+        shades = []
+        for x in range(pane_width):
+            edge_distance = min(x + .5, pane_width - x - .5)
+            falloff = max(0, 1 - edge_distance / (.08 * pane_width))
+            shades.append(round(236 - 18 * falloff**2))
+        profile.putdata(shades)
+        shading = profile.resize(piece.size, Image.Resampling.NEAREST)
+        result.paste(ImageChops.multiply(piece, shading), (left * SCALE, 0))
+    return result.resize(SIZE, Image.Resampling.BOX).convert("RGB")
+
+
+def write_fitted_prism_samples(output):
+    output.mkdir(parents=True)
+    width, height = SIZE
+    gap, label_height = 12, 44
+    sheet = Image.new("RGB", (gap + 4 * (width + gap), gap + 2 * (height + label_height + gap)))
+    labels = ImageDraw.Draw(sheet)
+    label_font = ImageFont.truetype(str(ROOT / "ui/xml/fonts/WristFlowMessages-Regular.ttf"), 20)
+    for row, (tag, title) in enumerate((("fit", "几何拟合"), ("project", "项目字形"))):
+        y = gap + row * (height + label_height + gap)
+        for column, hour in enumerate((9, 8, 10, 7)):
+            x = gap + column * (width + gap)
+            art = fitted_prism_art(fitted_mask(hour, use_project_glyphs=(tag == "project")))
+            art.save(output / f"prism-{tag}-{hour:02d}.png")
+            labels.text((x + width // 2, y + label_height // 2), f"{title} / {hour}",
+                        fill="white", anchor="mm", font=label_font)
+            sheet.paste(art, (x, y + label_height))
+    sheet.save(output / "comparison.png")
+    print(f"Generated eight fitted prism samples in {output}")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     output_mode = parser.add_mutually_exclusive_group()
     output_mode.add_argument("--missing-only", action="store_true")
     output_mode.add_argument("--prism-samples", type=Path, metavar="NEW_DIR")
+    output_mode.add_argument("--prism-fit-samples", type=Path, metavar="NEW_DIR")
     args = parser.parse_args()
+    if args.prism_fit_samples is not None:
+        if args.prism_fit_samples.resolve().is_relative_to((ROOT / "ui").resolve()):
+            parser.error("--prism-fit-samples must be outside the ui directory")
+        if args.prism_fit_samples.exists():
+            parser.error("--prism-fit-samples requires a new directory")
+        write_fitted_prism_samples(args.prism_fit_samples)
+        raise SystemExit(0)
     if args.prism_samples is not None:
         if args.prism_samples.exists():
             parser.error("--prism-samples requires a new directory")
