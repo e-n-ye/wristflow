@@ -141,12 +141,16 @@ def hour_art(hour):
     return diffusion_art(hour_mask(hour), .18 if hour >= 10 else .27)
 
 
-def unknown_art():
+def unknown_mask():
     mask = Image.new("L", (SIZE[0]*SCALE, SIZE[1]*SCALE))
     draw = ImageDraw.Draw(mask)
     for bounds in ((30, 112, 146, 170), (196, 112, 312, 170)):
         draw.rectangle(tuple(v*SCALE for v in bounds), fill=255)
-    return diffusion_art(mask, .27)
+    return mask
+
+
+def unknown_art():
+    return diffusion_art(unknown_mask(), .27)
 
 
 def diffusion_art(mask, side):
@@ -329,10 +333,10 @@ def fitted_mask(hour, use_project_glyphs):
     return mask.resize((FITTED_WIDTH * SCALE, FITTED_HEIGHT * SCALE), Image.Resampling.LANCZOS)
 
 
-def fitted_prism_art(glyph):
+def fitted_prism_art(glyph, panes=FITTED_PANES):
     width, height = (length * SCALE for length in SIZE)
     result = Image.new("L", (width, height))
-    for left, right, shift, x_scale, y_scale in FITTED_PANES:
+    for left, right, shift, x_scale, y_scale in panes:
         pane_width = (right - left) * SCALE
         source_x = glyph.width / 2 + ((left - shift) * SCALE - width / 2) / x_scale
         source_y = glyph.height / 2 - height / (2 * y_scale)
@@ -373,24 +377,116 @@ def write_fitted_prism_samples(output):
     print(f"Generated eight fitted prism samples in {output}")
 
 
+# Fixed screen apertures. The flatter profile keeps long stems and baseline
+# strokes close to equal height across neighboring panes.
+STRAIGHT_PANES = tuple(
+    (left, right, shift, x_scale, y_scale)
+    for (left, right, _, x_scale, _), shift, y_scale in zip(
+        FITTED_PANES, (-67, -17, 0, 17, 67), (.98, .99, 1, .99, .98)
+    )
+)
+# Widths of the original project contours after typesetting, then signed
+# inter-glyph spacing and whole-hour offset from screen center, in pixels.
+PROJECT_PRISM_LAYOUTS = {
+    1: ((180,), 0, -1),
+    4: ((202,), 0, -4),
+    7: ((220,), 0, 2),
+    10: ((90, 142), -16, -3),
+    11: ((131, 112), -46, -12.5),
+    12: ((90, 139), -16, -3),
+}
+
+
+def project_prism_mask(hour):
+    if hour == "unknown":
+        mask = unknown_mask()
+        return mask.crop(mask.getbbox()).resize((220 * SCALE, 54 * SCALE), Image.Resampling.LANCZOS)
+    if hour not in PROJECT_PRISM_LAYOUTS:
+        return fitted_mask(hour, use_project_glyphs=True)
+
+    widths, spacing, offset = PROJECT_PRISM_LAYOUTS[hour]
+    height = FITTED_HEIGHT * SCALE
+    mask = Image.new("L", (SIZE[0] * SCALE, height))
+    run_width = sum(widths) + spacing * (len(widths) - 1)
+    x = round(((SIZE[0] - run_width) / 2 + offset) * SCALE)
+    for digit, width in zip(str(hour), widths):
+        original = silhouette(int(digit))
+        left, top, right, bottom = original.getbbox()
+        glyph = original.crop((left, top, right, bottom))
+        if hour == 1:
+            # Keep the project's flag contour and put more of the advance to
+            # its left of the stem. The stem stays to the right of screen center.
+            stem_start = 156 * SCALE - left
+            flag_width = round(width * .64 * SCALE)
+            pieces = (
+                (0, stem_start, flag_width),
+                (stem_start, glyph.width, width * SCALE - flag_width),
+            )
+            for start, end, part_width in pieces:
+                part = glyph.crop((start, 0, end, glyph.height))
+                mask.paste(part.resize((part_width, height), Image.Resampling.LANCZOS), (x, 0))
+                x += part_width
+        else:
+            piece = glyph.resize((width * SCALE, height), Image.Resampling.LANCZOS)
+            layer = Image.new("L", mask.size)
+            layer.paste(piece, (x, 0))
+            mask = ImageChops.lighter(mask, layer)
+            x += (width + spacing) * SCALE
+
+    if hour == 7:
+        # Move the diagonal foot left within the center pane while keeping
+        # the upper bar and its two short outer fragments in view.
+        mask = mask.transform(mask.size, Image.Transform.AFFINE,
+                              (1, 12 / FITTED_HEIGHT, -3 * SCALE, 0, 1, 0),
+                              Image.Resampling.BILINEAR)
+    return mask
+
+
+def write_project_prism_samples(output):
+    output.mkdir(parents=True)
+    width, height = SIZE
+    columns, rows, gap, label_height = 4, 4, 12, 32
+    sheet = Image.new("RGB", (columns * (width + gap) + gap,
+                              rows * (height + label_height + gap) + gap))
+    labels = ImageDraw.Draw(sheet)
+    label_font = ImageFont.truetype(str(ROOT / "ui/xml/fonts/WristFlowMessages-Regular.ttf"), 20)
+    for index, hour in enumerate((*range(1, 13), "unknown")):
+        panes = STRAIGHT_PANES if hour in PROJECT_PRISM_LAYOUTS else FITTED_PANES
+        art = fitted_prism_art(project_prism_mask(hour), panes)
+        suffix = "unknown" if hour == "unknown" else f"{hour:02d}"
+        art.save(output / f"prism-project-{suffix}.png")
+        row, column = divmod(index, columns)
+        x = gap + column * (width + gap)
+        y = gap + row * (height + label_height + gap)
+        label = "未校时" if hour == "unknown" else str(hour)
+        labels.text((x + width // 2, y + label_height // 2), label,
+                    fill="white", anchor="mm", font=label_font)
+        sheet.paste(art, (x, y + label_height))
+    sheet.save(output / "comparison.png")
+    print(f"Generated 13 project prism samples in {output}")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     output_mode = parser.add_mutually_exclusive_group()
     output_mode.add_argument("--missing-only", action="store_true")
     output_mode.add_argument("--prism-samples", type=Path, metavar="NEW_DIR")
     output_mode.add_argument("--prism-fit-samples", type=Path, metavar="NEW_DIR")
+    output_mode.add_argument("--prism-project-samples", type=Path, metavar="NEW_DIR")
     args = parser.parse_args()
-    if args.prism_fit_samples is not None:
-        if args.prism_fit_samples.resolve().is_relative_to((ROOT / "ui").resolve()):
-            parser.error("--prism-fit-samples must be outside the ui directory")
-        if args.prism_fit_samples.exists():
-            parser.error("--prism-fit-samples requires a new directory")
-        write_fitted_prism_samples(args.prism_fit_samples)
-        raise SystemExit(0)
-    if args.prism_samples is not None:
-        if args.prism_samples.exists():
-            parser.error("--prism-samples requires a new directory")
-        write_prism_samples(args.prism_samples)
+    sample_modes = (
+        (args.prism_samples, write_prism_samples, False),
+        (args.prism_fit_samples, write_fitted_prism_samples, True),
+        (args.prism_project_samples, write_project_prism_samples, True),
+    )
+    for output, write_samples, protect_resources in sample_modes:
+        if output is None:
+            continue
+        if protect_resources and output.resolve().is_relative_to((ROOT / "ui").resolve()):
+            parser.error("Sample output must be outside the ui directory")
+        if output.exists():
+            parser.error("Sample output requires a new directory")
+        write_samples(output)
         raise SystemExit(0)
     OUT.mkdir(parents=True, exist_ok=True)
     unknown_art().save(OUT / "hour_unknown.png")

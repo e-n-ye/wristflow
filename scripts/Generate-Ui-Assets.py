@@ -15,19 +15,23 @@ prism_options.add_argument("--prism-samples", type=Path, metavar="NEW_DIR",
                            help="Write only prism review PNGs to a new directory")
 prism_options.add_argument("--prism-fit-samples", type=Path, metavar="NEW_DIR",
                            help="Write only fitted prism review PNGs to a new directory")
+prism_options.add_argument("--prism-project-samples", type=Path, metavar="NEW_DIR",
+                           help="Write all 13 project-glyph prism review PNGs")
 parser.add_argument("--lvgl-root", type=Path, default=ROOT / "vendor/SiFli-SDK/external/lvgl_v9",
                     help="Locked SDK LVGL directory (for isolated worktrees)")
 args = parser.parse_args()
-if args.prism_samples is not None or args.prism_fit_samples is not None:
+for option, output in (("--prism-samples", args.prism_samples),
+                       ("--prism-fit-samples", args.prism_fit_samples),
+                       ("--prism-project-samples", args.prism_project_samples)):
+    if output is None:
+        continue
     if args.fonts_only or args.static_fonts_only or args.message_font_only or args.ota_fonts_only:
         parser.error("prism sample options must be used without font generation options")
     generator = ROOT / "scripts/Generate-Diffusion.py"
-    if args.prism_fit_samples is not None:
-        sys.argv = [str(generator), "--prism-fit-samples", str(args.prism_fit_samples)]
-    else:
-        sys.argv = [str(generator), "--prism-samples", str(args.prism_samples)]
+    sys.argv = [str(generator), option, str(output)]
     runpy.run_path(str(generator), run_name="__main__")
     sys.exit(0)
+
 
 from fontTools import subset
 from fontTools.ttLib import TTFont
