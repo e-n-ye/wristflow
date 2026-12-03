@@ -20,6 +20,7 @@
 #include "product_charger_bus.h"
 #include "product_exit.h"
 #include "product_hibernate.h"
+#include "product_audio.h"
 #include "product_power.h"
 #include "product_ota.h"
 #include "battery_estimate.h"
@@ -849,6 +850,7 @@ int main(void)
     wristflow_product_pm_start();
     bool key_boot;
     bool hibernate_boot = wf_product_hibernate_boot(&key_boot);
+    if (!wf_product_audio_start()) rt_kprintf("[audio] unavailable; beep disabled\n");
     bool motor_ready = wristflow_product_motor_start(wristflow_product_motor_board_io());
     if (!motor_ready)
         rt_kprintf("[motor] unavailable; manual pulse disabled\n");

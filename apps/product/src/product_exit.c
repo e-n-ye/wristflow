@@ -2,6 +2,7 @@
 #include <rtthread.h>
 #include <rthw.h>
 #include "product_alarm.h"
+#include "product_audio.h"
 #include "product_ble.h"
 #include "product_charger.h"
 #include "product_flash_gate.h"
@@ -43,8 +44,12 @@ static bool try_commit(void (*trace)(void *, uint32_t), bool (*commit)(void *),
 wf_product_exit_result_t wf_product_exit(bool shutdown, bool radio_enabled,
     bool (*prepare)(void *), void (*trace)(void *, uint32_t), bool (*commit)(void *), void *context)
 {
+    wf_product_audio_hold_for_exit();
     bool charger = shutdown && wf_product_charger_hold(true);
-    if (shutdown && !charger) return WF_EXIT_CHARGER;
+    if (shutdown && !charger) {
+        wf_product_audio_release_exit();
+        return WF_EXIT_CHARGER;
+    }
     bool settings = wristflow_product_settings_hold();
     uint32_t generation;
     bool record = settings && wf_product_runtime_hold(&generation);
@@ -62,6 +67,11 @@ wf_product_exit_result_t wf_product_exit(bool shutdown, bool radio_enabled,
             wf_radio_policy_t radio = wristflow_product_ble_radio();
             if (config == WRISTFLOW_SAVE_DONE && record_saved(generation) &&
                 wf_radio_suspended(&radio) && wf_product_steps_held() && wf_product_charger_inhibited()) {
+                if (!wf_product_audio_exit_ready()) {
+                    result = WF_EXIT_PERIPHERALS;
+                    rt_thread_mdelay(50);
+                    continue;
+                }
                 if (!prepared && prepare && !prepare(context)) {
                     result = WF_EXIT_PERIPHERALS;
                     break;
@@ -79,5 +89,6 @@ wf_product_exit_result_t wf_product_exit(bool shutdown, bool radio_enabled,
     if (record) wf_product_runtime_resume();
     if (settings) wristflow_product_settings_resume();
     if (charger) wf_product_charger_release();
+    wf_product_audio_release_exit();
     return result;
 }

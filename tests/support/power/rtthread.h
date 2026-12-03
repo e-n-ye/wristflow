@@ -13,7 +13,8 @@ typedef uint32_t rt_tick_t;
 typedef intptr_t rt_base_t;
 struct rt_event { unsigned bits; };
 struct rt_mutex { unsigned held; };
-struct rt_thread { void (*entry)(void *); void *context; };
+#define RT_NAME_MAX 8
+struct rt_thread { void (*entry)(void *); void *context; char name[RT_NAME_MAX]; };
 typedef struct rt_thread *rt_thread_t;
 rt_thread_t rt_thread_self(void);
 unsigned rt_interrupt_get_nest(void);
