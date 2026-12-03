@@ -4,19 +4,29 @@ import argparse
 import runpy
 import sys
 
-from fontTools import subset
-from fontTools.ttLib import TTFont
-from font_charset import common_hanzi, message_codepoints
-
 ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--fonts-only", action="store_true", help="Preserve existing watchface bitmaps")
 parser.add_argument("--static-fonts-only", action="store_true", help="Update only fixed UI and icon subsets; preserve message font and bitmaps")
 parser.add_argument("--message-font-only", action="store_true", help="Update only the common notification font subset")
 parser.add_argument("--ota-fonts-only", action="store_true", help="Update only the OTA receiver font subsets")
+parser.add_argument("--prism-samples", type=Path, metavar="NEW_DIR",
+                    help="Write only prism review PNGs to a new directory")
 parser.add_argument("--lvgl-root", type=Path, default=ROOT / "vendor/SiFli-SDK/external/lvgl_v9",
                     help="Locked SDK LVGL directory (for isolated worktrees)")
 args = parser.parse_args()
+if args.prism_samples is not None:
+    if args.fonts_only or args.static_fonts_only or args.message_font_only or args.ota_fonts_only:
+        parser.error("--prism-samples must be used without font generation options")
+    generator = ROOT / "scripts/Generate-Diffusion.py"
+    sys.argv = [str(generator), "--prism-samples", str(args.prism_samples)]
+    runpy.run_path(str(generator), run_name="__main__")
+    sys.exit(0)
+
+from fontTools import subset
+from fontTools.ttLib import TTFont
+from font_charset import common_hanzi, message_codepoints
+
 if (args.message_font_only and args.ota_fonts_only or
         (args.message_font_only or args.ota_fonts_only) and (args.fonts_only or args.static_fonts_only)):
     parser.error("--message-font-only and --ota-fonts-only must each be used on their own")

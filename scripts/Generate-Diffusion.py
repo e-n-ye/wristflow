@@ -165,10 +165,82 @@ def diffusion_art(mask, side):
     return result.resize(SIZE, Image.Resampling.LANCZOS).convert("RGB")
 
 
+def prism_art(mask, pane_count, max_shift, shift_exponent, edge_darkening):
+    """Translate the whole silhouette behind each pane and light its cylindrical face."""
+    half_count = pane_count // 2
+    left, _, right, _ = mask.getbbox()
+    middle = (left + right) / 2
+    center_half_width = (right - left) * .125
+    outer_edge = (right - left) / 2 + max_shift * SCALE + 2 * SCALE
+    side_width = (outer_edge - center_half_width) / half_count
+
+    # The middle pane is straight through. The side panes sample the same
+    # complete mask, translated outward by increasing horizontal offsets.
+    cuts = [round(middle - center_half_width - i * side_width)
+            for i in range(half_count, -1, -1)]
+    cuts += [round(middle + center_half_width + i * side_width)
+             for i in range(half_count + 1)]
+    result = Image.new("L", mask.size)
+    for index, (start, end) in enumerate(zip(cuts, cuts[1:])):
+        distance = index - half_count
+        magnitude = max_shift * SCALE * (abs(distance) / half_count) ** shift_exponent
+        shift = round(math.copysign(magnitude, distance))
+        piece = mask.crop((start - shift, 0, end - shift, mask.height))
+
+        # Orthographic projection of a convex cylinder. With the light facing
+        # the screen, its diffuse contribution is the normal's z component.
+        width = end - start
+        profile = Image.new("L", (width, 1))
+        for x in range(width):
+            u = 2 * (x + .5) / width - 1
+            normal_z = math.sqrt(1 - u * u)
+            profile.putpixel((x, 0), round(252 - edge_darkening * (1 - normal_z)))
+        shading = profile.resize(piece.size, Image.Resampling.NEAREST)
+        result.paste(ImageChops.multiply(piece, shading), (start, 0))
+
+    return result.resize(SIZE, Image.Resampling.LANCZOS).convert("RGB")
+
+
+def write_prism_samples(output):
+    output.mkdir(parents=True)
+    variants = (
+        ("A", 5, 1),
+        ("B", 5, 2),
+        ("C", 7, 1),
+        ("D", 7, 2),
+    )
+    hours = (10, 7)
+    masks = {hour: hour_mask(hour) for hour in hours}
+    gap, label_height = 12, 36
+    width, height = SIZE
+    sheet = Image.new("RGB", (gap + len(variants) * (width + gap),
+                              label_height + len(hours) * (height + gap)))
+    labels = ImageDraw.Draw(sheet)
+    for column, (name, panes, exponent) in enumerate(variants):
+        x = gap + column * (width + gap)
+        labels.text((x + width // 2, label_height // 2),
+                    f"{name}  /  {panes}  /  x^{exponent}",
+                    fill="white", anchor="mm", font_size=18)
+        for row, hour in enumerate(hours):
+            art = prism_art(masks[hour], panes, max_shift=12,
+                            shift_exponent=exponent, edge_darkening=80)
+            art.save(output / f"prism-{name}-{hour:02d}.png")
+            sheet.paste(art, (x, label_height + row * (height + gap)))
+    sheet.save(output / "comparison.png")
+    print(f"Generated {len(variants) * len(hours)} prism samples in {output}")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--missing-only", action="store_true")
+    output_mode = parser.add_mutually_exclusive_group()
+    output_mode.add_argument("--missing-only", action="store_true")
+    output_mode.add_argument("--prism-samples", type=Path, metavar="NEW_DIR")
     args = parser.parse_args()
+    if args.prism_samples is not None:
+        if args.prism_samples.exists():
+            parser.error("--prism-samples requires a new directory")
+        write_prism_samples(args.prism_samples)
+        raise SystemExit(0)
     OUT.mkdir(parents=True, exist_ok=True)
     unknown_art().save(OUT / "hour_unknown.png")
     if args.missing_only:
