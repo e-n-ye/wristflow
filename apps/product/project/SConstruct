@@ -1,6 +1,11 @@
 import os
 import rtconfig
 from building import *
+from SCons.Script import ARGUMENTS
+
+fps_overlay = ARGUMENTS.get('wf_fps_overlay', '1')
+if fps_overlay not in ('0', '1'):
+    raise ValueError('wf_fps_overlay must be 0 or 1')
 
 SIFLI_SDK = os.environ['SIFLI_SDK']
 PrepareEnv()
@@ -10,6 +15,9 @@ SifliEnv()
 TARGET = rtconfig.OUTPUT_DIR + rtconfig.TARGET_NAME + '.' + rtconfig.TARGET_EXT
 objs = PrepareBuilding(None)
 env = GetCurrentEnv()
+if fps_overlay == '1':
+    env.AppendUnique(CPPPATH=[os.path.abspath('.')])
+    env.Append(CCFLAGS=r' -DLV_CONF_PATH=\"wristflow_lv_conf.h\"')
 DoBuilding(TARGET, objs)
 AddFTAB(SIFLI_SDK, rtconfig.CHIP, env)
 GenDownloadScript(env)

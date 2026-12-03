@@ -15,7 +15,7 @@
 
 **PR-A 修复复测（`2026120304`）**　原黄山派有线安装到稳定槽 B，校时及运行记录保留通过。一次 300 ms 短音前后均为 HCLK 240 MHz、MPI1 144 MHz、MPI2 72 MHz、High Speed，表盘横滑和单列菜单滚动均约 30 FPS，无明显卡顿。操作员确认自然黑屏后短按 KEY1 正常亮屏。唤醒后 UART 无回执，息屏段 PM 计数增量和唤醒后时钟回读待补。设备末次确认稳定 B，临时常亮已释放，COM5 已关闭，本轮结束设备占用。[同版真机记录](HARDWARE.md#td1511c-fps-fix-device-20261203)
 
-**唯一下一步**　交主会话审阅 [草稿 PR #293](https://github.com/e-n-ye/wristflow/pull/293) 的同版复测证据。本轮不合并。若要补齐 PM／时钟串口证据，仅补一窗自然息屏和按键唤醒，在按键前挂好被动串口采集，保留短音对照，无需重刷或重播。
+**唯一下一步**　按 12/03 用户决定，以现有短音对照与目视唤醒证据收尾 [PR #293](https://github.com/e-n-ye/wristflow/pull/293)，随后进入渲染性能优化准备。息屏 PM 和唤醒时钟的串口证据待补。修复只拦截 `audiosvr` 最后一个会话结束时的中速降档请求，现有息屏和深睡路径沿用 main 行为，用户确认此证据缺口不阻断合并。
 
 **短音降帧对照（`2026120303`）**　操作者当时授权安装 #293 对照版 `2026120303` 及安装后一次低音量短音。短按 KEY1 唤醒后，已按 plan → install → status 完成有线 A/B 安装，从 `2026120302` 稳定槽 B 切到 `2026120303` 稳定槽 A，启动回执 `trial=0 services=1`。短音前已采到 HCLK 240 MHz、MPI1 144 MHz、MPI2 72 MHz，PM 为 High Speed。操作者报告短音前静态约 60 FPS、动态约 30 FPS，表盘横滑和单列应用菜单滚动的手感与 `2026120302` 相当。已触发一次 300 ms 短音，串口接收的应答被音频驱动日志打断，随后只读确认会话正常结束（`end=1 active=0 pa_on_latch=0 fault=0`）。短音后 HCLK 48 MHz、MPI1 24 MHz、MPI2 48 MHz，PM 为 Medium Speed，LCD 链路仍为 200 Mbps。操作者回报静态仍约 60 FPS，动态降至约 9 FPS且明显卡顿。[草稿 PR #293](https://github.com/e-n-ye/wristflow/pull/293) 对应当时暂停合并的降帧记录。[叠层对照方法（PR #294）](https://github.com/e-n-ye/wristflow/pull/294) · [首轮短音与显式停止记录](HARDWARE.md#td1511c-first-window-20261203)
 
