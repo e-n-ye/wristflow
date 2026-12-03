@@ -21,7 +21,11 @@
 
 原黄山派连接 USB 与电池。关闭 USB 串口保活的 `2026120314` 经有线 A/B 安装进入稳定槽 B。首次安装的后快照被 BLE 日志插行打断，独立回读确认 RTC 与运行记录。为了复现带线 Deep，验收前暂停充电并回读 `state=inhibited busy=0`。
 
-首次等待超时，COM5 关闭。第二窗由协作页计时，提示后原流记录 `wake event=KEY1` 和 `screen on`。主机在首批 UART 数据后提交常亮申请，板端回 `wwwwf_awake: command not found.`。首次申请未执行，清理回 `inactive`，COM5 关闭。本机原始证据在 `artifacts/serial-wake-session/key1-wake-02/`。行同步修正后的同令牌补验使用同一固件，验后恢复普通开发版 `2026120313`。
+首次等待超时，COM5 关闭。第二窗由协作页计时，提示后原流记录 `wake event=KEY1` 和 `screen on`。主机在首批 UART 数据后提交常亮申请，板端回 `wwwwf_awake: command not found.`。首次申请未执行，清理回 `inactive`，COM5 关闭。本机原始证据在 `artifacts/serial-wake-session/key1-wake-02/`。
+
+行同步补验沿用 `2026120314`，主机使用 `a505e9d`。协作页提示后约 1.23 秒收到首批 431 字节，包含 `[product] wake event=KEY1`。空行同步约 84 毫秒后取得 `msh />`。板端记录 `screen on`，常亮申请 8 秒回 `active` 和 `renew=1`，续期 120 秒回 `renewed`，结束回 `stopped`，三个回执均为令牌 `42807d0d`。应用回读 `slot=B release=2026120314 trial=0 services=1`，随后 COM5 关闭。原始 UART 及字节跨度见本机 `artifacts/serial-wake-session/key1-wake-03/`。
+
+同一授权内通过有线 A/B 恢复普通开发版 `2026120313`。READY 核对通过，稳定槽由 B 切到 A，启动原流依次确认 `trial=1 services=1`、`trial=0 services=1`。复位后 RTC 回到 2000 年初，按授权校时后读回 `Thu Dec  3 15:40:21 2026` UTC。运行记录保存代次 449 → 453，累计记录时长保持递增。从启动 ROM worker 到应用回读及 RTC 核对用时 125.401 秒。恢复后的常亮令牌 `5a65cc6d` 取得 `active` 和 `stopped`，最终读回 `dev_usb_uart=1 vbus_hold=1`，COM5 已关闭。原流见本机 `artifacts/ota-usb-install/20261203-233814-796091-2026120313/` 和补验目录的 `main-health/`。
 
 ## 2026-12-03 Product CO5300 候选上板
 

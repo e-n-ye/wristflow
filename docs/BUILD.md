@@ -926,7 +926,7 @@ PowerShell 将解析出的 `product_profile` 与 `dev_usb_uart` 显式传给 SCo
 
 开发版 `Build.ps1 -Example product -Jobs 8` 的构建记录为 `20261203-225941-491`。真机候选用同一命令增加 `-DevUsbUart:$false`，得到 `20261203-230049-677`。该候选可在原黄山派复现 USB 接通时进入 Deep，便于验证 KEY1 等待。主镜像 3,070,568 B，SHA-256 `8b659032a521c2ef931cee746cf53a62fa4595a5933ad629ca6d48ae40548277`。离线已签为 `2026120314` 并通过有线安装 `plan`，包与冻结清单在本机 `artifacts/serial-wake-session/2026120314/`。
 
-`scripts/Simulate.ps1 -BuildOnly -Jobs 8` 完整 CTest 102/102。Python 的串口常亮、设备快照、ROM 快照和断连相关用例共 38 项通过，1 项按测试原有条件跳过。`ota_stub_build.py --usb-install` 冻结安装工具，8 项 Rust 测试与 Release 构建通过。日志在本机 `artifacts/serial-wake-session/`，首次 Product 编译失败及后续构建均保留。候选已装入稳定槽 B。后续修正仅涉及主机工具，沿用该候选做补验。空行探测与行同步使用原流和分片模拟作回归。[设备证据](HARDWARE.md#serial-wake-20261203) · [操作流程](HARDWARE-TEST-WORKFLOW.md#serial-wait-wake)
+行同步修正仅涉及主机工具，真机补验沿用 `2026120314`。`scripts/Simulate.ps1 -BuildOnly -Jobs 8` 完整 CTest 102/102。Python 全量首次使用 SDK Python，电量用例因缺少 `openhtf` 报错。随后用 `uv run --isolated --python 3.12 --with-requirements scripts/requirements-battery-lab.txt python -B -m unittest discover -s tests -p 'test_*.py'` 复跑，446 项通过、62 项按条件跳过。`ota_stub_build.py --usb-install` 冻结修正后的安装工具，Rust 8/8 和 Release 构建通过。构建和安装工具清单在本机 `artifacts/serial-wake-session/`，包括 `host-tools-line-sync/result.json`。[设备证据](HARDWARE.md#serial-wake-20261203) · [操作流程](HARDWARE-TEST-WORKFLOW.md#serial-wait-wake)
 
 <a id="dev-fps-overlay"></a>
 ### Product 开发版帧率显示
