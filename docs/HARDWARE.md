@@ -11,7 +11,16 @@
 
 官方 V1.2 核心板 AUDIO 页标 U6 为 **NS4150B**。PCB 回读确认 CN2 1 脚为 `SPK_OUTN`，2 脚为 `SPK_OUTP`；喇叭跨接两个 BTL 输出，端子均与地分开。单只喇叭的红黑互换只改变电声相位。[官方 EDA 包出处](../hardware/handoff/b-r2/schematic/README.md) · [立创板卡音频接口](https://wiki.lckfb.com/zh-hans/hspi-sf32lb52/hardware/board.html#音频接口)
 
-用户 12/03 补拍确认喇叭两针插头已插入核心板右侧 **SPK／CN2**，线束用胶带固定。照片中电池在左侧 BAT，USB 已接。核心板修订和实装 U6 丝印仍看不清，现板历史口述 V1.1。静态拉高 CTRL 是官方 V1.2 NS4150B 的使能方式；从低到高后保持的动作也与锁定 AW8155 模式 1 的单脉冲逻辑一致。现场接线位置已确认，板卡身份仍保留待确认。运行前重新确认供电及固定条件，等用户授权后才安装和触发短音。当前只有资料与照片证据。[播放契约](BOARD-RESOURCES.md#td1511c-playback-20261203) · [喇叭结构实测](../mechanical/b-enclosure/2026-12-01/B-retainer-fastening/README.md#parts-observation-20261203)
+用户 12/03 补拍确认喇叭两针插头已插入核心板右侧 **SPK／CN2**，线束用胶带固定。照片中电池在左侧 BAT，USB 已接。核心板修订和实装 U6 丝印仍看不清，现板历史口述 V1.1。静态拉高 CTRL 是官方 V1.2 NS4150B 的使能方式；从低到高后保持的动作也与锁定 AW8155 模式 1 的单脉冲逻辑一致。[播放契约](BOARD-RESOURCES.md#td1511c-playback-20261203) · [喇叭结构实测](../mechanical/b-enclosure/2026-12-01/B-retainer-fastening/README.md#parts-observation-20261203)
+
+<a id="td1511c-first-window-20261203"></a>
+### PR-A 有线安装与首次短音
+
+用户授权本轮上板且人在现场，确认 USB、电池、喇叭均已接好并固定。电机线脱落，电机回归不可测。完整主机 CTest 101/101 后，为 PR #293 的 `656d610` 构建签发 `2026120301`，正文 SHA-256 `7c77f516b8ff8318addd71daeb345c5443daf2f5f766c6f1b8584fbb6622d2df`，包 SHA-256 `1f611a77796692e107f312bd62800f720ad76e59b13ed73ef7c6e7b3d3653182`。签名包离线 `plan` 通过，COM5／`1-1.1` 与上次同端点。首个 `install` 使用旧工具清单，在主机输入哈希处拒绝且未进 ROM。改用已核验的 `artifacts/board-pin-table/wired-ab-host-lf/result.json` 后完成本轮唯一一次设备写入。[构建和主机结果](BUILD.md#td1511c-build-20261203) · [有线安装命令](OTA-PREPARATION.md#wired-ab-install-20261202)
+
+`status` 回读从稳定 B `2026120206` 切到稳定 A `2026120301`，串口依次取得 `trial=1`、`handoff_intent=healthy saved_generation=372` 和最终 `slot=A release=2026120301 trial=0 services=1`。READY 回读、RTC 和运行记录保留核对均通过，写入至校时共 125.431 秒。原始报告在本机 `artifacts/ota-usb-install/20261203-142526-940765-2026120301/`，辅助日志在 `artifacts/speaker-pr-a/hardware/`。
+
+同版成功提交一次 `wf_audio beep`。板端前态 `ready=1 active=0 pa_on_latch=0 fault=0 end=0`，结束回读 `active=0 pa_on_latch=0 fault=0 end=1`。临时常亮已释放，COM5 已关闭。原始串口及摘要在本机 `artifacts/speaker-pr-a/hardware/beep-01/`。操作者当时没留意，声音、爆音／杂音和静默均未取得听辨结果。按用户补充授权，待操作者就绪后以同参数补播一次，再接续显式停止及息屏再亮、触摸和 KEY1 回归。锁存回读只代表软件状态，听感和温升等现场结果另记。
 
 ## 2026-11-21 带线启动的充电页修正版
 

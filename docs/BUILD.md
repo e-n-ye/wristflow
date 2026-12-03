@@ -908,8 +908,9 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File .\scripts\Build.ps1 -Example bring
 ### 2026-12-03 TD1511-C 诊断软件核验
 
 - 用 GCC 15.2.0 和 Ninja 将 `tests` 配置到 `artifacts/speaker-pr-a/host`，构建并运行 `product_audio`、`product_charger_bus`、`product_motor` 和 `product_motor_board`，4/4 通过。音频替身在 SDK 打开、写入和关闭调用中推进硬定时器，同时检查淡变、固定幅度、显式停止、关机／OTA 交接、取消后的迟到返回、错误及清理未确认时拒绝重播。真实板级 LCD 适配与充电总线封装在测试中均不得写入音频引脚。
+- 上板前于草稿 PR #293 的 `656d610` 执行 `cmake --build artifacts/speaker-pr-a/host --parallel 10` 和 `ctest --test-dir artifacts/speaker-pr-a/host --output-on-failure --timeout 60 --parallel 6`。完整 CTest **101/101**，24.88 秒。构建和测试原始日志在本机 `artifacts/speaker-pr-a/hardware/` 的 `host-full-build.log`、`ctest-full.log`。
 - 执行 `pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/Build.ps1 -Example product -Jobs 10`。首轮因 Product 音频源码漏引 GPIO 声明失败，补齐后退出 0。最终 `artifacts/product/20261203-141531-839/result.json` 的 655 项源输入和 29 项产物重算 SHA-256 一致。实际配置选择 HCPU 音频管理器、CODEC、AUD PRC 和 TX0 DMA，AW8155 与蓝牙音频关闭。map 和反汇编确认加载锁定 SDK 的 `audio_server.o`、`drv_audprc.o`、`drv_audcodec_m.o`，SDK 的 PA start/stop 直接返回，LCD 驱动通过 Product 封装调用项目板级实现。
-- 主 BIN **3,063,292 B**，SHA-256 `7c77f516b8ff8318addd71daeb345c5443daf2f5f766c6f1b8584fbb6622d2df`。较同布局 12/02 构建增加 23,560 B。按 4 MiB 槽尾预留 4 KiB 签名扇区，有线 A/B 正文余 **1,126,916 B**。链接报告 HCPU RAM 用 285,732／523,264 B。接收器镜像不属本轮。本轮未生成现场安装记录，源码、构建和主机结果不代替[短音及停止验收](BOARD-RESOURCES.md#td1511c-playback-20261203)。
+- 主 BIN **3,063,292 B**，SHA-256 `7c77f516b8ff8318addd71daeb345c5443daf2f5f766c6f1b8584fbb6622d2df`。较同布局 12/02 构建增加 23,560 B。按 4 MiB 槽尾预留 4 KiB 签名扇区，有线 A/B 正文余 **1,126,916 B**。链接报告 HCPU RAM 用 285,732／523,264 B。接收器镜像不属本轮。对应有线安装和板端观察见[同版首窗](HARDWARE.md#td1511c-first-window-20261203)。
 
 包装脚本最终调用的官方命令：
 
