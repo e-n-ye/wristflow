@@ -6,6 +6,13 @@
 
 已验证的最低 EDA 版本为嘉立创 EDA 专业版 **4.1.105** 和 KiCad CLI **10.0.8**。恢复评审版时按硬件入口核对本地系统库哈希。
 
+<a id="td1511c-huangshan-20261203"></a>
+## 2026-12-03 黄山派 TD1511-C 接线
+
+官方 V1.2 核心板 AUDIO 页标 U6 为 **NS4150B**。PCB 回读确认 CN2 1 脚为 `SPK_OUTN`，2 脚为 `SPK_OUTP`；喇叭跨接两个 BTL 输出，端子均与地分开。单只喇叭的红黑互换只改变电声相位。[官方 EDA 包出处](../hardware/handoff/b-r2/schematic/README.md) · [立创板卡音频接口](https://wiki.lckfb.com/zh-hans/hspi-sf32lb52/hardware/board.html#音频接口)
+
+用户 12/03 补拍确认喇叭两针插头已插入核心板右侧 **SPK／CN2**，线束用胶带固定。照片中电池在左侧 BAT，USB 已接。核心板修订和实装 U6 丝印仍看不清，现板历史口述 V1.1。静态拉高 CTRL 是官方 V1.2 NS4150B 的使能方式；从低到高后保持的动作也与锁定 AW8155 模式 1 的单脉冲逻辑一致。现场接线位置已确认，板卡身份仍保留待确认。运行前重新确认供电及固定条件，等用户授权后才安装和触发短音。当前只有资料与照片证据。[播放契约](BOARD-RESOURCES.md#td1511c-playback-20261203) · [喇叭结构实测](../mechanical/b-enclosure/2026-12-01/B-retainer-fastening/README.md#parts-observation-20261203)
+
 ## 2026-11-21 带线启动的充电页修正版
 
 原表经安卓签名包更新到稳定 B 2026112101。板载 USB 在 OTA 试启动和健康确认重启之间持续连接。操作者看到表盘两次出现、中间短暂黑屏及最终成功提醒；两次串口启动记录分别为同一 B 版 `trial=1` 和 `trial=0`。[充电展示验证与原始记录](CHARGING-UI.md#2026-11-21-带线启动与运行中插线)
