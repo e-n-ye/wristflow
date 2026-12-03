@@ -13,7 +13,9 @@
 | 成功、警示、危险 | `status_success`、`status_warning`、`status_danger` | `#22D3A6`、`#FF9F1A`、`#FF4D4F` |
 | 2048 游戏内强调 | `game_teal` | 样张采用品牌青，具体明度阶梯随 UI-6 出图 |
 
-纯黑、系统蓝和中性文字方向已确认。表面、文字灰阶与状态色的精确值是实施草案，实际应用前按对应页面审核。UI-0 只将颜色常量迁入 [globals.xml](../ui/xml/globals.xml)，共享的既有令牌沿用原值，`legacy_rgb_*` 冻结尚无统一语义的原色。修改页面外观时按语义逐页迁移，避免改动兼容令牌牵连其他页面。指标状态同步用文字、符号或形状表达。
+纯黑、系统蓝和中性文字方向已确认。表面、文字灰阶与状态色的精确值是实施草案，实际应用前按对应页面审核。UI-0 只在 [globals.xml](../ui/xml/globals.xml) 做等值迁移。共享的既有令牌沿用原值，按色值命名的 `legacy_rgb_*` 只作过渡。
+
+后续各批按受影响页面逐项改用语义令牌，包括系统强调 `accent_system`、两级表面色、三级文字色、成功／警示／危险色和各指标的数据色。一个旧色值可按使用场景拆成不同语义。每批核对 XML 引用，迁完最后一处引用就删除对应的 `legacy_rgb_*`，再由官方编辑器重新导出。指标状态同步用文字、符号或形状表达。
 
 ## 排版和布局
 
@@ -79,5 +81,5 @@
 
 - **源码**　以 `main@d006e55` 为基线，52 份页面与组件 XML 的 224 个颜色字面量改为等值引用。Editor 2.0.1 Community 运行官方导出与预览编译，输出 `Project compiled successfully`，预览为 LVGL 9.4.0。检查 113 份导出 C，展开颜色宏并统一十六进制写法后与基线一致。SDK 锁和图像、字库资源保持原样。
 - **主机**　在 `wristflow-ui` 的 `artifacts/ui-0-before/` 和 `artifacts/ui-0-after/` 独立配置。使用 `cmake -S tests -B <目录> -G Ninja -DWRISTFLOW_SDK_ROOT=<锁定SDK路径> -DCMAKE_C_COMPILER=<GCC路径>`，按 CTest 测试名选取界面及关联目标构建，再用 `ctest --test-dir <目录> -R "^(.*_ui|ui_.*|component_editor|component_picker_capacity|resource_probe|storage_notice)$" --output-on-failure -j 6`。GCC 15.2.0，SDK `421126d9`，两侧均为 24/24。299 张同名 LVGL 快照 SHA-256 逐张一致，汇总在本机 `artifacts/ui-0-after/snapshot-comparison.json`。前后测试记录各在相应目录的 `Testing/Temporary/LastTest.log`。
-- **固件与容量**　Product、UI Demo 编译和 `flash_audit` 待独占构建窗口。独立工作树未初始化固件 SDK 和工具环境，标准 SCons 入口须使用对应 checkout 的环境状态，设备线并行使用主工作树的环境。
+- **固件与容量**　Product、UI Demo 编译和 `flash_audit` 待独占构建窗口。独立工作树未初始化固件环境。已有工具状态按 SDK checkout 绝对路径登记，锁定 SDK 的 `sdk_env.py export` 即使通过离线校验也会写回选定环境状态。独立 SCons 输出目录只隔离构建产物，设备线占用期间暂停借用主目录固件环境。
 - **真机**　操作者目视及相关 `wf_bench` 待主会话安排。UI-0 的主机像素对照覆盖已保存的测试画面。
