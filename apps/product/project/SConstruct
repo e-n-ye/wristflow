@@ -1,5 +1,6 @@
 import os
 import rtconfig
+import building
 from building import *
 from SCons.Script import ARGUMENTS
 
@@ -18,6 +19,10 @@ env = GetCurrentEnv()
 if fps_overlay == '1':
     env.AppendUnique(CPPPATH=[os.path.abspath('.')])
     env.Append(CCFLAGS=r' -DLV_CONF_PATH=\"wristflow_lv_conf.h\"')
+# The SDK's local group recompiles this source with the final optimization flag.
+lvgl_group = next(group for group in building.Projects if group['name'] == 'LVGL')
+round_fill = next(source for source in lvgl_group['src'] if source.name == 'lv_draw_sw_fill.c')
+DefineGroup('WristFlowRoundFill', [round_fill], depend=[''], LOCAL_CCFLAGS=' -O2')
 DoBuilding(TARGET, objs)
 AddFTAB(SIFLI_SDK, rtconfig.CHIP, env)
 GenDownloadScript(env)
