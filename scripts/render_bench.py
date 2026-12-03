@@ -23,6 +23,20 @@ def clean(line):
     return line.rsplit("msh />", 1)[-1].strip()
 
 
+def clean_bench_line(line):
+    line = clean(line)
+    # Other console writers can leave an intact benchmark marker mid-line.
+    if line.count("[bench] ") != 1:
+        return line
+    _, _, suffix = line.partition("[bench] ")
+    record = "[bench] " + suffix
+    if suffix in ("snapshot=before", "snapshot=after") or END.fullmatch(record):
+        return record
+    if suffix.startswith("request scene=") and suffix.removeprefix("request scene=") in SCENES:
+        return record
+    return line
+
+
 def clock(lines):
     # sysinfo prints HPSYS first, then LPSYS and BLESYS with different HCLKs.
     fields = {key: next((line[len(key) + 1:].strip() for line in lines if line.startswith(key + ":")), None)
@@ -33,7 +47,7 @@ def clock(lines):
 
 
 def parse_run(lines, scene):
-    clean_lines = [clean(line) for line in lines]
+    clean_lines = [clean_bench_line(line) for line in lines]
     before = clean_lines.index("[bench] snapshot=before")
     request = clean_lines.index(f"[bench] request scene={scene}")
     after = clean_lines.index("[bench] snapshot=after")
@@ -92,7 +106,7 @@ def main():
             report["slot"] = client.status(args.release)
             for scene in args.scene:
                 for group in range(1, args.repeat + 1):
-                    lines = client.request(f"wf_bench {scene}", lambda line: END.fullmatch(clean(line)))
+                    lines = client.request(f"wf_bench {scene}", lambda line: END.fullmatch(clean_bench_line(line)))
                     report["groups"].append({"group": group, **parse_run(lines, scene)})
                     time.sleep(.6)  # Let the normal return-to-watchface transition finish.
             if client.status(args.release) != report["slot"]:
