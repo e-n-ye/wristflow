@@ -76,7 +76,7 @@ lv_obj_t * breathing_duration_create(lv_obj_t * parent)
         lv_obj_set_style_border_width(breathing_minutes, 0, 0);
         lv_obj_set_style_radius(breathing_minutes, 0, 0);
         lv_obj_set_style_text_font(breathing_minutes, metric_56, 0);
-        lv_obj_set_style_text_color(breathing_minutes, lv_color_hex(0x60656c), 0);
+        lv_obj_set_style_text_color(breathing_minutes, LEGACY_RGB_60656C, 0);
         lv_obj_set_style_text_line_space(breathing_minutes, 12, 0);
         lv_obj_set_style_text_align(breathing_minutes, LV_TEXT_ALIGN_CENTER, 0);
         lv_roller_set_visible_row_count(breathing_minutes, 3);
@@ -95,7 +95,7 @@ lv_obj_t * breathing_duration_create(lv_obj_t * parent)
         lv_obj_set_width(breathing_cycles, 342);
         lv_label_set_text(breathing_cycles, "呼吸7次");
         lv_obj_set_style_text_font(breathing_cycles, title_24, 0);
-        lv_obj_set_style_text_color(breathing_cycles, lv_color_hex(0x008cff), 0);
+        lv_obj_set_style_text_color(breathing_cycles, ACCENT_SYSTEM, 0);
         lv_obj_set_style_text_align(breathing_cycles, LV_TEXT_ALIGN_CENTER, 0);
 
         lv_obj_t * breathing_duration_confirm = lv_button_create(lv_obj_0);
@@ -104,7 +104,7 @@ lv_obj_t * breathing_duration_create(lv_obj_t * parent)
         lv_obj_set_y(breathing_duration_confirm, 289);
         lv_obj_set_width(breathing_duration_confirm, 150);
         lv_obj_set_height(breathing_duration_confirm, 66);
-        lv_obj_set_style_bg_color(breathing_duration_confirm, lv_color_hex(0x143d63), 0);
+        lv_obj_set_style_bg_color(breathing_duration_confirm, LEGACY_RGB_143D63, 0);
         lv_obj_set_style_radius(breathing_duration_confirm, 33, 0);
         lv_obj_set_style_shadow_width(breathing_duration_confirm, 0, 0);
         lv_obj_set_style_pad_all(breathing_duration_confirm, 0, 0);

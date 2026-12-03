@@ -48,15 +48,15 @@ lv_obj_t * breathing_ring_create(lv_obj_t * parent)
         lv_style_init(&breath_line);
         lv_style_init(&breath_knob);
 
-        lv_style_set_arc_color(&breath_glow, lv_color_hex(0x0065ff));
+        lv_style_set_arc_color(&breath_glow, LEGACY_RGB_0065FF);
         lv_style_set_arc_width(&breath_glow, 26);
         lv_style_set_arc_opa(&breath_glow, (255 * 15 / 100));
         lv_style_set_arc_rounded(&breath_glow, true);
-        lv_style_set_arc_color(&breath_halo, lv_color_hex(0x008cff));
+        lv_style_set_arc_color(&breath_halo, ACCENT_SYSTEM);
         lv_style_set_arc_width(&breath_halo, 14);
         lv_style_set_arc_opa(&breath_halo, (255 * 40 / 100));
         lv_style_set_arc_rounded(&breath_halo, true);
-        lv_style_set_arc_color(&breath_line, lv_color_hex(0x58e7ff));
+        lv_style_set_arc_color(&breath_line, LEGACY_RGB_58E7FF);
         lv_style_set_arc_width(&breath_line, 4);
         lv_style_set_arc_opa(&breath_line, (255 * 100 / 100));
         lv_style_set_arc_rounded(&breath_line, true);

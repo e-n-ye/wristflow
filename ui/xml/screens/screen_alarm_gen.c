@@ -126,7 +126,7 @@ lv_obj_t * screen_alarm_create(void)
         lv_obj_set_width(alarm_empty_icon, 88);
         lv_label_set_text(alarm_empty_icon, "");
         lv_obj_set_style_text_font(alarm_empty_icon, icons_44, 0);
-        lv_obj_set_style_text_color(alarm_empty_icon, lv_color_hex(0x008cff), 0);
+        lv_obj_set_style_text_color(alarm_empty_icon, ACCENT_SYSTEM, 0);
         lv_obj_set_style_text_align(alarm_empty_icon, LV_TEXT_ALIGN_CENTER, 0);
 
         lv_obj_t * alarm_empty = lv_label_create(alarm_empty_group);
@@ -181,7 +181,7 @@ lv_obj_t * screen_alarm_create(void)
         lv_obj_set_name(alarm_add, "alarm_add");
         lv_obj_set_width(alarm_add, 150);
         lv_obj_set_height(alarm_add, 66);
-        lv_obj_set_style_bg_color(alarm_add, lv_color_hex(0x008cff), 0);
+        lv_obj_set_style_bg_color(alarm_add, ACCENT_SYSTEM, 0);
         lv_obj_set_style_radius(alarm_add, 33, 0);
         lv_obj_set_style_shadow_width(alarm_add, 0, 0);
         lv_obj_set_style_pad_all(alarm_add, 0, 0);
@@ -211,7 +211,7 @@ lv_obj_t * screen_alarm_create(void)
         lv_obj_set_y(alarm_edit_time, 2);
         lv_obj_set_width(alarm_edit_time, 342);
         lv_obj_set_height(alarm_edit_time, 104);
-        lv_obj_set_style_bg_color(alarm_edit_time, lv_color_hex(0x202124), 0);
+        lv_obj_set_style_bg_color(alarm_edit_time, LEGACY_RGB_202124, 0);
         lv_obj_set_style_radius(alarm_edit_time, 24, 0);
         lv_obj_set_style_shadow_width(alarm_edit_time, 0, 0);
         lv_obj_set_style_pad_all(alarm_edit_time, 0, 0);
@@ -234,7 +234,7 @@ lv_obj_t * screen_alarm_create(void)
         lv_obj_set_y(alarm_edit_repeat, 120);
         lv_obj_set_width(alarm_edit_repeat, 342);
         lv_obj_set_height(alarm_edit_repeat, 104);
-        lv_obj_set_style_bg_color(alarm_edit_repeat, lv_color_hex(0x202124), 0);
+        lv_obj_set_style_bg_color(alarm_edit_repeat, LEGACY_RGB_202124, 0);
         lv_obj_set_style_radius(alarm_edit_repeat, 24, 0);
         lv_obj_set_style_shadow_width(alarm_edit_repeat, 0, 0);
         lv_obj_set_style_pad_all(alarm_edit_repeat, 0, 0);
@@ -259,7 +259,7 @@ lv_obj_t * screen_alarm_create(void)
         lv_obj_set_y(alarm_delete, 279);
         lv_obj_set_width(alarm_delete, 144);
         lv_obj_set_height(alarm_delete, 66);
-        lv_obj_set_style_bg_color(alarm_delete, lv_color_hex(0x202124), 0);
+        lv_obj_set_style_bg_color(alarm_delete, LEGACY_RGB_202124, 0);
         lv_obj_set_style_radius(alarm_delete, 33, 0);
         lv_obj_set_style_shadow_width(alarm_delete, 0, 0);
         lv_obj_set_style_pad_all(alarm_delete, 0, 0);
@@ -274,7 +274,7 @@ lv_obj_t * screen_alarm_create(void)
         lv_obj_set_y(alarm_save, 279);
         lv_obj_set_width(alarm_save, 144);
         lv_obj_set_height(alarm_save, 66);
-        lv_obj_set_style_bg_color(alarm_save, lv_color_hex(0x008cff), 0);
+        lv_obj_set_style_bg_color(alarm_save, ACCENT_SYSTEM, 0);
         lv_obj_set_style_radius(alarm_save, 33, 0);
         lv_obj_set_style_shadow_width(alarm_save, 0, 0);
         lv_obj_set_style_pad_all(alarm_save, 0, 0);
@@ -330,7 +330,7 @@ lv_obj_t * screen_alarm_create(void)
         lv_obj_set_y(alarm_repeat_accept, 279);
         lv_obj_set_width(alarm_repeat_accept, 150);
         lv_obj_set_height(alarm_repeat_accept, 66);
-        lv_obj_set_style_bg_color(alarm_repeat_accept, lv_color_hex(0x008cff), 0);
+        lv_obj_set_style_bg_color(alarm_repeat_accept, ACCENT_SYSTEM, 0);
         lv_obj_set_style_radius(alarm_repeat_accept, 33, 0);
         lv_obj_set_style_shadow_width(alarm_repeat_accept, 0, 0);
         lv_obj_set_style_pad_all(alarm_repeat_accept, 0, 0);
@@ -394,7 +394,7 @@ lv_obj_t * screen_alarm_create(void)
         lv_obj_set_y(alarm_days_accept, 279);
         lv_obj_set_width(alarm_days_accept, 150);
         lv_obj_set_height(alarm_days_accept, 66);
-        lv_obj_set_style_bg_color(alarm_days_accept, lv_color_hex(0x008cff), 0);
+        lv_obj_set_style_bg_color(alarm_days_accept, ACCENT_SYSTEM, 0);
         lv_obj_set_style_radius(alarm_days_accept, 33, 0);
         lv_obj_set_style_shadow_width(alarm_days_accept, 0, 0);
         lv_obj_set_style_pad_all(alarm_days_accept, 0, 0);

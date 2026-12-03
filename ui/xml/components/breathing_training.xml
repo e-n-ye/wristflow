@@ -3,6 +3,6 @@
         <breathing_ring name="breathing_training_ring" x="125" y="74" width="140" height="140" />
         <lv_label name="breathing_guide" x="24" y="272" width="342" text="吸气" style_text_font="guide_40" style_text_align="center" />
         <lv_obj x="185" y="346" width="8" height="8" scrollable="false" style_bg_color="#fg_primary" style_bg_opa="100%" style_border_width="0" style_radius="4" />
-        <lv_obj x="201" y="346" width="8" height="8" scrollable="false" style_bg_color="0x164e80" style_bg_opa="100%" style_border_width="0" style_radius="4" />
+        <lv_obj x="201" y="346" width="8" height="8" scrollable="false" style_bg_color="#legacy_rgb_164e80" style_bg_opa="100%" style_border_width="0" style_radius="4" />
     </view>
 </component>

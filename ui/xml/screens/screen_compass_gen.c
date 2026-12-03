@@ -67,7 +67,7 @@ lv_obj_t * screen_compass_create(void)
         lv_obj_set_style_border_width(compass_page, 0, 0);
         lv_obj_set_style_pad_all(compass_page, 0, 0);
         lv_obj_set_style_radius(compass_page, 0, 0);
-        lv_obj_set_style_text_color(compass_page, lv_color_hex(0xb9ddff), 0);
+        lv_obj_set_style_text_color(compass_page, LEGACY_RGB_B9DDFF, 0);
         lv_obj_set_style_text_font(compass_page, compass_32, 0);
 
         lv_obj_t * compass_dial = lv_obj_create(compass_page);
@@ -80,7 +80,7 @@ lv_obj_t * screen_compass_create(void)
         lv_obj_set_style_border_width(compass_dial, 0, 0);
         lv_obj_set_style_pad_all(compass_dial, 0, 0);
         lv_obj_set_style_radius(compass_dial, 0, 0);
-        lv_obj_set_style_text_color(compass_dial, lv_color_hex(0xb9ddff), 0);
+        lv_obj_set_style_text_color(compass_dial, LEGACY_RGB_B9DDFF, 0);
         lv_obj_set_style_text_font(compass_dial, compass_32, 0);
         lv_obj_t * compass_index = lv_obj_create(compass_dial);
         lv_obj_set_name(compass_index, "compass_index");
@@ -90,7 +90,7 @@ lv_obj_t * screen_compass_create(void)
         lv_obj_set_height(compass_index, 22);
         lv_obj_set_flag(compass_index, LV_OBJ_FLAG_CLICKABLE, false);
         lv_obj_set_flag(compass_index, LV_OBJ_FLAG_SCROLLABLE, false);
-        lv_obj_set_style_bg_color(compass_index, lv_color_hex(0x56595e), 0);
+        lv_obj_set_style_bg_color(compass_index, LEGACY_RGB_56595E, 0);
         lv_obj_set_style_bg_opa(compass_index, (255 * 100 / 100), 0);
         lv_obj_set_style_border_width(compass_index, 0, 0);
         lv_obj_set_style_radius(compass_index, 3, 0);
@@ -110,7 +110,7 @@ lv_obj_t * screen_compass_create(void)
         lv_obj_set_style_bg_opa(compass_ring_a, (255 * 0 / 100), 0);
         lv_obj_set_style_border_width(compass_ring_a, 0, 0);
         lv_obj_set_style_pad_all(compass_ring_a, 0, 0);
-        lv_obj_set_style_arc_color(compass_ring_a, lv_color_hex(0x56595e), 0);
+        lv_obj_set_style_arc_color(compass_ring_a, LEGACY_RGB_56595E, 0);
         lv_obj_set_style_arc_width(compass_ring_a, 22, 0);
         lv_obj_set_style_arc_rounded(compass_ring_a, true, 0);
         lv_obj_add_style(compass_ring_a, &compass_knob, LV_PART_KNOB);
@@ -130,7 +130,7 @@ lv_obj_t * screen_compass_create(void)
         lv_obj_set_style_bg_opa(compass_ring_b, (255 * 0 / 100), 0);
         lv_obj_set_style_border_width(compass_ring_b, 0, 0);
         lv_obj_set_style_pad_all(compass_ring_b, 0, 0);
-        lv_obj_set_style_arc_color(compass_ring_b, lv_color_hex(0x56595e), 0);
+        lv_obj_set_style_arc_color(compass_ring_b, LEGACY_RGB_56595E, 0);
         lv_obj_set_style_arc_width(compass_ring_b, 22, 0);
         lv_obj_set_style_arc_rounded(compass_ring_b, true, 0);
         lv_obj_add_style(compass_ring_b, &compass_knob, LV_PART_KNOB);
@@ -150,7 +150,7 @@ lv_obj_t * screen_compass_create(void)
         lv_obj_set_style_bg_opa(compass_north_arc, (255 * 0 / 100), 0);
         lv_obj_set_style_border_width(compass_north_arc, 0, 0);
         lv_obj_set_style_pad_all(compass_north_arc, 0, 0);
-        lv_obj_set_style_arc_color(compass_north_arc, lv_color_hex(0xff354f), 0);
+        lv_obj_set_style_arc_color(compass_north_arc, LEGACY_RGB_FF354F, 0);
         lv_obj_set_style_arc_width(compass_north_arc, 16, 0);
         lv_obj_set_style_arc_rounded(compass_north_arc, true, 0);
         lv_obj_add_style(compass_north_arc, &compass_knob, LV_PART_KNOB);
@@ -162,7 +162,7 @@ lv_obj_t * screen_compass_create(void)
         lv_obj_set_y(compass_north_pointer, 135);
         lv_image_set_src(compass_north_pointer, compass_pointer);
         lv_image_set_rotation(compass_north_pointer, 550);
-        lv_obj_set_style_image_recolor(compass_north_pointer, lv_color_hex(0xff354f), 0);
+        lv_obj_set_style_image_recolor(compass_north_pointer, LEGACY_RGB_FF354F, 0);
         lv_obj_set_style_image_recolor_opa(compass_north_pointer, (255 * 100 / 100), 0);
 
         lv_obj_t * compass_south_pointer = lv_image_create(compass_dial);
@@ -171,7 +171,7 @@ lv_obj_t * screen_compass_create(void)
         lv_obj_set_y(compass_south_pointer, 323);
         lv_image_set_src(compass_south_pointer, compass_pointer);
         lv_image_set_rotation(compass_south_pointer, 2350);
-        lv_obj_set_style_image_recolor(compass_south_pointer, lv_color_hex(0x71b9ff), 0);
+        lv_obj_set_style_image_recolor(compass_south_pointer, LEGACY_RGB_71B9FF, 0);
         lv_obj_set_style_image_recolor_opa(compass_south_pointer, (255 * 100 / 100), 0);
 
         lv_obj_t * compass_n = lv_label_create(compass_dial);
@@ -181,7 +181,7 @@ lv_obj_t * screen_compass_create(void)
         lv_obj_set_width(compass_n, 48);
         lv_obj_set_height(compass_n, 44);
         lv_label_set_text(compass_n, "N");
-        lv_obj_set_style_text_color(compass_n, lv_color_hex(0xff354f), 0);
+        lv_obj_set_style_text_color(compass_n, LEGACY_RGB_FF354F, 0);
         lv_obj_set_style_text_align(compass_n, LV_TEXT_ALIGN_CENTER, 0);
         lv_obj_set_style_transform_pivot_x(compass_n, 24, 0);
         lv_obj_set_style_transform_pivot_y(compass_n, 22, 0);
