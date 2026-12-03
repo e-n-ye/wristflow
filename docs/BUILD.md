@@ -58,7 +58,7 @@
 
 05 的有线救援由 `scripts/ota_first_window.py simulate --action restore-trial-b --authorize simulation` 演练。传入对应的主机构建、独立地址组合的 `--bundle`、首次正式安装的 `--prior`、待恢复的模拟 NOR、原程序返回快照样本和新输出目录。工具要求当前 boot、接收器、原 A 与受保护区段符合本机参考。先恢复并读回稳定 A 记录，再清另一份记录，最后恢复 B 正文所占擦除页和槽尾。启动原程序前比较整片。实机救援需要另行授权。[范围、备份和版本](evidence/2026-11-19/ota-05-rescue.json)
 
-首次授权建钥使用 `pwsh -File scripts/Ota-ReleaseKey.ps1 -Mode Provision`；有公钥而本机缺对应私钥时会拒绝重新生成。日常发布运行项目 Python 的 `scripts/ota_release.py --build-result <普通 Product 的 result.json> --release <正整数> --out-dir <新目录>`，生成可供 Android 选取的 `offline_install.bin`。私钥由 Windows CNG 签名接口使用，打包采用锁定 SDK 的 `imgtoolv37.exe`。
+首次授权建钥使用 `pwsh -File scripts/Ota-ReleaseKey.ps1 -Mode Provision`；有公钥而本机缺对应私钥时会拒绝重新生成。日常发布先用 `scripts/Build.ps1 -Example product -ProductProfile release` 构建，再运行项目 Python 的 `scripts/ota_release.py --build-result <该次 Product 的 result.json> --release <正整数> --out-dir <新目录>`，生成可供 Android 选取的 `offline_install.bin`。私钥由 Windows CNG 签名接口使用，打包采用锁定 SDK 的 `imgtoolv37.exe`。
 
 目标构建沿用 `pwsh -File scripts/Build-Ota-Loader.ps1`，核对签名验证符号及候选区域。主机 `ota_release` CTest 校验同一 loader 代码及 SDK RSA 实现，另可向该测试程序传入打包目录的 `packer/hcpu.bin` 验证实际签名正文。本轮未部署此 loader。[构建与包指纹](evidence/2026-11-18/ota-signed-release.json)
 
@@ -903,6 +903,23 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File .\scripts\Build.ps1 -Example bring
 基线 StorageProbe 链接缺 `wf_product_flash_gate_take/give`，日志保存于 `artifacts/board-pin-table/baseline-storage-probe-link-error/`，矩阵采用 CycleLog。SDK 导出时系统临时目录偶发 WinError 5，使用本机 artifacts 下临时目录重试。首次绑定 Boot 的构建目录尚未创建 `src/`，本机补建后成功。以上为基线问题，均保留失败日志。真机证据回 [STATUS 当前区](STATUS.md#current)。
 
 有线 A/B 安装器的受版本管理冻结输入由根 `.gitattributes` 统一检出为 LF，构建与安装仍核对原始字节 SHA-256。此前 Windows 上的冻结清单混用了 LF 与 CRLF。更新工作树行尾后，含原 CRLF 哈希的旧主机工具或 Product 构建清单须用原快照核验，或重新构建、冻结后再用于安装器 plan。在 `core.autocrlf=true` 的新检出中，18 项受版本管理输入均匹配新清单的原始字节哈希。锁定 Rust 工具链离线通过 8 项安装器测试。普通 Product 用 LF 输入重构建（`artifacts/product/20261202-232823-193/result.json`），HCPU、LCPU、bootloader、FTAB 的 BIN 哈希均与上板构建相同，原 `2026120206` 签名包的离线 plan 通过。证据保存在 `artifacts/board-pin-table/wired-ab-host-lf/`。
+
+<a id="dev-usb-uart-idle"></a>
+### Product 开发版带线息屏串口
+
+| 构建口径 | `scripts/Build.ps1 -Example product` 追加参数 | 直接运行 SCons 时在板卡参数后追加 | `dev_usb_uart` |
+| --- | --- | --- | --- |
+| 普通开发 | 可省略 `-ProductProfile development` | 可省略 `product_profile=development` | `1`，默认开启 |
+| 发布 | `-ProductProfile release` | `product_profile=release` | `0`，强制关闭 |
+| 功耗基线（含 PPK2 和续航） | `-ProductProfile power_baseline` | `product_profile=power_baseline` | `0`，强制关闭 |
+
+PowerShell 将解析出的 `product_profile` 与 `dev_usb_uart` 显式传给 SCons，并写入 `result.json`，其中 `dev_usb_uart` 为布尔值。开发版临时关闭可用 `-DevUsbUart:$false` 或直接传 `dev_usb_uart=0`。发布、功耗基线和 Product 探针／CycleLog 构建会拒绝显式开启。帧率叠层仍有独立的 `-DisableFpsOverlay`。本地开发候选也可按有线 A/B 流程签名，发布号用于设备识别，构建口径以清单为准。[PM 与验收](PM-EVENT-WAKE.md#dev-usb-uart-idle)
+
+**12/03 方案 A 软件验证**
+
+- **编译**　基于 `ecf4f59`，`Build.ps1 -Example product -Jobs 8` 默认开发版通过，构建 `20261203-222609-454`，主镜像 3,070,456 B，SHA-256 `da59cdeb25fdb14368bb55aa3cacf502cb89b0c14d747d74bf4b9f5996d90184`。同命令分别附加 `-ProductProfile release` 和 `-ProductProfile power_baseline`，构建 `20261203-222356-668`、`20261203-222504-527` 均通过，主镜像 SHA-256 同为 `1d544c735f0db3659fde9d3413ac12fda23a4e765efa5ebba9bd4ae39c6b5908`。三组各核对 658 项源码输入和 29 项产物，只有开发版 ELF 含 VBUS PM 接口和串口诊断。发布配置显式开启被拒。Hello／BLE／Bringup／UI Demo 本地基线也通过，日志在本机 `artifacts/dev-usb-uart-idle/`。
+- **主机**　`scripts/Simulate.ps1 -BuildOnly -Jobs 8` 完整 CTest 102/102，日志为同目录 `ctest-final.log`。启用和关闭两套测试直接编译 Product PM 与充电检测代码，模拟带线开机、息屏后插拔、重复边沿、检测停止及与亮屏／手动 `hold` 的组合。已离线签名和执行 `ota_usb_install.py plan`，候选 **`2026120312`**，包 SHA-256 `83553fbe7c3c6fff0a1f795f7bf4f2d9b2fad1e89999b83a5038d31f1b4f9fa1`。冻结清单和包在同目录 `2026120312/`，前版 `2026120311` 签名包及 `wired-ab-host-lf` 工具输入复核通过。
+- **真机**　当前候选待授权和上板。[验收范围](PM-EVENT-WAKE.md#dev-usb-uart-idle)
 
 <a id="dev-fps-overlay"></a>
 ### Product 开发版帧率显示
