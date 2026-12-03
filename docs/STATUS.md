@@ -25,7 +25,7 @@
 
 **CO5300 候选验收**　主会话已审阅并同意合并 [PR #305](https://github.com/e-n-ye/wristflow/pull/305)。候选 `2026120311` 已通过完整 CTest、Product 构建、签名、有线安装、三组 `wf_bench` 及全页面目视清单。串口常亮已释放、COM5 已关闭，操作者确认呼吸动画、AOD 进出、亮灭屏及正常关开机画面均正常。呼吸「开始」偶发无响应在释放常亮后未复现，作为独立后续项。[测量、目视与诊断线索](BUILD.md#co5300-te-product-20261203)
 
-**唯一下一步**　[PR #311](https://github.com/e-n-ye/wristflow/pull/311) 已 Rebase 合入 `3baa6e2`，主目录 `main` 已快进同步。PR-B 首步的分档试听候选 `2026120315` 已通过 Product、完整 CTest 和离线安装计划。待本轮授权后在原黄山派有线安装并逐档试听，范围见[分档试听](BOARD-RESOURCES.md#td1511c-preview-20261203)。
+**唯一下一步**　[PR #311](https://github.com/e-n-ye/wristflow/pull/311) 已 Rebase 合入 `3baa6e2`，主目录 `main` 已快进同步。PR-B 首步的分档试听候选 `2026120315` 已通过 Product、完整 CTest 和离线安装计划。12/03 设备窗口已结束，末次确认原黄山派运行普通开发版 `2026120313`，常亮已释放，COM5 已关闭。接续须由操作者在场确认喇叭固定、USB 与电池供电，并另行授权经板载 USB 有线安装 `2026120315`（RTS、写入空闲槽、试启动、RTC 核对及必要校时）和 5% → 15% → 30% → 50% 逐档试听。范围见[分档试听](BOARD-RESOURCES.md#td1511c-preview-20261203)。
 
 **并行 UI 改版（12/03）**　UI-0 已经由 [PR #308](https://github.com/e-n-ye/wristflow/pull/308) 合入 `3bc3d74`，UI-2 棱镜试样已关闭，UI 改版仍排在开机动画前，后续批次依次为 UI-1 粗体数字 → UI-3 图标（承接渲染候选 2）→ UI-4 呼吸 → UI-5 指南针 → UI-6 2048 → UI-7 已确认小修 → UI-8 专属 AOD 样式注册及「栈」「刻」「大字」，各批开始前复核依赖，真机由主会话排期。[规范与棱镜收尾](UI-DESIGN.md#prism-closeout-20261203)
 
