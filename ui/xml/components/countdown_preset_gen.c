@@ -46,10 +46,10 @@ lv_obj_t * countdown_preset_create(lv_obj_t * parent, const char * minutes)
 
         lv_style_set_line_width(&dial_minor, 2);
         lv_style_set_length(&dial_minor, 4);
-        lv_style_set_line_color(&dial_minor, lv_color_hex(0x737980));
+        lv_style_set_line_color(&dial_minor, LEGACY_RGB_737980);
         lv_style_set_line_width(&dial_major, 2);
         lv_style_set_length(&dial_major, 6);
-        lv_style_set_line_color(&dial_major, lv_color_hex(0x737980));
+        lv_style_set_line_color(&dial_major, LEGACY_RGB_737980);
 
         style_inited = true;
     }
@@ -64,7 +64,7 @@ lv_obj_t * countdown_preset_create(lv_obj_t * parent, const char * minutes)
         lv_obj_set_width(lv_button_0, 104);
         lv_obj_set_height(lv_button_0, 104);
         lv_obj_set_flag(lv_button_0, LV_OBJ_FLAG_SCROLLABLE, false);
-        lv_obj_set_style_bg_color(lv_button_0, lv_color_hex(0x202124), 0);
+        lv_obj_set_style_bg_color(lv_button_0, LEGACY_RGB_202124, 0);
         lv_obj_set_style_bg_opa(lv_button_0, (255 * 100 / 100), 0);
         lv_obj_set_style_radius(lv_button_0, 52, 0);
         lv_obj_set_style_border_width(lv_button_0, 0, 0);
@@ -96,7 +96,7 @@ lv_obj_t * countdown_preset_create(lv_obj_t * parent, const char * minutes)
         lv_obj_set_width(lv_label_0, 104);
         lv_label_set_text(lv_label_0, minutes);
         lv_obj_set_style_text_font(lv_label_0, value_36, 0);
-        lv_obj_set_style_text_color(lv_label_0, lv_color_hex(0x008cff), 0);
+        lv_obj_set_style_text_color(lv_label_0, ACCENT_SYSTEM, 0);
         lv_obj_set_style_text_align(lv_label_0, LV_TEXT_ALIGN_CENTER, 0);
 
         lv_obj_t * lv_label_1 = lv_label_create(lv_button_0);

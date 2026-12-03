@@ -44,7 +44,7 @@ lv_obj_t * alarm_option_create(lv_obj_t * parent, const char * label)
         lv_obj_set_width(lv_button_0, 342);
         lv_obj_set_height(lv_button_0, 78);
         lv_obj_set_flag(lv_button_0, LV_OBJ_FLAG_SCROLLABLE, false);
-        lv_obj_set_style_bg_color(lv_button_0, lv_color_hex(0x202124), 0);
+        lv_obj_set_style_bg_color(lv_button_0, LEGACY_RGB_202124, 0);
         lv_obj_set_style_bg_opa(lv_button_0, (255 * 100 / 100), 0);
         lv_obj_set_style_border_width(lv_button_0, 0, 0);
         lv_obj_set_style_shadow_width(lv_button_0, 0, 0);
@@ -66,7 +66,7 @@ lv_obj_t * alarm_option_create(lv_obj_t * parent, const char * label)
         lv_obj_set_y(option_check, 26);
         lv_label_set_text(option_check, "");
         lv_obj_set_style_text_font(option_check, icons_20, 0);
-        lv_obj_set_style_text_color(option_check, lv_color_hex(0x008cff), 0);
+        lv_obj_set_style_text_color(option_check, ACCENT_SYSTEM, 0);
         lv_obj_set_flag(option_check, LV_OBJ_FLAG_HIDDEN, true);
 
         the_root = lv_button_0;

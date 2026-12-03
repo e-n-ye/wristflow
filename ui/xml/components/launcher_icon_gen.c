@@ -50,7 +50,7 @@ lv_obj_t * launcher_icon_create(lv_obj_t * parent, const char * icon, lv_color_t
         lv_obj_set_style_border_width(lv_button_0, 0, 0);
         lv_obj_set_style_pad_all(lv_button_0, 0, 0);
         lv_obj_set_style_shadow_width(lv_button_0, 0, 0);
-        lv_obj_set_style_text_color(lv_button_0, lv_color_hex(0xffffff), 0);
+        lv_obj_set_style_text_color(lv_button_0, FG_PRIMARY, 0);
 
         lv_obj_t * launcher_icon_label = lv_label_create(lv_button_0);
         lv_obj_set_name(launcher_icon_label, "launcher_icon_label");

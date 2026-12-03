@@ -46,7 +46,7 @@ lv_obj_t * countdown_indicator_create(lv_obj_t * parent)
         lv_obj_set_width(lv_button_0, 42);
         lv_obj_set_height(lv_button_0, 42);
         lv_obj_set_flag(lv_button_0, LV_OBJ_FLAG_SCROLLABLE, false);
-        lv_obj_set_style_bg_color(lv_button_0, lv_color_hex(0x008cff), 0);
+        lv_obj_set_style_bg_color(lv_button_0, ACCENT_SYSTEM, 0);
         lv_obj_set_style_bg_opa(lv_button_0, (255 * 100 / 100), 0);
         lv_obj_set_style_radius(lv_button_0, 21, 0);
         lv_obj_set_style_border_width(lv_button_0, 0, 0);

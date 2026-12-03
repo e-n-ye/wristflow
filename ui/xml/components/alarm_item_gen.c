@@ -44,7 +44,7 @@ lv_obj_t * alarm_item_create(lv_obj_t * parent)
         lv_style_init(&alarm_switch_on);
         lv_style_init(&alarm_switch_knob);
 
-        lv_style_set_bg_color(&alarm_switch_on, lv_color_hex(0x008cff));
+        lv_style_set_bg_color(&alarm_switch_on, ACCENT_SYSTEM);
         lv_style_set_bg_opa(&alarm_switch_on, (255 * 100 / 100));
         lv_style_set_radius(&alarm_switch_on, 20);
         lv_style_set_bg_color(&alarm_switch_knob, FG_PRIMARY);
@@ -65,7 +65,7 @@ lv_obj_t * alarm_item_create(lv_obj_t * parent)
         lv_obj_set_width(lv_obj_0, 342);
         lv_obj_set_height(lv_obj_0, 94);
         lv_obj_set_flag(lv_obj_0, LV_OBJ_FLAG_SCROLLABLE, false);
-        lv_obj_set_style_bg_color(lv_obj_0, lv_color_hex(0x202124), 0);
+        lv_obj_set_style_bg_color(lv_obj_0, LEGACY_RGB_202124, 0);
         lv_obj_set_style_bg_opa(lv_obj_0, (255 * 100 / 100), 0);
         lv_obj_set_style_border_width(lv_obj_0, 0, 0);
         lv_obj_set_style_pad_all(lv_obj_0, 0, 0);
@@ -105,7 +105,7 @@ lv_obj_t * alarm_item_create(lv_obj_t * parent)
         lv_obj_set_width(alarm_enabled, 66);
         lv_obj_set_height(alarm_enabled, 40);
         lv_obj_set_state(alarm_enabled, LV_STATE_CHECKED, true);
-        lv_obj_set_style_bg_color(alarm_enabled, lv_color_hex(0x44484e), 0);
+        lv_obj_set_style_bg_color(alarm_enabled, LEGACY_RGB_44484E, 0);
         lv_obj_set_style_bg_opa(alarm_enabled, (255 * 100 / 100), 0);
         lv_obj_set_style_radius(alarm_enabled, 20, 0);
         lv_obj_set_style_pad_all(alarm_enabled, 0, 0);
