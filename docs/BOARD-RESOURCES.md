@@ -44,6 +44,8 @@
 
 Product 启动时将 PA42 置低。`wf_audio beep` 显式请求 16 kHz／16 位／单声道的 1 kHz、300 ms 正弦，10 ms 首尾淡变，PCM 峰值 1638，私有音量固定 1 档。SDK 先启动空缓冲 DAC，功放使能后留 150 ms，再提交 PCM。关断后留 100 ms 再关闭流。开始起 1 秒硬定时器独立关 PA，`wf_audio stop`、关机／安装交接和故障也先拉低，再由 worker 清理。SDK 未回执期间保持占用，拒绝新播放。状态字段 `end` 的 0–5 分别表示无结果、完成、显式停止、超时、错误、退出交接。`pa_on_latch` 是逻辑锁存，`active=0` 且 `fault=0` 表示软件清理完成。硬定时器依赖系统定时中断可运行。[会话实现](../apps/product/src/product_audio.c)
 
+短音关闭时，锁定 SDK 会在最后一个音频场景退出后请求 Medium Speed。Product 只拦截 `audiosvr` 线程向较慢的 Medium Speed 的运行档位切换，保留当前运行时钟及启动分频。SDK 仍负责清除音频场景、恢复 DeepWFI 分频、撤销强制时钟并释放 IDLE 请求。Product 的息屏／亮屏和深睡门控沿用原路径。该适配依赖锁定 SDK 的线程名与请求上下文，升级 SDK 或新增音频调用方时应检查。[音频会话实现](../apps/product/src/product_audio.c) · [PM 说明](PM-EVENT-WAKE.md#current-power-system)
+
 首验用[签名有线 A/B 安装](OTA-PREPARATION.md#wired-ab-install-20261202)。固定喇叭和线束，在正常供电、亮屏和电机空闲时，听一轮短音和一次受控停止，核对停止回读、屏幕／触摸／KEY1，以及电机的单独运行。音量档与 PCM 幅度均不能当作瓦数。厂商在 5 V、8 Ω、1 kHz 下列典型 1.3 W／1% THD、1.7 W／10% THD。本轮只做固定低幅短音，明显失真、温升、屏闪或复位即停止。有电气仪测时才记录差分输出、VSYS 和整板电流峰值。首轮板端安装和播放状态见[同版首窗](HARDWARE.md#td1511c-first-window-20261203)，听辨和电气仪测结论按现场证据记录。[NS4150B 手册](https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/08/C189961.pdf#page=3)
 
 ## 喇叭采购准备先行（历史）
