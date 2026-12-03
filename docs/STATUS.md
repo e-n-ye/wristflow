@@ -27,7 +27,7 @@
 
 **唯一下一步**　方案 A `2026120313` 的软件和原黄山派同版验收通过。设备保持稳定槽 A，电池与 USB 接回，COM5 已关闭。[PR #309](https://github.com/e-n-ye/wristflow/pull/309) 等待主会话审阅通知后合并。[真机记录](HARDWARE.md#dev-usb-uart-device-20261203) · [构建](BUILD.md#dev-usb-uart-idle)
 
-**并行 UI 改版（12/03）**　排在渲染优化之后、开机动画之前。设备线继续既定接续，独立 UI 工作树先做 UI-0 色值等值令牌化，再做 UI-2 扩散棱镜样张，逐批交主会话审阅。UI-2 由用户选样后才做 13 张正式资源。此后为 UI-1 字体 → UI-3 图标（承接渲染候选 2）→ UI-4 呼吸 → UI-5 指南针 → UI-6 2048 → UI-7 其余已确认小修 → UI-8 专属 AOD 样式注册及「栈」「刻」。每批开始前复核依赖，涉及真机的批次由主会话排期。[规范与选图](UI-DESIGN.md) [UI-0 草稿 PR #306](https://github.com/e-n-ye/wristflow/pull/306) 的 Product、UI Demo 编译与 Flash 核算已通过，等待主会话审阅通知。
+**并行 UI 改版（12/03）**　UI-0 已经由 [PR #308](https://github.com/e-n-ye/wristflow/pull/308) 合入 `3bc3d74`，UI-2 棱镜试样已关闭，UI 改版仍排在开机动画前，后续批次依次为 UI-1 粗体数字 → UI-3 图标（承接渲染候选 2）→ UI-4 呼吸 → UI-5 指南针 → UI-6 2048 → UI-7 已确认小修 → UI-8 专属 AOD 样式注册及「栈」「刻」「大字」，各批开始前复核依赖，真机由主会话排期。[规范与棱镜收尾](UI-DESIGN.md#prism-closeout-20261203)
 
 **短音降帧对照（`2026120303`）**　操作者当时授权安装 #293 对照版 `2026120303` 及安装后一次低音量短音。短按 KEY1 唤醒后，已按 plan → install → status 完成有线 A/B 安装，从 `2026120302` 稳定槽 B 切到 `2026120303` 稳定槽 A，启动回执 `trial=0 services=1`。短音前已采到 HCLK 240 MHz、MPI1 144 MHz、MPI2 72 MHz，PM 为 High Speed。操作者报告短音前静态约 60 FPS、动态约 30 FPS，表盘横滑和单列应用菜单滚动的手感与 `2026120302` 相当。已触发一次 300 ms 短音，串口接收的应答被音频驱动日志打断，随后只读确认会话正常结束（`end=1 active=0 pa_on_latch=0 fault=0`）。短音后 HCLK 48 MHz、MPI1 24 MHz、MPI2 48 MHz，PM 为 Medium Speed，LCD 链路仍为 200 Mbps。操作者回报静态仍约 60 FPS，动态降至约 9 FPS且明显卡顿。[原 PR #293](https://github.com/e-n-ye/wristflow/pull/293) 保留当时暂停合并的降帧记录。[叠层对照方法（PR #294）](https://github.com/e-n-ye/wristflow/pull/294) · [首轮短音与显式停止记录](HARDWARE.md#td1511c-first-window-20261203)
 

@@ -29,7 +29,7 @@
 | 表盘展示 | 112–140 | 粗体大数字，按字宽和有效区验证 |
 | 通知正文 | 22 | 独立常用字库 |
 
-- 以上为后续排版规格。UI-1 先验证粗体数字子集、字形覆盖和 Flash 账单，再决定各页迁移。固定界面沿用 WristFlowSans。消息文本用独立通知字库。
+- 以上为后续排版规格。UI-1 以 Manrope 和 DM Sans 的 700 字重为候选，验证小字号显示、等宽数字、数字子集覆盖和 Flash 账单，再决定选型及各页迁移。「大字」依赖该选型。固定界面沿用 WristFlowSans。消息文本用独立通知字库。候选版本与许可见[棱镜试样收尾](#prism-closeout-20261203)。
 - 画布 390×450 px。左右／顶部／底部安全边 24／24／20 px。角落另查实际遮挡，物理圆角尺寸待测。建议 4 px 栅格，间距 4、8、12、16、24 px。常规行 72 px，卡片内边距与组间距 16 px。
 - 通用页头建议高 64 px，左侧返回与标题，右侧时间。设备时间无效时隐藏页头时间。跨页应用前按页面审阅。
 - 圆角三档为直角 0 px、小件 12 px、胶囊（短边的一半）。滚动区域优先直角色块。沿用现有组件槽位和可点击区域，图标绘制尺寸与触控区域分别核对。
@@ -47,12 +47,12 @@
 
 | 页面 | 已确认方向 | 参考图 |
 |---|---|---|
-| 扩散表盘 | 竖向棱镜按几何计算。中条取数字中段，两侧采样完整数字的水平错位片段，越外错位越大。用中性柱面明暗表现条边，保留轮廓连贯和白至浅灰字面。先对照条数、位移曲线、明暗，再确定 12 小时和未校时共 13 张图。亮屏展开回收是可选项，表冠跟随与回弹等 B-R2 表冠接入。 | `r2/R2-1-prism-D3-expand-2.png` |
 | 呼吸 | W2，3–4 圈暗青闭合涟漪，由内到外由粗亮到细暗，吸气扩、呼气收。少量预渲染 EZIP 环缩放。结果沿用训练前、训练后、时长三行对齐。 | `r2/R2-2-water-W2-{home,inhale,exhale}.png`、`P1-2-breathing-A-result.png` |
 | 应用图标 | C 深色圆底和彩色符号。替换 80×80 运行时圆底软件填充，接续渲染候选 2。 | `r2/R2-3-icons-C.png`、`r2/R2-3-icons-palette.png` |
 | 指南针 | B 横向航向带。无数据时显示「暂时无法读取方向」「请远离金属，或在设置中校准」。校准入口由 [STATUS](STATUS.md#current) 的专项决定，开放前先隐藏按钮，最终须用户拍板。 | `P1-4-compass-B-{normal,empty}.png` |
 | 2048 | 品牌青明度阶梯。空格、2、4 可分，32 起用深色数字。结束态使用不透明底部面板，「重来」用青色。 | `r2/R2-4-2048-teal-play.png`、`r2/R2-4-2048-teal-over-teal.png` |
-| 新表盘 | 「栈」蓝强调和「刻」，均带专属 AOD 变体。先补表盘自带 AOD 样式注册能力。 | `P2-1-stack-main.png`、`P2-1-stack-AOD.png`、`P2-2-mark-main.png`、`P2-2-mark-AOD.png` |
+| UI-8 新表盘 | 「栈」蓝强调和「刻」，均带专属 AOD 变体。先补表盘自带 AOD 样式注册能力。 | `P2-1-stack-main.png`、`P2-1-stack-AOD.png`、`P2-2-mark-main.png`、`P2-2-mark-AOD.png` |
+| UI-8 新表盘「大字」 | 接替原棱镜改版项，与「栈」「刻」同批。小时与分钟以超大粗体数字上下叠放，使用单一强调色，AOD 使用描边版。依赖 UI-1 粗体数字字体，实际外观须经用户看图确认。「大字」上线时，由用户决定现有扩散表盘保留为可选项还是移除。 | `P2-5-large-main.png`、`P2-5-large-AOD.png` |
 
 图标分色基准如下，待拉开色差的两对在 UI-3 出图时一起复核。
 
@@ -70,6 +70,28 @@
 | 站立 | `#9BCF7A` | 中高强度活动 | `#E887AE` |
 
 其余外观变化先出图确认。表盘日期、电量缺失处理、天气黑底、公共页头和小修范围按实际批次确认。
+
+<a id="prism-closeout-20261203"></a>
+## 12/03 棱镜试样收尾
+
+用户在七轮试样后决定放弃棱镜折射风格的扩散改版，原话是「一的顶太平了，容易和 7 混，8 的顶有点突」「2 的底部不平是个问题」「感觉这效果都不行，也许放弃这个风格的表盘才是比较合理的，我们做不出那个效果」。主会话判断，几何量测已足以支持试样，差距主要来自参考表盘为折射专门设计的数字字形。通用字体在相同投影下仍有辨识度和笔画形状问题，重做整套字形的投入与收益不成正比。早期方向图 `r2/R2-1-prism-D3-expand-2.png` 留作历史参考。棱镜样张 PR 已关闭，未合并，分支 `codex/ui-prism-samples` 停在 `dbd41f2`，仅供追溯。[PR #307](https://github.com/e-n-ye/wristflow/pull/307)
+
+- 将 1–12 点照片的屏幕直边延长至四角，用四点单应变换校正到 390×450 px，再以灰度提取轮廓、估计条界并反投影拟合。后期样张统一采用固定五条窗，屏幕接缝中心约 x=65／130／262／326 px，净缝 2 px。圆弧与直笔／两位数使用两组变换。十二张统一仿射拟合的平均轮廓差为 6.84 px，角点扰动的坐标误差 90 分位约 3–4 px。照片只量几何，原图和含照片的对照图均留在本机。[第六轮量测表和误差](https://github.com/e-n-ye/wristflow/blob/dbd41f2f9b970c4aaae9850c6f33ec85ce4c916e/docs/evidence/2026-12-03-prism-project-hours.md)
+- 已交付离线样张，现用 13 张小时图保持原样。生成入口保存在样张分支的 `scripts/Generate-Ui-Assets.py`，棱镜生成在 `scripts/Generate-Diffusion.py`，第七轮字体对照在 `scripts/Generate-Prism-Font-Samples.py`。[归档脚本](https://github.com/e-n-ye/wristflow/tree/dbd41f2f9b970c4aaae9850c6f33ec85ce4c916e/scripts) · [第五轮量测与复现](https://github.com/e-n-ye/wristflow/blob/dbd41f2f9b970c4aaae9850c6f33ec85ce4c916e/docs/evidence/2026-12-03-prism-fit.md)
+- 第七轮候选为 Manrope 4.505、DM Sans 4.004 和 Urbanist 1.303，均为 SIL OFL 1.1，允许随软件嵌入和再分发，分发时保留版权与许可。字体和许可原件保存在本机样张工作树的 `artifacts/ui-2-prism-r7-fonts/`。[版本、上游链接与复现](https://github.com/e-n-ye/wristflow/blob/dbd41f2f9b970c4aaae9850c6f33ec85ce4c916e/docs/evidence/2026-12-03-prism-font-candidates.md)
+- 若以后重新立项，从样张分支的固定五条几何和量测记录接续，自绘专用数字字形，再按整套读数检查「1／7」区分、「2」的底边、「8」的顶弧与两位数字距。
+
+各轮总览位于本机 `D:/MY_Desk/project/wristflow-ui/artifacts/`，路径相对该目录。
+
+| 轮次 | 样张总览 |
+|---|---|
+| 1 | `ui-2-prism-samples/comparison.png` |
+| 2 | `ui-2-prism-r2-pick/comparison.png` |
+| 3 | `ui-2-prism-r3-pick/comparison.png` |
+| 4 | `ui-2-prism-r4-pick/comparison.png` |
+| 5 | `ui-2-prism-r5/samples/comparison.png` |
+| 6 | `ui-2-prism-r6/review/comparison.png` |
+| 7 | `ui-2-prism-r7/review/comparison.png` |
 
 ## 工程验证
 
