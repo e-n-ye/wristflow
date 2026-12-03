@@ -939,7 +939,7 @@ Pop-Location
 - **主机**　`cmake --build artifacts/speaker-pr-a/host --parallel 10` 后运行 `ctest --test-dir artifacts/speaker-pr-a/host --output-on-failure --timeout 60 --parallel 6`。完整 **101/101**，32.62 秒。音频用例覆盖清理时保留档位，以及其他调用者继续使用 SDK 策略。
 - **编译**　`scripts/Build.ps1 -Example product -Jobs 10` 通过，报告 `artifacts/product/20261203-155132-713/result.json`，正文 3,063,364 B，SHA-256 `96ac79790c82fd96aa84836746700c4890ba144abcc0c2650c3724c695f045f8`。叠层诊断工作树 `D:/MY_Desk/project/wristflow-fps-293-fix` 复用 `2026120303` 的叠层补丁与锁定 SDK，用本机 `artifacts/speaker-pr-a/fps-fix/build-overlay.ps1 -Example product -Jobs 10` 构建通过，报告在诊断工作树 `artifacts/product/20261203-155948-588/result.json`。两份报告都经 `lab_check.py build` 校验，叠层 ELF 含 LVGL 性能监视器。
 - **签名与预案**　在诊断工作树用 `scripts/ota_release.py --build-result <叠层构建报告> --release 2026120304 --out-dir <发布目录>` 签名，再运行 `scripts/ota_usb_install.py plan --package <offline_install.bin> --build <叠层构建报告>`。主目录 `artifacts/speaker-pr-a/fps-fix/` 留存 `release-2026120304/offline_install.bin` 和 `plan-2026120304.json`。正文 3,065,348 B，SHA-256 `44abf683c426d21842045e2fe84281578ecf8c241be6322b836db8a5ca654119`。签名包 SHA-256 `335d1b5e3b93488cbdb9ee072be89e5fad86be3ddbb08cd04e2169a06e14bc8d`。初次从主目录核对叠层报告触发源文件路径保护，切到候选工作树并关联现有锁定 SDK 后通过。
-- **待真机**　授权后由安装器实读稳定槽并选目标槽。安装后核对 300 ms 短音前后的 HCLK／MPI1／MPI2、PM、表盘横滑及单列菜单滚动 FPS，再释放临时常亮，核对自然息屏的 PM 记录和 KEY1 亮屏恢复。[有线安装流程](OTA-PREPARATION.md#wired-ab-install-20261202)
+- **真机**　稳定槽 B 安装、短音前后时钟与动态 FPS 对照已通过。操作者确认自然黑屏后 KEY1 亮屏恢复。唤醒后串口 PM／时钟回读未取得。[同版真机记录](HARDWARE.md#td1511c-fps-fix-device-20261203)
 
 ## 重新取得源码
 
