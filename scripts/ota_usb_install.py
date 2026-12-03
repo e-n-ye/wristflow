@@ -102,18 +102,16 @@ def clock_sync(client, _records, replies, deadline):
 
 
 class InstallAwake:
-    def __init__(self, journal, identity, phase, legacy):
+    def __init__(self, journal, identity, phase):
         self.journal = journal
         self.identity = identity
         self.phase = phase
-        self.legacy = legacy
         self.lease = None
         self.keep = False
 
     def start(self, client):
         self.lease = AwakeLease(client, self.identity)
-        probe = "show_date" if self.legacy else "wf_ota status"
-        self.lease.start(probe, lambda: (self.journal.directory / "waiting-key1").touch())
+        self.lease.start(lambda: (self.journal.directory / "waiting-key1").touch())
 
     def finish(self):
         if self.phase == "before":
@@ -141,7 +139,7 @@ def snapshot_worker(config_path, expected_sha, phase):
 
     action = inhibit if phase == "before" and config["legacy"] else clock_sync if phase == "after" else None
     transport = BoundedSerial(config["port"], phase, journal, check, identity)
-    awake = InstallAwake(journal, identity, phase, config["legacy"] and phase == "before")
+    awake = InstallAwake(journal, identity, phase)
     application(phase, transport, journal, SimpleNamespace(cancelled=cancel), identity,
                 cycle=False, before_close=action, awake=awake)
 

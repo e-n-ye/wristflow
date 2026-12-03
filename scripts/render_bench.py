@@ -95,7 +95,7 @@ def main():
         with session as client:
             lease = AwakeLease(client, same_endpoint, seconds=seconds)
             try:
-                lease.start("wf_ota status", lambda: print("等待唤醒，请短按 KEY1 一次。", flush=True))
+                lease.start(lambda: print("等待唤醒，请短按 KEY1 一次。", flush=True))
                 report["slot"] = client.status(args.release)
                 for scene in args.scene:
                     for group in range(1, args.repeat + 1):

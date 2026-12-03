@@ -16,6 +16,13 @@
 操作者保持电池连接，拔 USB 约 30 秒，期间未按 KEY1。接回后看到屏幕亮起。随后串口仍回稳定槽 A `2026120313`、`trial=0 services=1`。对照前后，`enter/exit` 从 `0/0` 到 `5/5`，`deep_elapsed` 从 `0` 到 `5`，`deep_ticks` 从 `0` 到 `41515`，最后一次 `wake=0x10000002` 对应 AON PIN20（VBUS）和 GPIO1。这组结果满足仅电池期间恢复进入 SDK Deep 路径的验收。补偿 tick 包含休眠准备及恢复，拔线时长为人工估计。接回复测时屏幕已再次息屏，`off=1 vbus_hold=1`，COM5 已关闭。原流与报告为本机 `artifacts/dev-usb-uart-idle/reconnected-01/`。
 
 <a id="co5300-te-candidate-device-20261203"></a>
+<a id="serial-wake-20261203"></a>
+## 2026-12-03 `2026120314` 等待 KEY1 唤醒
+
+原黄山派连接 USB 与电池。关闭 USB 串口保活的 `2026120314` 经有线 A/B 安装进入稳定槽 B。首次安装的后快照被 BLE 日志插行打断，独立回读确认 RTC 与运行记录。为了复现带线 Deep，验收前暂停充电并回读 `state=inhibited busy=0`。
+
+首次等待超时，COM5 关闭。第二窗由协作页计时，提示后原流记录 `wake event=KEY1` 和 `screen on`。主机在首批 UART 数据后提交常亮申请，板端回 `wwwwf_awake: command not found.`。首次申请未执行，清理回 `inactive`，COM5 关闭。本机原始证据在 `artifacts/serial-wake-session/key1-wake-02/`。行同步修正后的同令牌补验使用同一固件，验后恢复普通开发版 `2026120313`。
+
 ## 2026-12-03 Product CO5300 候选上板
 
 操作者确认原黄山派的板载 USB 和电池连接、本人在场，并授权本窗口。使用 `COM5 / 1-1.1` 和已核验的 `wired-ab-host-lf` 工具从稳定 A `2026120305` 安装到稳定 B `2026120311`，`trial=0 services=1`，READY 回读、试启动、健康、RTC 及运行记录检查通过。安装至校时共 125.428 秒，证据在本机 `artifacts/ota-usb-install/20261203-210900-165679-2026120311/`。安装前与稳定启动后分别取得 1,200 秒临时常亮，后者用于滚动测量和亮屏页面检查，两次续接成功。交接时先回读候选仍在稳定 B，21:48:42 得到常亮 `stopped` 回执，COM5 已关闭。回执和状态在本机 `artifacts/product-co5300-vsync/device-01/` 的 `visual-stop-3/` 与 `pre-display-transition/`。[同版滚动结果和目视清单](BUILD.md#co5300-te-product-20261203)
