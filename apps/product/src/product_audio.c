@@ -1,4 +1,5 @@
 #include "product_audio.h"
+#include "product_power.h"
 #include <rtdevice.h>
 #include <rthw.h>
 #include <string.h>
@@ -20,7 +21,7 @@ enum {
     SESSION_MS = 1000,
     /* The locked speaker path uses 960-byte (30 ms) DMA halves at 16 kHz.
      * Allow for the queued halves and the next DMA refill. */
-    DRAIN_MS = BEEP_MS + 90,
+    DRAIN_MS = BEEP_MS + 90, LOAD_SAMPLE_MS = 150,
     PLAY_REQUEST = 1
 };
 
@@ -35,6 +36,20 @@ static rt_tick_t started;
 /* Every access to session state and PA output is under the same IRQ lock. */
 static bool ready, active, exit_held, pa_on, fault;
 static audio_end_t end_reason;
+static unsigned preview_percent;
+static uint32_t preview_sequence;
+
+typedef struct {
+    unsigned valid, mv;
+    rt_tick_t begin, end;
+} voltage_observation_t;
+
+typedef struct {
+    voltage_observation_t before, load, after;
+    rt_tick_t queued, muted;
+} preview_observation_t;
+
+static preview_observation_t preview_observation;
 
 int __real_rt_pm_run_enter(uint8_t mode);
 
@@ -91,9 +106,9 @@ static bool continuing(bool enable)
     return allowed;
 }
 
-static void render_pcm(void)
+static void render_pcm(unsigned percent)
 {
-    /* One 1 kHz period at 16 kHz, peak 1638/32767. Linear 10 ms ramps. */
+    /* One 1 kHz period at 16 kHz, normalized to a peak of 1638 at 5%. */
     static const int16_t sine[] = {
         0, 627, 1158, 1513, 1638, 1513, 1158, 627,
         0, -627, -1158, -1513, -1638, -1513, -1158, -627
@@ -101,11 +116,18 @@ static void render_pcm(void)
     for (unsigned i = 0; i < BEEP_SAMPLES; ++i) {
         unsigned edge = i < BEEP_SAMPLES / 2 ? i : BEEP_SAMPLES - 1 - i;
         unsigned gain = edge < FADE_SAMPLES ? edge : FADE_SAMPLES;
-        pcm[i] = (int16_t)((int32_t)sine[i % (BEEP_RATE / BEEP_HZ)] * (int32_t)gain / FADE_SAMPLES);
+        pcm[i] = (int16_t)((int32_t)sine[i % (BEEP_RATE / BEEP_HZ)] * (int32_t)gain * (int32_t)percent / (5 * FADE_SAMPLES));
     }
 }
 
-static void play(void)
+static voltage_observation_t observe_vbat(void)
+{
+    rt_tick_t begin = rt_tick_get() - started;
+    wristflow_power_snapshot_t sample = wristflow_product_power_voltage();
+    return (voltage_observation_t){sample.voltage_valid, sample.millivolts, begin, rt_tick_get() - started};
+}
+
+static void play(unsigned percent)
 {
     audio_parameter_t format = {
         .write_bits_per_sample = 16,
@@ -117,7 +139,10 @@ static void play(void)
     bool complete = false;
     bool attempted_enable = false;
 
+    preview_observation_t observation = {0};
+    render_pcm(percent ? percent : 5);
     rt_pm_request(PM_SLEEP_MODE_IDLE);
+    if (percent && continuing(false)) observation.before = observe_vbat();
     if (continuing(false) && audio_server_set_private_volume(AUDIO_TYPE_ALARM, BEEP_VOLUME) == 0 &&
         continuing(false)) {
         /* SDK starts the DAC with an empty, zero-filled speaker path. The
@@ -128,7 +153,16 @@ static void play(void)
             if (continuing(true)) {
                 rt_thread_mdelay(WF_BOARD_AUDIO_PA_START_MS);
                 if (continuing(false) && audio_write(client, (uint8_t *)pcm, sizeof pcm) == (int)sizeof pcm) {
-                    rt_thread_mdelay(DRAIN_MS);
+                    if (percent) {
+                        observation.queued = rt_tick_get() - started;
+                        rt_thread_mdelay(LOAD_SAMPLE_MS);
+                        if (continuing(false)) observation.load = observe_vbat();
+                        rt_tick_t elapsed = rt_tick_get() - started - observation.queued;
+                        rt_tick_t drain = rt_tick_from_millisecond(DRAIN_MS);
+                        if (elapsed < drain && continuing(false)) rt_thread_delay(drain - elapsed);
+                    } else {
+                        rt_thread_mdelay(DRAIN_MS);
+                    }
                     complete = continuing(false);
                 }
             }
@@ -137,9 +171,11 @@ static void play(void)
 
     rt_base_t level = rt_hw_interrupt_disable();
     end_locked(complete ? END_DONE : END_FAILED);
+    observation.muted = rt_tick_get() - started;
     rt_hw_interrupt_enable(level);
     if (attempted_enable) rt_thread_mdelay(WF_BOARD_AUDIO_PA_STOP_MS);
     bool closed = !client || audio_close(client) == 0;
+    if (percent && complete && closed) observation.after = observe_vbat();
     rt_pm_release(PM_SLEEP_MODE_IDLE);
 
     level = rt_hw_interrupt_disable();
@@ -148,6 +184,7 @@ static void play(void)
         end_reason = END_FAILED;
         fault = true;
     }
+    if (percent) preview_observation = observation;
     active = false;
     rt_hw_interrupt_enable(level);
 }
@@ -155,12 +192,15 @@ static void play(void)
 static void audio_worker(void *context)
 {
     (void)context;
-    render_pcm();
     for (;;) {
         rt_uint32_t events;
         if (rt_event_recv(&request, PLAY_REQUEST, RT_EVENT_FLAG_OR | RT_EVENT_FLAG_CLEAR,
-                          RT_WAITING_FOREVER, &events) == RT_EOK)
-            play();
+                          RT_WAITING_FOREVER, &events) == RT_EOK) {
+            rt_base_t level = rt_hw_interrupt_disable();
+            unsigned percent = preview_percent;
+            rt_hw_interrupt_enable(level);
+            play(percent);
+        }
     }
 }
 
@@ -193,13 +233,15 @@ bool wf_product_audio_start(void)
     return false;
 }
 
-static bool beep(void)
+static bool beep(unsigned percent)
 {
     rt_base_t level = rt_hw_interrupt_disable();
     if (!ready || active || exit_held || fault) {
         rt_hw_interrupt_enable(level);
         return false;
     }
+    preview_percent = percent;
+    preview_observation = (preview_observation_t){0};
     active = true;
     end_reason = END_NONE;
     started = rt_tick_get();
@@ -209,6 +251,7 @@ static bool beep(void)
         rt_timer_stop(&deadline);
     }
     bool accepted = active;
+    if (accepted) ++preview_sequence;
     rt_hw_interrupt_enable(level);
     return accepted;
 }
@@ -236,10 +279,24 @@ void wf_product_audio_release_exit(void)
     rt_hw_interrupt_enable(level);
 }
 
+static void print_observation(const char *phase, voltage_observation_t value)
+{
+    rt_kprintf("[audio-vbat] phase=%s valid=%u mv=%u begin=%u end=%u\n", phase,
+               value.valid, value.mv, (unsigned)value.begin, (unsigned)value.end);
+}
+
 static int wf_audio(int argc, char **argv)
 {
-    if (argc == 2 && !strcmp(argv[1], "beep")) {
-        bool accepted = beep();
+    if ((argc == 2 || argc == 3) && !strcmp(argv[1], "beep")) {
+        unsigned percent = 0;
+        if (argc == 3) {
+            if (!strcmp(argv[2], "5")) percent = 5;
+            else if (!strcmp(argv[2], "15")) percent = 15;
+            else if (!strcmp(argv[2], "30")) percent = 30;
+            else if (!strcmp(argv[2], "50")) percent = 50;
+            else return -RT_EINVAL;
+        }
+        bool accepted = beep(percent);
         rt_kprintf("[audio] beep accepted=%u\n", (unsigned)accepted);
         return accepted ? 0 : -RT_ERROR;
     }

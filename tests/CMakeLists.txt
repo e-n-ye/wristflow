@@ -285,7 +285,7 @@ target_include_directories(product_charger_bus PRIVATE "${CMAKE_CURRENT_LIST_DIR
 add_test(NAME product_charger_bus COMMAND product_charger_bus)
 add_executable(product_audio product_audio.c)
 target_include_directories(product_audio PRIVATE "${CMAKE_CURRENT_LIST_DIR}/support/audio"
-    "${CMAKE_CURRENT_LIST_DIR}/support/power" "${PRODUCT}")
+    "${CMAKE_CURRENT_LIST_DIR}/support/power" "${PRODUCT}" "${CORE}")
 target_compile_definitions(product_audio PRIVATE AUDIO_USING_MANAGER AUDIO_SPEAKER_USING_CODEC)
 add_test(NAME product_audio COMMAND product_audio)
 add_executable(product_settings_store product_settings_store.c)

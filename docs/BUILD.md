@@ -928,6 +928,11 @@ PowerShell 将解析出的 `product_profile` 与 `dev_usb_uart` 显式传给 SCo
 
 行同步修正仅涉及主机工具，真机补验沿用 `2026120314`。`scripts/Simulate.ps1 -BuildOnly -Jobs 8` 完整 CTest 102/102。Python 全量首次使用 SDK Python，电量用例因缺少 `openhtf` 报错。随后用 `uv run --isolated --python 3.12 --with-requirements scripts/requirements-battery-lab.txt python -B -m unittest discover -s tests -p 'test_*.py'` 复跑，446 项通过、62 项按条件跳过。`ota_stub_build.py --usb-install` 冻结修正后的安装工具，Rust 8/8 和 Release 构建通过。构建和安装工具清单在本机 `artifacts/serial-wake-session/`，包括 `host-tools-line-sync/result.json`。[设备证据](HARDWARE.md#serial-wake-20261203) · [操作流程](HARDWARE-TEST-WORKFLOW.md#serial-wait-wake)
 
+<a id="td1511c-preview-build-20261203"></a>
+### 喇叭试听候选 `2026120315`
+
+`Build.ps1 -Example product -Jobs 8` 通过。构建记录为 `artifacts/product/20261203-235312-741/result.json`，主镜像 3,071,104 B，SHA-256 `eb7032cf6108e5767d157571f54cd1e11abbdb4e8d81fad0edeed47ae9842fbd`。已用 `ota_release.py --release 2026120315` 签名，包在本机 `artifacts/speaker-pr-b/release-2026120315/`，`ota_usb_install.py plan` 离线核验通过。完整 CTest 102/102，协作页模拟通过四档完成和异常停止两种流程。真机试听待授权。[试听与采样约束](BOARD-RESOURCES.md#td1511c-preview-20261203)
+
 <a id="dev-fps-overlay"></a>
 ### Product 开发版帧率显示
 
