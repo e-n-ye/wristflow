@@ -31,6 +31,26 @@
 
 操作者确认原黄山派的板载 USB 和电池连接、本人在场，并授权本窗口。使用 `COM5 / 1-1.1` 和已核验的 `wired-ab-host-lf` 工具从稳定 A `2026120305` 安装到稳定 B `2026120311`，`trial=0 services=1`，READY 回读、试启动、健康、RTC 及运行记录检查通过。安装至校时共 125.428 秒，证据在本机 `artifacts/ota-usb-install/20261203-210900-165679-2026120311/`。安装前与稳定启动后分别取得 1,200 秒临时常亮，后者用于滚动测量和亮屏页面检查，两次续接成功。交接时先回读候选仍在稳定 B，21:48:42 得到常亮 `stopped` 回执，COM5 已关闭。回执和状态在本机 `artifacts/product-co5300-vsync/device-01/` 的 `visual-stop-3/` 与 `pre-display-transition/`。[同版滚动结果和目视清单](BUILD.md#co5300-te-product-20261203)
 
+<a id="td1511c-preview-preflight-20261204"></a>
+## 2026-12-04 TD1511-C 分档试听安装前中止
+
+操作者在场，确认 TD1511-C 已绝缘固定、CN2 插头与线束已固定、板载 USB 与原电池双接、电机空闲。主控转达当次授权，覆盖原黄山派 `COM5 / 1-1.1`、签名候选 `2026120315`、四档单次试听，以及状态允许时恢复 `2026120313`。使用已安装的 SDK Python 3.13.15 和 pyserial 3.5。主机通过只绑定本机的等待页 `http://127.0.0.1:8765/` 显示安装状态和 KEY1 提示入口。本次 UART 直接应答，未要求短按 KEY1。
+
+从主工作树通过本机状态页转发器 `artifacts/speaker-pr-b/relay.py` 执行以下安装命令，实际 `--authorized` 参数保存在该窗口的 `binding.json`。
+
+```bash
+python -B scripts/ota_usb_install.py install \
+  --package artifacts/speaker-pr-b/release-2026120315/offline_install.bin \
+  --build artifacts/product/20261203-235312-741/result.json \
+  --stable-package artifacts/dev-usb-uart-idle/2026120313/release/offline_install.bin \
+  --host-tools artifacts/serial-wake-session/host-tools-line-sync/result.json \
+  --port COM5 --location 1-1.1 --allow-time-sync --authorized '<主控转达的当次授权>'
+```
+
+执行目录为本机 `artifacts/ota-usb-install/20261204-141257-825616-2026120315/`。`result.json` 记录 `Application before query failed`，安装退出 1，`ready_write_intent=false`、`ready_verified=false`，未启动 ROM worker。`job-before/sftool.log` 记录快照解码报 `malformed field`。18,179 字节的 `app-before/before-uart.bin`（SHA-256 `f0b3fc99de0d2fd5a94d2a4d713c91ea59060a131c8c192a83132bfdc8262f81`）保留了被打断的原行，`[power] USB OK voltage_valid=1 VBAT=4158mV; estimate_valid=1 SOC~99%` 插在 `offset=384` 的 `[record-data]` 十六进制内容中。此时快照完整性守卫尚未通过，设备未进入 RTS、试启动、RTC 核对或校时。
+
+UART 原流有 `be91df0e` 的 `active` 和 `stopped` 回执，`app-before/events.jsonl` 有 `serial_close_complete` 和 `transport_closed`，原流未见启动标记。最后一次明确读回仍是 12/03 稳定 A 槽 `2026120313`。12/04 本窗未独立重读槽位、固件版本或 RTC，未触发恢复安装。实机协作页未启动，5%、15%、30%、50% 均无播放、听感、显示与复位观察或试听 VBAT，最低提醒档未选。下一步先离线复现 UART 输出交错并核验前态守卫，再决定新授权窗口所需的最小补验。[分档试听](BOARD-RESOURCES.md#td1511c-preview-20261203)
+
 <a id="td1511c-huangshan-20261203"></a>
 ## 2026-12-03 黄山派 TD1511-C 接线
 

@@ -57,6 +57,8 @@ Product 启动时将 PA42 置低。`wf_audio beep` 显式请求 16 kHz／16 位�
 
 本机冻结候选 `2026120315` 的[构建记录](BUILD.md#td1511c-preview-build-20261203)。运行 `scripts/speaker_preview.py --simulate --out <新目录>` 可独立演练协作页。实机入口需明确授权、签名包、构建清单和成功的有线安装目录。
 
+12/04 首次授权窗口停在有线安装的 RTS 前快照检查。四档均未播放，尚无响度、失真、屏闪、复位观察或三点试听 VBAT，也没有最低提醒档的选择。充电日志里的单个 VBAT 值属于安装前，不能计入任何试听档。[中止证据与设备末态](HARDWARE.md#td1511c-preview-preflight-20261204)
+
 ## 喇叭采购准备先行（历史）
 
 2026-10-23读取的[立创官方硬件页](https://wiki.lckfb.com/zh-hans/hspi-sf32lb52/hardware/board.html)列“外接GH-1.25mm接口的3W/4欧或2W/8欧喇叭”；音频接口节列“最大支持3W/4欧姆”及“GH-1.25mm母座”。它们是板卡适配候选，不是本机在任意供电下都达到额定功率的测量。
