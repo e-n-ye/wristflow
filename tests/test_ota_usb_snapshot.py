@@ -54,7 +54,7 @@ class Wire:
 
 
 class UsbSnapshot(unittest.TestCase):
-    def worker(self, first, *, subsequent=clean, phase="before"):
+    def worker(self, first, *, subsequent=clean, phase="before", cache_tail=b"", cache_error=None):
         token = int(re.search(rb"\[record-snapshot\].*?token=(\d+)", first)[1])
         self.tokens = []
         self.wire = Wire()
@@ -64,6 +64,14 @@ class UsbSnapshot(unittest.TestCase):
             client.raw.write(first if len(self.tokens) == 1 else subsequent(nonce))
             client.raw.flush()
 
+        def cache_query(client, command, *args, **kwargs):
+            if command == "show_date":
+                client.raw.write(cache_tail)
+                client.raw.flush()
+                if cache_error is not None:
+                    raise cache_error
+            return ["Fri Dec  4 06:30:14 2026"]
+
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             config = root / "binding.json"
@@ -72,7 +80,7 @@ class UsbSnapshot(unittest.TestCase):
                   patch.object(installer, "InstallAwake"), patch.object(installer, "port_identity", return_value="SIM"),
                   patch.object(installer, "clock_sync"), patch("ota_rom_backup.secrets.randbits", return_value=token),
                   patch("ota_rom_backup.request_snapshot", side_effect=export),
-                  patch("ota_rom_backup.Observer.request", return_value=["Fri Dec  4 06:30:14 2026"])):
+                  patch("ota_rom_backup.Observer.request", autospec=True, side_effect=cache_query)):
                 installer.snapshot_worker(config, digest(config), phase)
             app = root / f"app-{phase}"
             return (json.loads((app / f"{phase}-snapshot.json").read_text()),
@@ -121,4 +129,25 @@ class UsbSnapshot(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "bounded read retries exhausted"):
             self.worker(synthetic(0), subsequent=lambda token: synthetic(0, token))
         self.assertEqual(len(set(self.tokens)), 3)
+        self.assertTrue(self.wire.closed)
+
+    def test_charge_log_in_cache_tail_does_not_change_decoded_records(self):
+        clean_snapshot = clean(7)
+        tail = b"[steps-ho" + POWER + b"urs] valid=1\r\n[pm-p1] phone=" + POWER + b"0\r\n"
+        result, raw = self.worker(clean_snapshot, cache_tail=tail)
+        self.assertEqual(self.tokens, [7])
+        self.assertEqual(raw, clean_snapshot + tail)
+        records = result["records"]
+        intact = decoder.decode_capture(clean_snapshot, 7)
+        self.assertNotEqual(records.pop("capture_sha256"), intact.pop("capture_sha256"))
+        self.assertEqual(records, intact)
+
+    def test_cache_query_failure_and_boot_tail_are_still_rejected(self):
+        with self.assertRaisesRegex(TimeoutError, "cache reply incomplete"):
+            self.worker(clean(7), cache_tail=POWER, cache_error=TimeoutError("cache reply incomplete"))
+        self.assertEqual(self.tokens, [7])
+        self.assertTrue(self.wire.closed)
+        with self.assertRaisesRegex(ValueError, "boot/reset marker"):
+            self.worker(clean(7), cache_tail=POWER + b"SFBL reboot\r\n")
+        self.assertEqual(self.tokens, [7])
         self.assertTrue(self.wire.closed)
