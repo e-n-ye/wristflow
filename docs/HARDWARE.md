@@ -83,6 +83,20 @@ python -B scripts/ota_usb_install.py install \
 
 恢复耗时 125.665 秒，READY 回读、试启动、稳定 A 槽 `2026120313 trial=0 services=1`、运行记录保留均通过，保存代次 481 → 485，启动计数 159 → 161。RTC 读回 `2026-12-04 06:25:00 UTC`，无需校时。恢复后令牌 `48042b3f` 收到 `stopped`，COM5 关闭。原始证据在隔离工作树 `artifacts/ota-usb-install/20261204-142253-715361-2026120313/`。主控后续转达操作者要求若尚未进入 RTS 则保留候选继续试听，消息到达时恢复已完成，设备停在日常版，未重新安装候选。
 
+<a id="td1511c-preview-command-20261204"></a>
+## 2026-12-04 TD1511-C 5% 已确认，播放前预览命令缺失
+
+最新授权允许重装签名 `2026120315`、逐档试听，结束保留候选，不恢复 `2026120313`。复用[首窗安装命令](#td1511c-preview-preflight-20261204)和冻结产物，`--authorized` 换为本窗口授权。两次尝试都在主工作树 `artifacts/ota-usb-install/`，独立 `binding.json`、`result.json` 和 UART 原流如下。
+
+| 尝试 | 执行目录 | 结果 |
+| --- | --- | --- |
+| 1 | `20261204-142745-880561-2026120315/` | RTS 前 `malformed field`。`app-before/before-uart.bin` 的 `[record-sample-data]` 行被 `[power] USB OK` 插入，SHA-256 `9549a7e70530db70895874c7c87ffa6f31a83c322b88db53a9d3fb506be04366`。无 ROM worker、无写入，令牌 `d70a3b44` 收到 `stopped`，COM5 关闭。 |
+| 2 | `20261204-142808-984362-2026120315/` | 原样重跑通过。READY 回读、试启动、稳定 B `2026120315 trial=0 services=1` 和运行记录检查通过。RTC 读回 `2026-12-04 06:30:14 UTC`，无需校时，启动 ROM worker 至 RTC 核验 124.984 秒。安装后常亮有释放回执。 |
+
+沿用[前窗试听命令](#td1511c-preview-retry-20261204)，`--install` 改为第 2 次成功目录，`--out` 改为 `artifacts/speaker-pr-b/attended-20261204-142808` 并绑定本窗授权。实机页 `http://127.0.0.1:59671/` 通过 `8765` 等待页、`operator-url.txt` 和 `progress.json` 发布。5% 的确认由协作页记录。对应 `events.jsonl` 显示先查询 `wf_ota status`，再发 `wf_audio preview`，没有 `wf_audio beep`。UART 偏移 1599 后立即得到 `wf_audio beep | status | stop`，没有预览状态，主机以 `No complete response before deadline` 停止升档。`uart.bin` SHA-256 为 `f2e2d488da3ede8957df4652409623eac536b1c2ebb03e237cf9d8ee82ab8ed3`。5%、15%、30%、50% 均未播放，响度、失真、屏闪、操作者复位观察和试听 VBAT 三点均未采得，最低提醒档未选。
+
+离线核对 [Product 音频命令入口](../apps/product/src/product_audio.c#L288)，`wf_audio` 仅分派 `beep`、`status` 和 `stop`，`preview` 落到用法行。候选主镜像 SHA-256 与原清单一致，镜像含该用法行，缺少 `[audio-preview]` 和 `[audio-vbat]` 字符串。UART 无启动标记，常亮令牌 `f0037eef` 收到 `stopped`，`transport_closed` 与 `port_closed=true` 确认 COM5 关闭。按授权停在稳定 B `2026120315`，未二次擦写。等待页保留停止原因。
+
 <a id="td1511c-huangshan-20261203"></a>
 ## 2026-12-03 黄山派 TD1511-C 接线
 
