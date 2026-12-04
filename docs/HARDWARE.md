@@ -97,6 +97,20 @@ python -B scripts/ota_usb_install.py install \
 
 离线核对 [Product 音频命令入口](../apps/product/src/product_audio.c#L288)，`wf_audio` 仅分派 `beep`、`status` 和 `stop`，`preview` 落到用法行。候选主镜像 SHA-256 与原清单一致，镜像含该用法行，缺少 `[audio-preview]` 和 `[audio-vbat]` 字符串。UART 无启动标记，常亮令牌 `f0037eef` 收到 `stopped`，`transport_closed` 与 `port_closed=true` 确认 COM5 关闭。按授权停在稳定 B `2026120315`，未二次擦写。等待页保留停止原因。
 
+<a id="td1511c-0402-preflight-20261204"></a>
+## 2026-12-04 `2026120402` 有线安装前态中止
+
+操作者在场，主控转达「授权，含重试」。设备为原黄山派 `COM5 / 1-1.1`，末次明确读回为稳定 B `2026120315`。用 SDK Python 3.13.15 启动 `scripts/speaker_preview.py`，固定协作页 `http://127.0.0.1:8765/`。主机调用 `ota_usb_install.py install`，传入签名包 `artifacts/speaker-pr-b/release-2026120402/offline_install.bin`、构建清单 `artifacts/product/20261204-143951-662/result.json`、稳定包 `artifacts/speaker-pr-b/release-2026120315/offline_install.bin`、主机工具 `artifacts/serial-wake-session/host-tools-line-sync/result.json` 以及 `--port COM5 --location 1-1.1 --allow-time-sync --authorized <当次授权>`。完整子进程参数在两个协作目录的 `events.jsonl` 中。
+
+| 尝试 | 本机 `artifacts/ota-usb-install/` 执行目录 | 结果 |
+| --- | --- | --- |
+| 首次 | `20261204-144726-343730-2026120402/` | `Application before query failed`，`malformed field`。原流的运行记录十六进制行被 `[power] USB OK` 插入。`before-uart.bin` SHA-256 `91d468d52479924e32ea3d21e745183568887d97abc15e156f5279d9a16c8ee6`。常亮令牌 `7fb4cb74` 已释放，COM5 关闭。 |
+| 第一次重试 | `20261204-144858-212876-2026120402/` | 按授权原样重跑安装命令，无需重复点安装确认。再次 `Application before query failed`，解码报告 `sample wire data`；原流可见 `[power]` 与运行记录输出交错。`before-uart.bin` SHA-256 `c4b737cfac85884dc6ca5352290f37fac1b5f57e7f07c06e3e864dbfc71634d0`。常亮令牌 `8f6aca37` 已释放，COM5 关闭。 |
+
+两次原流均在各自的 `app-before/before-uart.bin`，解析栈在 `job-before/sftool.log`，均未启动 ROM worker，`ready_write_intent=false`、`ready_verified=false`。用户随后决定「先修吧」，终止本窗口，未执行第二次重试。两次协作证据分别在 `artifacts/speaker-pr-b/attended-2026120402-20261204-144707-480401/` 和 `artifacts/speaker-pr-b/attended-2026120402-20261204-144854-825588/`。等待页与 `progress.json` 已显示「本轮已由用户叫停，待修复安装前快照问题」。
+
+本窗口未发 RTS、未写入、未复位或校时，四档均未播放，无试听 VBAT 或最低档选择。设备末态沿用最后一次回读的稳定 B `2026120315`，本窗口未重新读取槽位、版本和 RTC；两次传输均有关闭证据。安装前态快照修复等待另行安排，本窗口未实施修复。[候选构建](BUILD.md#td1511c-preview-build-20261204)
+
 <a id="td1511c-huangshan-20261203"></a>
 ## 2026-12-03 黄山派 TD1511-C 接线
 
