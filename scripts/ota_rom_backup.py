@@ -52,7 +52,24 @@ def healthy(records):
         raise ValueError("A running recorder with verified saved state and no storage failure is required")
 
 
-def application(phase, transport, journal, console, identity, *, cycle, before_close=None, awake=None):
+def power_log_splice(raw, nonce, error):
+    """Identify observed complete charge diagnostics inside damaged recorder lines."""
+    if str(error) not in ("malformed field", "sample wire data"):
+        return False
+    power = rb"\[power\] USB OK voltage_valid=[01] VBAT=\d{1,4}mV; estimate_valid=[01] SOC~\d{1,3}%"
+    token = str(nonce).encode("ascii")
+    chunk = rb"\[record-(?:data|sample-data)\] token=" + token + rb" (?:offset|index)=\d+ hex=[0-9a-f]{1,63}"
+    if re.search(rb"(?m)^(?:msh />)*" + chunk + power + rb"\r?$", raw):
+        return True
+    # The sample label itself was cut. A whole power message and the next
+    # same-token sample payload prefixed by a second power fragment corroborate it.
+    return str(error) == "sample wire data" and re.search(
+        rb"(?m)^(?:msh />)*\[r" + power + rb"\r?\nower\] USB OK [^\r\n\[]+"
+        rb"\[record-sample-data\] token=" + token + rb" ", raw) is not None
+
+
+def application(phase, transport, journal, console, identity, *, cycle, before_close=None, awake=None,
+                retry_power_interleave=False):
     """One UART open/close under the caller's continuous outer PortLease."""
     if console.cancelled.is_set():
         raise Cancelled("Cancelled before application snapshot")
@@ -61,6 +78,7 @@ def application(phase, transport, journal, console, identity, *, cycle, before_c
         raise Cancelled("Cancelled during identity recheck")
     path = journal.directory / (phase + "-uart.bin")
     nonce = secrets.randbits(64) or 1
+    raw_start = 0
     replies = {}
     with path.open("xb") as raw:
         client = Observer(transport, raw, journal, console.cancelled, timeout=6)
@@ -70,8 +88,30 @@ def application(phase, transport, journal, console, identity, *, cycle, before_c
             if awake is not None:
                 awake.start(client)
             deadline = time.monotonic() + 60
-            request_snapshot(client, nonce, deadline)
-            records = decode_capture(path.read_bytes(), nonce)
+            max_attempts = 3 if retry_power_interleave and phase == "before" else 1
+            for attempt in range(1, max_attempts + 1):
+                request_snapshot(client, nonce, deadline)
+                raw_end = raw.tell()
+                snapshot = path.read_bytes()[raw_start:raw_end]
+                try:
+                    records = decode_capture(snapshot, nonce)
+                except ValueError as error:
+                    if max_attempts == 1 or not power_log_splice(snapshot, nonce, error):
+                        raise
+                    journal.event("application_snapshot_power_interleave", attempt=attempt, nonce=nonce,
+                                  raw_start=raw_start, raw_end=raw_end, error=str(error))
+                    if attempt == max_attempts or time.monotonic() >= deadline:
+                        raise ValueError("USB charging log interrupted the runtime snapshot; bounded read retries exhausted") from error
+                    if console.cancelled.is_set():
+                        raise Cancelled("Cancelled before rereading application snapshot") from error
+                    identity()
+                    raw_start = raw_end
+                    nonce = nonce % ((1 << 64) - 1) + 1
+                else:
+                    if max_attempts > 1:
+                        journal.event("application_snapshot_attempt_accepted", attempt=attempt, nonce=nonce,
+                                      raw_start=raw_start, raw_end=raw_end)
+                    break
             # Retain the prefix even if a subsequent status/close fails.
             write_json(journal.directory / (phase + "-runtime-prefix.json"), records)
             healthy(records)
@@ -109,10 +149,10 @@ def application(phase, transport, journal, console, identity, *, cycle, before_c
                     raise
     # Cache queries append to the same raw stream. Bind final records to its
     # complete bytes, while preserving the independently CRC-checked prefix.
-    records = decode_capture(path.read_bytes(), nonce)
+    records = decode_capture(path.read_bytes()[raw_start:], nonce)
     write_json(journal.directory / (phase + "-records.json"), records)
     result = dict(records=records, replies=replies, closed_ns=time.time_ns(),
-                  raw=file_record(path))
+                  raw=file_record(path), decode_start=raw_start)
     write_json(journal.directory / (phase + "-snapshot.json"), result)
     journal.event("application_snapshot", phase=phase, boot=records["current"]["boot"],
                   unsaved_recorded_ms=records["unsaved_recorded_ms"])

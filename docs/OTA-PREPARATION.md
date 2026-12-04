@@ -27,6 +27,15 @@ python -B scripts/ota_usb_install.py status --from <本轮目录>
 
 全套 Python OTA 扫描 `artifacts/wired-ab-ota-tests.log` 超时，日志没有 `unittest` 汇总。验收计入 SDK Python 按文件重跑的 22 项核心用例（健康 5、历史 05 回退 4、快照和校时 13）。`TMP` / `TEMP` 指向本机 `artifacts/wired-ab-round3-host-tmp/`，避开先前系统临时目录的 `os.replace` 权限错误。[对应测试](../tests/test_ota_health_window.py) · [05 回放](../tests/test_ota_rollback_evidence.py) · [快照与校时](../tests/test_device_snapshot.py)。本机复测日志为 `artifacts/wired-ab-round3-python-focused.log`，全套扫描保留为未完成。
 
+<a id="wired-ab-snapshot-interleave-20261204"></a>
+### 12/04 安装前快照与异步充电日志交错
+
+四份 `app-before/before-uart.bin` 来自 `20261204-141257-825616-2026120315`、`20261204-142745-880561-2026120315`、`20261204-144726-343730-2026120402` 和 `20261204-144858-212876-2026120402`。前三份的完整 `[power] USB OK` 日志插到了记录行的十六进制中间，旧解码器报 `malformed field`。第四份的样本标签和充电输出相互截断，缺少独立可解析的样本 CRC 行，报 `sample wire data`。这些属于字节级交错，删除可见的完整日志行也不足以可靠恢复原记录。独立充电日志行原本就会被解码器跳过。
+
+主机只在有线安装的 **RTS 前**，同时检测到已知充电日志交错形态及对应解码失败时，在同一串口租约和原 60 秒快照期限内换令牌重读完整 `wf_record` 快照，最多额外两次。重读只用 RAM 快照及缓存查询，重验设备身份，保留每次原流字节范围。`decode_start` 记录最终解码的起点，完整原流仍独立计算哈希。原有长度、字段、CRC、健康状态和屏幕常亮交接余量守卫保持有效。无法确认的破损、重试耗尽或越过 RTS 后的失败仍停止，工具不会重跑安装。旧 `2026120315` 无需更改，固件导出串行化留作独立改进。
+
+仓库测试只提交合成片段，不含手表运行记录。`WF_USB_REPLAY_LOCAL=1 python -B -m unittest discover -s tests -p test_ota_usb_snapshot.py` 可引用现有四份本机原流。修复前四份全部失败，修复后均在原流拒收后通过模拟的干净新读回；独立日志、CRC 破坏、重试上限和启动后不重读均覆盖。完整 CTest 102/102，相关 Python 44 项通过，冻结有线工具 Rust 8/8 和 Release 构建通过。原始测试日志和新主机工具归档在 `artifacts/usb-install-log-interleave/`。下次安装须使用匹配修复后源码的新主机工具清单，本轮没有打开串口或刷写。
+
 <a id="wired-ab-first-run-20261202"></a>
 ### 首轮真机安装 `2026120203`
 

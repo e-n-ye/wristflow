@@ -141,7 +141,7 @@ def snapshot_worker(config_path, expected_sha, phase):
     transport = BoundedSerial(config["port"], phase, journal, check, identity)
     awake = InstallAwake(journal, identity, phase)
     application(phase, transport, journal, SimpleNamespace(cancelled=cancel), identity,
-                cycle=False, before_close=action, awake=awake)
+                cycle=False, before_close=action, awake=awake, retry_power_interleave=phase == "before")
 
 
 def install(args):
