@@ -1,5 +1,10 @@
 #include <assert.h>
 #include <rtthread.h>
+#include <stdarg.h>
+#include <stdio.h>
+
+#define rt_snprintf snprintf
+void rt_kputs(const char *text);
 
 enum { RT_TIMER_FLAG_ONE_SHOT = 0, RT_TIMER_FLAG_HARD_TIMER = 0 };
 struct rt_timer {
@@ -16,6 +21,7 @@ enum {
     PM_RUN_MODE_MEDIUM_SPEED, PM_RUN_MODE_LOW_SPEED
 };
 uint8_t rt_pm_run_mode_get(void);
+rt_err_t rt_thread_delay(rt_tick_t ticks);
 
 #include "../apps/product/src/product_audio.c"
 
@@ -45,6 +51,20 @@ static void advance(rt_tick_t ticks)
         deadline.callback(NULL);
     }
     now += ticks;
+}
+
+rt_err_t rt_thread_delay(rt_tick_t ticks)
+{
+    assert(!irq && idle && ticks);
+    advance(ticks);
+    return RT_EOK;
+}
+
+wristflow_power_snapshot_t wristflow_product_power_voltage(void)
+{
+    assert(!irq && idle);
+    advance(10);
+    return (wristflow_power_snapshot_t){.voltage_valid = true, .millivolts = gpio.latch ? 4050 : 4100};
 }
 
 void rt_timer_init(struct rt_timer *timer, const char *name, void (*callback)(void *),
@@ -96,7 +116,22 @@ int __real_rt_pm_run_enter(uint8_t mode)
     run_mode = mode;
     return RT_EOK;
 }
-void rt_kprintf(const char *fmt, ...) { (void)fmt; }
+static bool emit_wire;
+void rt_kputs(const char *text)
+{
+    assert(!irq);
+    if (emit_wire) fputs(text, stdout);
+}
+
+void rt_kprintf(const char *fmt, ...)
+{
+    assert(!irq);
+    if (!emit_wire) return;
+    va_list arguments;
+    va_start(arguments, fmt);
+    vprintf(fmt, arguments);
+    va_end(arguments);
+}
 rt_device_t rt_device_find(const char *name) { assert(!strcmp(name, "pin")); return &gpio; }
 void rt_pm_request(unsigned mode) { assert(!irq && mode == PM_SLEEP_MODE_IDLE && !idle++); }
 void rt_pm_release(unsigned mode) { assert(!irq && mode == PM_SLEEP_MODE_IDLE && idle-- == 1); }
@@ -154,7 +189,7 @@ audio_client_t audio_open2(int type, int mode, audio_parameter_t *format,
     assert(format->write_samplerate == 16000 && format->write_cache_size > 9600);
     if (test_case == TIMER_IN_OPEN) {
         advance(1000);
-        assert(!gpio.latch && end_reason == END_DEADLINE && !beep());
+        assert(!gpio.latch && end_reason == END_DEADLINE && !beep(0));
     }
     return test_case == FAIL_OPEN ? NULL : &gpio;
 }
@@ -164,22 +199,22 @@ int audio_write(audio_client_t client, uint8_t *data, uint32_t size)
     assert(!irq && gpio.latch && client == &gpio && data == (uint8_t *)pcm && size == 9600);
     if (test_case == TIMER_IN_WRITE) {
         advance(850);
-        assert(!gpio.latch && now - started == 1000 && !beep());
+        assert(!gpio.latch && now - started == 1000 && !beep(0));
     }
     if (test_case == EXIT_IN_WRITE) {
         wf_product_audio_hold_for_exit();
-        assert(!gpio.latch && !beep() && !wf_product_audio_exit_ready());
+        assert(!gpio.latch && !beep(0) && !wf_product_audio_exit_ready());
     }
     return test_case == FAIL_WRITE ? (int)size / 2 : (int)size;
 }
 int audio_close(audio_client_t client)
 {
     ++closes;
-    assert(!irq && client == &gpio && idle && !beep());
+    assert(!irq && client == &gpio && idle && !beep(0));
     assert(!gpio.latch || test_case == FAIL_PA_LOW);
     if (test_case == TIMER_IN_CLOSE) {
         advance(1000);
-        assert(!gpio.latch && active && !beep());
+        assert(!gpio.latch && active && !beep(0));
     }
     if (test_case == FAIL_CLOSE) return -1;
     /* The last client's SDK cleanup requests Medium in the server thread. */
@@ -193,26 +228,69 @@ static void run_play(test_case_t scenario, audio_end_t reason, unsigned playback
 {
     test_case = scenario;
     unsigned prev_writes = writes, prev_enables = enable_count;
-    assert(beep() && !beep() && !gpio.latch);
+    assert(beep(0) && !beep(0) && !gpio.latch);
     assert(request.bits == PLAY_REQUEST);
     request.bits = 0;
     uint8_t before = run_mode;
     unsigned before_changes = run_changes;
-    play();
+    play(0);
     assert(run_mode == before && run_changes == before_changes);
     assert(end_reason == reason && !active && !idle && !timer_armed);
     assert(writes - prev_writes == playback && enable_count - prev_enables == en_count);
     if (scenario != FAIL_PA_LOW) assert(!gpio.latch);
 }
 
-int main(void)
+static int preview_wire(void)
 {
-    assert(!beep() && wf_product_audio_start());
+    char name[] = "wf_audio", verb[] = "beep";
+    char *levels[] = {"5", "15", "30", "50"};
+    const unsigned percents[] = {5, 15, 30, 50};
+    emit_wire = true;
+    assert(wf_product_audio_start());
+    preview_sequence = UINT32_MAX - 1;
+    preview_percent = 50;
+    preview_observation.queued = preview_observation.muted = UINT32_MAX;
+    for (unsigned i = 0; i < sizeof percents / sizeof percents[0]; ++i) {
+        puts(">>> wf_audio preview");
+        if (command("preview") != 0) return 1;
+        char *argv[] = {name, verb, levels[i]};
+        printf(">>> wf_audio beep %s\n", levels[i]);
+        if (wf_audio(3, argv) != 0) return 1;
+        puts(">>> wf_audio preview");
+        if (command("preview") != 0) return 1;
+        request.bits = 0;
+        play(percents[i]);
+        puts(">>> wf_audio preview");
+        if (command("preview") != 0) return 1;
+    }
+    return 0;
+}
+
+int main(int argc, char **options)
+{
+    if (argc == 2 && !strcmp(options[1], "--preview-wire")) return preview_wire();
+    assert(!beep(0) && wf_product_audio_start());
     assert(!gpio.latch && !opens && !writes && !closes);
-    render_pcm();
+    render_pcm(5);
     assert(!pcm[0] && !pcm[BEEP_SAMPLES - 1] && pcm[4] > 0 && pcm[4] < 1638);
     assert(pcm[164] == 1638 && pcm[172] == -1638 && pcm[164 + 16] == pcm[164]);
     for (unsigned i = 0; i < BEEP_SAMPLES; ++i) assert(pcm[i] >= -1638 && pcm[i] <= 1638);
+
+    for (unsigned percent = 5; percent <= 50; percent += 5) {
+        if (percent != 5 && percent != 15 && percent != 30 && percent != 50) continue;
+        assert(beep(percent));
+        request.bits = 0;
+        play(percent);
+        assert(!active && !gpio.latch && end_reason == END_DONE);
+        assert(pcm[164] == 1638 * (int)percent / 5 && pcm[172] == -pcm[164]);
+        assert(preview_observation.before.mv == 4100 && preview_observation.after.mv == 4100);
+        assert(preview_observation.load.mv == 4050 && preview_observation.load.valid);
+        assert(preview_observation.load.begin >= preview_observation.queued + LOAD_SAMPLE_MS);
+        assert(preview_observation.muted - preview_observation.queued == DRAIN_MS);
+    }
+    char name[] = "wf_audio", verb[] = "beep", invalid[] = "51";
+    char *argv[] = {name, verb, invalid};
+    assert(wf_audio(3, argv) == -RT_EINVAL && !active && !gpio.latch);
 
     /* Other threads and interrupts retain the SDK's run-mode policy. */
     assert(__wrap_rt_pm_run_enter(PM_RUN_MODE_MEDIUM_SPEED) == RT_EOK);
@@ -237,30 +315,30 @@ int main(void)
     run_play(TIMER_IN_CLOSE, END_DONE, 1, 1);
     run_play(STOP_IN_START, END_STOP, 0, 1);
     run_play(EXIT_IN_WRITE, END_EXIT, 1, 1);
-    assert(wf_product_audio_exit_ready() && !beep());
+    assert(wf_product_audio_exit_ready() && !beep(0));
     wf_product_audio_release_exit();
     assert(!wf_product_audio_exit_ready());
     run_play(FAIL_VOLUME, END_FAILED, 0, 0);
     run_play(FAIL_OPEN, END_FAILED, 0, 0);
     run_play(FAIL_WRITE, END_FAILED, 1, 1);
 
-    assert(beep());
+    assert(beep(0));
     unsigned prev_opens = opens;
     advance(1000);
     request.bits = 0;
-    play();
+    play(0);
     assert(end_reason == END_DEADLINE && prev_opens == opens && !active);
 
     event_error = true;
-    assert(!beep() && end_reason == END_FAILED && !active && !timer_armed);
+    assert(!beep(0) && end_reason == END_FAILED && !active && !timer_armed);
     event_error = false;
     run_play(FAIL_CLOSE, END_FAILED, 1, 1);
-    assert(fault && !beep());
+    assert(fault && !beep(0));
     fault = false; /* Simulate reset before injecting a separate PA hardware failure. */
     run_play(FAIL_PA_LOW, END_DONE, 1, 1);
-    assert(fault && !beep());
+    assert(fault && !beep(0));
     test_case = NORMAL;
     char stop[] = "stop";
-    assert(command(stop) < 0 && !gpio.latch && !beep());
+    assert(command(stop) < 0 && !gpio.latch && !beep(0));
     return 0;
 }

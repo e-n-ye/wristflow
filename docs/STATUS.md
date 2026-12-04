@@ -25,7 +25,7 @@
 
 **CO5300 候选验收**　主会话已审阅并同意合并 [PR #305](https://github.com/e-n-ye/wristflow/pull/305)。候选 `2026120311` 已通过完整 CTest、Product 构建、签名、有线安装、三组 `wf_bench` 及全页面目视清单。串口常亮已释放、COM5 已关闭，操作者确认呼吸动画、AOD 进出、亮灭屏及正常关开机画面均正常。呼吸「开始」偶发无响应在释放常亮后未复现，作为独立后续项。[测量、目视与诊断线索](BUILD.md#co5300-te-product-20261203)
 
-**唯一下一步（12/04）**　待合并有线安装前态快照修复 PR 后，由用户授权安装签名候选 `2026120402` 并试听。使用与合入修复源码匹配的冻结主机工具。主机已通过四份原流回放、限次重读和破损拒收验证，本轮未操作设备。原黄山派末次明确回读仍为稳定 B `2026120315`，常亮已释放、COM5 已关闭。[前态修复与证据](OTA-PREPARATION.md#wired-ab-snapshot-interleave-20261204)
+**唯一下一步（12/04）**　待用户当次授权安装签名候选 `2026120402` 并试听。前窗首试和第一次重试均在 RTS 前因运行记录导出异常中止，未复位、擦写或播放，用户随后叫停。原黄山派末次明确回读仍为稳定 B `2026120315`，常亮已释放、COM5 已关闭，未再次读取槽位、版本和 RTC。安装前态快照修复已由 [PR #314](https://github.com/e-n-ye/wristflow/pull/314) 合入主线，四份原流回放、限次重读与破损拒收已验证。下一窗口使用与修复源码匹配的冻结主机工具，本轮接续未操作设备。[本窗原流与末态](HARDWARE.md#td1511c-0402-preflight-20261204) · [前态修复](OTA-PREPARATION.md#wired-ab-snapshot-interleave-20261204) · [候选与软件验证](BUILD.md#td1511c-preview-build-20261204)
 
 **并行 UI 改版（12/04）**　UI-0 已经由 [PR #308](https://github.com/e-n-ye/wristflow/pull/308) 合入 `3bc3d74`，UI-2 棱镜试样已关闭，UI-1 已选定 [Noto Sans SC Bold 700](UI-DESIGN.md#ui-1-bold-samples-r2)，仅用于新表盘大时间，字体资源随 UI-8 引入。UI 改版仍排在开机动画前。UI-3 图标外观已定稿，二十个图标及 `#303030` 按下态均由用户确认。下一步为 EZIP 烘焙与 `wf_bench menu`／`menu-images` 性能验收。后续批次依次为 UI-3 图标（承接渲染候选 2）→ UI-4 呼吸 → UI-5 指南针 → UI-6 2048 → UI-7 已确认小修 → UI-8 专属 AOD 样式注册及「栈」「刻」「大字」，各批开始前复核依赖，真机由主会话排期。[UI-3 决定与样张](UI-DESIGN.md#ui-3-icon-samples-20c) · [外部参考](UI-DESIGN.md#external-ui-references) · [棱镜收尾](UI-DESIGN.md#prism-closeout-20261203)
 
@@ -33,7 +33,7 @@
 
 **main 帧率基线**　`2026120302` 从稳定 A `2026120301` 通过有线 A/B 装到稳定 B，试启动、健康、RTC 和运行记录检查通过。测前 HCLK 240 MHz，MPI1／MPI2 144／72 MHz，PM 为 High Speed。主会话从操作者照片读得静态叠层约 60 FPS；表盘横滑 30–33 FPS、CPU 90–95%、30–31 ms（render 17–18｜flush 13）；单列菜单纵滚 29–43 FPS、CPU 58–96%、29–31 ms（23–25｜6）；原照片录得 25 FPS、CPU 96%、37 ms（32｜5），主会话复核归为主页卡片列表上下滑动经过「活力指标」半高卡片，卡片疑似 `activity_summary`。当前主线的该组件挂在横向轮播上，历史动作待现场复现。开发诊断版 `2026120305` 单组基线中，首页横滑经过活力半高卡为 27.84 FPS、render 中位 30 ms。活力指标应用页（`screen_activity`）总览→首卡纵滚为 29.22 FPS、render 中位 24 ms。[完整分段](BUILD.md#dev-render-bench)操作者认为比喇叭版 `2026120301` 顺。这里的 CPU 是 LVGL 定时器口径。安装与时钟原证据在本机 `artifacts/ota-usb-install/20261203-150508-039402-2026120302/`、`artifacts/dev-fps-overlay/main-clock-before/`。
 
-**板载串口 A → B（12/03 决定）**　CO5300 [PR #305](https://github.com/e-n-ye/wristflow/pull/305) 已合入 `ecf4f59`。方案 A `2026120313` 的软件与原黄山派验收通过。经主会话审阅，等价替代 [PR #310](https://github.com/e-n-ye/wristflow/pull/310) Rebase 合入 `c2d01e2`，本地主线已同步。设备保持稳定槽 A，电池和 USB 已接，COM5 已关闭。当前推进 B，统一有线安装器和滚动测量的等待唤醒与临时常亮续期。两项均在 TD1511-C PR-B 之前。[决定](BASELINE.md#dev-usb-uart-decision-20261203) · [构建](BUILD.md#dev-usb-uart-idle)
+**板载串口 A → B（12/03 决定）**　CO5300 [PR #305](https://github.com/e-n-ye/wristflow/pull/305) 已合入 `ecf4f59`。方案 A `2026120313` 的软件与原黄山派验收通过。经主会话审阅，等价替代 [PR #310](https://github.com/e-n-ye/wristflow/pull/310) Rebase 合入 `c2d01e2`，本地主线已同步。设备保持稳定槽 A，电池和 USB 已接，COM5 已关闭。方案 B 的真机验收和主线集成均已完成。[决定](BASELINE.md#dev-usb-uart-decision-20261203) · [构建](BUILD.md#dev-usb-uart-idle)
 
 **渲染验收口径（12/03）**　同一黄山派同条件 A/B 每场景三组，目标场景至少两组改善且其余场景无可重复回退才建议保留。不设固定帧率目标。UI-3 延用该性能口径，视觉验收按该批次的用户确认执行。[开发版滚动测量](BUILD.md#dev-render-bench)
 
