@@ -25,7 +25,7 @@
 
 **CO5300 候选验收**　主会话已审阅并同意合并 [PR #305](https://github.com/e-n-ye/wristflow/pull/305)。候选 `2026120311` 已通过完整 CTest、Product 构建、签名、有线安装、三组 `wf_bench` 及全页面目视清单。串口常亮已释放、COM5 已关闭，操作者确认呼吸动画、AOD 进出、亮灭屏及正常关开机画面均正常。呼吸「开始」偶发无响应在释放常亮后未复现，作为独立后续项。[测量、目视与诊断线索](BUILD.md#co5300-te-product-20261203)
 
-**唯一下一步**　方案 B 已完成 `2026120314` 的 KEY1 等待、MSH 行同步和同令牌申请、续期及释放补验。原黄山派已恢复带 USB 保活的普通开发版 `2026120313`，稳定槽 A 的服务、RTC 和运行记录已核对，常亮已释放，COM5 已关闭。等待主会话审阅草稿 [PR #311](https://github.com/e-n-ye/wristflow/pull/311)。[构建与主机回归](BUILD.md#serial-wait-wake-build) · [真机记录](HARDWARE.md#serial-wake-20261203)
+**唯一下一步（12/04）**　待合并有线安装前态快照修复 PR 后，由用户授权安装签名候选 `2026120402` 并试听。使用与合入修复源码匹配的冻结主机工具。主机已通过四份原流回放、限次重读和破损拒收验证，本轮未操作设备。原黄山派末次明确回读仍为稳定 B `2026120315`，常亮已释放、COM5 已关闭。[前态修复与证据](OTA-PREPARATION.md#wired-ab-snapshot-interleave-20261204)
 
 **并行 UI 改版（12/04）**　UI-0 已经由 [PR #308](https://github.com/e-n-ye/wristflow/pull/308) 合入 `3bc3d74`，UI-2 棱镜试样已关闭，UI-1 已选定 [Noto Sans SC Bold 700](UI-DESIGN.md#ui-1-bold-samples-r2)，仅用于新表盘大时间，字体资源随 UI-8 引入。UI 改版仍排在开机动画前。UI-3 图标外观已定稿，二十个图标及 `#303030` 按下态均由用户确认。下一步为 EZIP 烘焙与 `wf_bench menu`／`menu-images` 性能验收。后续批次依次为 UI-3 图标（承接渲染候选 2）→ UI-4 呼吸 → UI-5 指南针 → UI-6 2048 → UI-7 已确认小修 → UI-8 专属 AOD 样式注册及「栈」「刻」「大字」，各批开始前复核依赖，真机由主会话排期。[UI-3 决定与样张](UI-DESIGN.md#ui-3-icon-samples-20c) · [外部参考](UI-DESIGN.md#external-ui-references) · [棱镜收尾](UI-DESIGN.md#prism-closeout-20261203)
 

@@ -36,6 +36,7 @@ def build(output, cargo, cargo_home, target_dir, cc, *, runner=subprocess.run, b
         raise ValueError("Original pinned sftool library required")
     sources = SOURCES + (("scripts/ota_stub_bridge/src/bin/wristflow-ota-usb.rs",
                           "scripts/ota_usb_journal.c", "scripts/ota_usb_install.py", "scripts/ota_rom_backup.py",
+                          "scripts/runtime_export.py", "scripts/runtime_record_decode.py",
                           "scripts/serial_awake.py", "scripts/lab_serial.py", "core/ota_ab.c", "core/ota_ab.h") if usb else ())
     source_records = [file_record(ROOT / name, ROOT) for name in sources]
     output.mkdir(parents=True, exist_ok=False)
