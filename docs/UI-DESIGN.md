@@ -100,11 +100,18 @@
 - **样张**　本机目录 `D:/MY_Desk/project/wristflow-ui/artifacts/ui-3-icons-r4/`。`comparison.png` 并排展示 r2 原样、第三轮全环和三种半环，保留 56／88 px 原尺寸。`list-56.png` 与 `grid-88.png` 为 390×450 px 黑底画面，其余四个图标直接复用第三轮同尺寸像素。Python 3.13.14 与 Pillow 13.0.0 下执行 `python -B draw.py` 和 `python -B draw.py --verify`，三张 PNG 两次生成逐字节一致，摘要见 `checksums.txt`。
 
 <a id="ui-3-icon-samples-r5"></a>
-### UI-3 第五轮活力指标放大样张（12/04，待看图确认）
+### UI-3 第五轮活力指标放大样张（12/04，用户已确认）
 
-- **已选定**　活力指标采用 A 等粗半环，示意进度由外到内为 82%／57%／36%。按用户要求将半环组以圆底中心等比放大，圆头、环间距比例、页面前景色及暗底轨沿用 A。
-- **待最终确认**　放大版按圆底 69% 设计。以图形 50% 覆盖边缘量测，56 px 组宽 38.58 px（68.89%），每环约粗 3.77 px。88 px 组宽 60.70 px（68.98%），每环约粗 5.93 px。放大后的视觉分量待用户看合排图确认。
+- **用户已确认首批五个**　12/04 用户看过合排后回复「图标可以」。活力指标定稿为约占圆底 69% 的 A 等粗半环放大版，示意进度由外到内为 82%／57%／36%。站立、步数、电池、血氧定稿为 r2 原样重绘。按下态圆底采用已确认的 `#303030`。
+- 以图形 50% 覆盖边缘量测，56 px 活力指标组宽 38.58 px（68.89%），每环约粗 3.77 px。88 px 组宽 60.70 px（68.98%），每环约粗 5.93 px。圆头、环间距比例、页面前景色及暗底轨沿用 A。
 - 本机目录 `D:/MY_Desk/project/wristflow-ui/artifacts/ui-3-icons-r5/`。`comparison.png` 对照两种原尺寸，`list-56.png` 与 `grid-88.png` 为使用放大版的 390×450 px 五图合排，其余四个图标直接复用第四轮像素。Python 3.13.14 与 Pillow 13.0.0 下执行 `python -B draw.py` 和 `python -B draw.py --verify`，三张 PNG 两次生成逐字节一致，摘要见 `checksums.txt`。
+
+<a id="ui-3-icon-samples-20"></a>
+### UI-3 二十图合排样张（12/04，待用户确认）
+
+- 首批已确认的五图直接复用第五轮两个尺寸的像素。其余十五图中，十三图按 r2 原样的轮廓和镂空重绘，符号最长边目标约为圆底的 58%。呼吸训练改用 W2 四道闭合涟漪，从内到外由粗亮到细暗，呼应首页与训练页中央的呼吸环。2048 将 r2 的四方块改为棋盘缩略，示意 `2／2／4／空格`，让它与通用网格区分，应用图标仍用分色表的砂金色。[呼吸首页](../ui/xml/components/breathing_home.xml) · [呼吸训练页](../ui/xml/components/breathing_training.xml) · [2048 棋盘](../ui/xml/screens/screen_game_2048.xml)
+- 压力页目前是占位，r2 仪表暂以指针位置表达压力等级。表盘保留带表带的腕表轮廓，对应表盘预览入口。中高强度活动保留跑动人形，突出活动强度，现有卡片以分钟读数呈现。卡路里沿用详情卡的火焰隐喻。指南针保留 r2 航向带与固定指示，呼应已确认的 UI-5 页面方向。多色半环与站立绿人形已自然区分。步数青绿和电池绿在合排中仍接近，灰度下也可用斜足印和横向三格轮廓区分，此轮沿用两者已确认的颜色。[健康卡片](../ui/xml/screens/screen_product_health.xml) · [表盘预览](../ui/xml/screens/screen_face_picker.xml) · [活力详情](../ui/xml/screens/screen_activity.xml)
+- 本机目录 `D:/MY_Desk/project/wristflow-ui/artifacts/ui-3-icons-20/`。`overview.png` 标注全部二十图的沿用或改款，改款附 r2 原样，另有按下态一行。`shapes-56.png` 为灰度对照。390×450 px 的 `list-56-01` 至 `04` 和 `grid-88-01` 至 `02` 按 Product 菜单顺序展示十四项。带 `other` 的两张列表和一张三列图单独展示设置中的表盘与电池，以及四项活力卡片入口。Python 3.13.14 与 Pillow 13.0.0 下执行 `python -B draw.py` 和 `python -B draw.py --verify`，十一张 PNG 两次生成逐字节一致，摘要见 `checksums.txt`。本轮验证为静态样张。[应用注册顺序](../ui/runtime/app_registry.c) · [Product 菜单筛选](../ui/runtime/apps.c)
 
 <a id="external-ui-references"></a>
 ## 外部参考与许可
