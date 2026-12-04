@@ -31,6 +31,86 @@
 
 操作者确认原黄山派的板载 USB 和电池连接、本人在场，并授权本窗口。使用 `COM5 / 1-1.1` 和已核验的 `wired-ab-host-lf` 工具从稳定 A `2026120305` 安装到稳定 B `2026120311`，`trial=0 services=1`，READY 回读、试启动、健康、RTC 及运行记录检查通过。安装至校时共 125.428 秒，证据在本机 `artifacts/ota-usb-install/20261203-210900-165679-2026120311/`。安装前与稳定启动后分别取得 1,200 秒临时常亮，后者用于滚动测量和亮屏页面检查，两次续接成功。交接时先回读候选仍在稳定 B，21:48:42 得到常亮 `stopped` 回执，COM5 已关闭。回执和状态在本机 `artifacts/product-co5300-vsync/device-01/` 的 `visual-stop-3/` 与 `pre-display-transition/`。[同版滚动结果和目视清单](BUILD.md#co5300-te-product-20261203)
 
+<a id="td1511c-preview-preflight-20261204"></a>
+## 2026-12-04 TD1511-C 分档试听安装前中止
+
+操作者在场，确认 TD1511-C 已绝缘固定、CN2 插头与线束已固定、板载 USB 与原电池双接、电机空闲。主控转达当次授权，覆盖原黄山派 `COM5 / 1-1.1`、签名候选 `2026120315`、四档单次试听，以及状态允许时恢复 `2026120313`。使用已安装的 SDK Python 3.13.15 和 pyserial 3.5。主机通过只绑定本机的等待页 `http://127.0.0.1:8765/` 显示安装状态和 KEY1 提示入口。本次 UART 直接应答，未要求短按 KEY1。
+
+从主工作树通过本机状态页转发器 `artifacts/speaker-pr-b/relay.py` 执行以下安装命令，实际 `--authorized` 参数保存在该窗口的 `binding.json`。
+
+```bash
+python -B scripts/ota_usb_install.py install \
+  --package artifacts/speaker-pr-b/release-2026120315/offline_install.bin \
+  --build artifacts/product/20261203-235312-741/result.json \
+  --stable-package artifacts/dev-usb-uart-idle/2026120313/release/offline_install.bin \
+  --host-tools artifacts/serial-wake-session/host-tools-line-sync/result.json \
+  --port COM5 --location 1-1.1 --allow-time-sync --authorized '<主控转达的当次授权>'
+```
+
+执行目录为本机 `artifacts/ota-usb-install/20261204-141257-825616-2026120315/`。`result.json` 记录 `Application before query failed`，安装退出 1，`ready_write_intent=false`、`ready_verified=false`，未启动 ROM worker。`job-before/sftool.log` 记录快照解码报 `malformed field`。18,179 字节的 `app-before/before-uart.bin`（SHA-256 `f0b3fc99de0d2fd5a94d2a4d713c91ea59060a131c8c192a83132bfdc8262f81`）保留了被打断的原行，`[power] USB OK voltage_valid=1 VBAT=4158mV; estimate_valid=1 SOC~99%` 插在 `offset=384` 的 `[record-data]` 十六进制内容中。此时快照完整性守卫尚未通过，设备未进入 RTS、试启动、RTC 核对或校时。
+
+UART 原流有 `be91df0e` 的 `active` 和 `stopped` 回执，`app-before/events.jsonl` 有 `serial_close_complete` 和 `transport_closed`，原流未见启动标记。最后一次明确读回仍是 12/03 稳定 A 槽 `2026120313`。12/04 本窗未独立重读槽位、固件版本或 RTC，未触发恢复安装。实机协作页未启动，5%、15%、30%、50% 均无播放、听感、显示与复位观察或试听 VBAT，最低提醒档未选。下一步先离线复现 UART 输出交错并核验前态守卫，再决定新授权窗口所需的最小补验。[分档试听](BOARD-RESOURCES.md#td1511c-preview-20261203)
+
+<a id="td1511c-preview-retry-20261204"></a>
+## 2026-12-04 TD1511-C 新窗口安装通过，试听确认超时
+
+主控转达操作者选择「现在重试一次」，现场固定和双供电条件不变。本窗口允许在同类异步日志插入、且尚无 RTS 或写入时重试同一安装命令，最多再两次。实际仅执行一次候选安装，沿用[前窗命令](#td1511c-preview-preflight-20261204)及冻结包，换用本窗口授权记录。`2026120315` 完成 READY 回读和试启动，从稳定 A `2026120313` 切至稳定 B `trial=0 services=1`。运行记录保留。RTC 由 2000 年初校至 `2026-12-04 06:20:34 UTC`，从启动 ROM worker 到 RTC 核验耗时 125.298 秒。证据在主工作树 `artifacts/ota-usb-install/20261204-141827-210189-2026120315/` 的 `result.json`、`media/rx.bin` 与 `app-after/after-snapshot.json`。
+
+等待页转发器发布本机实机页 `http://127.0.0.1:65265/`，同时写入 `artifacts/speaker-pr-b/operator-url.txt`，本机 GET 确认已展示该入口。以下命令由 SDK Python 3.13.15 执行，本机包装脚本沿用 `speaker_preview.py` 的设备路径，只为完成四档后增加最低提醒档的页面问题及记录。
+
+```bash
+python -B artifacts/speaker-pr-b/attended_preview.py \
+  --package artifacts/speaker-pr-b/release-2026120315/offline_install.bin \
+  --build artifacts/product/20261203-235312-741/result.json \
+  --install artifacts/ota-usb-install/20261204-141827-210189-2026120315 \
+  --port COM5 --location 1-1.1 --out artifacts/speaker-pr-b/attended-20261204-141827 \
+  --authorized '<主控转达的本窗口授权>'
+```
+
+5% 档在 90 秒内未收到确认，`result.json` 为 `Operator confirmation expired`，`levels=[]`。`events.jsonl` 无 `wf_audio beep`。5%、15%、30%、50% 均无播放、听感、失真、屏闪、操作者复位观察及三点试听 VBAT，`reminder-choice.json` 未选档。`uart.bin` 回读 `slot=B release=2026120315 trial=0 services=1`，无启动标记，`d1438a8b` 常亮令牌收到 `stopped`，传输关闭。后台充电服务的 `4160–4163 mV` 仅为等待时的 VBAT。所有试听日志均在主工作树 `artifacts/speaker-pr-b/attended-20261204-141827/`，`uart.bin` SHA-256 为 `43e35c1de6fd4d54cc69aaa2814b6078f8e268e782bdff1838529f8d8b412991`。
+
+按当次授权从隔离工作树 `D:\MY_Desk\project\wristflow-speaker-restore-2026120313` 执行一次恢复。候选包来自主工作树，恢复清单已重定位到隔离工作树，原包与源码及产物核验守卫保持一致。
+
+```bash
+main_root=D:/MY_Desk/project/wristflow
+python -B scripts/ota_usb_install.py install \
+  --package "$main_root/artifacts/dev-usb-uart-idle/2026120313/release/offline_install.bin" \
+  --build artifacts/dev-usb-uart-idle/2026120313/result.relocated.json \
+  --stable-package "$main_root/artifacts/speaker-pr-b/release-2026120315/offline_install.bin" \
+  --host-tools artifacts/serial-wake-session/host-tools-line-sync/result.json \
+  --port COM5 --location 1-1.1 --allow-time-sync --authorized '<主控转达的本窗口恢复授权>'
+```
+
+恢复耗时 125.665 秒，READY 回读、试启动、稳定 A 槽 `2026120313 trial=0 services=1`、运行记录保留均通过，保存代次 481 → 485，启动计数 159 → 161。RTC 读回 `2026-12-04 06:25:00 UTC`，无需校时。恢复后令牌 `48042b3f` 收到 `stopped`，COM5 关闭。原始证据在隔离工作树 `artifacts/ota-usb-install/20261204-142253-715361-2026120313/`。主控后续转达操作者要求若尚未进入 RTS 则保留候选继续试听，消息到达时恢复已完成，设备停在日常版，未重新安装候选。
+
+<a id="td1511c-preview-command-20261204"></a>
+## 2026-12-04 TD1511-C 5% 已确认，播放前预览命令缺失
+
+最新授权允许重装签名 `2026120315`、逐档试听，结束保留候选，不恢复 `2026120313`。复用[首窗安装命令](#td1511c-preview-preflight-20261204)和冻结产物，`--authorized` 换为本窗口授权。两次尝试都在主工作树 `artifacts/ota-usb-install/`，独立 `binding.json`、`result.json` 和 UART 原流如下。
+
+| 尝试 | 执行目录 | 结果 |
+| --- | --- | --- |
+| 1 | `20261204-142745-880561-2026120315/` | RTS 前 `malformed field`。`app-before/before-uart.bin` 的 `[record-sample-data]` 行被 `[power] USB OK` 插入，SHA-256 `9549a7e70530db70895874c7c87ffa6f31a83c322b88db53a9d3fb506be04366`。无 ROM worker、无写入，令牌 `d70a3b44` 收到 `stopped`，COM5 关闭。 |
+| 2 | `20261204-142808-984362-2026120315/` | 原样重跑通过。READY 回读、试启动、稳定 B `2026120315 trial=0 services=1` 和运行记录检查通过。RTC 读回 `2026-12-04 06:30:14 UTC`，无需校时，启动 ROM worker 至 RTC 核验 124.984 秒。安装后常亮有释放回执。 |
+
+沿用[前窗试听命令](#td1511c-preview-retry-20261204)，`--install` 改为第 2 次成功目录，`--out` 改为 `artifacts/speaker-pr-b/attended-20261204-142808` 并绑定本窗授权。实机页 `http://127.0.0.1:59671/` 通过 `8765` 等待页、`operator-url.txt` 和 `progress.json` 发布。5% 的确认由协作页记录。对应 `events.jsonl` 显示先查询 `wf_ota status`，再发 `wf_audio preview`，没有 `wf_audio beep`。UART 偏移 1599 后立即得到 `wf_audio beep | status | stop`，没有预览状态，主机以 `No complete response before deadline` 停止升档。`uart.bin` SHA-256 为 `f2e2d488da3ede8957df4652409623eac536b1c2ebb03e237cf9d8ee82ab8ed3`。5%、15%、30%、50% 均未播放，响度、失真、屏闪、操作者复位观察和试听 VBAT 三点均未采得，最低提醒档未选。
+
+离线核对 [Product 音频命令入口](../apps/product/src/product_audio.c#L288)，`wf_audio` 仅分派 `beep`、`status` 和 `stop`，`preview` 落到用法行。候选主镜像 SHA-256 与原清单一致，镜像含该用法行，缺少 `[audio-preview]` 和 `[audio-vbat]` 字符串。UART 无启动标记，常亮令牌 `f0037eef` 收到 `stopped`，`transport_closed` 与 `port_closed=true` 确认 COM5 关闭。按授权停在稳定 B `2026120315`，未二次擦写。等待页保留停止原因。
+
+<a id="td1511c-0402-preflight-20261204"></a>
+## 2026-12-04 `2026120402` 有线安装前态中止
+
+操作者在场，主控转达「授权，含重试」。设备为原黄山派 `COM5 / 1-1.1`，末次明确读回为稳定 B `2026120315`。用 SDK Python 3.13.15 启动 `scripts/speaker_preview.py`，固定协作页 `http://127.0.0.1:8765/`。主机调用 `ota_usb_install.py install`，传入签名包 `artifacts/speaker-pr-b/release-2026120402/offline_install.bin`、构建清单 `artifacts/product/20261204-143951-662/result.json`、稳定包 `artifacts/speaker-pr-b/release-2026120315/offline_install.bin`、主机工具 `artifacts/serial-wake-session/host-tools-line-sync/result.json` 以及 `--port COM5 --location 1-1.1 --allow-time-sync --authorized <当次授权>`。完整子进程参数在两个协作目录的 `events.jsonl` 中。
+
+| 尝试 | 本机 `artifacts/ota-usb-install/` 执行目录 | 结果 |
+| --- | --- | --- |
+| 首次 | `20261204-144726-343730-2026120402/` | `Application before query failed`，`malformed field`。原流的运行记录十六进制行被 `[power] USB OK` 插入。`before-uart.bin` SHA-256 `91d468d52479924e32ea3d21e745183568887d97abc15e156f5279d9a16c8ee6`。常亮令牌 `7fb4cb74` 已释放，COM5 关闭。 |
+| 第一次重试 | `20261204-144858-212876-2026120402/` | 按授权原样重跑安装命令，无需重复点安装确认。再次 `Application before query failed`，解码报告 `sample wire data`；原流可见 `[power]` 与运行记录输出交错。`before-uart.bin` SHA-256 `c4b737cfac85884dc6ca5352290f37fac1b5f57e7f07c06e3e864dbfc71634d0`。常亮令牌 `8f6aca37` 已释放，COM5 关闭。 |
+
+两次原流均在各自的 `app-before/before-uart.bin`，解析栈在 `job-before/sftool.log`，均未启动 ROM worker，`ready_write_intent=false`、`ready_verified=false`。用户随后决定「先修吧」，终止本窗口，未执行第二次重试。两次协作证据分别在 `artifacts/speaker-pr-b/attended-2026120402-20261204-144707-480401/` 和 `artifacts/speaker-pr-b/attended-2026120402-20261204-144854-825588/`。等待页与 `progress.json` 已显示「本轮已由用户叫停，待修复安装前快照问题」。
+
+本窗口未发 RTS、未写入、未复位或校时，四档均未播放，无试听 VBAT 或最低档选择。设备末态沿用最后一次回读的稳定 B `2026120315`，本窗口未重新读取槽位、版本和 RTC；两次传输均有关闭证据。安装前态快照修复等待另行安排，本窗口未实施修复。[候选构建](BUILD.md#td1511c-preview-build-20261204)
+
 <a id="td1511c-huangshan-20261203"></a>
 ## 2026-12-03 黄山派 TD1511-C 接线
 
