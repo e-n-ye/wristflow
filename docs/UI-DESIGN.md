@@ -78,6 +78,13 @@
 
 本机样张目录为 `D:/MY_Desk/project/wristflow-ui/artifacts/ui-3-icons-c/`。`comparison.png` 为总览，`list-56.png`、`grid-88.png` 为布局对照，`shapes-56.png` 为灰度对照。六张 PNG 两次生成逐字节一致。样张绘制使用本机 `draw.py`，制图数据和图像仅保存在本机。
 
+<a id="ui-3-icon-samples-20261204"></a>
+### UI-3 第二轮图标样张（12/04，待用户确认）
+
+- 用户反馈首批细描边和缩小的符号在 56 px 下难辨，双足迹和 O₂ 水滴尤为明显。活力指标和血氧的反馈指向功能识别。第二轮自行绘制，回到大块实心，最长边约占圆底直径 55–60%。通用功能用具象符号，抽象功能用页面主图形作缩略。站立试画「从椅子起身」与「直立＋向上箭头」，前者暂用于主对照。步数用单个带鞋跟的足印，电池用带触点和余量缺口的实心外形，血氧用带镂空 O₂ 的实心水滴。沿用 C 版黑底、`#1A1A1A` 圆底及分色，按下态继续试用 `#303030`。
+- 活力指标样张采用同心四环。当前总览有三道半环，站立另有指标卡。样张由外到内采用卡路里橙 `#F97316`、步数黄 `#E2DB48`、站立青绿 `#10D6B0`、中高强度活动蓝 `#38BDF8`。橙、黄、蓝取现有进度环的前景色，青绿取 `activity_standing` 的卡片强调色补成第四环。[进度环样式](../ui/xml/components/activity_rings.xml) · [站立指标卡](../ui/xml/screens/screen_activity.xml) · [令牌色值](../ui/xml/globals.xml)
+- 本机样张位于 `D:/MY_Desk/project/wristflow-ui/artifacts/ui-3-icons-r2/`。`list-56.png`、`grid-88.png` 各并排放置三张 390×450 px 原尺寸黑底画面，依次为 r2 原样、首批重绘、第二轮样张。另有含按下态的总览 `comparison.png`、56 px 灰度对照 `shapes-56.png`、站立候选 `standing-variants.png`。Python 3.13.14 与 Pillow 13.0.0 下，在样张目录执行 `python -B draw.py`，再执行 `python -B draw.py --verify` 重绘，五张 PNG 逐字节相同，摘要见 `checksums.txt`。本轮仅验静态样张，轮廓与按下态待用户看图确认。
+
 <a id="external-ui-references"></a>
 ## 外部参考与许可
 
