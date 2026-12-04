@@ -51,6 +51,38 @@ python -B scripts/ota_usb_install.py install \
 
 UART 原流有 `be91df0e` 的 `active` 和 `stopped` 回执，`app-before/events.jsonl` 有 `serial_close_complete` 和 `transport_closed`，原流未见启动标记。最后一次明确读回仍是 12/03 稳定 A 槽 `2026120313`。12/04 本窗未独立重读槽位、固件版本或 RTC，未触发恢复安装。实机协作页未启动，5%、15%、30%、50% 均无播放、听感、显示与复位观察或试听 VBAT，最低提醒档未选。下一步先离线复现 UART 输出交错并核验前态守卫，再决定新授权窗口所需的最小补验。[分档试听](BOARD-RESOURCES.md#td1511c-preview-20261203)
 
+<a id="td1511c-preview-retry-20261204"></a>
+## 2026-12-04 TD1511-C 新窗口安装通过，试听确认超时
+
+主控转达操作者选择「现在重试一次」，现场固定和双供电条件不变。本窗口允许在同类异步日志插入、且尚无 RTS 或写入时重试同一安装命令，最多再两次。实际仅执行一次候选安装，沿用[前窗命令](#td1511c-preview-preflight-20261204)及冻结包，换用本窗口授权记录。`2026120315` 完成 READY 回读和试启动，从稳定 A `2026120313` 切至稳定 B `trial=0 services=1`。运行记录保留。RTC 由 2000 年初校至 `2026-12-04 06:20:34 UTC`，从启动 ROM worker 到 RTC 核验耗时 125.298 秒。证据在主工作树 `artifacts/ota-usb-install/20261204-141827-210189-2026120315/` 的 `result.json`、`media/rx.bin` 与 `app-after/after-snapshot.json`。
+
+等待页转发器发布本机实机页 `http://127.0.0.1:65265/`，同时写入 `artifacts/speaker-pr-b/operator-url.txt`，本机 GET 确认已展示该入口。以下命令由 SDK Python 3.13.15 执行，本机包装脚本沿用 `speaker_preview.py` 的设备路径，只为完成四档后增加最低提醒档的页面问题及记录。
+
+```bash
+python -B artifacts/speaker-pr-b/attended_preview.py \
+  --package artifacts/speaker-pr-b/release-2026120315/offline_install.bin \
+  --build artifacts/product/20261203-235312-741/result.json \
+  --install artifacts/ota-usb-install/20261204-141827-210189-2026120315 \
+  --port COM5 --location 1-1.1 --out artifacts/speaker-pr-b/attended-20261204-141827 \
+  --authorized '<主控转达的本窗口授权>'
+```
+
+5% 档在 90 秒内未收到确认，`result.json` 为 `Operator confirmation expired`，`levels=[]`。`events.jsonl` 无 `wf_audio beep`。5%、15%、30%、50% 均无播放、听感、失真、屏闪、操作者复位观察及三点试听 VBAT，`reminder-choice.json` 未选档。`uart.bin` 回读 `slot=B release=2026120315 trial=0 services=1`，无启动标记，`d1438a8b` 常亮令牌收到 `stopped`，传输关闭。后台充电服务的 `4160–4163 mV` 仅为等待时的 VBAT。所有试听日志均在主工作树 `artifacts/speaker-pr-b/attended-20261204-141827/`，`uart.bin` SHA-256 为 `43e35c1de6fd4d54cc69aaa2814b6078f8e268e782bdff1838529f8d8b412991`。
+
+按当次授权从隔离工作树 `D:\MY_Desk\project\wristflow-speaker-restore-2026120313` 执行一次恢复。候选包来自主工作树，恢复清单已重定位到隔离工作树，原包与源码及产物核验守卫保持一致。
+
+```bash
+main_root=D:/MY_Desk/project/wristflow
+python -B scripts/ota_usb_install.py install \
+  --package "$main_root/artifacts/dev-usb-uart-idle/2026120313/release/offline_install.bin" \
+  --build artifacts/dev-usb-uart-idle/2026120313/result.relocated.json \
+  --stable-package "$main_root/artifacts/speaker-pr-b/release-2026120315/offline_install.bin" \
+  --host-tools artifacts/serial-wake-session/host-tools-line-sync/result.json \
+  --port COM5 --location 1-1.1 --allow-time-sync --authorized '<主控转达的本窗口恢复授权>'
+```
+
+恢复耗时 125.665 秒，READY 回读、试启动、稳定 A 槽 `2026120313 trial=0 services=1`、运行记录保留均通过，保存代次 481 → 485，启动计数 159 → 161。RTC 读回 `2026-12-04 06:25:00 UTC`，无需校时。恢复后令牌 `48042b3f` 收到 `stopped`，COM5 关闭。原始证据在隔离工作树 `artifacts/ota-usb-install/20261204-142253-715361-2026120313/`。主控后续转达操作者要求若尚未进入 RTS 则保留候选继续试听，消息到达时恢复已完成，设备停在日常版，未重新安装候选。
+
 <a id="td1511c-huangshan-20261203"></a>
 ## 2026-12-03 黄山派 TD1511-C 接线
 
