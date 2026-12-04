@@ -931,7 +931,14 @@ PowerShell 将解析出的 `product_profile` 与 `dev_usb_uart` 显式传给 SCo
 <a id="td1511c-preview-build-20261203"></a>
 ### 喇叭试听候选 `2026120315`
 
-`Build.ps1 -Example product -Jobs 8` 通过。构建记录为 `artifacts/product/20261203-235312-741/result.json`，主镜像 3,071,104 B，SHA-256 `eb7032cf6108e5767d157571f54cd1e11abbdb4e8d81fad0edeed47ae9842fbd`。已用 `ota_release.py --release 2026120315` 签名，包在本机 `artifacts/speaker-pr-b/release-2026120315/`，`ota_usb_install.py plan` 离线核验通过。完整 CTest 102/102，协作页模拟通过四档完成和异常停止两种流程。真机试听待授权。[试听与采样约束](BOARD-RESOURCES.md#td1511c-preview-20261203)
+`Build.ps1 -Example product -Jobs 8` 通过。构建记录为 `artifacts/product/20261203-235312-741/result.json`，主镜像 3,071,104 B，SHA-256 `eb7032cf6108e5767d157571f54cd1e11abbdb4e8d81fad0edeed47ae9842fbd`。已用 `ota_release.py --release 2026120315` 签名，包在本机 `artifacts/speaker-pr-b/release-2026120315/`，当时的 `ota_usb_install.py plan` 离线核验通过。完整 CTest 102/102，协作页模拟使用手写设备应答，实际固件缺少 `wf_audio preview` 命令。[真机停止证据](HARDWARE.md#td1511c-preview-command-20261204) · [修正版](#td1511c-preview-build-20261204)
+
+<a id="td1511c-preview-build-20261204"></a>
+### 喇叭试听修正版 `2026120402`
+
+`Build.ps1 -Example product -Jobs 8` 通过，锁定 SDK 未变。初签 `2026120401` 仅作本机中间构建，最终补强完整宽度的 tick 与序号输出后另签 `2026120402`。最终构建为本机 `artifacts/product/20261204-143951-662/result.json`，主镜像 3,071,608 B，SHA-256 `736886cf1646bf29b651f7a32e84d74339b6bd7dd64e2a409e686d1bb78324ca`。构建清单 SHA-256 `f6d333f29ec3e56fd755836c9ba7d2a58c61509d1a3c44911d93ef0f95dbf01e`。`artifacts/speaker-pr-b/release-2026120402/offline_install.bin` 签名包 SHA-256 `11a2aaeefb13138500356483d22bdcdcc340cf6e43167cbc3d1a2b5f2cbfdf4e`，`ota_usb_install.py plan` 通过，记录为 `artifacts/speaker-pr-b/plan-2026120402.json`。
+
+`Simulate.ps1 -BuildOnly -Jobs 8` 完整 CTest **103/103**。新增 `speaker_preview_wire` 用生产 `product_audio.c` 的实际命令入口和格式化输出驱动主机 `SpeakerClient`，覆盖四档回执、活动和完成状态、三点样本、32 位序号回绕和完整宽度 tick。旧固件同一回放在首个 `wf_audio preview` 返回用法行时失败。固定 `8765` 的离线 HTTP 模拟跑通安装阶段切换、四档确认与最低档选择，也验证过响中止和加速确认超时均保留终态原因且不跳档。日志及模拟结果在 `artifacts/speaker-pr-b/software-20261204/`。本轮只做离线验证和编译签名，未打开串口或下载。
 
 <a id="dev-fps-overlay"></a>
 ### Product 开发版帧率显示

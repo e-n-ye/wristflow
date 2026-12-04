@@ -287,6 +287,24 @@ static void print_observation(const char *phase, voltage_observation_t value)
 
 static int wf_audio(int argc, char **argv)
 {
+    if (argc == 2 && !strcmp(argv[1], "preview")) {
+        rt_base_t level = rt_hw_interrupt_disable();
+        unsigned sequence = preview_sequence, percent = preview_percent;
+        unsigned busy = active, failed = fault, latch = pa_on, ended = end_reason;
+        preview_observation_t observation = preview_observation;
+        rt_hw_interrupt_enable(level);
+        /* Full-width tick and sequence values can fill the SDK console buffer. */
+        char summary[160];
+        rt_snprintf(summary, sizeof summary,
+                    "[audio-preview] seq=%u percent=%u active=%u fault=%u pa_on_latch=%u end=%u queued=%u muted=%u tick_hz=%u\n",
+                    sequence, percent, busy, failed, latch, ended, (unsigned)observation.queued,
+                    (unsigned)observation.muted, (unsigned)RT_TICK_PER_SECOND);
+        rt_kputs(summary);
+        print_observation("before", observation.before);
+        print_observation("load", observation.load);
+        print_observation("after", observation.after);
+        return 0;
+    }
     if ((argc == 2 || argc == 3) && !strcmp(argv[1], "beep")) {
         unsigned percent = 0;
         if (argc == 3) {
@@ -310,7 +328,7 @@ static int wf_audio(int argc, char **argv)
                    available, busy, latch, held, failed, ended);
         return failed ? -RT_ERROR : 0;
     }
-    rt_kprintf("wf_audio beep | status | stop\n");
+    rt_kprintf("wf_audio beep [5|15|30|50] | preview | status | stop\n");
     return -RT_EINVAL;
 }
 MSH_CMD_EXPORT(wf_audio, Bounded local speaker diagnostic);

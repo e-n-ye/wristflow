@@ -35,7 +35,7 @@ document.querySelector('#mode').textContent=s.mode+' · 本页只记录确认，
 const checks=s.result&&s.result.verification;
 document.querySelector('#summary').textContent=checks?(checks.every(c=>c.passed)?'本轮检查通过':'本轮检查未完成')+' · 已验证 '+checks.filter(c=>c.passed).length+' / '+checks.length+' 项 · '+s.result.label:(s.result?s.result.label:'本轮进行中')+' · 已完成 '+s.completed+' / '+s.phases.length+' 个步骤';
 const list=document.querySelector('#phases');list.replaceChildren();for(const p of checks||s.phases){const e=document.createElement('li');e.textContent=p.title+'：'+(checks?(p.passed?'通过':'未完成'):labels[p.state])+(p.detail?'；'+p.detail:'');list.append(e);}
-document.querySelector('#message').textContent=current?current.message:(s.result?s.result.detail:'程序正在处理，请稍候。');
+document.querySelector('#message').textContent=current?current.message:(s.result?s.result.detail:s.notice||'程序正在处理，请稍候。');
 document.querySelector('#remaining').textContent=current?'确认剩余 '+Math.max(0,Math.ceil(current.remaining))+' 秒':'';
 const choice=document.querySelector('#choice');
 choice.hidden=!current?.choices;
@@ -45,7 +45,7 @@ if(current?.choices && choice.dataset.prompt!==current.id){
 }
 const needsChoice=current?.choices && !choice.value;
 document.querySelector('#confirm').disabled=terminal||!current||current.automatic||needsChoice;
-document.querySelector('#cancel').disabled=terminal;
+document.querySelector('#cancel').disabled=terminal||s.cancel_locked;
 if(terminal){await post('/seen',{});return;}setTimeout(update,250);
 }catch(e){document.querySelector('#error').textContent=e.message+'；请用 status 命令读取保存的进度。';}}
 document.querySelector('#confirm').onclick=async()=>{
@@ -73,6 +73,8 @@ class Console:
         self.sealed = False
         self.final_outcome = None
         self.visited = False
+        self.notice = ""
+        self.cancel_locked = False
         token = secrets.token_urlsafe(32)
         owner = self
 
@@ -160,7 +162,22 @@ class Console:
                 prompt["remaining"] = max(0, prompt.pop("deadline") - time.monotonic())
             return {"mode": self.mode, "phases": [dict(item) for item in self.phases],
                     "completed": sum(item["state"] in ("complete", "cleaned") for item in self.phases),
-                    "prompt": prompt, "result": self.result}
+                    "prompt": prompt, "result": self.result, "notice": self.notice,
+                    "cancel_locked": self.cancel_locked}
+
+    def announce(self, message):
+        with self.condition:
+            self.notice = message
+
+    def lock_cancellation(self):
+        with self.condition:
+            if self.cancelled.is_set():
+                raise Cancelled("Operator cancelled before installation")
+            self.cancel_locked = True
+
+    def unlock_cancellation(self):
+        with self.condition:
+            self.cancel_locked = False
 
     def respond(self, prompt_id, answer):
         with self.condition:
@@ -176,6 +193,8 @@ class Console:
 
     def cancel(self):
         with self.condition:
+            if self.cancel_locked:
+                raise ValueError("Installation is running; cancellation was not accepted")
             if self.sealed or self.result or all(item["state"] == "complete" for item in self.phases):
                 raise ValueError("Steps complete or run finalizing; cancellation was not accepted")
             self.journal.event("cancel_requested")

@@ -1,5 +1,10 @@
 #include <assert.h>
 #include <rtthread.h>
+#include <stdarg.h>
+#include <stdio.h>
+
+#define rt_snprintf snprintf
+void rt_kputs(const char *text);
 
 enum { RT_TIMER_FLAG_ONE_SHOT = 0, RT_TIMER_FLAG_HARD_TIMER = 0 };
 struct rt_timer {
@@ -111,7 +116,22 @@ int __real_rt_pm_run_enter(uint8_t mode)
     run_mode = mode;
     return RT_EOK;
 }
-void rt_kprintf(const char *fmt, ...) { (void)fmt; }
+static bool emit_wire;
+void rt_kputs(const char *text)
+{
+    assert(!irq);
+    if (emit_wire) fputs(text, stdout);
+}
+
+void rt_kprintf(const char *fmt, ...)
+{
+    assert(!irq);
+    if (!emit_wire) return;
+    va_list arguments;
+    va_start(arguments, fmt);
+    vprintf(fmt, arguments);
+    va_end(arguments);
+}
 rt_device_t rt_device_find(const char *name) { assert(!strcmp(name, "pin")); return &gpio; }
 void rt_pm_request(unsigned mode) { assert(!irq && mode == PM_SLEEP_MODE_IDLE && !idle++); }
 void rt_pm_release(unsigned mode) { assert(!irq && mode == PM_SLEEP_MODE_IDLE && idle-- == 1); }
@@ -220,8 +240,35 @@ static void run_play(test_case_t scenario, audio_end_t reason, unsigned playback
     if (scenario != FAIL_PA_LOW) assert(!gpio.latch);
 }
 
-int main(void)
+static int preview_wire(void)
 {
+    char name[] = "wf_audio", verb[] = "beep";
+    char *levels[] = {"5", "15", "30", "50"};
+    const unsigned percents[] = {5, 15, 30, 50};
+    emit_wire = true;
+    assert(wf_product_audio_start());
+    preview_sequence = UINT32_MAX - 1;
+    preview_percent = 50;
+    preview_observation.queued = preview_observation.muted = UINT32_MAX;
+    for (unsigned i = 0; i < sizeof percents / sizeof percents[0]; ++i) {
+        puts(">>> wf_audio preview");
+        if (command("preview") != 0) return 1;
+        char *argv[] = {name, verb, levels[i]};
+        printf(">>> wf_audio beep %s\n", levels[i]);
+        if (wf_audio(3, argv) != 0) return 1;
+        puts(">>> wf_audio preview");
+        if (command("preview") != 0) return 1;
+        request.bits = 0;
+        play(percents[i]);
+        puts(">>> wf_audio preview");
+        if (command("preview") != 0) return 1;
+    }
+    return 0;
+}
+
+int main(int argc, char **options)
+{
+    if (argc == 2 && !strcmp(options[1], "--preview-wire")) return preview_wire();
     assert(!beep(0) && wf_product_audio_start());
     assert(!gpio.latch && !opens && !writes && !closes);
     render_pcm(5);

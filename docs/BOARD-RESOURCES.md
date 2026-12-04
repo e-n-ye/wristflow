@@ -55,7 +55,9 @@ Product 启动时将 PA42 置低。`wf_audio beep` 显式请求 16 kHz／16 位�
 
 沿用项目 `bat1` CH7 采样 VBAT，记录开播前、提交 PCM 约 150 ms 后和关断后各一次的有效标志与起止 tick。音频样本以提交 PCM 和功放关断时刻解释，ADC 采样窗口只提供低速电池电压读数。功放 VSYS 需要独立测点和仪器。波形、瞬态压降、输出功率和失真率留待仪测。
 
-本机冻结候选 `2026120315` 的[构建记录](BUILD.md#td1511c-preview-build-20261203)。运行 `scripts/speaker_preview.py --simulate --out <新目录>` 可独立演练协作页。实机入口需明确授权、签名包、构建清单和成功的有线安装目录。
+修正版 `2026120402` 通过[离线构建与签名核验](BUILD.md#td1511c-preview-build-20261204)。运行 `python scripts/speaker_preview.py --simulate --firmware-replay artifacts/simulator-build/product_audio.exe --out <新目录>` 可独立演练同一协作页。模拟回应由编译后的 Product 命令生成。实机在当次授权之后，使用 `--package`、`--build`、`--stable-package`、`--host-tools` 和 `--authorized` 开启合窗；已有成功安装报告时可用 `--install` 代替稳定包与主机工具参数。
+
+协作页固定 `http://127.0.0.1:8765/`，确认安装就绪后运行有线安装、显示进度和所需 KEY1 提示，成功后同页进入试听。每档确认和观察各最多等待 10 分钟，逾时停止。长时间等待期间释放串口临时常亮，每次确认后重新取得有期亮屏再触发短音。结束原因和已保存结果保留在页上，直到关闭主机程序。新窗口末态由当次授权确定，当前默认留在候选。
 
 12/04 首次授权窗口停在 RTS 前快照检查。新窗口首次尝试已把 `2026120315` 安装到稳定 B 槽，健康、RTC 和运行记录检查通过。实机协作页在 5% 档等待确认 90 秒后超时，四档均未播放，尚无响度、失真、屏闪、操作者复位观察或三点试听 VBAT，最低提醒档未选。待确认期间的充电服务 VBAT 属于背景读数。[首次中止证据](HARDWARE.md#td1511c-preview-preflight-20261204) · [新窗口与末态](HARDWARE.md#td1511c-preview-retry-20261204)
 
