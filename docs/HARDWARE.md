@@ -97,6 +97,17 @@ python -B scripts/ota_usb_install.py install \
 
 离线核对 [Product 音频命令入口](../apps/product/src/product_audio.c#L288)，`wf_audio` 仅分派 `beep`、`status` 和 `stop`，`preview` 落到用法行。候选主镜像 SHA-256 与原清单一致，镜像含该用法行，缺少 `[audio-preview]` 和 `[audio-vbat]` 字符串。UART 无启动标记，常亮令牌 `f0037eef` 收到 `stopped`，`transport_closed` 与 `port_closed=true` 确认 COM5 关闭。按授权停在稳定 B `2026120315`，未二次擦写。等待页保留停止原因。
 
+<a id="td1511c-0402-wake-sync-20261205"></a>
+## 2026-12-05 `2026120402` 有线安装停在唤醒行同步
+
+操作者在场并授权本窗口。原黄山派的 TD1511-C 喇叭本体绝缘固定，CN2 插头和线束固定。原电池经 heiyt 转接板供电，转接板与 CN3 引脚位置一一对应，三根杜邦线代替跳帽，补通 5–6、7–8、11–12。板载 USB 同接，电机空闲，本窗口未改接线。以上接线条件来自操作者确认。
+
+从 `codex/speaker-volume-preview-linear@93b08fb` 使用 SDK Python 3.13.15 启动 `scripts/speaker_preview.py` 的合窗模式。`--package` 为 `artifacts/speaker-pr-b/release-2026120402/offline_install.bin`，`--build` 为 `artifacts/product/20261204-143951-662/result.json`，`--stable-package` 为 `artifacts/speaker-pr-b/release-2026120315/offline_install.bin`，`--host-tools` 为 `artifacts/usb-install-log-interleave/host-tools/result.json`，并传入 `--port COM5 --location 1-1.1` 和当次授权。工具 26 项哈希及离线计划通过。操作者在固定 `8765` 页确认安装，子进程参数与页面动作保存在 `artifacts/speaker-pr-b/attended-2026120402-20261205-152341-817744/events.jsonl`。
+
+仅执行一次安装。CH340 身份和 USB 位置 `1-1.1` 匹配，Modem 握手禁用。等待页提示短按 KEY1 后，原流收到 `[product] wake event=KEY1` 和屏幕初始化、复亮日志，行同步窗口内未取得 `msh />`。安装器在申请临时常亮前以 `唤醒后未收到 MSH 提示符，未申请常亮` 停止，尚未发运行记录查询。此故障位于 #314 的快照重读入口之前，额外重读和安装重试均为零。
+
+原始记录在 `artifacts/ota-usb-install/20261205-152418-182516-2026120402/`，包括 `result.json`、`job-before/sftool.log` 和 `app-before/`。`before-uart.bin` 1,335 B，SHA-256 `d836b208e3d84edf8cce5082f68ce1d08ba62231d4c4b432433b0c52e2ee42df`。事件日志确认 `serial_close_complete` 和 `transport_closed`，无临时常亮令牌，无 ROM worker、RTS、写入、试启动或校时。末次明确版本读回仍为此前稳定 B `2026120315`，本窗未重新读回槽位、版本或 RTC。5%、15%、30%、50% 均未进入试听，无各档观察、三点 VBAT 或最低提醒档选择。页面与 `progress.json` 保留停止状态，设备窗口结束。[分档试听](BOARD-RESOURCES.md#td1511c-preview-20261203)
+
 <a id="td1511c-0402-preflight-20261204"></a>
 ## 2026-12-04 `2026120402` 有线安装前态中止
 
