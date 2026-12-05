@@ -25,7 +25,7 @@
 
 **CO5300 候选验收**　主会话已审阅并同意合并 [PR #305](https://github.com/e-n-ye/wristflow/pull/305)。候选 `2026120311` 已通过完整 CTest、Product 构建、签名、有线安装、三组 `wf_bench` 及全页面目视清单。串口常亮已释放、COM5 已关闭，操作者确认呼吸动画、AOD 进出、亮灭屏及正常关开机画面均正常。呼吸「开始」偶发无响应在释放常亮后未复现，作为独立后续项。[测量、目视与诊断线索](BUILD.md#co5300-te-product-20261203)
 
-**唯一下一步（12/04）**　待用户当次授权安装签名候选 `2026120402` 并试听。前窗首试和第一次重试均在 RTS 前因运行记录导出异常中止，未复位、擦写或播放，用户随后叫停。原黄山派末次明确回读仍为稳定 B `2026120315`，常亮已释放、COM5 已关闭，未再次读取槽位、版本和 RTC。安装前态快照修复已由 [PR #314](https://github.com/e-n-ye/wristflow/pull/314) 合入主线，四份原流回放、限次重读与破损拒收已验证。下一窗口使用与修复源码匹配的冻结主机工具，本轮接续未操作设备。[本窗原流与末态](HARDWARE.md#td1511c-0402-preflight-20261204) · [前态修复](OTA-PREPARATION.md#wired-ab-snapshot-interleave-20261204) · [候选与软件验证](BUILD.md#td1511c-preview-build-20261204)
+**唯一下一步（12/05）**　由主控审阅有线安装唤醒行同步的原始证据，确定最小补验及新窗口。使用已合入 [PR #314](https://github.com/e-n-ye/wristflow/pull/314) 的工具安装 `2026120402` 时，原黄山派在转接板补通 CN3 并与 USB 同接的条件下回传 KEY1 唤醒及复亮日志，未在同步时限内回传 MSH 提示符。未申请常亮、读快照、RTS、写入或播放，COM5 已关闭。末次明确回读仍为稳定 B `2026120315`，本窗未重读槽位、版本和 RTC。四档试听待完成。[本窗原流与末态](HARDWARE.md#td1511c-0402-wake-sync-20261205) · [前态修复](OTA-PREPARATION.md#wired-ab-snapshot-interleave-20261204) · [候选与软件验证](BUILD.md#td1511c-preview-build-20261204)
 
 **并行 UI 改版（12/04）**　UI-0 已经由 [PR #308](https://github.com/e-n-ye/wristflow/pull/308) 合入 `3bc3d74`，UI-2 棱镜试样已关闭，UI-1 已选定 [Noto Sans SC Bold 700](UI-DESIGN.md#ui-1-bold-samples-r2)，仅用于新表盘大时间，字体资源随 UI-8 引入。UI 改版仍排在开机动画前。UI-3 图标外观已定稿，二十个图标及 `#303030` 按下态均由用户确认。下一步为 EZIP 烘焙与 `wf_bench menu`／`menu-images` 性能验收。后续批次依次为 UI-3 图标（承接渲染候选 2）→ UI-4 呼吸 → UI-5 指南针 → UI-6 2048 → UI-7 已确认小修 → UI-8 专属 AOD 样式注册及「栈」「刻」「大字」，各批开始前复核依赖，真机由主会话排期。[UI-3 决定与样张](UI-DESIGN.md#ui-3-icon-samples-20c) · [外部参考](UI-DESIGN.md#external-ui-references) · [棱镜收尾](UI-DESIGN.md#prism-closeout-20261203)
 
