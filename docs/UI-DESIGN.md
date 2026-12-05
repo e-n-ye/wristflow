@@ -127,6 +127,14 @@
 - **呼吸训练定稿**　采用三道加粗的闭合水波涟漪，沿用 W2 水波动画方向的轮廓起伏，由内到外由粗亮到细暗。其余十九图沿用上一轮像素。
 - 样张仅存于本机 `D:/MY_Desk/project/wristflow-ui/artifacts/ui-3-icons-20c/`。`focus.png` 按 56／88 px 对照四道水波、三道平滑加粗和已选的三道水波加粗。`overview.png` 为定稿总览，列表和三列合排延续 Product 菜单顺序。以 Python 3.13.14、Pillow 13.0.0 执行 `python -B draw.py` 与 `python -B draw.py --verify`，十一张 PNG 两次生成逐字节一致，摘要见 `checksums.txt`。定稿为静态样张，EZIP 烘焙和性能验收进入后续实现批次。[菜单热点与验收入口](BUILD.md#render-menu-round-fill-20261203)
 
+<a id="ui-3-icon-host-preparation"></a>
+### UI-3 菜单实现（12/05）
+
+- [生成入口](../scripts/generate_menu_icons.py) 从仓库内的灰度轮廓、数字覆盖图和绘图几何生成 RGB PNG。默认生成 Product 菜单十四项，`--all-icons` 另含设置与活力入口六项。抗锯齿和圆底随图烘焙。导入来源及 SHA-256 见 [sources.json](../scripts/data/menu-icons/sources.json)。用定稿 `overview.png` 的对应位置裁片逐像素校对，40 张常态和可直接核对的 4 张按下态全部一致。其余按下态按相同造型规则用新圆底色重绘，镂空和与圆底相邻的抗锯齿也随之更新。
+- **用户决定采用独立烘焙按下态。** 源图圆底按定稿使用 `#303030`，符号实色不变。24／255 白色圆形叠加也能把源图圆底由 RGB 26 提到 48，但会提亮符号并压低饱和度。RGB565 模型中 56 px 呼吸图标与烘焙版相差 960 像素，最大单通道差 25／255。两套原尺寸按下态图较叠加方案增加 39,172 B 离线 EZIP 载荷。链接后按下态资源节为 40,974 B，Product 整体净增 80,560 B。两种状态都只提交一张同尺寸图。[Flash 与主机叠加成本](FLASH-CAPACITY.md#ui-3-ezip-host-preparation)
+- 本机 `D:/MY_Desk/project/wristflow-ui/artifacts/ui-3-icons-host/` 下的 `{56,88}-{top,tail}-pressed-comparison.png` 从左到右并排展示常态、圆形叠加和独立烘焙。每块离线合排为 390×450 px。实际 LVGL 快照位于其 `lvgl-snapshots/` 子目录，分别展示列表、三列各自的常态、按下、拖动取消和尾部。定稿裁片校验 `pixel-verification.json` 和离线对照脚本 `compare.py` 保存在父目录。
+- 官方 Editor 的 RGB565 转换保留所有纯黑像素。56 份输出按位扩展到 RGB888 后，相对源图最大单通道差为 8／255。常态和按下态平坦圆底在主机约为 `#181818`／`#292C29`。EZIP 以这份官方导出像素为输入。[导出与验证](BUILD.md#ui-3-editor-handoff)
+
 <a id="external-ui-references"></a>
 ## 外部参考与许可
 

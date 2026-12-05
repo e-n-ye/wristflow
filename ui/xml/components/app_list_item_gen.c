@@ -30,7 +30,7 @@
  *   GLOBAL FUNCTIONS
  **********************/
 
-lv_obj_t * app_list_item_create(lv_obj_t * parent, const char * title, const char * icon, lv_color_t tint)
+lv_obj_t * app_list_item_create(lv_obj_t * parent, const char * title)
 {
     LV_TRACE_OBJ_CREATE("begin");
 
@@ -51,25 +51,18 @@ lv_obj_t * app_list_item_create(lv_obj_t * parent, const char * title, const cha
         lv_obj_set_style_pad_all(lv_button_0, 0, 0);
         lv_obj_set_style_shadow_width(lv_button_0, 0, 0);
 
-        lv_obj_t * menu_circle = lv_obj_create(lv_button_0);
-        lv_obj_set_name(menu_circle, "menu_circle");
-        lv_obj_set_x(menu_circle, 0);
-        lv_obj_set_y(menu_circle, 4);
-        lv_obj_set_width(menu_circle, 80);
-        lv_obj_set_height(menu_circle, 80);
-        lv_obj_set_flag(menu_circle, LV_OBJ_FLAG_CLICKABLE, false);
-        lv_obj_set_flag(menu_circle, LV_OBJ_FLAG_SCROLLABLE, false);
-        lv_obj_set_style_bg_color(menu_circle, tint, 0);
-        lv_obj_set_style_bg_opa(menu_circle, (255 * 100 / 100), 0);
-        lv_obj_set_style_border_width(menu_circle, 0, 0);
-        lv_obj_set_style_radius(menu_circle, 999, 0);
-        lv_obj_set_style_pad_all(menu_circle, 0, 0);
-        lv_obj_t * launcher_icon_label = lv_label_create(menu_circle);
-        lv_obj_set_name(launcher_icon_label, "launcher_icon_label");
-        lv_obj_set_align(launcher_icon_label, LV_ALIGN_CENTER);
-        lv_label_set_text(launcher_icon_label, icon);
-        lv_obj_set_style_text_font(launcher_icon_label, icons_44, 0);
-        lv_obj_set_style_text_color(launcher_icon_label, FG_PRIMARY, 0);
+        lv_obj_t * menu_icon_slot = lv_obj_create(lv_button_0);
+        lv_obj_set_name(menu_icon_slot, "menu_icon_slot");
+        lv_obj_set_x(menu_icon_slot, 0);
+        lv_obj_set_y(menu_icon_slot, 4);
+        lv_obj_set_width(menu_icon_slot, 80);
+        lv_obj_set_height(menu_icon_slot, 80);
+        lv_obj_set_flag(menu_icon_slot, LV_OBJ_FLAG_CLICKABLE, false);
+        lv_obj_set_flag(menu_icon_slot, LV_OBJ_FLAG_SCROLLABLE, false);
+        lv_obj_set_style_bg_opa(menu_icon_slot, (255 * 0 / 100), 0);
+        lv_obj_set_style_border_width(menu_icon_slot, 0, 0);
+        lv_obj_set_style_radius(menu_icon_slot, 0, 0);
+        lv_obj_set_style_pad_all(menu_icon_slot, 0, 0);
 
         lv_obj_t * menu_title = lv_label_create(lv_button_0);
         lv_obj_set_name(menu_title, "menu_title");

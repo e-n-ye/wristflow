@@ -1055,6 +1055,30 @@ python -B scripts/render_bench.py --port COM5 --location 1-1.1 --release <开发
 
 收尾时以仓库 `main@8929a59` 的固件源码重建普通 Product 开发版，构建报告为 `artifacts/product/20261203-195156-898/result.json`。离线 `plan` 核对正文与单块 `2026120305` 签名包一致。原黄山派首轮常亮申请无串口回执，操作者短按 KEY1 并确认亮屏后，常亮申请成功，经有线 A/B 安装从 `2026120308` 稳定槽 A 恢复到 `2026120305` 稳定槽 B。试启动、健康（`trial=0 services=1`）、RTC 及运行记录检查通过，安装至校时共 124.295 秒。新版短时常亮收到 `stopped`，COM5 已关闭。本机安装报告为 `artifacts/ota-usb-install/20261203-195430-121644-2026120305/result.json`，常亮回执在 `artifacts/render-bench/menu-hotspot-20261203/restore-main-stop-0305/`。
 
+<a id="ui-3-editor-handoff"></a>
+### 2026-12-05 UI-3 官方导出与菜单回归
+
+`codex/ui-3-icons` 从主线 `7485c74` 开始准备资源。Python 3.13.14、Pillow 13.0.0。生成 Product 菜单 PNG 的命令如下，添加 `--all-icons` 时应将输出指向独立审阅目录。
+
+```text
+uv run --no-project --python 3.13 --with pillow==13.0.0 python -B scripts/generate_menu_icons.py --output ui/xml/images
+```
+
+用户在本工作树的 `ui/xml/project.xml` 用官方 Editor 2.0.1 Community 执行 **Export Code and Recompile**（Ctrl+B），报告 `Project compiled successfully`。核对列表及三列组件、56 份 RGB565 图像的尺寸和 stride、初始化、声明及 CMake 清单。现有其他生成 C 只有行尾变化，Git 内容一致。实际导出像素的哈希与量化差异见本机 `artifacts/ui-3-icons-host/official-export.json`。
+
+- **运行时**　`create_product_menu()` 绑定原尺寸常态和按下态背景图，列表通过原生 `STATE_TRICKLE` 将按钮状态传给 `menu_icon_slot`。模板保持原按钮尺寸、文本位置与点击区，运行时保留菜单过滤、顺序和滚动。三列独立使用透明按钮模板，UI Demo 的原蜂窝组件继续复用旧模板。
+- **主机**　GCC 15.2.0、锁定 SDK 的 LVGL 9.4.0。构建使用 `cmake -S tests -B artifacts/ui-3-icons-host/ctest-candidate -G Ninja -DWRISTFLOW_SDK_ROOT=<锁定 SDK> -DCMAKE_C_COMPILER=<GCC> -DCMAKE_BUILD_TYPE=Debug`，运行完整 CTest 103/103。真实 390×450 快照在 `artifacts/ui-3-icons-host/lvgl-snapshots/`。指针拖动会取消按下态而不打开应用，两种布局回到同一滚动位置后与常态快照逐像素一致，按下帧差异只落在 56／88 px 图像区，抽检图像边缘为纯黑。保留列表和三列顶尾快照及 `verification.json`。
+- **固件**　`pwsh -NoProfile -NonInteractive -File scripts/Build.ps1 -Example <product|ui_demo> -Jobs 10` 依次构建，SCons 窗口为 18:30:26–18:45:38。基线在 `7485c74` 的独立分离工作树 `artifacts/ui-3-icons-host/baseline-7485c74/` 中构建，Product／UI Demo 构建报告分别为该目录下的 `artifacts/product/20261205-183026-238/` 和 `artifacts/ui_demo/20261205-183650-639/`。候选在本工作树构建，报告为 `artifacts/product/20261205-184120-794/` 和 `artifacts/ui_demo/20261205-184337-568/`，产物另冻结为 `artifacts/ui-3-icons-host/candidate-{product,ui_demo}-build-artifacts.zip`。四次构建均通过，均未烧录。56 份菜单图在两个目标中的链接 EZIP 载荷逐字节相同，用官方工具解码后与 Editor 导出的 RGB565 逐像素一致，见 `linked-ezip-verification.json`。
+- **Flash**　`python -B scripts/flash_audit.py --result <result.json> --readelf <锁定工具链 arm-none-eabi-readelf> --output <新账单>` 核算链接后加载跨度。Product 由 3,071,608 B 增至 3,152,168 B（+80,560 B），UI Demo 由 2,720,596 B 增至 2,801,180 B（+80,584 B），字库不变。[分项](FLASH-CAPACITY.md#ui-3-ezip-host-preparation)
+- **签名**　使用 `scripts/ota_release.py --build-result <result.json> --release <发布号> --out-dir <新目录>` 签名，`scripts/ota_usb_install.py plan --package <offline_install.bin> --build <result.json>` 离线校验通过。下表的包和 plan 报告位于 `artifacts/ui-3-icons-host/release-<发布号>/` 及 `plan-<发布号>.json`。
+
+| 角色 | 发布号 | 正文 B | 正文 SHA-256 | 签名包 SHA-256 |
+| --- | --- | ---: | --- | --- |
+| 基线 `7485c74` | `2026120581` | 3,071,608 | `9be7ea2e712320da1c2b17b25cd30f65d9cd49046334b2f77b5a655b213fb15d` | `ba2a9176ff8fbaf9778ecbfd00e408fcf41a3f82545a8a7b0d47a8acc99d2eed` |
+| UI-3 候选 | `2026120582` | 3,152,168 | `cdf3d2b63273f1e3db041ad81c43aac477edaf133773e37c4e8b23cdd711f6ac` | `05f174e3b1807b99f3f80af78cae9cd4e4fb4287cfaa703d7c153fa993b1fc83` |
+
+候选正文对应本分支提交的源码，提交时只把生成 C 的行尾规范化，Git 内容与构建输入一致。上板配对沿用[渲染验收口径](STATUS.md#current)：`wf_bench menu` 与 `menu-images` 每侧各三组，验收末态留候选版。基线分离工作树在配对完成前保留，配对结束后按确切路径清理。
+
 <a id="co5300-te-20261203"></a>
 ### 2026-12-03 CO5300 垂直同步对照
 

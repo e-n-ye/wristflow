@@ -135,6 +135,118 @@ const void * hour_12 = NULL;
 extern const void * hour_12_data;
 const void * weather_sun_track = NULL;
 extern const void * weather_sun_track_data;
+const void * menu_activity_56 = NULL;
+extern const void * menu_activity_56_data;
+const void * menu_activity_56_pressed = NULL;
+extern const void * menu_activity_56_pressed_data;
+const void * menu_activity_88 = NULL;
+extern const void * menu_activity_88_data;
+const void * menu_activity_88_pressed = NULL;
+extern const void * menu_activity_88_pressed_data;
+const void * menu_alarm_56 = NULL;
+extern const void * menu_alarm_56_data;
+const void * menu_alarm_56_pressed = NULL;
+extern const void * menu_alarm_56_pressed_data;
+const void * menu_alarm_88 = NULL;
+extern const void * menu_alarm_88_data;
+const void * menu_alarm_88_pressed = NULL;
+extern const void * menu_alarm_88_pressed_data;
+const void * menu_blood_oxygen_56 = NULL;
+extern const void * menu_blood_oxygen_56_data;
+const void * menu_blood_oxygen_56_pressed = NULL;
+extern const void * menu_blood_oxygen_56_pressed_data;
+const void * menu_blood_oxygen_88 = NULL;
+extern const void * menu_blood_oxygen_88_data;
+const void * menu_blood_oxygen_88_pressed = NULL;
+extern const void * menu_blood_oxygen_88_pressed_data;
+const void * menu_breathing_56 = NULL;
+extern const void * menu_breathing_56_data;
+const void * menu_breathing_56_pressed = NULL;
+extern const void * menu_breathing_56_pressed_data;
+const void * menu_breathing_88 = NULL;
+extern const void * menu_breathing_88_data;
+const void * menu_breathing_88_pressed = NULL;
+extern const void * menu_breathing_88_pressed_data;
+const void * menu_compass_56 = NULL;
+extern const void * menu_compass_56_data;
+const void * menu_compass_56_pressed = NULL;
+extern const void * menu_compass_56_pressed_data;
+const void * menu_compass_88 = NULL;
+extern const void * menu_compass_88_data;
+const void * menu_compass_88_pressed = NULL;
+extern const void * menu_compass_88_pressed_data;
+const void * menu_countdown_56 = NULL;
+extern const void * menu_countdown_56_data;
+const void * menu_countdown_56_pressed = NULL;
+extern const void * menu_countdown_56_pressed_data;
+const void * menu_countdown_88 = NULL;
+extern const void * menu_countdown_88_data;
+const void * menu_countdown_88_pressed = NULL;
+extern const void * menu_countdown_88_pressed_data;
+const void * menu_flashlight_56 = NULL;
+extern const void * menu_flashlight_56_data;
+const void * menu_flashlight_56_pressed = NULL;
+extern const void * menu_flashlight_56_pressed_data;
+const void * menu_flashlight_88 = NULL;
+extern const void * menu_flashlight_88_data;
+const void * menu_flashlight_88_pressed = NULL;
+extern const void * menu_flashlight_88_pressed_data;
+const void * menu_game_2048_56 = NULL;
+extern const void * menu_game_2048_56_data;
+const void * menu_game_2048_56_pressed = NULL;
+extern const void * menu_game_2048_56_pressed_data;
+const void * menu_game_2048_88 = NULL;
+extern const void * menu_game_2048_88_data;
+const void * menu_game_2048_88_pressed = NULL;
+extern const void * menu_game_2048_88_pressed_data;
+const void * menu_heart_rate_56 = NULL;
+extern const void * menu_heart_rate_56_data;
+const void * menu_heart_rate_56_pressed = NULL;
+extern const void * menu_heart_rate_56_pressed_data;
+const void * menu_heart_rate_88 = NULL;
+extern const void * menu_heart_rate_88_data;
+const void * menu_heart_rate_88_pressed = NULL;
+extern const void * menu_heart_rate_88_pressed_data;
+const void * menu_settings_56 = NULL;
+extern const void * menu_settings_56_data;
+const void * menu_settings_56_pressed = NULL;
+extern const void * menu_settings_56_pressed_data;
+const void * menu_settings_88 = NULL;
+extern const void * menu_settings_88_data;
+const void * menu_settings_88_pressed = NULL;
+extern const void * menu_settings_88_pressed_data;
+const void * menu_sleep_56 = NULL;
+extern const void * menu_sleep_56_data;
+const void * menu_sleep_56_pressed = NULL;
+extern const void * menu_sleep_56_pressed_data;
+const void * menu_sleep_88 = NULL;
+extern const void * menu_sleep_88_data;
+const void * menu_sleep_88_pressed = NULL;
+extern const void * menu_sleep_88_pressed_data;
+const void * menu_stopwatch_56 = NULL;
+extern const void * menu_stopwatch_56_data;
+const void * menu_stopwatch_56_pressed = NULL;
+extern const void * menu_stopwatch_56_pressed_data;
+const void * menu_stopwatch_88 = NULL;
+extern const void * menu_stopwatch_88_data;
+const void * menu_stopwatch_88_pressed = NULL;
+extern const void * menu_stopwatch_88_pressed_data;
+const void * menu_stress_56 = NULL;
+extern const void * menu_stress_56_data;
+const void * menu_stress_56_pressed = NULL;
+extern const void * menu_stress_56_pressed_data;
+const void * menu_stress_88 = NULL;
+extern const void * menu_stress_88_data;
+const void * menu_stress_88_pressed = NULL;
+extern const void * menu_stress_88_pressed_data;
+const void * menu_weather_56 = NULL;
+extern const void * menu_weather_56_data;
+const void * menu_weather_56_pressed = NULL;
+extern const void * menu_weather_56_pressed_data;
+const void * menu_weather_88 = NULL;
+extern const void * menu_weather_88_data;
+const void * menu_weather_88_pressed = NULL;
+extern const void * menu_weather_88_pressed_data;
 
 /*----------------
  * Global styles
@@ -382,6 +494,230 @@ void wristflow_ui_init_gen(const char * asset_path)
         if (!weather_sun_track) {
             weather_sun_track = &weather_sun_track_data;
         }
+        /* menu_activity_56 */
+        if (!menu_activity_56) {
+            menu_activity_56 = &menu_activity_56_data;
+        }
+        /* menu_activity_56_pressed */
+        if (!menu_activity_56_pressed) {
+            menu_activity_56_pressed = &menu_activity_56_pressed_data;
+        }
+        /* menu_activity_88 */
+        if (!menu_activity_88) {
+            menu_activity_88 = &menu_activity_88_data;
+        }
+        /* menu_activity_88_pressed */
+        if (!menu_activity_88_pressed) {
+            menu_activity_88_pressed = &menu_activity_88_pressed_data;
+        }
+        /* menu_alarm_56 */
+        if (!menu_alarm_56) {
+            menu_alarm_56 = &menu_alarm_56_data;
+        }
+        /* menu_alarm_56_pressed */
+        if (!menu_alarm_56_pressed) {
+            menu_alarm_56_pressed = &menu_alarm_56_pressed_data;
+        }
+        /* menu_alarm_88 */
+        if (!menu_alarm_88) {
+            menu_alarm_88 = &menu_alarm_88_data;
+        }
+        /* menu_alarm_88_pressed */
+        if (!menu_alarm_88_pressed) {
+            menu_alarm_88_pressed = &menu_alarm_88_pressed_data;
+        }
+        /* menu_blood_oxygen_56 */
+        if (!menu_blood_oxygen_56) {
+            menu_blood_oxygen_56 = &menu_blood_oxygen_56_data;
+        }
+        /* menu_blood_oxygen_56_pressed */
+        if (!menu_blood_oxygen_56_pressed) {
+            menu_blood_oxygen_56_pressed = &menu_blood_oxygen_56_pressed_data;
+        }
+        /* menu_blood_oxygen_88 */
+        if (!menu_blood_oxygen_88) {
+            menu_blood_oxygen_88 = &menu_blood_oxygen_88_data;
+        }
+        /* menu_blood_oxygen_88_pressed */
+        if (!menu_blood_oxygen_88_pressed) {
+            menu_blood_oxygen_88_pressed = &menu_blood_oxygen_88_pressed_data;
+        }
+        /* menu_breathing_56 */
+        if (!menu_breathing_56) {
+            menu_breathing_56 = &menu_breathing_56_data;
+        }
+        /* menu_breathing_56_pressed */
+        if (!menu_breathing_56_pressed) {
+            menu_breathing_56_pressed = &menu_breathing_56_pressed_data;
+        }
+        /* menu_breathing_88 */
+        if (!menu_breathing_88) {
+            menu_breathing_88 = &menu_breathing_88_data;
+        }
+        /* menu_breathing_88_pressed */
+        if (!menu_breathing_88_pressed) {
+            menu_breathing_88_pressed = &menu_breathing_88_pressed_data;
+        }
+        /* menu_compass_56 */
+        if (!menu_compass_56) {
+            menu_compass_56 = &menu_compass_56_data;
+        }
+        /* menu_compass_56_pressed */
+        if (!menu_compass_56_pressed) {
+            menu_compass_56_pressed = &menu_compass_56_pressed_data;
+        }
+        /* menu_compass_88 */
+        if (!menu_compass_88) {
+            menu_compass_88 = &menu_compass_88_data;
+        }
+        /* menu_compass_88_pressed */
+        if (!menu_compass_88_pressed) {
+            menu_compass_88_pressed = &menu_compass_88_pressed_data;
+        }
+        /* menu_countdown_56 */
+        if (!menu_countdown_56) {
+            menu_countdown_56 = &menu_countdown_56_data;
+        }
+        /* menu_countdown_56_pressed */
+        if (!menu_countdown_56_pressed) {
+            menu_countdown_56_pressed = &menu_countdown_56_pressed_data;
+        }
+        /* menu_countdown_88 */
+        if (!menu_countdown_88) {
+            menu_countdown_88 = &menu_countdown_88_data;
+        }
+        /* menu_countdown_88_pressed */
+        if (!menu_countdown_88_pressed) {
+            menu_countdown_88_pressed = &menu_countdown_88_pressed_data;
+        }
+        /* menu_flashlight_56 */
+        if (!menu_flashlight_56) {
+            menu_flashlight_56 = &menu_flashlight_56_data;
+        }
+        /* menu_flashlight_56_pressed */
+        if (!menu_flashlight_56_pressed) {
+            menu_flashlight_56_pressed = &menu_flashlight_56_pressed_data;
+        }
+        /* menu_flashlight_88 */
+        if (!menu_flashlight_88) {
+            menu_flashlight_88 = &menu_flashlight_88_data;
+        }
+        /* menu_flashlight_88_pressed */
+        if (!menu_flashlight_88_pressed) {
+            menu_flashlight_88_pressed = &menu_flashlight_88_pressed_data;
+        }
+        /* menu_game_2048_56 */
+        if (!menu_game_2048_56) {
+            menu_game_2048_56 = &menu_game_2048_56_data;
+        }
+        /* menu_game_2048_56_pressed */
+        if (!menu_game_2048_56_pressed) {
+            menu_game_2048_56_pressed = &menu_game_2048_56_pressed_data;
+        }
+        /* menu_game_2048_88 */
+        if (!menu_game_2048_88) {
+            menu_game_2048_88 = &menu_game_2048_88_data;
+        }
+        /* menu_game_2048_88_pressed */
+        if (!menu_game_2048_88_pressed) {
+            menu_game_2048_88_pressed = &menu_game_2048_88_pressed_data;
+        }
+        /* menu_heart_rate_56 */
+        if (!menu_heart_rate_56) {
+            menu_heart_rate_56 = &menu_heart_rate_56_data;
+        }
+        /* menu_heart_rate_56_pressed */
+        if (!menu_heart_rate_56_pressed) {
+            menu_heart_rate_56_pressed = &menu_heart_rate_56_pressed_data;
+        }
+        /* menu_heart_rate_88 */
+        if (!menu_heart_rate_88) {
+            menu_heart_rate_88 = &menu_heart_rate_88_data;
+        }
+        /* menu_heart_rate_88_pressed */
+        if (!menu_heart_rate_88_pressed) {
+            menu_heart_rate_88_pressed = &menu_heart_rate_88_pressed_data;
+        }
+        /* menu_settings_56 */
+        if (!menu_settings_56) {
+            menu_settings_56 = &menu_settings_56_data;
+        }
+        /* menu_settings_56_pressed */
+        if (!menu_settings_56_pressed) {
+            menu_settings_56_pressed = &menu_settings_56_pressed_data;
+        }
+        /* menu_settings_88 */
+        if (!menu_settings_88) {
+            menu_settings_88 = &menu_settings_88_data;
+        }
+        /* menu_settings_88_pressed */
+        if (!menu_settings_88_pressed) {
+            menu_settings_88_pressed = &menu_settings_88_pressed_data;
+        }
+        /* menu_sleep_56 */
+        if (!menu_sleep_56) {
+            menu_sleep_56 = &menu_sleep_56_data;
+        }
+        /* menu_sleep_56_pressed */
+        if (!menu_sleep_56_pressed) {
+            menu_sleep_56_pressed = &menu_sleep_56_pressed_data;
+        }
+        /* menu_sleep_88 */
+        if (!menu_sleep_88) {
+            menu_sleep_88 = &menu_sleep_88_data;
+        }
+        /* menu_sleep_88_pressed */
+        if (!menu_sleep_88_pressed) {
+            menu_sleep_88_pressed = &menu_sleep_88_pressed_data;
+        }
+        /* menu_stopwatch_56 */
+        if (!menu_stopwatch_56) {
+            menu_stopwatch_56 = &menu_stopwatch_56_data;
+        }
+        /* menu_stopwatch_56_pressed */
+        if (!menu_stopwatch_56_pressed) {
+            menu_stopwatch_56_pressed = &menu_stopwatch_56_pressed_data;
+        }
+        /* menu_stopwatch_88 */
+        if (!menu_stopwatch_88) {
+            menu_stopwatch_88 = &menu_stopwatch_88_data;
+        }
+        /* menu_stopwatch_88_pressed */
+        if (!menu_stopwatch_88_pressed) {
+            menu_stopwatch_88_pressed = &menu_stopwatch_88_pressed_data;
+        }
+        /* menu_stress_56 */
+        if (!menu_stress_56) {
+            menu_stress_56 = &menu_stress_56_data;
+        }
+        /* menu_stress_56_pressed */
+        if (!menu_stress_56_pressed) {
+            menu_stress_56_pressed = &menu_stress_56_pressed_data;
+        }
+        /* menu_stress_88 */
+        if (!menu_stress_88) {
+            menu_stress_88 = &menu_stress_88_data;
+        }
+        /* menu_stress_88_pressed */
+        if (!menu_stress_88_pressed) {
+            menu_stress_88_pressed = &menu_stress_88_pressed_data;
+        }
+        /* menu_weather_56 */
+        if (!menu_weather_56) {
+            menu_weather_56 = &menu_weather_56_data;
+        }
+        /* menu_weather_56_pressed */
+        if (!menu_weather_56_pressed) {
+            menu_weather_56_pressed = &menu_weather_56_pressed_data;
+        }
+        /* menu_weather_88 */
+        if (!menu_weather_88) {
+            menu_weather_88 = &menu_weather_88_data;
+        }
+        /* menu_weather_88_pressed */
+        if (!menu_weather_88_pressed) {
+            menu_weather_88_pressed = &menu_weather_88_pressed_data;
+        }
     }
     #endif
 
@@ -490,6 +826,62 @@ void wristflow_ui_init_gen(const char * asset_path)
     lv_xml_register_image(NULL, "hour_11", hour_11);
     lv_xml_register_image(NULL, "hour_12", hour_12);
     lv_xml_register_image(NULL, "weather_sun_track", weather_sun_track);
+    lv_xml_register_image(NULL, "menu_activity_56", menu_activity_56);
+    lv_xml_register_image(NULL, "menu_activity_56_pressed", menu_activity_56_pressed);
+    lv_xml_register_image(NULL, "menu_activity_88", menu_activity_88);
+    lv_xml_register_image(NULL, "menu_activity_88_pressed", menu_activity_88_pressed);
+    lv_xml_register_image(NULL, "menu_alarm_56", menu_alarm_56);
+    lv_xml_register_image(NULL, "menu_alarm_56_pressed", menu_alarm_56_pressed);
+    lv_xml_register_image(NULL, "menu_alarm_88", menu_alarm_88);
+    lv_xml_register_image(NULL, "menu_alarm_88_pressed", menu_alarm_88_pressed);
+    lv_xml_register_image(NULL, "menu_blood_oxygen_56", menu_blood_oxygen_56);
+    lv_xml_register_image(NULL, "menu_blood_oxygen_56_pressed", menu_blood_oxygen_56_pressed);
+    lv_xml_register_image(NULL, "menu_blood_oxygen_88", menu_blood_oxygen_88);
+    lv_xml_register_image(NULL, "menu_blood_oxygen_88_pressed", menu_blood_oxygen_88_pressed);
+    lv_xml_register_image(NULL, "menu_breathing_56", menu_breathing_56);
+    lv_xml_register_image(NULL, "menu_breathing_56_pressed", menu_breathing_56_pressed);
+    lv_xml_register_image(NULL, "menu_breathing_88", menu_breathing_88);
+    lv_xml_register_image(NULL, "menu_breathing_88_pressed", menu_breathing_88_pressed);
+    lv_xml_register_image(NULL, "menu_compass_56", menu_compass_56);
+    lv_xml_register_image(NULL, "menu_compass_56_pressed", menu_compass_56_pressed);
+    lv_xml_register_image(NULL, "menu_compass_88", menu_compass_88);
+    lv_xml_register_image(NULL, "menu_compass_88_pressed", menu_compass_88_pressed);
+    lv_xml_register_image(NULL, "menu_countdown_56", menu_countdown_56);
+    lv_xml_register_image(NULL, "menu_countdown_56_pressed", menu_countdown_56_pressed);
+    lv_xml_register_image(NULL, "menu_countdown_88", menu_countdown_88);
+    lv_xml_register_image(NULL, "menu_countdown_88_pressed", menu_countdown_88_pressed);
+    lv_xml_register_image(NULL, "menu_flashlight_56", menu_flashlight_56);
+    lv_xml_register_image(NULL, "menu_flashlight_56_pressed", menu_flashlight_56_pressed);
+    lv_xml_register_image(NULL, "menu_flashlight_88", menu_flashlight_88);
+    lv_xml_register_image(NULL, "menu_flashlight_88_pressed", menu_flashlight_88_pressed);
+    lv_xml_register_image(NULL, "menu_game_2048_56", menu_game_2048_56);
+    lv_xml_register_image(NULL, "menu_game_2048_56_pressed", menu_game_2048_56_pressed);
+    lv_xml_register_image(NULL, "menu_game_2048_88", menu_game_2048_88);
+    lv_xml_register_image(NULL, "menu_game_2048_88_pressed", menu_game_2048_88_pressed);
+    lv_xml_register_image(NULL, "menu_heart_rate_56", menu_heart_rate_56);
+    lv_xml_register_image(NULL, "menu_heart_rate_56_pressed", menu_heart_rate_56_pressed);
+    lv_xml_register_image(NULL, "menu_heart_rate_88", menu_heart_rate_88);
+    lv_xml_register_image(NULL, "menu_heart_rate_88_pressed", menu_heart_rate_88_pressed);
+    lv_xml_register_image(NULL, "menu_settings_56", menu_settings_56);
+    lv_xml_register_image(NULL, "menu_settings_56_pressed", menu_settings_56_pressed);
+    lv_xml_register_image(NULL, "menu_settings_88", menu_settings_88);
+    lv_xml_register_image(NULL, "menu_settings_88_pressed", menu_settings_88_pressed);
+    lv_xml_register_image(NULL, "menu_sleep_56", menu_sleep_56);
+    lv_xml_register_image(NULL, "menu_sleep_56_pressed", menu_sleep_56_pressed);
+    lv_xml_register_image(NULL, "menu_sleep_88", menu_sleep_88);
+    lv_xml_register_image(NULL, "menu_sleep_88_pressed", menu_sleep_88_pressed);
+    lv_xml_register_image(NULL, "menu_stopwatch_56", menu_stopwatch_56);
+    lv_xml_register_image(NULL, "menu_stopwatch_56_pressed", menu_stopwatch_56_pressed);
+    lv_xml_register_image(NULL, "menu_stopwatch_88", menu_stopwatch_88);
+    lv_xml_register_image(NULL, "menu_stopwatch_88_pressed", menu_stopwatch_88_pressed);
+    lv_xml_register_image(NULL, "menu_stress_56", menu_stress_56);
+    lv_xml_register_image(NULL, "menu_stress_56_pressed", menu_stress_56_pressed);
+    lv_xml_register_image(NULL, "menu_stress_88", menu_stress_88);
+    lv_xml_register_image(NULL, "menu_stress_88_pressed", menu_stress_88_pressed);
+    lv_xml_register_image(NULL, "menu_weather_56", menu_weather_56);
+    lv_xml_register_image(NULL, "menu_weather_56_pressed", menu_weather_56_pressed);
+    lv_xml_register_image(NULL, "menu_weather_88", menu_weather_88);
+    lv_xml_register_image(NULL, "menu_weather_88_pressed", menu_weather_88_pressed);
 #endif
 
 #if defined(LV_USE_XML) && LV_USE_XML == 0
