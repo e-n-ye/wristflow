@@ -91,6 +91,45 @@ static void snapshot(const char *directory, const char *name)
     lv_draw_buf_destroy(buffer);
 }
 
+static void check_menu_image(const void *const *source, int size)
+{
+    lv_image_header_t header;
+    assert(source && *source && lv_image_decoder_get_info(*source, &header) == LV_RESULT_OK);
+    assert(header.w == size && header.h == size && header.cf == LV_COLOR_FORMAT_RGB565);
+}
+
+static void check_menu_press(const char *directory, lv_obj_t *menu, bool grid)
+{
+    lv_obj_t *button = named(menu, "launch_breathing");
+    lv_obj_t *slot = grid ? button : named(button, "menu_icon_slot");
+    const void *normal = grid ? menu_breathing_88 : menu_breathing_56;
+    const void *pressed = grid ? menu_breathing_88_pressed : menu_breathing_56_pressed;
+    lv_area_t area;
+    lv_obj_get_coords(slot, &area);
+    int x = (area.x1 + area.x2) / 2, y = (area.y1 + area.y2) / 2;
+    assert(lv_obj_get_style_bg_image_src(slot, LV_PART_MAIN) == normal);
+    assert(lv_obj_get_style_bg_opa(slot, LV_PART_MAIN) == LV_OPA_TRANSP);
+    sample(x, y, true);
+    assert(lv_obj_get_style_bg_image_src(slot, LV_PART_MAIN) == pressed);
+    snapshot(directory, grid ? "product_grid_pressed" : "product_list_pressed");
+    for (int dy = 12; dy <= 48; dy += 12) sample(x, y - dy, true);
+    assert(lv_obj_get_scroll_y(menu) > 0);
+    assert(lv_obj_get_style_bg_image_src(slot, LV_PART_MAIN) == normal);
+    sample(x, y - 48, false);
+    for (unsigned elapsed = 0; elapsed < 2048 && lv_obj_is_scrolling(menu); elapsed += 32)
+        advance_ms(32);
+    assert(!lv_obj_is_scrolling(menu));
+    assert(lv_screen_active() == lv_obj_get_screen(menu));
+    assert(lv_obj_get_style_bg_image_src(slot, LV_PART_MAIN) == normal);
+    lv_obj_scroll_to_y(menu, 0, LV_ANIM_OFF); advance();
+    assert(lv_obj_get_scroll_y(menu) == 0);
+    snapshot(directory, grid ? "product_grid_canceled" : "product_list_canceled");
+    lv_obj_scroll_to_y(menu, LV_COORD_MAX, LV_ANIM_OFF); advance();
+    assert(lv_obj_get_scroll_bottom(menu) == 0);
+    snapshot(directory, grid ? "product_grid_tail" : "product_list_tail");
+    lv_obj_scroll_to_y(menu, 0, LV_ANIM_OFF); advance();
+}
+
 /* Exercise the locked LVGL release path itself: an exactly aligned drag with
  * zero throw has no snap animation to deliver a second SCROLL_END later. */
 static void release_drag(lv_indev_t *input, lv_obj_t *carousel, int32_t target_x)
@@ -311,15 +350,20 @@ int main(int argc, char **argv)
     sample(100, 125, false); advance_ms(800);
     assert(wristflow_ui_shell_navigation(shell)->surface == WRISTFLOW_SURFACE_HOME);
     assert(wristflow_ui_shell_home(shell)); advance();
-    /* Each registry icon resolves to an exported image or a real font glyph. */
+    /* Product menu entries have both native-size states. Other UI may use glyphs. */
     for (size_t i = 0; i < wristflow_app_count(); ++i) {
         const wristflow_app_descriptor_t *app = wristflow_app_at(i);
         assert(wristflow_app_for_surface(app->surface) ==
             (app->component_only ? wristflow_app_find("activity") : app));
         for (size_t j = 0; j < i; ++j) assert(strcmp(wristflow_app_at(j)->id, app->id));
-        if (app->icon_image) {
-            assert(*app->icon_image && lv_image_src_get_type(*app->icon_image) == LV_IMAGE_SRC_VARIABLE);
-        } else {
+        if (!app->component_only && app->surface != WRISTFLOW_SURFACE_FACE_PICKER &&
+            app->surface != WRISTFLOW_SURFACE_SYSTEM) {
+            check_menu_image(app->list_icon.normal, 56);
+            check_menu_image(app->list_icon.pressed, 56);
+            check_menu_image(app->grid_icon.normal, 88);
+            check_menu_image(app->grid_icon.pressed, 88);
+        }
+        if (*app->icon) {
             const unsigned char *icon = (const unsigned char *)app->icon;
             assert(strlen(app->icon) == 3);
             uint32_t cp = ((icon[0] & 15) << 12) | ((icon[1] & 63) << 6) | (icon[2] & 63);
@@ -349,6 +393,7 @@ int main(int argc, char **argv)
       assert(!lv_obj_find_by_name(menu, "launch_system"));
       assert(!lv_obj_find_by_name(menu, wristflow_app_for_surface(WRISTFLOW_SURFACE_FACE_PICKER)->launcher_name));
       snapshot(argv[1], layout ? "product_grid" : "product_list");
+      check_menu_press(argv[1], menu, layout != 0);
       swipe(90, 10, 300, 10);
       assert(wristflow_ui_shell_navigation(shell)->surface == WRISTFLOW_SURFACE_LAUNCHER);
       sample(100, 60, true); sample(140, 60, true); sample(100, 60, true);

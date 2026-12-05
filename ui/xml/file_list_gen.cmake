@@ -11,6 +11,7 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/components/alarm_reminder_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/aod_content_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/aod_thumbnail_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/app_grid_item_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/app_header_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/app_list_item_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/breathing_controls_gen.c
@@ -101,6 +102,62 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/images/hour_11_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/hour_12_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/hour_unknown_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_activity_56_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_activity_56_pressed_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_activity_88_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_activity_88_pressed_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_alarm_56_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_alarm_56_pressed_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_alarm_88_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_alarm_88_pressed_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_blood_oxygen_56_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_blood_oxygen_56_pressed_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_blood_oxygen_88_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_blood_oxygen_88_pressed_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_breathing_56_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_breathing_56_pressed_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_breathing_88_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_breathing_88_pressed_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_compass_56_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_compass_56_pressed_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_compass_88_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_compass_88_pressed_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_countdown_56_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_countdown_56_pressed_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_countdown_88_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_countdown_88_pressed_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_flashlight_56_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_flashlight_56_pressed_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_flashlight_88_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_flashlight_88_pressed_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_game_2048_56_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_game_2048_56_pressed_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_game_2048_88_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_game_2048_88_pressed_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_heart_rate_56_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_heart_rate_56_pressed_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_heart_rate_88_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_heart_rate_88_pressed_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_settings_56_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_settings_56_pressed_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_settings_88_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_settings_88_pressed_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_sleep_56_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_sleep_56_pressed_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_sleep_88_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_sleep_88_pressed_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_stopwatch_56_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_stopwatch_56_pressed_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_stopwatch_88_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_stopwatch_88_pressed_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_stress_56_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_stress_56_pressed_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_stress_88_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_stress_88_pressed_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_weather_56_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_weather_56_pressed_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_weather_88_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/menu_weather_88_pressed_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/weather_sun_track_data.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/screen_activity_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/screen_activity_info_gen.c

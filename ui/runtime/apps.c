@@ -523,6 +523,12 @@ static void product_menu_touch(lv_event_t *event)
     }
 }
 
+static void set_menu_artwork(lv_obj_t *slot, const wristflow_menu_icon_t *artwork)
+{
+    lv_obj_set_style_bg_image_src(slot, *artwork->normal, LV_PART_MAIN);
+    lv_obj_set_style_bg_image_src(slot, *artwork->pressed, LV_PART_MAIN | LV_STATE_PRESSED);
+}
+
 static void create_product_menu(wristflow_apps_t *apps, lv_obj_t *root)
 {
     lv_obj_t *list = named(root, "launcher_list");
@@ -536,20 +542,11 @@ static void create_product_menu(wristflow_apps_t *apps, lv_obj_t *root)
         unsigned index = apps->menu_count++;
         LV_ASSERT(index < WRISTFLOW_SURFACE_COUNT);
         apps->menu_entries[index] = entry;
-        lv_obj_t *row = app_list_item_create(list, entry->title, entry->icon, lv_color_hex(entry->color));
-        lv_obj_t *icon = launcher_icon_create(grid, entry->icon, lv_color_hex(entry->color));
-        if (entry->icon_image) {
-            lv_obj_t *circle = named(row, "menu_circle");
-            lv_obj_add_flag(named(row, "launcher_icon_label"), LV_OBJ_FLAG_HIDDEN);
-            lv_obj_add_flag(named(icon, "launcher_icon_label"), LV_OBJ_FLAG_HIDDEN);
-            lv_obj_t *list_image = lv_image_create(circle);
-            lv_image_set_src(list_image, *entry->icon_image);
-            lv_image_set_scale(list_image, 205); /* 100px asset in the existing 80px slot. */
-            lv_obj_center(list_image);
-            lv_obj_t *grid_image = lv_image_create(icon);
-            lv_image_set_src(grid_image, *entry->icon_image);
-            lv_obj_center(grid_image);
-        }
+        lv_obj_t *row = app_list_item_create(list, entry->title);
+        lv_obj_t *icon = app_grid_item_create(grid);
+        lv_obj_add_flag(row, LV_OBJ_FLAG_STATE_TRICKLE);
+        set_menu_artwork(named(row, "menu_icon_slot"), &entry->list_icon);
+        set_menu_artwork(icon, &entry->grid_icon);
         lv_obj_set_name(row, entry->launcher_name);
         lv_obj_set_name(icon, entry->launcher_name);
         apps->menu_icons[index] = row;

@@ -11,22 +11,24 @@ def prepare_ezip_rgb565(target, source, env):
 
 
 # Keep official XML exports for the editor/simulator. The device build replaces
-# all opaque hour artwork through the SDK's official builder. hour_10 also
-# serves the scaled face thumbnail; rotating/alpha assets remain separate.
-ezip_pilot = tuple('hour_' + str(hour) for hour in range(1, 13)) + ('hour_unknown',)
+# opaque hour and Product menu artwork through the SDK's official builder.
+# hour_10 also serves the scaled face thumbnail; rotating/alpha assets remain separate.
+hour_art = tuple('hour_' + str(hour) for hour in range(1, 13)) + ('hour_unknown',)
+ezip_names = {name + '_data.c' for name in hour_art}
+ezip_names.update(source.name for source in Glob('images/menu_*_data.c'))
 if not GetDepend('LV_USE_EZIP'):
-    raise RuntimeError('WristFlow image pilot requires the SDK EZIP decoder')
+    raise RuntimeError('WristFlow images require the SDK EZIP decoder')
 
 sources = Glob('*.c') + Glob('screens/*.c') + Glob('components/*.c')
 image_sources = [source for source in Glob('images/*_data.c')
-                 if source.name not in {name + '_data.c' for name in ezip_pilot}
+                 if source.name not in ezip_names
                  and source.name != 'hour_seven_data.c']
 sources += Glob('fonts/*_data.c') + image_sources
 prepared = []
 pixel_preprocessor = File(os.path.join(GetCurrentDir(), '../../scripts/ezip_rgb565.py'))
-for name in ezip_pilot:
-    prepared += Env.Command('ezip/' + name + '_data.png',
-                            [File(os.path.join(GetCurrentDir(), 'images', name + '_data.c')),
+for name in sorted(ezip_names):
+    prepared += Env.Command('ezip/' + name.removesuffix('.c') + '.png',
+                            [File(os.path.join(GetCurrentDir(), 'images', name)),
                              pixel_preprocessor],
                             prepare_ezip_rgb565)
 # The rodata prefix is matched by the existing linker script. Do not create

@@ -33,7 +33,7 @@ extern "C" {
  * GLOBAL PROTOTYPES
  **********************/
 
-lv_obj_t * app_list_item_create(lv_obj_t * parent, const char * title, const char * icon, lv_color_t tint);
+lv_obj_t * app_list_item_create(lv_obj_t * parent, const char * title);
 
 /**********************
  *      MACROS
