@@ -70,7 +70,7 @@ Product净减2,917,984B（约2.78MiB），余约3.36MiB；SDK静态RAM仍253,980
 
 本机逐图载荷、RGB565 往返和方案差异报告在 `wristflow-ui/artifacts/ui-3-icons-host/ezip-comparison.json`。
 
-**链接后核算**　官方 Editor 导出后，基线 `7485c74` 与候选分别完成 Product／UI Demo 构建，由 `flash_audit.py` 读 ELF 加载跨度和 map。56 份菜单 EZIP 原始载荷为常态 37,535 B、按下态 40,190 B。链接后资源节合计 79,293 B，其中按下态 40,974 B，含描述符和对齐。旧 `breathing_icon`、`compass_icon` 仍由官方初始化引用，链接大小不变。
+**链接后核算**　官方 Editor 导出后，基线 `7485c74` 与候选分别完成 Product／UI Demo 构建，由 `flash_audit.py` 读 ELF 加载跨度和 map。56 份菜单 EZIP 原始载荷为常态 37,535 B、按下态 40,190 B。链接后资源节合计 79,293 B，其中按下态 40,974 B，含描述符和对齐。旧 `breathing_icon`、`compass_icon` 仍由官方初始化引用，链接大小不变，各约 40,028 B。`compass_icon` 仍用于 UI Demo 启动器；`breathing_icon` 已无 XML 或运行时使用，从 `globals.xml` 移除须另做一次官方导出，作为后续小项。
 
 | 目标 | 基线加载跨度 B | 候选加载跨度 B | 净增 B | 其中 UI 图片 B | 其余代码／数据／对齐 B | 8 MiB 应用区余量 B |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
