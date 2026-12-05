@@ -25,7 +25,7 @@
 
 **CO5300 候选验收**　主会话已审阅并同意合并 [PR #305](https://github.com/e-n-ye/wristflow/pull/305)。候选 `2026120311` 已通过完整 CTest、Product 构建、签名、有线安装、三组 `wf_bench` 及全页面目视清单。串口常亮已释放、COM5 已关闭，操作者确认呼吸动画、AOD 进出、亮灭屏及正常关开机画面均正常。呼吸「开始」偶发无响应在释放常亮后未复现，作为独立后续项。[测量、目视与诊断线索](BUILD.md#co5300-te-product-20261203)
 
-**唯一下一步（12/05）**　按用户叫停，待主控确定下一窗口。heiyt 转接板补通 CN3 并与 USB 同接，手动亮屏后两次安装 `2026120402` 均在 RTS 前停止。只见设备主动输出，未见与 12/04 成功窗口相同的 MSH 空行回应。未申请串口常亮、读快照、RTS、写入或播放，COM5 已关闭。末次明确回读仍为稳定 B `2026120315`，本窗未重读槽位、版本和 RTC。四档试听待完成。[本窗原流与末态](HARDWARE.md#td1511c-0402-awake-retry-20261205) · [前态修复](OTA-PREPARATION.md#wired-ab-snapshot-interleave-20261204) · [候选与软件验证](BUILD.md#td1511c-preview-build-20261204)
+**唯一下一步（12/05）**　主控审阅 [PR #315](https://github.com/e-n-ye/wristflow/pull/315) 的 `2026120402` 实机试听结果。用户纠正 heiyt 转接板 180° 插反后，首试有线安装成功，RTC 与运行记录核验通过。5%、15%、30%、50% 各试听一次，操作者选 **30%** 为最低提醒档，四档画面正常，UART 无启动标记。原黄山派保留稳定 A `2026120402`，串口常亮已释放、COM5 已关闭。闹钟／倒计时接入尚未开始。[转接板和跳线映射](HARDWARE.md#huangshan-heiyt-orientation-20261205) · [试听与三点 VBAT](HARDWARE.md#td1511c-0402-listening-20261205) · [候选与软件验证](BUILD.md#td1511c-preview-build-20261204)
 
 **并行 UI 改版（12/04）**　UI-0 已经由 [PR #308](https://github.com/e-n-ye/wristflow/pull/308) 合入 `3bc3d74`，UI-2 棱镜试样已关闭，UI-1 已选定 [Noto Sans SC Bold 700](UI-DESIGN.md#ui-1-bold-samples-r2)，仅用于新表盘大时间，字体资源随 UI-8 引入。UI 改版仍排在开机动画前。UI-3 图标外观已定稿，二十个图标及 `#303030` 按下态均由用户确认。下一步为 EZIP 烘焙与 `wf_bench menu`／`menu-images` 性能验收。后续批次依次为 UI-3 图标（承接渲染候选 2）→ UI-4 呼吸 → UI-5 指南针 → UI-6 2048 → UI-7 已确认小修 → UI-8 专属 AOD 样式注册及「栈」「刻」「大字」，各批开始前复核依赖，真机由主会话排期。[UI-3 决定与样张](UI-DESIGN.md#ui-3-icon-samples-20c) · [外部参考](UI-DESIGN.md#external-ui-references) · [棱镜收尾](UI-DESIGN.md#prism-closeout-20261203)
 

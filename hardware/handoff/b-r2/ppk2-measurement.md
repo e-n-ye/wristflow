@@ -12,6 +12,8 @@
 
 ## 首轮使用 CN3 跳帽
 
+使用 heiyt 转接板时按官方 CN3 针号记录测点。12/05 现场更正后的 H2 丝印为 `31 − 官方 CN3 针号`，三组跳帽为 P26–P25、P24–P23、P20–P19。此前插反会短接信号针，接入前仍按下述步骤断电核对。[方向与现场证据](../../../docs/HARDWARE.md#huangshan-heiyt-orientation-20261205)
+
 1. 断电按实物记录核对 CN3 针 1、跳帽位置和 BAT 极性，拔帽前复核导通和源侧／负载侧。每次只调整一组跳帽并记录恢复位置。候选测点为 5–6（电池净电流，不含电池座侧 D18）、7–8（VSYS 下游合计）、11–12（U4 输出，含屏侧和部分上拉）。记录该轨负载侧电压，避免把上下游重复计入整机能量。
 2. 用既有稳定 Product 和相同固件哈希做对照。源表模式先拔实物电池和手表 USB，再以 PPK2 VOUT 供 BAT+、GND 接 BAT−、VIN 留空。先核仪器零点、已知负载和板端电压。首点 3.90 V，另取 4.15 V 和 3.70 V，板端电压上限 4.20 V。Nordic 列源表模式最大允许 600 mA，约 400 mA 以上建议增接 PPK2 的供电 USB。负载峰值需按仪器条件核对。实电池复核时，将 PPK2 电流表串在电池正端，记录端电压和压降。普通放电窗拔掉手表 USB，插线息屏和船运退出另测 USB 输入或 VSYS。涉及电池净充放电时用适合双向电流的仪器。见 [Nordic 接线](https://docs.nordicsemi.com/r/bundle/ug_ppk2/page/ug/ppk/ppk_user_guide_connectors.html) 和 [最大允许电流](https://docs.nordicsemi.com/r/bundle/ug_ppk2/page/ug/ppk/ppk_max_dut_current.html)。
 3. 记录板与屏、镜像版本和哈希、SDK 锁、仪器版本、温度、供电与 BLE 状态。亮屏固定亮度、表盘、滑动路线和节拍，关闭自动亮度。息屏等待自然超时，保持计步，按窗口要求核对 AOD 与充电 I²C 租用。串口控制限于准备或测后读回，采集用 UI、KEY1 或定时事件。详见[串口和现场流程](../../../docs/HARDWARE-TEST-WORKFLOW.md#serial-awake)及[黄山派休眠说明](../../../docs/PM-EVENT-WAKE.md#current-power-system)。
