@@ -341,6 +341,62 @@ extern const void * hour_10;
 extern const void * hour_11;
 extern const void * hour_12;
 extern const void * weather_sun_track;
+extern const void * menu_activity_56;
+extern const void * menu_activity_56_pressed;
+extern const void * menu_activity_88;
+extern const void * menu_activity_88_pressed;
+extern const void * menu_alarm_56;
+extern const void * menu_alarm_56_pressed;
+extern const void * menu_alarm_88;
+extern const void * menu_alarm_88_pressed;
+extern const void * menu_blood_oxygen_56;
+extern const void * menu_blood_oxygen_56_pressed;
+extern const void * menu_blood_oxygen_88;
+extern const void * menu_blood_oxygen_88_pressed;
+extern const void * menu_breathing_56;
+extern const void * menu_breathing_56_pressed;
+extern const void * menu_breathing_88;
+extern const void * menu_breathing_88_pressed;
+extern const void * menu_compass_56;
+extern const void * menu_compass_56_pressed;
+extern const void * menu_compass_88;
+extern const void * menu_compass_88_pressed;
+extern const void * menu_countdown_56;
+extern const void * menu_countdown_56_pressed;
+extern const void * menu_countdown_88;
+extern const void * menu_countdown_88_pressed;
+extern const void * menu_flashlight_56;
+extern const void * menu_flashlight_56_pressed;
+extern const void * menu_flashlight_88;
+extern const void * menu_flashlight_88_pressed;
+extern const void * menu_game_2048_56;
+extern const void * menu_game_2048_56_pressed;
+extern const void * menu_game_2048_88;
+extern const void * menu_game_2048_88_pressed;
+extern const void * menu_heart_rate_56;
+extern const void * menu_heart_rate_56_pressed;
+extern const void * menu_heart_rate_88;
+extern const void * menu_heart_rate_88_pressed;
+extern const void * menu_settings_56;
+extern const void * menu_settings_56_pressed;
+extern const void * menu_settings_88;
+extern const void * menu_settings_88_pressed;
+extern const void * menu_sleep_56;
+extern const void * menu_sleep_56_pressed;
+extern const void * menu_sleep_88;
+extern const void * menu_sleep_88_pressed;
+extern const void * menu_stopwatch_56;
+extern const void * menu_stopwatch_56_pressed;
+extern const void * menu_stopwatch_88;
+extern const void * menu_stopwatch_88_pressed;
+extern const void * menu_stress_56;
+extern const void * menu_stress_56_pressed;
+extern const void * menu_stress_88;
+extern const void * menu_stress_88_pressed;
+extern const void * menu_weather_56;
+extern const void * menu_weather_56_pressed;
+extern const void * menu_weather_88;
+extern const void * menu_weather_88_pressed;
 
 /*----------------
  * Subjects
@@ -379,6 +435,7 @@ void wristflow_ui_init_gen(const char * asset_path);
 #include "components/alarm_reminder_gen.h"
 #include "components/aod_content_gen.h"
 #include "components/aod_thumbnail_gen.h"
+#include "components/app_grid_item_gen.h"
 #include "components/app_header_gen.h"
 #include "components/app_list_item_gen.h"
 #include "components/breathing_controls_gen.h"

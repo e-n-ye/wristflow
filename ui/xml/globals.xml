@@ -180,6 +180,62 @@
 		<data name="hour_11" src_path="images/hour_11.png" color_format="rgb565" />
 		<data name="hour_12" src_path="images/hour_12.png" color_format="rgb565" />
 		<data name="weather_sun_track" src_path="images/weather_sun_track.png" color_format="argb8888" />
+        <data name="menu_activity_56" src_path="images/menu_activity_56.png" color_format="rgb565" />
+        <data name="menu_activity_56_pressed" src_path="images/menu_activity_56_pressed.png" color_format="rgb565" />
+        <data name="menu_activity_88" src_path="images/menu_activity_88.png" color_format="rgb565" />
+        <data name="menu_activity_88_pressed" src_path="images/menu_activity_88_pressed.png" color_format="rgb565" />
+        <data name="menu_alarm_56" src_path="images/menu_alarm_56.png" color_format="rgb565" />
+        <data name="menu_alarm_56_pressed" src_path="images/menu_alarm_56_pressed.png" color_format="rgb565" />
+        <data name="menu_alarm_88" src_path="images/menu_alarm_88.png" color_format="rgb565" />
+        <data name="menu_alarm_88_pressed" src_path="images/menu_alarm_88_pressed.png" color_format="rgb565" />
+        <data name="menu_blood_oxygen_56" src_path="images/menu_blood_oxygen_56.png" color_format="rgb565" />
+        <data name="menu_blood_oxygen_56_pressed" src_path="images/menu_blood_oxygen_56_pressed.png" color_format="rgb565" />
+        <data name="menu_blood_oxygen_88" src_path="images/menu_blood_oxygen_88.png" color_format="rgb565" />
+        <data name="menu_blood_oxygen_88_pressed" src_path="images/menu_blood_oxygen_88_pressed.png" color_format="rgb565" />
+        <data name="menu_breathing_56" src_path="images/menu_breathing_56.png" color_format="rgb565" />
+        <data name="menu_breathing_56_pressed" src_path="images/menu_breathing_56_pressed.png" color_format="rgb565" />
+        <data name="menu_breathing_88" src_path="images/menu_breathing_88.png" color_format="rgb565" />
+        <data name="menu_breathing_88_pressed" src_path="images/menu_breathing_88_pressed.png" color_format="rgb565" />
+        <data name="menu_compass_56" src_path="images/menu_compass_56.png" color_format="rgb565" />
+        <data name="menu_compass_56_pressed" src_path="images/menu_compass_56_pressed.png" color_format="rgb565" />
+        <data name="menu_compass_88" src_path="images/menu_compass_88.png" color_format="rgb565" />
+        <data name="menu_compass_88_pressed" src_path="images/menu_compass_88_pressed.png" color_format="rgb565" />
+        <data name="menu_countdown_56" src_path="images/menu_countdown_56.png" color_format="rgb565" />
+        <data name="menu_countdown_56_pressed" src_path="images/menu_countdown_56_pressed.png" color_format="rgb565" />
+        <data name="menu_countdown_88" src_path="images/menu_countdown_88.png" color_format="rgb565" />
+        <data name="menu_countdown_88_pressed" src_path="images/menu_countdown_88_pressed.png" color_format="rgb565" />
+        <data name="menu_flashlight_56" src_path="images/menu_flashlight_56.png" color_format="rgb565" />
+        <data name="menu_flashlight_56_pressed" src_path="images/menu_flashlight_56_pressed.png" color_format="rgb565" />
+        <data name="menu_flashlight_88" src_path="images/menu_flashlight_88.png" color_format="rgb565" />
+        <data name="menu_flashlight_88_pressed" src_path="images/menu_flashlight_88_pressed.png" color_format="rgb565" />
+        <data name="menu_game_2048_56" src_path="images/menu_game_2048_56.png" color_format="rgb565" />
+        <data name="menu_game_2048_56_pressed" src_path="images/menu_game_2048_56_pressed.png" color_format="rgb565" />
+        <data name="menu_game_2048_88" src_path="images/menu_game_2048_88.png" color_format="rgb565" />
+        <data name="menu_game_2048_88_pressed" src_path="images/menu_game_2048_88_pressed.png" color_format="rgb565" />
+        <data name="menu_heart_rate_56" src_path="images/menu_heart_rate_56.png" color_format="rgb565" />
+        <data name="menu_heart_rate_56_pressed" src_path="images/menu_heart_rate_56_pressed.png" color_format="rgb565" />
+        <data name="menu_heart_rate_88" src_path="images/menu_heart_rate_88.png" color_format="rgb565" />
+        <data name="menu_heart_rate_88_pressed" src_path="images/menu_heart_rate_88_pressed.png" color_format="rgb565" />
+        <data name="menu_settings_56" src_path="images/menu_settings_56.png" color_format="rgb565" />
+        <data name="menu_settings_56_pressed" src_path="images/menu_settings_56_pressed.png" color_format="rgb565" />
+        <data name="menu_settings_88" src_path="images/menu_settings_88.png" color_format="rgb565" />
+        <data name="menu_settings_88_pressed" src_path="images/menu_settings_88_pressed.png" color_format="rgb565" />
+        <data name="menu_sleep_56" src_path="images/menu_sleep_56.png" color_format="rgb565" />
+        <data name="menu_sleep_56_pressed" src_path="images/menu_sleep_56_pressed.png" color_format="rgb565" />
+        <data name="menu_sleep_88" src_path="images/menu_sleep_88.png" color_format="rgb565" />
+        <data name="menu_sleep_88_pressed" src_path="images/menu_sleep_88_pressed.png" color_format="rgb565" />
+        <data name="menu_stopwatch_56" src_path="images/menu_stopwatch_56.png" color_format="rgb565" />
+        <data name="menu_stopwatch_56_pressed" src_path="images/menu_stopwatch_56_pressed.png" color_format="rgb565" />
+        <data name="menu_stopwatch_88" src_path="images/menu_stopwatch_88.png" color_format="rgb565" />
+        <data name="menu_stopwatch_88_pressed" src_path="images/menu_stopwatch_88_pressed.png" color_format="rgb565" />
+        <data name="menu_stress_56" src_path="images/menu_stress_56.png" color_format="rgb565" />
+        <data name="menu_stress_56_pressed" src_path="images/menu_stress_56_pressed.png" color_format="rgb565" />
+        <data name="menu_stress_88" src_path="images/menu_stress_88.png" color_format="rgb565" />
+        <data name="menu_stress_88_pressed" src_path="images/menu_stress_88_pressed.png" color_format="rgb565" />
+        <data name="menu_weather_56" src_path="images/menu_weather_56.png" color_format="rgb565" />
+        <data name="menu_weather_56_pressed" src_path="images/menu_weather_56_pressed.png" color_format="rgb565" />
+        <data name="menu_weather_88" src_path="images/menu_weather_88.png" color_format="rgb565" />
+        <data name="menu_weather_88_pressed" src_path="images/menu_weather_88_pressed.png" color_format="rgb565" />
 	</images>
 
 	<fonts>
