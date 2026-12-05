@@ -134,7 +134,7 @@ int main(int argc, char **argv)
     lv_obj_t *entry = named(list, "launch_compass");
     lv_obj_scroll_to_view(entry, LV_ANIM_OFF); advance(); glyphs(menu);
     snapshot(argv[1], "compass_menu_list");
-    assert(wristflow_app_find("compass")->icon_image == &compass_icon);
+    assert(lv_obj_get_style_bg_image_src(named(entry, "menu_icon_slot"), LV_PART_MAIN) == menu_compass_56);
     click(entry);
     assert(wristflow_ui_shell_navigation(shell)->surface == WRISTFLOW_SURFACE_COMPASS);
     text(lv_screen_active(), "compass_heading", "--°");
@@ -179,6 +179,7 @@ int main(int argc, char **argv)
     assert(!lv_obj_has_flag(named(menu, "launcher_grid"), LV_OBJ_FLAG_HIDDEN));
     assert(lv_obj_has_flag(named(menu, "launcher_list"), LV_OBJ_FLAG_HIDDEN));
     entry = named(named(menu, "launcher_grid"), "launch_compass");
+    assert(lv_obj_get_style_bg_image_src(entry, LV_PART_MAIN) == menu_compass_88);
     lv_obj_scroll_to_view(entry, LV_ANIM_OFF); advance();
     snapshot(argv[1], "compass_menu_grid");
     click(entry);

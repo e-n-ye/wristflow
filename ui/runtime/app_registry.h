@@ -17,6 +17,12 @@ typedef struct {
     char reason[32];
 } wristflow_app_data_t;
 
+typedef struct {
+    /* Official image pointers are populated by wristflow_ui_init(). */
+    const void *const *normal;
+    const void *const *pressed;
+} wristflow_menu_icon_t;
+
 typedef struct wristflow_app_descriptor {
     const char *id;
     const char *title;
@@ -31,7 +37,8 @@ typedef struct wristflow_app_descriptor {
     void (*read)(const wristflow_watch_snapshot_t *, wristflow_app_data_t *);
     bool demo_only;
     bool component_only;
-    const void *const *icon_image; /* Address of an official generated image resource. */
+    wristflow_menu_icon_t list_icon;
+    wristflow_menu_icon_t grid_icon;
 } wristflow_app_descriptor_t;
 
 typedef struct {
