@@ -97,6 +97,20 @@ python -B scripts/ota_usb_install.py install \
 
 离线核对 [Product 音频命令入口](../apps/product/src/product_audio.c#L288)，`wf_audio` 仅分派 `beep`、`status` 和 `stop`，`preview` 落到用法行。候选主镜像 SHA-256 与原清单一致，镜像含该用法行，缺少 `[audio-preview]` 和 `[audio-vbat]` 字符串。UART 无启动标记，常亮令牌 `f0037eef` 收到 `stopped`，`transport_closed` 与 `port_closed=true` 确认 COM5 关闭。按授权停在稳定 B `2026120315`，未二次擦写。等待页保留停止原因。
 
+<a id="td1511c-0402-awake-retry-20261205"></a>
+## 2026-12-05 手动持续亮屏后再试，停在 RTS 前
+
+主控转达同日新的试听授权。heiyt 转接板、CN3 三根杜邦线、原电池与板载 USB 保持原接法。用户准备通过手表 UI 保持亮屏，并在固定 `8765` 页确认安装就绪。沿用[前窗冻结工具、签名包和安装参数](#td1511c-0402-wake-sync-20261205)。本窗口授权同一命令在 RTS 前只读失败时最多重跑两次。实际执行两次，第一轮失败后按原命令重跑，第二轮完成关闭串口后按主控叫停，未执行第三轮。
+
+| 尝试 | `artifacts/ota-usb-install/` 执行目录 | 行同步与原流 |
+| --- | --- | --- |
+| 1 | `20261205-152858-646937-2026120402/` | 收到 98 B，只有 ADC 和 `[power] USB OK` 状态。空行同步后无 `msh />`，SHA-256 `29d7c6d292517c2f2a1d8af134918f2fc88db738ae0fe42733f0d66b162210b4`。 |
+| 2 | `20261205-152931-723944-2026120402/` | 收到 29 B，只有空行同步前的 `ch[7]voltage=41053;20546.48`，空行同步发出后零字节，SHA-256 `f1be34d141c0d5679df0c6073f85bdbee61c834a13e79feb48e119fba489001e`。 |
+
+两次均记录 `serial_close_complete`，无 `wf_awake`、快照命令、ROM worker、RTS、写入、试启动或校时。12/04 的成功对照 `20261204-142808-984362-2026120315/app-before/` 在空行同步偏移 12 至 24 收到两个 `msh />`，随后才申请常亮。新窗可收到设备主动输出，但未见设备对主机空行的可辨认应答。该现象与主机至设备的 RXD 路径异常相符，原流无法确认转接板将 RXD 接地。证据分别保存在各目录的 `app-before/before-uart.bin`、`events.jsonl` 及 `job-before/sftool.log`。
+
+末次明确读回仍为稳定 B `2026120315`，两次均未重新查询槽位、版本或 RTC。COM5 已关闭，本窗未申请串口常亮。四档均未进入试听，无操作者听感、屏幕观察、试音 VBAT 三点或最低档选择。`progress.json` 已标注用户叫停。
+
 <a id="td1511c-0402-wake-sync-20261205"></a>
 ## 2026-12-05 `2026120402` 有线安装停在唤醒行同步
 
