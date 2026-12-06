@@ -23,6 +23,10 @@ void wristflow_product_pm_start(void);
 void wristflow_product_event_send(rt_uint32_t events);
 rt_uint32_t wristflow_product_event_wait(rt_int32_t timeout);
 void wristflow_product_pm_screen(bool off);
+#ifdef WF_POWER_DIAG_PAIRED
+void wristflow_product_pm_aod_light(bool resident);
+rt_tick_t wristflow_product_pm_aod_light_ticks(bool reset);
+#endif
 #if defined(RT_USING_PM) && defined(WF_DEV_USB_UART)
 void wristflow_product_pm_usb_uart(bool vbus_present);
 #endif

@@ -21,6 +21,17 @@ static bool ready, display_off;
 static bool allowed = true;
 #ifdef RT_USING_PM
 static bool idle_held;
+#ifdef WF_POWER_DIAG_PAIRED
+static bool aod_light;
+static volatile rt_tick_t aod_light_ticks;
+
+static uint8_t aod_select_sleep_mode(rt_tick_t ticks)
+{
+    /* Keep the SDK's normal short-wait cutoff, but avoid the 52x DEEP
+     * path's PAD/VHP isolation while the panel is scanning its GRAM. */
+    return ticks >= rt_tick_from_millisecond(30) ? PM_SLEEP_MODE_LIGHT : PM_SLEEP_MODE_IDLE;
+}
+#endif
 #ifdef WF_DEV_USB_UART
 static bool usb_vbus_present;
 #endif
@@ -36,6 +47,10 @@ static void pm_notify(uint8_t event, uint8_t mode, void *context)
     } else if (event == RT_PM_EXIT_SLEEP) {
         ++stats.exit;
         uint32_t elapsed = rt_tick_get() - entered_at;
+#ifdef WF_POWER_DIAG_PAIRED
+        if (aod_light && mode == PM_SLEEP_MODE_LIGHT && pm_get_power_mode() == PM_SLEEP_MODE_LIGHT)
+            aod_light_ticks += elapsed;
+#endif
         /* Positive compensated ticks distinguish useful returns from immediate vetoes.
          * This observes the SDK path, not rail current or exact hardware residency. */
         if (mode == PM_SLEEP_MODE_DEEP && elapsed && pm_get_power_mode() == PM_SLEEP_MODE_DEEP) {
@@ -51,6 +66,9 @@ static void pm_notify(uint8_t event, uint8_t mode, void *context)
 static void update_gate(void)
 {
     bool hold = !allowed || !display_off;
+#ifdef WF_POWER_DIAG_PAIRED
+    if (aod_light) hold = !allowed;
+#endif
 #ifdef WF_DEV_USB_UART
     hold = hold || usb_vbus_present;
 #endif
@@ -59,6 +77,27 @@ static void update_gate(void)
     else rt_pm_release(PM_SLEEP_MODE_IDLE);
     idle_held = hold;
 }
+
+#ifdef WF_POWER_DIAG_PAIRED
+void wristflow_product_pm_aod_light(bool resident)
+{
+    rt_base_t level = rt_hw_interrupt_disable();
+    aod_light = resident;
+    if (resident) rt_pm_override_mode_select(aod_select_sleep_mode);
+    update_gate();
+    if (!resident) rt_pm_override_mode_select(NULL);
+    rt_hw_interrupt_enable(level);
+}
+
+rt_tick_t wristflow_product_pm_aod_light_ticks(bool reset)
+{
+    rt_base_t level = rt_hw_interrupt_disable();
+    rt_tick_t ticks = aod_light_ticks;
+    if (reset) aod_light_ticks = 0;
+    rt_hw_interrupt_enable(level);
+    return ticks;
+}
+#endif
 
 #ifdef WF_DEV_USB_UART
 void wristflow_product_pm_usb_uart(bool vbus_present)
