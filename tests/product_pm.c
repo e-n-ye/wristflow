@@ -10,6 +10,14 @@ static bool vbus_present, vbus_irq_enabled;
 static unsigned charger_notices;
 static void (*vbus_irq)(void *);
 static void (*notify_callback)(uint8_t, uint8_t, void *);
+#ifdef WF_POWER_DIAG_PAIRED
+static uint8_t (*sleep_selector)(rt_tick_t);
+void rt_pm_override_mode_select(uint8_t (*select_mode)(rt_tick_t))
+{
+    assert(irq_masked && idle_requests >= 1);
+    sleep_selector = select_mode;
+}
+#endif
 rt_base_t rt_hw_interrupt_disable(void) { int old = irq_masked; irq_masked = 1; return old; }
 void rt_hw_interrupt_enable(rt_base_t old) { irq_masked = old; }
 rt_tick_t rt_tick_get(void) { return test_tick; }
@@ -156,6 +164,27 @@ int main(void)
     sleep_return(50,PM_SLEEP_MODE_DEEP); /* Tick wrap. */
     assert(stats.deep_elapsed==1 && stats.deep_ticks==50 && stats.max_deep_ticks==50);
     assert(stats.enter==stats.exit && stats.last_wake_source==0x20);
+#ifdef WF_POWER_DIAG_PAIRED
+    wristflow_product_pm_screen(false);
+    ++idle_requests; /* Simulate a separate owner's request. */
+    wristflow_product_pm_aod_light(true);
+    assert(!display_off && idle_requests == 1);
+    assert(sleep_selector(29) == PM_SLEEP_MODE_IDLE && sleep_selector(30) == PM_SLEEP_MODE_LIGHT);
+    command("hold"); assert(idle_requests == 2);
+    command("allow"); assert(idle_requests == 1);
+    --idle_requests;
+    rt_base_t level = rt_hw_interrupt_disable();
+    notify_callback(RT_PM_ENTER_SLEEP, PM_SLEEP_MODE_LIGHT, NULL);
+    test_mode = PM_SLEEP_MODE_LIGHT;
+    test_tick += 42;
+    notify_callback(RT_PM_EXIT_SLEEP, PM_SLEEP_MODE_LIGHT, NULL);
+    rt_hw_interrupt_enable(level);
+    wristflow_product_pm_aod_light(false);
+    assert(!sleep_selector && idle_requests == 1 && !display_off);
+    assert(wristflow_product_pm_aod_light_ticks(true) == 42);
+    assert(wristflow_product_pm_aod_light_ticks(false) == 0);
+    wristflow_product_pm_screen(true);
+#endif
     sample_timer.callback(sample_timer.context);
     assert(wristflow_product_event_wait(0)==WF_EVENT_PM_SAMPLE);
     assert(display_off && idle_requests==0);

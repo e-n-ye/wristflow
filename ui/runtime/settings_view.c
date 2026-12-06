@@ -35,7 +35,7 @@ static lv_obj_t *row(lv_obj_t *list, const char *name, const char *title, const 
 #ifdef WF_POWER_DIAG_PAIRED
 static const char *const power_names[] = {
     "Baseline", "MAG standby", "ALS standby", "IMU LP + FIFO", "BLE fast > slow",
-    "AOD Normal", "FPS off"
+    "AOD Normal", "AOD host sleep", "FPS off"
 };
 
 static void refresh_power_rows(lv_obj_t *root)

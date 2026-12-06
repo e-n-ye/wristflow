@@ -25,6 +25,7 @@
 #include "product_hibernate.h"
 #ifdef WF_POWER_DIAG_PAIRED
 #include "power_diagnostic.h"
+static wf_power_mode_t power_mode;
 #endif
 #include "product_audio.h"
 #include "product_power.h"
@@ -646,6 +647,9 @@ static void screen_off(rt_device_t lcd, rt_device_t touch, lv_indev_t *pointer, 
             bool changed = aod.phase != WF_AOD_PANEL_RESIDENT || aod.frame_minute != minute || content_changed;
             if (!wf_aod_display_frame(&aod, &resident_io, &resident, minute, content_changed)) {
                 rt_kprintf("[aod-display] frame failed; AOD disabled for this sleep session\n");
+#ifdef WF_POWER_DIAG_PAIRED
+                if (power_mode == WF_POWER_AOD_HOST_SLEEP) power_mode = WF_POWER_BASELINE;
+#endif
                 wristflow_product_power_aod(false);
                 if (aod.owned) events |= resident_restore(&aod, &resident);
                 show_aod = false;
@@ -690,8 +694,19 @@ static void screen_off(rt_device_t lcd, rt_device_t touch, lv_indev_t *pointer, 
             wristflow_aod_wait_ms(&settings, &wall, clock.subsecond_ms);
         if (wall.time_unavailable != resident.snapshot.time_unavailable ||
             wall.utc_seconds / 60U != resident.snapshot.utc_seconds / 60U) wait_ms = 1;
-        if (!events) events = wristflow_product_event_wait(wait_ms == UINT32_MAX ? RT_WAITING_FOREVER :
-            (rt_int32_t)rt_tick_from_millisecond(wait_ms));
+        if (!events) {
+#ifdef WF_POWER_DIAG_PAIRED
+            bool host_sleep = power_mode == WF_POWER_AOD_HOST_SLEEP && show_aod &&
+                aod.phase == WF_AOD_PANEL_RESIDENT;
+            if (host_sleep) wristflow_product_pm_aod_light(true);
+#endif
+            events = wristflow_product_event_wait(wait_ms == UINT32_MAX ? RT_WAITING_FOREVER :
+                (rt_int32_t)rt_tick_from_millisecond(wait_ms));
+#ifdef WF_POWER_DIAG_PAIRED
+            /* Reacquire before event handling, a minute redraw, or LCD recovery. */
+            if (host_sleep) wristflow_product_pm_aod_light(false);
+#endif
+        }
 arbitrate_sleep_events:
 #ifdef WF_DEV_USB_UART
         if (!charge_monitor && (events & WF_EVENT_TIME))
@@ -803,7 +818,6 @@ static bool lcd_idle(rt_device_t lcd)
 }
 
 #ifdef WF_POWER_DIAG_PAIRED
-static wf_power_mode_t power_mode;
 static char power_result[40];
 
 wf_power_mode_t wf_power_mode(void) { return power_mode; }
@@ -813,6 +827,13 @@ const char *wf_power_result(void)
     const wf_power_apply_t status = wf_power_sensor_status();
     if (status == WF_POWER_APPLYING) return "Applying";
     if (status == WF_POWER_FAILED) return "Failed";
+    if (power_mode == WF_POWER_AOD_HOST_SLEEP) {
+        rt_tick_t ticks = wristflow_product_pm_aod_light_ticks(false);
+        if (ticks) {
+            snprintf(power_result, sizeof power_result, "LIGHT %lu ticks", (unsigned long)ticks);
+            return power_result;
+        }
+    }
     if (power_mode == WF_POWER_BASELINE && wf_power_sensor_fifo_words()) {
         snprintf(power_result, sizeof power_result, "FIFO %u words", wf_power_sensor_fifo_words());
         return power_result;
@@ -837,6 +858,9 @@ bool wf_power_select(wf_power_mode_t mode)
         break;
     case WF_POWER_FAST_SLOW:
         if (!wf_power_adv_select(enable)) return false;
+        break;
+    case WF_POWER_AOD_HOST_SLEEP:
+        if (enable) wristflow_product_pm_aod_light_ticks(true);
         break;
     case WF_POWER_FPS_OFF:
         if (enable) {

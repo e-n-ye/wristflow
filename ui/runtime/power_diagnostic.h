@@ -9,6 +9,7 @@ typedef enum {
     WF_POWER_IMU_FIFO,
     WF_POWER_FAST_SLOW,
     WF_POWER_AOD_NORMAL,
+    WF_POWER_AOD_HOST_SLEEP,
     WF_POWER_FPS_OFF,
     WF_POWER_MODE_COUNT
 } wf_power_mode_t;
