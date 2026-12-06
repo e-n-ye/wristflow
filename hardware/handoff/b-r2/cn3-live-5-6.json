@@ -1,0 +1,48 @@
+{
+  "name": "cn3-live-5-6",
+  "meter_mode": "ampere",
+  "voltage_mV": 3900,
+  "steps": [
+    {
+      "id": "ready",
+      "title": "支路现场核对",
+      "kind": "prompt",
+      "message": "仅在第二段获单独授权后使用。确认 2026120671、原电池、无手表 USB、其他跳帽在位及当前 5–6 跳帽在位。先保持电流表 VOUT 未接，PPK2 已设电流表档。持续亮屏暂开，核对可操作的并接夹具，确认后程序采表底噪。"
+    },
+    {
+      "id": "transfer",
+      "title": "先并后拆移交",
+      "kind": "capture",
+      "seconds": 620,
+      "external_start": true,
+      "message": "正在采并接前底噪。保持跳帽在位，把 VIN→5、VOUT→6 并接好，再拔该跳帽。确认亮屏、无重启、无断电后答复。失败时先复原跳帽，有短路或过流立即按现场约定断开外部供电。"
+    },
+    {
+      "id": "black-setup",
+      "title": "关传感器黑屏准备",
+      "kind": "prompt",
+      "simulate_scene": "black",
+      "message": "核对普通模式、关闭 AOD／暂亮、手动 50%、手机断开，扩散表盘自然黑屏后答复。"
+    },
+    {
+      "id": "black-settle",
+      "title": "黑屏稳定 60 秒",
+      "kind": "settle",
+      "seconds": 60,
+      "timeout_s": 600,
+      "max_mA": 3
+    },
+    {
+      "id": "black",
+      "title": "支路黑屏 6 分钟",
+      "kind": "capture",
+      "seconds": 360
+    },
+    {
+      "id": "restore",
+      "title": "结束并恢复跳帽",
+      "kind": "prompt",
+      "message": "先插回 5–6 跳帽，再撤表计 VOUT／VIN。确认板未重启，恢复其他线和跳帽，记录观察。"
+    }
+  ]
+}
