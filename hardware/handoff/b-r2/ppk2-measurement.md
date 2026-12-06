@@ -64,6 +64,8 @@ python -m unittest discover -s tests -p test_ppk2_capture.py -v
 
 每窗先保存 `raw-usb.bin` 和 `chunks.csv`，再解码成 `.ppk2` v2。压缩包包含 `metadata.json`、供 Nordic 4.4.1 概览图加载用的 `minimap.raw` 和 `session.raw`，每帧为小端 float32 µA 加大端 16 位逻辑值。`summary.json` 保存样本数、时长、均值、峰值、积分电荷、主机时间、计数器异常及文件 SHA-256。发现缺样或窗口条件不符时标记无效并停止计划。USB 计数器只有 6 位，丢失整 64 点的倍数可能绕过单次计数检查，另用主机时间与样本时间核对明显缺口。`events.jsonl` 保留人工确认及停止原因，`monitor.csv` 保留窗外和窗间的秒统计。已完成的原始窗口可按[核心证据规则](../../../docs/HARDWARE-TEST-WORKFLOW.md#core-evidence-first)独立审阅。
 
+12/06 预检在用户确认双 USB 供电、源表输出关闭后执行。首次仅枚举到同一仪器的两个 CDC 接口，脚本未打开端口。修正接口选择后用已核对的采样口发送 `AVERAGE_STOP` 和 `GET_META_DATA`，回读 `mode=2`、`vdd=3900`、`Calibrated=1` 后释放端口。未发送电压、模式或输出变更命令，`vdd` 为设定值。日志保存在主工作树的 `artifacts/ppk2/huangshanpai/20261206-preflight-output-off/`。本次证据覆盖串口接管及读回，实机采样、OTA 和续航复测待开窗。
+
 ## 后续有针对性的支路对照
 
 A 是黄山派方案，B 是候选。整板和支路量测都保持同一板、屏、软件、业务活动和电压，节省电量取 A−B。下列焊接和改源在 CN3 首轮完成后安排，由工程师核实接线、隔离和安全时序。
