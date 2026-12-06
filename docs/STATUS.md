@@ -98,7 +98,7 @@
 
 **硬件交接资料**　12/01 起，B-R2 四块板交给人类硬件工程师。12/02 起改为由黄山派 V1.2 官方原理图逐页改出 B-R2 原理图起点（Codex 在嘉立创中完成，引脚暂定），工程师在此基础上补齐并定稿。交接资料已入库：选脚页生成源与引脚表、核心外设与黄山派差异、信号说明、供电与倒灌需求、原理图起点的修改清单与回读、四板布局起点的坐标表和生成脚本。外发包放在本机 `artifacts/b-r2-handoff-pack/` 和 `artifacts/b-r2-handoff-boards/`，包括离线选脚页、PDF、嘉立创起点工程、DXF 和黄山派截图；原理图起点在 `artifacts/b-r2-handoff-schematic/2026-12-02/`。以上只做了文件生成、回读核对和嘉立创 ERC，没有任何实物验证。[交接入口](../hardware/handoff/b-r2/README.md) · [用户决定](BASELINE.md#b-handoff-20261201)
 
-**并行用户事项**　B-R2 光固化试件已下单，沿用已提交几何。取得试件后按[检查表](../mechanical/b-enclosure/2026-12-01/B-fit-print-pack/CHECKLIST.md) 做无源试装。[磁铁与喇叭实物回读](../mechanical/b-enclosure/2026-12-01/B-retainer-fastening/README.md#parts-observation-20261203)供下一版复核。
+**并行用户事项**　B-R2 光固化试件 12/06 已到货，沿用已提交几何。首检发现中框屏座唇发软、真屏四角与座唇有缝、背面一处 T 形筋和两片立墙过薄易晃，均记为待修。用户决定先记录、继续按[检查表](../mechanical/b-enclosure/2026-12-01/B-fit-print-pack/CHECKLIST.md)试装，问题攒齐后一起改下一版外壳。[到货首检](../mechanical/b-enclosure/2026-12-01/B-fit-print-pack/TRIAL-LOG.md#trial-20261206)[磁铁与喇叭实物回读](../mechanical/b-enclosure/2026-12-01/B-retainer-fastening/README.md#parts-observation-20261203)供下一版复核。
 
 ## 本轮 OTA 验收历程（2026-11-18 至 2026-11-20）
 
