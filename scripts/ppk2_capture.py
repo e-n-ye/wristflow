@@ -46,6 +46,7 @@ OUTPUT_OFF = "关闭源表输出"
 STEP_ID = re.compile(r"[a-z0-9][a-z0-9-]{0,39}")
 DEFAULT_SAFETY = {"max_current_mA": 400.0, "max_over_ms": 100.0, "stall_s": 2.0}
 RUNNING_FLOOR_MA = 0.05
+COLD_START_PRETRIGGER = ps.RATE // 4
 CHINA = datetime.timezone(datetime.timedelta(hours=8))
 
 
@@ -103,6 +104,15 @@ def builtin_plan(name):
     ]
     plans = {"first-check": comparison, "first-retest": baseline, "endurance": endurance,
              "second-window": comparison + ota + baseline + endurance}
+    if name == "baseline-from-cold":
+        return {"name": name, "voltage_mV": DEFAULT_MV, "steps": [
+            {"id": "cold-start", "kind": "capture", "cold_start": True,
+             "title": "录制一次 3.90 V 冷启动", "seconds": 15},
+            {"id": "verify-old", "kind": "prompt", "title": "核对启动与版本",
+             "message": "请确认手表只启动一次，并在手表「关于」中核对版本为 2026120402。"
+                        "版本不符或出现反复重启时请立即取消并报告。"},
+            *ota, *baseline, *endurance,
+        ]}
     if name not in plans:
         raise ValueError(f"Unknown built-in plan: {name}")
     return {"name": name, "voltage_mV": DEFAULT_MV, "steps": ready + plans[name]}
@@ -151,6 +161,7 @@ def validate_plan(plan, *, scale=1.0):
                   "allow_mode_change": plan.get("allow_mode_change") is True, "safety": safety,
                   "scale": scale, "steps": []}
     seen = set()
+    action_seen = False
     for raw in plan["steps"]:
         step = dict(raw)
         if not STEP_ID.fullmatch(str(step.get("id", ""))) or step["id"] in seen or step["id"] == "finish":
@@ -158,6 +169,8 @@ def validate_plan(plan, *, scale=1.0):
         seen.add(step["id"])
         step.setdefault("title", step["id"])
         kind = step.get("kind")
+        if "cold_start" in step and (kind != "capture" or type(step["cold_start"]) is not bool):
+            raise ValueError(f"{step['id']}: cold_start must be a capture boolean")
         if kind == "prompt":
             step.setdefault("timeout_s", PROMPT_MIN_S)
             if not step.get("message") or not PROMPT_MIN_S <= step["timeout_s"] <= PROMPT_MAX_S:
@@ -174,6 +187,11 @@ def validate_plan(plan, *, scale=1.0):
             if not 0 < step.get("seconds", 0) <= 3000:
                 raise ValueError(f"{step['id']}: capture seconds must be 0..3000")
             step["samples"] = max(1, round(step["seconds"] * scale * ps.RATE))
+            if step.get("cold_start"):
+                if (action_seen or "message" in step or step["samples"] <= COLD_START_PRETRIGGER
+                        or normalized["allow_mode_change"] or normalized["allow_voltage_change"]):
+                    raise ValueError(f"{step['id']}: cold start requires the first device action, pretrigger room "
+                                     "and fixed mode and voltage")
             if "message" in step:
                 timeout = step.setdefault("timeout_s", PROMPT_MIN_S)
                 if not step["message"] or not PROMPT_MIN_S <= timeout <= PROMPT_MAX_S or step["seconds"] < timeout + 15:
@@ -187,6 +205,7 @@ def validate_plan(plan, *, scale=1.0):
                 raise ValueError(f"{step['id']}: power state must be on/off")
         else:
             raise ValueError(f"{step['id']}: unknown kind {kind!r}")
+        action_seen |= kind != "prompt"
         normalized["steps"].append(step)
     return normalized
 
@@ -798,8 +817,9 @@ class Runner:
             self._emergency_off(str(error))
             return "error", f"安全停止：{error}。{self._output_text()}"
         except DeviceLost as error:
+            self.report["power_continuity_lost"] = True
             self._emergency_off(str(error), "device_lost")
-            return "error", f"设备断开或无数据：{error}。{self._output_text()}"
+            return "error", f"设备断开或无数据，按供电中断停止：{error}。{self._output_text()}"
         except Cancelled:
             self._salvage("cancelled")
             return "cancelled", f"操作者已取消。{self._output_text()}"
@@ -886,7 +906,8 @@ class Runner:
             if time.monotonic() > deadline:
                 raise DeviceLost("No complete second of data after start")
         first_action = next(step for step in self.plan["steps"] if step["kind"] != "prompt")
-        if self.engine.last_bin_mean < RUNNING_FLOOR_MA and first_action["kind"] != "power":
+        if (self.engine.last_bin_mean < RUNNING_FLOOR_MA and first_action["kind"] != "power"
+                and not first_action.get("cold_start")):
             raise RuntimeError(f"首秒均值 {self.engine.last_bin_mean:.4f} mA，源表输出可能未开或手表未运行；"
                                "程序不会自动开启输出")
 
@@ -954,6 +975,8 @@ class Runner:
         index = len(self.windows) + 1
         window = engine.open_window(self.out / f"{index:02d}-{step['id']}", step)
         self.journal.event("window_opened", step=step["id"], samples=window.target)
+        if step.get("cold_start"):
+            self._start_output(window)
         if step.get("message"):
             while not window.samples:
                 if console.cancelled.is_set():
@@ -975,13 +998,44 @@ class Runner:
                 raise Cancelled("Cancelled during capture")
             if time.monotonic() > deadline:
                 raise DeviceLost("Window did not fill in time")
-            console.announce(f"正在采集 {step['title']}：{window.samples / ps.RATE:.0f}/{seconds:.0f} 秒。请勿触碰手表。")
+            notice = f"正在采集 {step['title']}：{window.samples / ps.RATE:.0f}/{seconds:.0f} 秒。请勿触碰手表。"
+            if step.get("cold_start"):
+                notice += "若看到反复重启，请立即点取消本轮。"
+            console.announce(notice)
             engine.pump()
         summary = self._finalize(window)
         if not summary["valid"]:
             raise ConditionFailed(f"{step['title']} 无效，计划停止。均值 {summary['stats']['mean_mA']:.3f} mA，"
                                   f"原因 {', '.join(summary['invalid_reasons'])}")
+        if step.get("cold_start") and summary["stats"]["mean_mA"] < RUNNING_FLOOR_MA:
+            raise ConditionFailed("冷启动窗口未检测到运行电流，程序停止")
         console.stage(step["id"], "complete")
+
+    def _start_output(self, window):
+        engine = self.engine
+        if engine.last_bin_mean >= RUNNING_FLOOR_MA:
+            raise ConditionFailed("上电前已有负载电流，程序停止")
+        deadline = time.monotonic() + 5
+        while window.samples < COLD_START_PRETRIGGER:
+            if self.console.cancelled.is_set():
+                raise Cancelled("上电前取消")
+            if time.monotonic() > deadline:
+                raise DeviceLost("上电前未取得冷启动预触发流")
+            engine.pump()
+        if self.console.cancelled.is_set():
+            raise Cancelled("上电前取消")
+        if window.full:
+            raise ConditionFailed("冷启动窗口在开启输出前已填满，程序停止")
+        if window.writer.stats.maximum >= RUNNING_FLOOR_MA * 1000:
+            raise ConditionFailed("上电前原流已有负载电流，程序停止")
+        self.journal.event("cold_start_command", step=window.step["id"],
+                           samples_before_command=window.samples, raw_bytes_before_command=window.raw.offset)
+        try:
+            self.device.power(True)
+        except OSError as error:
+            raise DeviceLost(f"冷启动输出命令写入失败：{error}") from error
+        self.output_state = "on_sent"
+        self.journal.event("power", on=True, step=window.step["id"])
 
     def _finalize(self, window):
         engine = self.engine

@@ -267,6 +267,49 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(plan["steps"][-1]["id"], "endurance-exit")
         self.assertFalse(any(s["kind"] == "power" for s in plan["steps"]))
 
+    def test_cold_start_ota_and_endurance_share_one_open_stream(self):
+        class UnpoweredWatch(cap.SimulatedWatch):
+            powered = False
+
+            def current(self, t):
+                return super().current(t) if self.powered else 0
+
+        class ColdDevice(cap.FakePpk2):
+            def power(self, on):
+                super().power(on)
+                self.watch.powered = on
+
+        device = ColdDevice(UnpoweredWatch())
+        plan = cap.builtin_plan("baseline-from-cold")
+        steps = plan["steps"]
+        self.assertFalse(any(s["id"] == "compare" for s in steps))
+        self.assertEqual([s["id"] for s in steps if s.get("cold_start")], ["cold-start"])
+        with self.assertRaises(ValueError):
+            cap.validate_plan({"steps": [dict(steps[0], cold_start="false")]})
+        with self.assertRaises(ValueError):
+            cap.validate_plan({"steps": [dict(steps[0], id="before", cold_start=False), steps[0]]})
+        # Retain the operator gates but use short windows so the test finishes offline.
+        short_steps = []
+        for step in steps:
+            if step["kind"] == "settle":
+                continue
+            if step["kind"] == "capture" and "message" not in step:
+                step = dict(step, seconds=.8, expect_mean_mA=[0, 60])
+            short_steps.append(step)
+        code, result, out = run_plan(short_steps, device)
+        self.assertEqual((code, result["outcome"], result["output_state"]), (0, "passed", "on_sent"))
+        self.assertEqual(device.commands, [("metadata",), ("start", 3900), ("power", True), ("stop",), ("close",)])
+        self.assertEqual([w["window"] for w in result["windows"]],
+                         [step["id"] for step in short_steps if step["kind"] == "capture"])
+        self.assertTrue(all(w["valid"] for w in result["windows"]))
+        boot = out / result["windows"][0]["directory"]
+        self.assertTrue(cap.replay_window(boot)["match"])
+        events = [json.loads(line) for line in (out / "events.jsonl").read_text(encoding="utf-8").splitlines()]
+        start_command = next(e for e in events if e["kind"] == "cold_start_command")
+        self.assertGreaterEqual(start_command["samples_before_command"], cap.COLD_START_PRETRIGGER)
+        self.assertLess(start_command["sequence"], next(e["sequence"] for e in events
+                                                         if e["kind"] == "prompt" and e["phase"] == "ota-ready"))
+
     def test_prompted_capture_has_raw_evidence_before_operator_can_start(self):
         device = cap.FakePpk2()
         observed = []
@@ -372,6 +415,7 @@ class RunnerTests(unittest.TestCase):
         device = cap.FakePpk2(disconnect_after_s=2.0, fail_power=True)
         code, result, _ = run_plan([READY, {"id": "w", "kind": "capture", "seconds": 3}], device)
         self.assertEqual((code, result["output_state"]), (1, "off_failed"))
+        self.assertTrue(result["power_continuity_lost"])
         self.assertEqual(power_commands(device), [("power", False)])
         self.assertIn("设备断开", result["detail"])
 
