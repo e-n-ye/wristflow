@@ -23,7 +23,7 @@ li{padding:8px 0}button{padding:12px 24px;border:0;border-radius:8px;font:inheri
 #message{white-space:pre-wrap;line-height:1.7}small{color:#b9cbd6}strong{color:#7bdfbf}
 </style><main><h1>WristFlow 测试协作</h1><small id="mode"></small>
 <section class="card"><strong id="summary">正在连接</strong><ol id="phases"></ol></section>
-<section class="card"><div id="message"></div><small id="remaining"></small><div>
+<section class="card"><div id="message"></div><strong id="live"></strong><br><small id="remaining"></small><div>
 <select id="choice" aria-label="本步实测结果" hidden></select>
 <button id="confirm" disabled>确认并继续</button><button id="cancel">取消本轮</button></div></section>
 <small id="error"></small></main><script>
@@ -36,6 +36,7 @@ const checks=s.result&&s.result.verification;
 document.querySelector('#summary').textContent=checks?(checks.every(c=>c.passed)?'本轮检查通过':'本轮检查未完成')+' · 已验证 '+checks.filter(c=>c.passed).length+' / '+checks.length+' 项 · '+s.result.label:(s.result?s.result.label:'本轮进行中')+' · 已完成 '+s.completed+' / '+s.phases.length+' 个步骤';
 const list=document.querySelector('#phases');list.replaceChildren();for(const p of checks||s.phases){const e=document.createElement('li');e.textContent=p.title+'：'+(checks?(p.passed?'通过':'未完成'):labels[p.state])+(p.detail?'；'+p.detail:'');list.append(e);}
 document.querySelector('#message').textContent=current?current.message:(s.result?s.result.detail:s.notice||'程序正在处理，请稍候。');
+document.querySelector('#live').textContent=s.live||'';
 document.querySelector('#remaining').textContent=current?'确认剩余 '+Math.max(0,Math.ceil(current.remaining))+' 秒':'';
 const choice=document.querySelector('#choice');
 choice.hidden=!current?.choices;
@@ -74,6 +75,7 @@ class Console:
         self.final_outcome = None
         self.visited = False
         self.notice = ""
+        self.live = ""
         self.cancel_locked = False
         token = secrets.token_urlsafe(32)
         owner = self
@@ -163,11 +165,16 @@ class Console:
             return {"mode": self.mode, "phases": [dict(item) for item in self.phases],
                     "completed": sum(item["state"] in ("complete", "cleaned") for item in self.phases),
                     "prompt": prompt, "result": self.result, "notice": self.notice,
-                    "cancel_locked": self.cancel_locked}
+                    "live": self.live, "cancel_locked": self.cancel_locked}
 
     def announce(self, message):
         with self.condition:
             self.notice = message
+
+    def set_live(self, text):
+        """Optional measurement line shown under the current message."""
+        with self.condition:
+            self.live = text
 
     def lock_cancellation(self):
         with self.condition:
