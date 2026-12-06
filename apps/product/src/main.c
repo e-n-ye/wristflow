@@ -23,6 +23,9 @@
 #include "product_charger_bus.h"
 #include "product_exit.h"
 #include "product_hibernate.h"
+#ifdef WF_POWER_DIAG_PAIRED
+#include "power_diagnostic.h"
+#endif
 #include "product_audio.h"
 #include "product_power.h"
 #include "product_ota.h"
@@ -594,6 +597,9 @@ static void screen_off(rt_device_t lcd, rt_device_t touch, lv_indev_t *pointer, 
     static resident_context_t resident;
     resident.lcd = lcd;
     wf_aod_display_t aod = {0};
+#ifdef WF_POWER_DIAG_PAIRED
+    aod.normal_only = wf_power_mode() == WF_POWER_AOD_NORMAL;
+#endif
     uint32_t power_minute = UINT32_MAX;
     bool power_updated = false;
     bool rendered_battery_unknown = true, rendered_estimate = false;
@@ -795,6 +801,58 @@ static bool lcd_idle(rt_device_t lcd)
     bool busy = true;
     return rt_device_control(lcd, RTGRAPHIC_CTRL_GET_BUSY, &busy) == RT_EOK && !busy;
 }
+
+#ifdef WF_POWER_DIAG_PAIRED
+static wf_power_mode_t power_mode;
+static char power_result[40];
+
+wf_power_mode_t wf_power_mode(void) { return power_mode; }
+
+const char *wf_power_result(void)
+{
+    const wf_power_apply_t status = wf_power_sensor_status();
+    if (status == WF_POWER_APPLYING) return "Applying";
+    if (status == WF_POWER_FAILED) return "Failed";
+    if (power_mode == WF_POWER_BASELINE && wf_power_sensor_fifo_words()) {
+        snprintf(power_result, sizeof power_result, "FIFO %u words", wf_power_sensor_fifo_words());
+        return power_result;
+    }
+    return "Active";
+}
+
+bool wf_power_select(wf_power_mode_t mode)
+{
+    if ((unsigned)mode >= WF_POWER_MODE_COUNT || shutdown_requested ||
+        wf_product_ota_exit_busy() || !lab_awake_eligible() || wf_power_sensor_status() != WF_POWER_APPLIED)
+        return false;
+    if (mode == power_mode) return true;
+    if (power_mode != WF_POWER_BASELINE && mode != WF_POWER_BASELINE) return false;
+    const wf_power_mode_t comparison = mode == WF_POWER_BASELINE ? power_mode : mode;
+    const bool enable = mode != WF_POWER_BASELINE;
+    switch (comparison) {
+    case WF_POWER_MAG_STANDBY:
+    case WF_POWER_LIGHT_STANDBY:
+    case WF_POWER_IMU_FIFO:
+        if (!wf_power_sensor_select(mode)) return false;
+        break;
+    case WF_POWER_FAST_SLOW:
+        if (!wf_power_adv_select(enable)) return false;
+        break;
+    case WF_POWER_FPS_OFF:
+        if (enable) {
+            lv_sysmon_hide_performance(NULL);
+            lv_sysmon_performance_pause(NULL);
+        } else {
+            lv_sysmon_show_performance(NULL);
+            lv_sysmon_performance_resume(NULL);
+        }
+        break;
+    default: break;
+    }
+    power_mode = mode;
+    return true;
+}
+#endif
 
 static bool request_shutdown(void)
 {

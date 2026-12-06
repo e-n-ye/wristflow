@@ -56,6 +56,16 @@ int main(void)
     d.fail_restore=false;assert(wf_aod_display_restore(&state,&io,&d));
     assert(!state.owned && state.failed && d.hides==1);
 
+    state = (wf_aod_display_t){.normal_only = true};
+    d = (device_t){.panel = {WF_PANEL_NORMAL, 0}};
+    assert(wf_aod_display_frame(&state, &io, &d, 300, false));
+    assert(state.phase == WF_AOD_PANEL_RESIDENT && d.panel.mode == WF_PANEL_NORMAL);
+    assert(d.panel.brightness == WF_AOD_BRIGHTNESS && d.draws == 1);
+    calls = d.operations;
+    assert(wf_aod_display_frame(&state, &io, &d, 300, false) && d.operations == calls);
+    assert(wf_aod_display_frame(&state, &io, &d, 301, false) && d.draws == 2);
+    assert(wf_aod_display_restore(&state, &io, &d) && !state.owned && !d.panel.brightness);
+
     wristflow_settings_t settings=wristflow_settings_default();
     wristflow_watch_snapshot_t clock=wristflow_product_snapshot(true,WRISTFLOW_TIME_MIN);
     assert(!wristflow_settings_aod_active(&settings,&clock));

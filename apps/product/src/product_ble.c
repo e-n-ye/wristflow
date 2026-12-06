@@ -15,6 +15,9 @@
 #include "product_ble.h"
 #include "product_services.h"
 #include "product_pm.h"
+#ifdef WF_POWER_DIAG_PAIRED
+#include "power_diagnostic.h"
+#endif
 
 #define WF_BLE_NAME "Bangle.js WristFlow"
 #define SERIAL_UUID_16(x) {((uint8_t)((x) & 0xff)), ((uint8_t)((x) >> 8))}
@@ -66,13 +69,33 @@ static void trace_notification(wf_phone_op_t op, int32_t id, wf_phone_result_t r
 static uint8_t nus_uuid[16] = NUS_UUID(1);
 SIBLES_ADVERTISING_CONTEXT_DECLAR(advertising);
 #ifdef WF_POWER_DIAG_ADVERTISING
-static bool slow_requested, slow_configured;
-static sibles_adv_config_t diagnostic_adv_config(bool slow)
+enum { ADV_FIXED, ADV_FAST, ADV_SLOW };
+static bool slow_requested;
+static unsigned diagnostic_adv_configured;
+#ifdef WF_POWER_DIAG_PAIRED
+static bool fast_slow;
+
+bool wf_power_adv_select(bool enable)
+{
+    rt_base_t level = rt_hw_interrupt_disable();
+    /* Change the policy only on an established link. Its next disconnect
+     * uses the requested policy from the first advertising packet onward. */
+    bool accepted = radio.enabled && radio.connected;
+    if (accepted) fast_slow = enable;
+    rt_hw_interrupt_enable(level);
+    return accepted;
+}
+#else
+static const bool fast_slow = true;
+#endif
+
+static sibles_adv_config_t diagnostic_adv_config(unsigned mode)
 {
     /* Controller interval units are 625 us; duration units are 10 ms. */
     return (sibles_adv_config_t){
         .adv_mode = SIBLES_ADV_CONNECT_MODE,
-        .mode_config.conn_config = { .interval = slow ? 2400 : 160, .duration = slow ? 0 : 3000 },
+        .mode_config.conn_config = { .interval = mode == ADV_SLOW ? 2400 : 160,
+                                     .duration = mode == ADV_FAST ? 3000 : 0 },
         .max_tx_pwr = 0x7f,
     };
 }
@@ -140,7 +163,7 @@ static uint8_t adv_event(uint8_t event, void *context, void *data)
         wf_radio_adv(&radio, success ? WF_RADIO_STARTED : WF_RADIO_UNREADY, success, radio_now());
     } else if (event == SIBLES_ADV_EVT_ADV_STOPPED) {
 #ifdef WF_POWER_DIAG_ADVERTISING
-        if (((sibles_adv_evt_stopped_t *)data)->reason == GAP_ERR_TIMEOUT && radio.enabled && !radio.connected)
+        if (((sibles_adv_evt_stopped_t *)data)->reason == GAP_ERR_TIMEOUT && fast_slow && radio.enabled && !radio.connected)
             slow_requested = true;
 #endif
         wf_radio_adv(&radio, WF_RADIO_READY, true, radio_now());
@@ -167,7 +190,8 @@ static void start_advertising(void)
     sibles_advertising_para_t p = {0};
     p.own_addr_type = GAPM_STATIC_ADDR;
 #ifdef WF_POWER_DIAG_ADVERTISING
-    p.config = diagnostic_adv_config(false);
+    diagnostic_adv_configured = fast_slow ? ADV_FAST : ADV_FIXED;
+    p.config = diagnostic_adv_config(diagnostic_adv_configured);
 #else
     p.config.adv_mode = SIBLES_ADV_CONNECT_MODE;
     p.config.mode_config.conn_config.interval = 0xa0;
@@ -220,16 +244,16 @@ static void reconcile_radio(void)
     uint32_t command_revision = action == WF_RADIO_DISCONNECT ? radio.link_revision : radio.adv_revision;
     uint8_t peer = connection;
 #ifdef WF_POWER_DIAG_ADVERTISING
-    bool slow = slow_requested;
+    unsigned mode = !fast_slow ? ADV_FIXED : slow_requested ? ADV_SLOW : ADV_FAST;
 #endif
     rt_hw_interrupt_enable(level);
     uint8_t result = 0;
     if (action == WF_RADIO_START) {
 #ifdef WF_POWER_DIAG_ADVERTISING
-        if (slow != slow_configured) {
-            sibles_adv_config_t config = diagnostic_adv_config(slow);
+        if (mode != diagnostic_adv_configured) {
+            sibles_adv_config_t config = diagnostic_adv_config(mode);
             result = sibles_advertising_reconfig(advertising, &config);
-            if (!result) slow_configured = slow;
+            if (!result) diagnostic_adv_configured = mode;
         }
 #endif
         if (!result) result = sibles_advertising_start(advertising);

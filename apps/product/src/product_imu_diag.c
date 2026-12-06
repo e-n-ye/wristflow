@@ -1,4 +1,7 @@
 #include "product_imu_diag.h"
+#ifdef WF_POWER_DIAG_PAIRED
+#include "power_diagnostic.h"
+#endif
 #include "imu_pedometer.h"
 #include "imu_wrist_tilt.h"
 #include "product_steps.h"
@@ -33,7 +36,7 @@ enum { EV_COMMAND = 1, EV_STOP = 2, EV_DAILY_START = 4, EV_SCREEN = 8, EV_SAVE =
     EV_WRIST = 32, EV_WRIST_STOP = 64, EV_WRIST_POLICY = 128, EV_WRIST_IRQ = 256,
     EV_LIGHT = 512, EV_LIGHT_STOP = 1024, EV_AUTO_LIGHT = 2048,
     EV_MAG = 4096, EV_MAG_STOP = 8192, EV_COMPASS = 16384, EV_CPROBE = 32768,
-    EV_OTA_HOLD = 65536, EV_OTA_RESUME = 131072 };
+    EV_OTA_HOLD = 65536, EV_OTA_RESUME = 131072, EV_POWER_COMPARE = 262144 };
 enum command { CMD_NONE, CMD_PROBE, CMD_STEPS };
 static struct rt_event work;
 static struct rt_i2c_bus_device *bus;
@@ -109,6 +112,43 @@ static void cprobe_report(const wf_compass_probe_snapshot_t *);
 static void cprobe_control(rt_uint32_t);
 static void cprobe_capture(const wf_mmc5603_snapshot_t *);
 
+#ifdef WF_POWER_DIAG_PAIRED
+static volatile wf_power_apply_t compare_status;
+static wf_power_mode_t compare_requested;
+static volatile wf_power_mode_t compare_active;
+static uint8_t saved_light_control;
+static uint8_t saved_imu[5];
+
+wf_power_apply_t wf_power_sensor_status(void) { return compare_status; }
+
+bool wf_power_sensor_select(wf_power_mode_t mode)
+{
+    rt_base_t level = rt_hw_interrupt_disable();
+    bool accepted = ready && daily_mode && !handoff_requested &&
+        compare_status == WF_POWER_APPLIED && cached.phase == WF_IMU_RUNNING &&
+        !cancel_requested && !daily_retry_pending && !wrist_pending && !wrist_cancel_requested &&
+        !auto_requested && !light_busy && !light_pending && !light_cancel_requested &&
+        !auto_cached.cleanup_pending && !compass_requested && !compass_owner && !compass_retry &&
+        !mag_busy && !mag_pending && !mag_cancel_requested;
+    if (accepted) {
+        compare_requested = mode;
+        compare_status = WF_POWER_APPLYING;
+        accepted = rt_event_send(&work, EV_POWER_COMPARE) == RT_EOK;
+        if (!accepted) compare_status = WF_POWER_APPLIED;
+    }
+    rt_hw_interrupt_enable(level);
+    return accepted;
+}
+
+static bool compare_blocks(wf_power_mode_t mode)
+{
+    return compare_active == mode || (compare_status != WF_POWER_APPLIED && compare_requested == mode);
+}
+
+static volatile unsigned compare_fifo_words;
+unsigned wf_power_sensor_fifo_words(void) { return compare_fifo_words; }
+#endif
+
 bool wristflow_product_compass_active(bool active)
 {
     rt_base_t level = rt_hw_interrupt_disable();
@@ -120,6 +160,9 @@ bool wristflow_product_compass_active(bool active)
          !wrist_pending && (!wrist_busy || (wrist_runtime && wrist_cached.continuous)) &&
          !light_pending && !light_cancel_requested && !auto_cached.cleanup_pending &&
          (!light_busy || auto_owner)));
+#ifdef WF_POWER_DIAG_PAIRED
+    if (active && compare_blocks(WF_POWER_MAG_STANDBY)) accepted = false;
+#endif
     if (accepted && compass_requested != active) {
         compass_requested = active; compass_retry = true; compass_cancel = true;
         ++compass_generation;
@@ -150,6 +193,9 @@ bool wristflow_product_light_enable(bool enabled)
     bool accepted = ready && daily_mode && (!enabled ||
         (!light_pending && (!light_busy || auto_cached.cleanup_pending || auto_requested) &&
          !wrist_pending && (!wrist_busy || (wrist_runtime && wrist_cached.continuous))));
+#ifdef WF_POWER_DIAG_PAIRED
+    if (enabled && compare_blocks(WF_POWER_LIGHT_STANDBY)) accepted = false;
+#endif
     if (accepted && (auto_requested != enabled || (enabled && auto_fault) || (!enabled && auto_cached.cleanup_pending))) {
         auto_requested = enabled; auto_fault = false; auto_retry = true;
         ++auto_generation; auto_cancel = true;
@@ -518,6 +564,85 @@ static void wrist_work(rt_uint32_t events)
         device.snapshot.counter_valid = device.snapshot.stop_verified = false;
     }
 }
+#ifdef WF_POWER_DIAG_PAIRED
+enum { FIFO_CTRL2 = 0x07, FIFO_CTRL3, FIFO_CTRL4, FIFO_CTRL5,
+       IMU_CTRL6 = 0x15, FIFO_STATUS1 = 0x3a };
+static const uint8_t compare_imu_regs[] = {IMU_CTRL6, FIFO_CTRL2, FIFO_CTRL3, FIFO_CTRL4, FIFO_CTRL5};
+
+static bool compare_imu_write(uint8_t reg, uint8_t value)
+{
+    uint8_t actual;
+    return write_reg(NULL, reg, value) && read_reg(NULL, reg, &actual, 1) && actual == value;
+}
+
+static bool compare_imu_restore(void)
+{
+    /* Stop sampling before changing the FIFO layout. Attempt every restore. */
+    bool ok = compare_imu_write(FIFO_CTRL5, saved_imu[4]);
+    for (unsigned i = 0; i < 4; ++i)
+        ok = compare_imu_write(compare_imu_regs[i], saved_imu[i]) && ok;
+    return ok;
+}
+
+static bool compare_imu_start(void)
+{
+    uint8_t bank;
+    if (!read_reg(NULL, 0x01, &bank, 1) || bank != 0) return false;
+    for (unsigned i = 0; i < sizeof compare_imu_regs; ++i)
+        if (!read_reg(NULL, compare_imu_regs[i], &saved_imu[i], 1)) return false;
+    if (saved_imu[4] != 0 || (saved_imu[0] & 0x10U)) return false;
+    /* ST AN5130 §§3,8: 26 Hz LP, accelerometer-only data set decimated
+     * by 32, continuous circular FIFO. No FIFO interrupt or extra host polling. */
+    const uint8_t values[] = {saved_imu[0] | 0x10U, 0, 7U << 3, 0, (2U << 3) | 6U};
+    for (unsigned i = 0; i < sizeof compare_imu_regs; ++i) {
+        if (!compare_imu_write(compare_imu_regs[i], values[i])) {
+            (void)compare_imu_restore();
+            return false;
+        }
+    }
+    compare_fifo_words = 0;
+    return true;
+}
+
+static bool compare_apply(wf_power_mode_t mode)
+{
+    if (mode == WF_POWER_MAG_STANDBY) {
+        uint8_t id;
+        if (!mag_read(NULL, 0x39, &id, 1) || id != 0x10) return false;
+        /* Reuse the production owner’s device-local reset and OTP check.
+         * Keep its application snapshot independent of this experiment. */
+        wf_mmc5603_t standby = mag;
+        standby.snapshot.owned = true;
+        return wf_mmc5603_stop(&standby, WF_MAG_CANCELLED);
+    }
+    if (mode == WF_POWER_LIGHT_STANDBY) {
+        uint8_t part, manufacturer, control;
+        return light_read(NULL, 0x86, &part) && part == 0xa0U &&
+            light_read(NULL, 0x87, &manufacturer) && manufacturer == 0x05U &&
+            light_read(NULL, 0x80, &saved_light_control) && !(saved_light_control & 3U) &&
+            light_write(NULL, 0x80, saved_light_control & ~3U) &&
+            light_read(NULL, 0x80, &control) && control == saved_light_control;
+    }
+    if (mode == WF_POWER_IMU_FIFO) return compare_imu_start();
+    if (compare_active == WF_POWER_IMU_FIFO) {
+        uint8_t status[2];
+        const bool valid = read_reg(NULL, FIFO_STATUS1, status, sizeof status);
+        if (valid) compare_fifo_words = status[0] | (unsigned)(status[1] & 7U) << 8;
+        return compare_imu_restore() && valid && compare_fifo_words != 0;
+    }
+    return true; /* The idle magnetometer and standby ALS need no restart. */
+}
+
+static void compare_work(void)
+{
+    wf_power_mode_t mode = compare_requested;
+    bool ok = device.snapshot.phase == WF_IMU_RUNNING && prepare_bus() && compare_apply(mode);
+    if (ok) compare_active = mode;
+    compare_status = ok ? WF_POWER_APPLIED : WF_POWER_FAILED;
+    rt_kprintf("[power-compare] mode=%u applied=%u fifo_words=%u\n", mode, ok, compare_fifo_words);
+}
+#endif
+
 static void daily_work(rt_uint32_t events)
 {
     gate(true);
@@ -568,6 +693,9 @@ static void daily_work(rt_uint32_t events)
         }
     }
     wrist_work(events);
+#ifdef WF_POWER_DIAG_PAIRED
+    if (events & EV_POWER_COMPARE) compare_work();
+#endif
     if (device.snapshot.phase == WF_IMU_RUNNING && device.snapshot.counter_valid) {
         if (!wristflow_daily_steps_observe(&daily, device.snapshot.steps, daily_clock()))
             (void)wf_imu_pedometer_stop(&device, now_ms(), WF_IMU_IO_FAILURE);
@@ -1302,7 +1430,7 @@ static void worker(void *context)
         }
         rt_uint32_t events = 0;
         rt_event_recv(&work, EV_COMMAND | EV_STOP | EV_DAILY_START | EV_SCREEN | EV_SAVE | EV_WRIST | EV_WRIST_STOP |
-            EV_WRIST_POLICY | EV_WRIST_IRQ | EV_LIGHT | EV_LIGHT_STOP | EV_AUTO_LIGHT | EV_MAG | EV_MAG_STOP | EV_COMPASS | EV_CPROBE | EV_OTA_HOLD,
+            EV_WRIST_POLICY | EV_WRIST_IRQ | EV_LIGHT | EV_LIGHT_STOP | EV_AUTO_LIGHT | EV_MAG | EV_MAG_STOP | EV_COMPASS | EV_CPROBE | EV_OTA_HOLD | EV_POWER_COMPARE,
             RT_EVENT_FLAG_OR | RT_EVENT_FLAG_CLEAR, wait, &events);
         io_failure_in_cycle = false;
         if (daily_mode) {
