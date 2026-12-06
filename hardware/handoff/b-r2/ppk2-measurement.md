@@ -223,7 +223,7 @@ Hibernate 0.0961 mA 全程平坦，10 个分钟均值的标准差 0.00005 mA，�
 - **AOD**：居中时间／日期样式，从 20:43 起取完整 6 个墙钟分钟，均值 9.6201 mA，逐分钟 9.617–9.623 mA，每小时约 9.62 mAh，约为亮屏静止的 65%。
 - **亮屏静止**：60 秒窗 14.856 mA。前 2 s 为 16.30 mA（准备阶段遗留的状态），去掉后为 14.806 mA。另外约每 5 s 有 1 s 高出约 0.5 mA，合计贡献约 0.1 mA。
 - **滑动**：连续 60 s 滑动 27.42 mA，比滑动前静止（14.78 mA）高 12.65 mA，有效手势数未记录。滑动后静止 16.45 mA，与滑动前不同，推断停在了另一页面，未核对。
-- **14.86 对 12.80 mA，只列候选**：12/06 白天 `2026120501` 测得 12.795 mA。条件差异候选：① 源码不同，`0501` 由 12/05 主工作树构建，`0640–0645` 由 `35e1d86` 的 `wristflow-powerfw` 工作树构建，两份构建记录有 200 余个源文件哈希不同，多数是 UI 生成文件，内容未逐一比较；② 屏幕页面或状态不同，同一会话出现过 16.3–16.5 mA 的另一种静止状态；③ 亮屏前处于 AOD，刷新时序可能不同；④ 温度未记录。帧率显示不属于候选：源码检查显示两次构建都未传 `wf_fps_overlay=0`，都带 LVGL 性能监视器（`LV_USE_PERF_MONITOR 1`，标签每 300 ms 刷新）。帧率显示本身的电流仍未测。
+- **14.86 对 12.80 mA，只列候选**：12/06 白天 `2026120501` 测得 12.795 mA。条件差异候选：① 源码不同，`0501` 由 12/05 主工作树构建，`0640–0645` 由 `35e1d86` 的 `wristflow-powerfw` 工作树构建（该工作树 12/06 已移除，其 8 份构建记录 `artifacts/product/20261206-181926-636` 至 `20261206-183414-102` 已复制到主工作树并核对哈希），两份构建记录有 200 余个源文件哈希不同，多数是 UI 生成文件，内容未逐一比较；② 屏幕页面或状态不同，同一会话出现过 16.3–16.5 mA 的另一种静止状态；③ 亮屏前处于 AOD，刷新时序可能不同；④ 温度未记录。帧率显示不属于候选：源码检查显示两次构建都未传 `wf_fps_overlay=0`，都带 LVGL 性能监视器（`LV_USE_PERF_MONITOR 1`，标签每 300 ms 刷新）。帧率显示本身的电流仍未测。
 - **release 默认带帧率显示（源码检查）**：[`SConstruct`](../../../apps/product/project/SConstruct) 对所有 profile 默认 `wf_fps_overlay=1`，[`Build.ps1`](../../../scripts/Build.ps1) 只有显式传 `-DisableFpsOverlay` 才关闭，`-PowerDiagnostic` 还要求保持开启。所以当前 release profile 默认带帧率显示，由下一轮已批准的对照实验处理。
 
 ### 电压
@@ -260,7 +260,7 @@ U15 全关的两行只是传感器优化的理论上限，实际能取得多少�
 - 震动、响铃的事件电荷，PPG，亮灭屏转换电荷。
 - 实物电池供电下的结果和板端电压。
 
-**证据**。原始数据在主工作树本机目录 `artifacts/ppk2/huangshanpai/20261206-184451-power-breakdown/`（忽略目录，未入库）。`integrity.json` SHA-256 `89b5c0816a84c3e5df488239f4cbc5efc59ae31e0b085b23a11934db27587f66`，`result.json` `132fc381e2b99a6c47cef51e43306ced363b51777e04cba2cbb53f65e17b1229`，`binding.json` `4ff53746f8d6b73e6a545535c452998eb43cc71807d7e65624f5408d740c0172`。分析在同目录 `analysis/`，使用 ppk2-venv 的 Python（仅标准库）和 MSYS2 g++，依次执行 `g++ -std=c++17 -O3 -static scan.cpp -o scan.exe`、`python scan_all.py`、`python analyze.py`、`python profiles.py`。输出 `results.json` 的 SHA-256 为 `748572b932cd40fab900faa0eb9b992a80a63d4601f3f3c0a91d3597d55a5947`，`profiles.json` 为 `b94438aa4f05d1a4f4d023e922d7b0dfeedb9fa2f466f191a8351b7e7fcd1acb`。附带发现：`integrity.json` 中 `output_choice` 的中文字段为乱码，不影响数据，留作工具小修。
+**证据**。原始数据在主工作树本机目录 `artifacts/ppk2/huangshanpai/20261206-184451-power-breakdown/`（忽略目录，未入库）。`integrity.json` SHA-256 `89b5c0816a84c3e5df488239f4cbc5efc59ae31e0b085b23a11934db27587f66`，`result.json` `132fc381e2b99a6c47cef51e43306ced363b51777e04cba2cbb53f65e17b1229`，`binding.json` `4ff53746f8d6b73e6a545535c452998eb43cc71807d7e65624f5408d740c0172`。分析在同目录 `analysis/`，使用 ppk2-venv 的 Python（仅标准库）和 MSYS2 g++，依次执行 `g++ -std=c++17 -O3 -static scan.cpp -o scan.exe`、`python scan_all.py`、`python analyze.py`、`python profiles.py`。输出 `results.json` 的 SHA-256 为 `748572b932cd40fab900faa0eb9b992a80a63d4601f3f3c0a91d3597d55a5947`，`profiles.json` 为 `b94438aa4f05d1a4f4d023e922d7b0dfeedb9fa2f466f191a8351b7e7fcd1acb`。附带发现：`integrity.json` 中 `output_choice` 的中文字段为乱码，不影响数据，留作工具小修。12/06 为释放 D 盘空间，经用户确认，已删除本目录各窗的 `raw-usb.bin` 和 `.ppk2` 归档（28 个 raw 约 2.83 GB，28 个归档约 0.73 GB，实际释放 3.55 GB）。保留 `integrity.json`、`result.json`、`binding.json`、`events.jsonl`、`monitor.csv`、各窗 `summary.json` 与 `chunks.csv`，以及 `analysis/` 的脚本和输出，删除后核对上述五个哈希不变。`scan_all.py` 依赖 `.ppk2`，已不能重跑。
 
 <a id="next-round-20261206"></a>
 ## 下一轮实验（12/06 决定）
