@@ -1,11 +1,12 @@
 {
   "name": "power-paired-20261206",
-  "meter_mode": "ampere",
+  "meter_mode": "source",
   "voltage_mV": 3900,
-  "description": "黄山派原电池旁路冷启动；2026120670 单镜像首尾配对。CN3 第二段独立授权。",
+  "description": "黄山派以 PPK2 源表 3.90 V 从 CN3-6 冷启动，使用 2026120670 单镜像首尾配对。CN3 电池尾段另行授权。",
   "steps": [
-    {"id": "ready", "kind": "prompt", "title": "冷启动前核对", "message": "先读测量计划并确认本窗口授权；核对线序、跳帽、保护电池和包哈希。手表无 USB，电池尚未接，5–6 跳帽在位且表计 VOUT 未接。PPK2 已在电流表档，退出 Power Profiler，再确认。"},
-    {"id": "cold-bypass", "kind": "capture", "title": "实电池冷启动与电流移交", "seconds": 620, "timeout_s": 600, "message": "开始记录后，经在位的 5–6 跳帽接电池并观察一次冷启动，记起始时间。等待 60 秒且确认稳定。先并接 VIN→5／VOUT→6，再拔跳帽。保持亮屏 5 秒，确认无复位后再答复。启动浪涌走跳帽，原流只记录并接前底噪和移交。", "external_start": true},
+    {"id": "ready", "kind": "prompt", "title": "冷启动前核对", "message": "先读计划并确认当次授权。核对源表 3.90 V、输出关闭、VOUT 接 CN3-6、共地、CN3-5 悬空、7–8 和 11–12 帽在位、无实物电池、无手表 USB。核对 PPK2 供电和手机包哈希，关闭 Power Profiler 后确认。程序随后开始采样，再开启输出一次。"},
+    {"id": "cold-start", "kind": "capture", "title": "一次 3.90 V 源表冷启动", "seconds": 15, "cold_start": true},
+    {"id": "verify-cold", "kind": "prompt", "title": "核对冷启动", "message": "核对手表只启动一次，记录起始版本和时间。若反复重启、持续过流或版本不明，取消并保留原流。"},
     {"id": "ota-2026120670", "kind": "capture", "title": "手机 OTA 2026120670", "seconds": 620, "timeout_s": 600, "message": "禁用 Gadgetbridge 自动重连。用 SIFLI BLE NOR DFU → OFFLINE 发送 WristFlow-2026120670.bin。成功后核对关于页版本、RTC 和表盘再确认。异常取消，保留供电。"},
     {"id": "baseline-first-setup", "kind": "prompt", "title": "首基线黑屏", "message": "系统操作核对 Baseline，等标记 Active 后回扩散表盘。AOD、持续亮屏、抬腕和自动亮度关闭，手机不连接。放平，确认后直到采完不碰表。", "simulate_scene": "black"},
     {"id": "baseline-first-settle", "kind": "settle", "title": "连续黑屏 60 秒", "seconds": 60, "timeout_s": 600, "max_mA": 3},
@@ -52,13 +53,14 @@
     {"id": "idle-last-swipe", "kind": "capture", "title": "亮屏滑动", "seconds": 620, "timeout_s": 600, "message": "从同一位置来回横滑 60 秒，每秒一划，确认前记录有效划数、起止时间和最终页面。原流按动作标记截取实际 60 秒。"},
     {"id": "idle-last-aod-setup", "kind": "prompt", "title": "AOD 准备", "message": "核对 Baseline，关闭持续亮屏，进入居中时间／日期 AOD，有效时段覆盖本窗。放回原位置，看到 AOD 首帧后确认。", "simulate_scene": "aod"},
     {"id": "idle-last-aod", "kind": "capture", "title": "AOD 7 分钟", "seconds": 420},
-    {"id": "hibernate-setup", "kind": "prompt", "title": "关机前探头核对", "message": "按计划核对已接的 D0／D1／D2、共地和恒定参考，确认关机前高／低读数。无法用探头时记录数字证据缺测，仍可采同版 Hibernate 电流。确认 Baseline 后保持亮屏等待下一提示。", "simulate_scene": "lit"},
+    {"id": "hibernate-setup", "kind": "prompt", "title": "关机准备", "message": "确认 Baseline，手表保持原 3.90 V 源表接线且无探头，回到亮屏表盘等待下一提示。", "simulate_scene": "lit"},
     {"id": "hibernate-transition", "kind": "capture", "title": "关机转换", "seconds": 620, "timeout_s": 600, "message": "已开始记录。请静置 10 秒，在系统操作确认关机，看到关闭后等 30 秒再确认。若显示关机失败则取消。"},
     {"id": "hibernate", "kind": "capture", "title": "Hibernate 稳态 6 分钟", "seconds": 360},
-    {"id": "hibernate-wake", "kind": "capture", "title": "KEY1 唤醒及回到电流表", "seconds": 620, "timeout_s": 600, "message": "先插回 5–6 跳帽并撤下表计 VOUT，绕开启动浪涌。KEY1 约 2.2 秒即松手，确认只开机一次并等待 60 秒。先并回表计 VOUT 再拔跳帽，无复位后确认。"},
+    {"id": "hibernate-wake", "kind": "capture", "title": "同供电 KEY1 唤醒", "seconds": 620, "timeout_s": 600, "message": "保持源表输出与接线，等待原流开窗后长按 KEY1 约 2.2 秒即松手。记录动作、首次画面和是否仅启动一次，确认表盘正常后答复。"},
     {"id": "baseline-last-setup", "kind": "prompt", "title": "尾基线黑屏", "message": "系统操作核对 Baseline，等标记 Active 后回扩散表盘。AOD、持续亮屏、抬腕和自动亮度关闭，手机不连接。放平，确认后直到采完不碰表。", "simulate_scene": "black"},
     {"id": "baseline-last-settle", "kind": "settle", "title": "连续黑屏 60 秒", "seconds": 60, "timeout_s": 600, "max_mA": 3},
     {"id": "baseline-last", "kind": "capture", "title": "尾基线黑屏", "seconds": 360},
-    {"id": "restore", "kind": "prompt", "title": "结束和留档", "message": "先插回 5–6 跳帽，再撤电流表端。按测量计划核对其他帽、逻辑探头、固件、设置和电压记录。"}
+    {"id": "restore", "kind": "prompt", "title": "收尾并关闭源表", "message": "记录末态版本与设置，恢复临时设置。确认后程序关闭源表输出，保留原流并释放端口。若尾段已另行获准，待确认输出关闭后再按文档断开源表并接电池。"},
+    {"id": "source-off", "kind": "power", "title": "关闭源表输出", "state": "off"}
   ]
 }
