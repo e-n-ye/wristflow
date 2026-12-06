@@ -3,6 +3,9 @@
 #include "wristflow_ui.h"
 #include <stdio.h>
 #include <string.h>
+#ifdef WF_POWER_DIAG_PAIRED
+#include "power_diagnostic.h"
+#endif
 
 static lv_obj_t *named(lv_obj_t *root, const char *name)
 { lv_obj_t *obj = lv_obj_find_by_name(root, name); LV_ASSERT(obj); return obj; }
@@ -28,6 +31,31 @@ static lv_obj_t *row(lv_obj_t *list, const char *name, const char *title, const 
     lv_obj_set_name(obj, name);
     return obj;
 }
+
+#ifdef WF_POWER_DIAG_PAIRED
+static const char *const power_names[] = {
+    "Baseline", "MAG standby", "ALS standby", "IMU LP + FIFO", "BLE fast > slow",
+    "AOD Normal", "FPS off"
+};
+
+static void refresh_power_rows(lv_obj_t *root)
+{
+    for (unsigned i = 0; i < WF_POWER_MODE_COUNT; ++i) {
+        char name[20];
+        snprintf(name, sizeof name, "power_compare_%u", i);
+        lv_obj_t *choice = named(root, name);
+        label(named(choice, "row_detail"), i == (unsigned)wf_power_mode() ? wf_power_result() : "");
+    }
+}
+
+static void select_power_mode(lv_event_t *event)
+{
+    lv_obj_t *choice = lv_event_get_current_target_obj(event);
+    wf_power_mode_t mode = (wf_power_mode_t)(uintptr_t)lv_event_get_user_data(event);
+    if (wf_power_select(mode)) refresh_power_rows(lv_screen_active());
+    else label(named(choice, "row_detail"), "Rejected");
+}
+#endif
 
 bool wristflow_settings_dismiss(lv_obj_t *root)
 {
@@ -470,7 +498,16 @@ lv_obj_t *wristflow_settings_screen(wristflow_ui_shell_t *shell, wristflow_surfa
             lv_obj_add_event_cb(obj, confirm_shutdown, LV_EVENT_SHORT_CLICKED, shell);
         } else unavailable(list, "shutdown_disabled", "关机", "暂未开放");
         unavailable(list, "phone_disabled", "连接新手机", "暂未开放");
-        unavailable(list, "reset_disabled", "恢复出厂", "暂未开放"); break;
+        unavailable(list, "reset_disabled", "恢复出厂", "暂未开放");
+#ifdef WF_POWER_DIAG_PAIRED
+        for (unsigned i = 0; i < WF_POWER_MODE_COUNT; ++i) {
+            char name[20];
+            snprintf(name, sizeof name, "power_compare_%u", i);
+            obj = row(list, name, power_names[i], "");
+            lv_obj_add_event_cb(obj, select_power_mode, LV_EVENT_SHORT_CLICKED, (void *)(uintptr_t)i);
+        }
+#endif
+        break;
     case WRISTFLOW_SURFACE_ABOUT:
         title = "关于";
         row(list, "about_product", "WristFlow", "Product / 消息通知");
@@ -506,6 +543,9 @@ lv_obj_t *wristflow_settings_screen(wristflow_ui_shell_t *shell, wristflow_surfa
 void wristflow_settings_refresh(lv_obj_t *root, wristflow_surface_t surface, wristflow_ui_shell_t *shell)
 {
     if (!root) return;
+#ifdef WF_POWER_DIAG_PAIRED
+    if (surface == WRISTFLOW_SURFACE_SYSTEM_SETTINGS) refresh_power_rows(root);
+#endif
     if (wristflow_aod_settings_surface(surface)) {
         wristflow_aod_settings_refresh(root, surface, shell);
         refresh_save_note(root, shell);

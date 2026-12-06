@@ -29,8 +29,10 @@ bool wf_aod_display_frame(wf_aod_display_t *state, const wf_aod_display_io_t *io
     /* The locked SDK's brightness command also invokes DisplayOn and resets
      * its mode cache. Enter Idle last, matching the validated A0 sequence. */
     if (!io->brightness(0, context) || !io->idle(false, context) || !io->draw(context) ||
-        !io->brightness(WF_AOD_BRIGHTNESS, context) || !io->idle(true, context) ||
-        !io->observe(&observed, context) || observed.mode != WF_PANEL_IDLE || observed.brightness != WF_AOD_BRIGHTNESS) {
+        !io->brightness(WF_AOD_BRIGHTNESS, context) || (!state->normal_only && !io->idle(true, context)) ||
+        !io->observe(&observed, context) ||
+        observed.mode != (state->normal_only ? WF_PANEL_NORMAL : WF_PANEL_IDLE) ||
+        observed.brightness != WF_AOD_BRIGHTNESS) {
         state->failed = true;
         state->phase = WF_AOD_PANEL_FAULT;
         wf_aod_display_restore(state, io, context);

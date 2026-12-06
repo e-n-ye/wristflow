@@ -9,7 +9,7 @@ typedef enum { WF_AOD_PANEL_NORMAL, WF_AOD_PANEL_RESIDENT, WF_AOD_PANEL_FAULT } 
 typedef struct {
     wf_aod_panel_phase_t phase;
     uint32_t frame_minute;
-    bool owned, failed;
+    bool owned, failed, normal_only;
 } wf_aod_display_t;
 typedef struct {
     bool (*observe)(wf_panel_observation_t *, void *);

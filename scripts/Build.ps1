@@ -13,7 +13,7 @@ param(
     [ValidateSet('development', 'release', 'power_baseline')]
     [string]$ProductProfile = 'development',
     [switch]$DevUsbUart,
-    [ValidateSet('uart', 'sensor', 'minimum', 'advertising')]
+    [ValidateSet('uart', 'sensor', 'minimum', 'advertising', 'paired')]
     [string]$PowerDiagnostic
 )
 if ($DisableFpsOverlay -and $Example -ne 'product') { throw '-DisableFpsOverlay requires -Example product.' }

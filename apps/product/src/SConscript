@@ -50,6 +50,7 @@ power_diagnostic_defines = {
     'sensor': ['WF_POWER_DIAG_SENSOR'],
     'minimum': ['WF_POWER_DIAG_SENSOR', 'WF_POWER_DIAG_UART', 'WF_POWER_DIAG_ENDURANCE_ONLY'],
     'advertising': ['WF_POWER_DIAG_ADVERTISING'],
+    'paired': ['WF_POWER_DIAG_PAIRED', 'WF_POWER_DIAG_ADVERTISING'],
 }
 if power_diagnostic:
     if (power_diagnostic not in power_diagnostic_defines or product_profile != 'power_baseline'
