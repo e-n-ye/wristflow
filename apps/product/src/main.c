@@ -39,6 +39,9 @@
 #include "aod_view.h"
 #include "product_resource_probe.h"
 #include "drv_lcd.h"
+#ifdef WF_POWER_DIAG_UART
+#include "drv_gpio.h"
+#endif
 #include <string.h>
 #ifdef RT_USING_FINSH
 #include <finsh.h>
@@ -541,6 +544,23 @@ static bool lab_awake_eligible(void)
     return !reserved && !wf_product_ota_trial_pending() && !wf_product_cycle_sampling();
 }
 
+#ifdef WF_POWER_DIAG_UART
+static void power_diag_uart(bool isolate)
+{
+    if (isolate) {
+        /* Pause the external signal path only. Preserve UART1 clock and RX DMA. */
+        rt_pin_mode(GET_PIN(WF_BOARD_GPIO_PORT_A, WF_BOARD_UART1_TX_NUMBER), PIN_MODE_INPUT);
+        rt_pin_mode(GET_PIN(WF_BOARD_GPIO_PORT_A, WF_BOARD_UART1_RX_NUMBER), PIN_MODE_INPUT);
+    }
+    RT_ASSERT(HAL_PIN_Set(WF_BOARD_UART1_TX_PAD,
+        isolate ? WF_BOARD_UART1_TX_GPIO : WF_BOARD_UART1_TX_MUX,
+        isolate ? PIN_NOPULL : PIN_PULLUP, WF_BOARD_GPIO_PORT_A) == 0);
+    RT_ASSERT(HAL_PIN_Set(WF_BOARD_UART1_RX_PAD,
+        isolate ? WF_BOARD_UART1_RX_GPIO : WF_BOARD_UART1_RX_MUX,
+        isolate ? PIN_NOPULL : PIN_PULLUP, WF_BOARD_GPIO_PORT_A) == 0);
+}
+#endif
+
 static void screen_off(rt_device_t lcd, rt_device_t touch, lv_indev_t *pointer, bool charge_monitor)
 {
     wristflow_product_compass_active(false);
@@ -568,6 +588,9 @@ static void screen_off(rt_device_t lcd, rt_device_t touch, lv_indev_t *pointer, 
     rt_kprintf("[product] display sleeping; notification events active\n");
     wristflow_product_power_screen(false);
     wristflow_product_steps_screen(false);
+#ifdef WF_POWER_DIAG_UART
+    bool uart_isolated = false;
+#endif
     static resident_context_t resident;
     resident.lcd = lcd;
     wf_aod_display_t aod = {0};
@@ -630,6 +653,17 @@ static void screen_off(rt_device_t lcd, rt_device_t touch, lv_indev_t *pointer, 
             }
             resident_publish(&aod);
         }
+#ifdef WF_POWER_DIAG_UART
+        bool isolate_uart = !show_aod && !charge_monitor &&
+            !rt_pin_read(WF_BOARD_CHARGE_PRESENT_PIN);
+#ifdef WF_POWER_DIAG_ENDURANCE_ONLY
+        isolate_uart = isolate_uart && wristflow_ui_shell_endurance(product_shell);
+#endif
+        if (isolate_uart != uart_isolated) {
+            power_diag_uart(isolate_uart);
+            uart_isolated = isolate_uart;
+        }
+#endif
         if (!show_aod) {
             wristflow_product_power_aod(false);
             if (aod.owned) events |= resident_restore(&aod, &resident);
@@ -696,6 +730,9 @@ arbitrate_sleep_events:
         }
     }
     wristflow_product_pm_screen(false); /* Hold idle before restoring the display. */
+#ifdef WF_POWER_DIAG_UART
+    if (uart_isolated) power_diag_uart(false);
+#endif
     waiting_for_wake = false;
     rt_kprintf("[product] wake event=%s\n", events & WF_EVENT_KEY ? "KEY1" : reminder ? "reminder" : preview ? "notification" : charging ? "charging" : wrist ? "wrist" : "diagnostic");
     wristflow_product_pm_report();

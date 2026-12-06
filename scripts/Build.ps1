@@ -12,7 +12,9 @@ param(
     [switch]$DisableFpsOverlay,
     [ValidateSet('development', 'release', 'power_baseline')]
     [string]$ProductProfile = 'development',
-    [switch]$DevUsbUart
+    [switch]$DevUsbUart,
+    [ValidateSet('uart', 'sensor', 'minimum', 'advertising')]
+    [string]$PowerDiagnostic
 )
 if ($DisableFpsOverlay -and $Example -ne 'product') { throw '-DisableFpsOverlay requires -Example product.' }
 if ($ResourceProbe -and $Example -ne 'product') { throw '-ResourceProbe requires -Example product.' }
@@ -24,6 +26,10 @@ if ($OtaRollbackTest -and ($Example -ne 'product' -or $ResourceProbe -or $Storag
 }
 if ($PSBoundParameters.ContainsKey('ProductProfile') -and $Example -ne 'product') {
     throw '-ProductProfile requires -Example product.'
+}
+if ($PowerDiagnostic -and ($Example -ne 'product' -or $ProductProfile -ne 'power_baseline' -or
+    $ResourceProbe -or $StorageProbe -or $FsProbe -or $CycleLog -or $OtaRollbackTest -or $DisableFpsOverlay)) {
+    throw '-PowerDiagnostic requires an unmodified Product power_baseline configuration.'
 }
 $allowDevUsbUart = $Example -eq 'product' -and $ProductProfile -eq 'development' -and
     -not ($ResourceProbe -or $StorageProbe -or $FsProbe -or $CycleLog)
@@ -69,6 +75,7 @@ if ($DisableFpsOverlay) { $sconsArgs += 'wf_fps_overlay=0' }
 if ($Example -eq 'product') {
     $sconsArgs += "product_profile=$($ProductProfile.ToLowerInvariant())"
     $sconsArgs += "dev_usb_uart=$([int]$devUsbUartEnabled)"
+    if ($PowerDiagnostic) { $sconsArgs += "power_diagnostic=$($PowerDiagnostic.ToLowerInvariant())" }
 }
 Push-Location $projectPath
 try {
@@ -151,6 +158,7 @@ $record = [ordered]@{
     ota_rollback_test = [bool]$OtaRollbackTest
     product_profile = if ($Example -eq 'product') { $ProductProfile.ToLowerInvariant() } else { $null }
     dev_usb_uart = $devUsbUartEnabled
+    power_diagnostic = if ($PowerDiagnostic) { $PowerDiagnostic.ToLowerInvariant() } else { $null }
     working_directory = $projectPath
     board = $board
     board_path = $boardPath

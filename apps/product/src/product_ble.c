@@ -65,6 +65,18 @@ static void trace_notification(wf_phone_op_t op, int32_t id, wf_phone_result_t r
 }
 static uint8_t nus_uuid[16] = NUS_UUID(1);
 SIBLES_ADVERTISING_CONTEXT_DECLAR(advertising);
+#ifdef WF_POWER_DIAG_ADVERTISING
+static bool slow_requested, slow_configured;
+static sibles_adv_config_t diagnostic_adv_config(bool slow)
+{
+    /* Controller interval units are 625 us; duration units are 10 ms. */
+    return (sibles_adv_config_t){
+        .adv_mode = SIBLES_ADV_CONNECT_MODE,
+        .mode_config.conn_config = { .interval = slow ? 2400 : 160, .duration = slow ? 0 : 3000 },
+        .max_tx_pwr = 0x7f,
+    };
+}
+#endif
 BLE_GATT_SERVICE_DEFINE_128(attributes) {
     BLE_GATT_SERVICE_DECLARE(SVC, SERIAL_UUID_16_PRI_SERVICE, BLE_GATT_PERM_READ_ENABLE),
     BLE_GATT_CHAR_DECLARE(RX_CHAR, SERIAL_UUID_16_CHARACTERISTIC, BLE_GATT_PERM_READ_ENABLE),
@@ -126,8 +138,13 @@ static uint8_t adv_event(uint8_t event, void *context, void *data)
     if (event == SIBLES_ADV_EVT_ADV_STARTED) {
         bool success = ((sibles_adv_evt_startted_t *)data)->status == 0;
         wf_radio_adv(&radio, success ? WF_RADIO_STARTED : WF_RADIO_UNREADY, success, radio_now());
-    } else if (event == SIBLES_ADV_EVT_ADV_STOPPED)
+    } else if (event == SIBLES_ADV_EVT_ADV_STOPPED) {
+#ifdef WF_POWER_DIAG_ADVERTISING
+        if (((sibles_adv_evt_stopped_t *)data)->reason == GAP_ERR_TIMEOUT && radio.enabled && !radio.connected)
+            slow_requested = true;
+#endif
         wf_radio_adv(&radio, WF_RADIO_READY, true, radio_now());
+    }
     rt_hw_interrupt_enable(level);
     if (event == SIBLES_ADV_EVT_ADV_STARTED)
         rt_kprintf("[ble] advertising status=%u name=%s\n", ((sibles_adv_evt_startted_t *)data)->status, WF_BLE_NAME);
@@ -149,10 +166,14 @@ static void start_advertising(void)
     sibles_register_cbk(service, read_value, write_value);
     sibles_advertising_para_t p = {0};
     p.own_addr_type = GAPM_STATIC_ADDR;
+#ifdef WF_POWER_DIAG_ADVERTISING
+    p.config = diagnostic_adv_config(false);
+#else
     p.config.adv_mode = SIBLES_ADV_CONNECT_MODE;
     p.config.mode_config.conn_config.interval = 0xa0;
     p.config.is_auto_restart = 0; /* Product owns restart and endurance suspension. */
     p.config.max_tx_pwr = 0x7f;
+#endif
     p.evt_handler = adv_event;
     p.rsp_data.completed_name = rt_malloc(sizeof(sibles_adv_type_name_t) + strlen(WF_BLE_NAME));
     p.adv_data.completed_uuid = rt_malloc(sizeof(sibles_adv_type_srv_uuid_t) + sizeof(sibles_adv_uuid_t));
@@ -198,9 +219,21 @@ static void reconcile_radio(void)
     wf_radio_action_t action = wf_radio_next(&radio, radio_now());
     uint32_t command_revision = action == WF_RADIO_DISCONNECT ? radio.link_revision : radio.adv_revision;
     uint8_t peer = connection;
+#ifdef WF_POWER_DIAG_ADVERTISING
+    bool slow = slow_requested;
+#endif
     rt_hw_interrupt_enable(level);
     uint8_t result = 0;
-    if (action == WF_RADIO_START) result = sibles_advertising_start(advertising);
+    if (action == WF_RADIO_START) {
+#ifdef WF_POWER_DIAG_ADVERTISING
+        if (slow != slow_configured) {
+            sibles_adv_config_t config = diagnostic_adv_config(slow);
+            result = sibles_advertising_reconfig(advertising, &config);
+            if (!result) slow_configured = slow;
+        }
+#endif
+        if (!result) result = sibles_advertising_start(advertising);
+    }
     else if (action == WF_RADIO_STOP) result = sibles_advertising_stop(advertising);
     else if (action == WF_RADIO_DISCONNECT) {
         ble_gap_disconnect_t request = {.conn_idx = peer, .reason = CO_ERROR_REMOTE_USER_TERM_CON};
@@ -356,6 +389,9 @@ static int ble_event(uint16_t e, uint8_t *data, uint16_t len, uint32_t context)
         rt_kprintf("[ble] disconnected reason=%u\n", ((ble_gap_disconnected_ind_t *)data)->reason);
         rt_base_t level = rt_hw_interrupt_disable();
         connection = 0xff; subscribed = 0; cccd[0] = 0; ++generation;
+#ifdef WF_POWER_DIAG_ADVERTISING
+        slow_requested = false;
+#endif
         wf_radio_link(&radio, false, radio_now());
         rt_hw_interrupt_enable(level);
         enqueue(PACKET_LINK, NULL, 0, 0);

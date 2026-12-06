@@ -44,6 +44,18 @@ if rollback_test == '1':
 product_profile = ARGUMENTS.get('product_profile', 'development')
 if product_profile not in ('development', 'release', 'power_baseline'):
     raise ValueError('product_profile must be development, release or power_baseline')
+power_diagnostic = ARGUMENTS.get('power_diagnostic', '')
+power_diagnostic_defines = {
+    'uart': ['WF_POWER_DIAG_UART'],
+    'sensor': ['WF_POWER_DIAG_SENSOR'],
+    'minimum': ['WF_POWER_DIAG_SENSOR', 'WF_POWER_DIAG_UART', 'WF_POWER_DIAG_ENDURANCE_ONLY'],
+    'advertising': ['WF_POWER_DIAG_ADVERTISING'],
+}
+if power_diagnostic:
+    if (power_diagnostic not in power_diagnostic_defines or product_profile != 'power_baseline'
+            or not ordinary or rollback_test == '1' or ARGUMENTS.get('wf_fps_overlay', '1') != '1'):
+        raise ValueError('power_diagnostic requires an unmodified Product power_baseline configuration')
+    local_defines += power_diagnostic_defines[power_diagnostic]
 allow_dev_usb_uart = ordinary and product_profile == 'development'
 dev_usb_uart = ARGUMENTS.get('dev_usb_uart', '1' if allow_dev_usb_uart else '0')
 if dev_usb_uart not in ('0', '1'):
