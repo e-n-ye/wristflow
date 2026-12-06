@@ -58,6 +58,9 @@ static wristflow_steps_store_t checkpoint, checkpoint_cached;
 static bool checkpoint_initialized, checkpoint_enabled;
 static uint32_t handoff_sequence, handoff_requested, handoff_saved;
 static bool handoff_shutdown, handoff_restart, handoff_auto_light;
+#ifdef WF_POWER_DIAG_SENSOR
+static bool sensor_rail_parked;
+#endif
 static wf_imu_wrist_tilt_t wrist;
 static wf_imu_wrist_snapshot_t wrist_cached;
 static bool wrist_pending, wrist_busy;
@@ -1169,6 +1172,14 @@ static void report(void)
 bool wf_product_steps_hold(bool shutdown)
 {
     rt_base_t level = rt_hw_interrupt_disable();
+#ifdef WF_POWER_DIAG_SENSOR
+    if (sensor_rail_parked && !handoff_requested) {
+        /* No worker or mutable checkpoint exists in this build. */
+        handoff_requested = handoff_saved = 1;
+        rt_hw_interrupt_enable(level);
+        return true;
+    }
+#endif
     if (!ready || !daily_mode || handoff_requested) { rt_hw_interrupt_enable(level); return false; }
     if (!++handoff_sequence) ++handoff_sequence;
     handoff_requested = handoff_sequence;
@@ -1190,6 +1201,9 @@ void wf_product_steps_resume(void)
 {
     rt_base_t level = rt_hw_interrupt_disable();
     handoff_requested = handoff_saved = 0;
+#ifdef WF_POWER_DIAG_SENSOR
+    if (sensor_rail_parked) { rt_hw_interrupt_enable(level); return; }
+#endif
     rt_event_send(&work, EV_OTA_RESUME);
     rt_hw_interrupt_enable(level);
 }
@@ -1679,4 +1693,23 @@ static bool start(bool daily_service)
     return true;
 }
 bool wristflow_product_imu_diag_start(void) { return start(false); }
-bool wristflow_product_steps_start(void) { return start(true); }
+bool wristflow_product_steps_start(void)
+{
+#ifdef WF_POWER_DIAG_SENSOR
+    /* Park upstream signal drivers before opening the dedicated U15 rail.
+     * Keep the owner unstarted so I2C3 never accesses unpowered devices. */
+    rt_pin_mode(WF_BOARD_IMU_INT1_PIN, PIN_MODE_INPUT);
+    rt_pin_mode(GET_PIN(WF_BOARD_GPIO_PORT_A, WF_BOARD_SENSOR_SDA_NUMBER), PIN_MODE_INPUT);
+    rt_pin_mode(GET_PIN(WF_BOARD_GPIO_PORT_A, WF_BOARD_SENSOR_SCL_NUMBER), PIN_MODE_INPUT);
+    if (HAL_PIN_Set(WF_BOARD_IMU_INT1_PAD, WF_BOARD_IMU_INT1_GPIO, PIN_NOPULL, WF_BOARD_GPIO_PORT_A) != 0 ||
+        HAL_PIN_Set(WF_BOARD_SENSOR_SDA_PAD, WF_BOARD_SENSOR_SDA_GPIO, PIN_NOPULL, WF_BOARD_GPIO_PORT_A) != 0 ||
+        HAL_PIN_Set(WF_BOARD_SENSOR_SCL_PAD, WF_BOARD_SENSOR_SCL_GPIO, PIN_NOPULL, WF_BOARD_GPIO_PORT_A) != 0)
+        return false;
+    BSP_GPIO_Set(WF_BOARD_SENSOR_EN_NUMBER, 0, WF_BOARD_GPIO_PORT_A);
+    sensor_rail_parked = true;
+    rt_kprintf("[power-diag] U15 off, sensor worker disabled\n");
+    return true;
+#else
+    return start(true);
+#endif
+}
