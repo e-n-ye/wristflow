@@ -4,7 +4,8 @@ The PPK2 output is assumed to be already on with the watch running.  The tool
 never switches the output unless a plan `power` step asks for it, a safety stop
 fires (voltage setting above 4200 mV, current above the limit for longer than
 the limit time, device lost) or the operator chooses to switch it off on the
-final page step.  Leaving the tool, cancelling or a timeout keeps the output.
+final page step. Leaving the tool, cancelling or a timeout sends no output-off
+command. The PPK2 can still stop powering the watch when the serial port closes.
 
 Every capture window writes the raw USB blocks first, then decodes them like
 Power Profiler 4.4.1 into a GUI-loadable .ppk2 plus summary.json.  Device mode
@@ -41,7 +42,7 @@ PROMPT_MAX_S = 900  # Console.prompt limit
 PPK2_USB = (0x1915, 0xC00A)
 CDC_DATA_LOCATION = re.compile(r":(?:x|\d+)\.1$")
 CDC_AUX_LOCATION = re.compile(r":(?:x|\d+)\.3$")
-OUTPUT_KEEP = "保持源表输出开启"
+OUTPUT_KEEP = "释放串口，不发送关闭输出命令"
 OUTPUT_OFF = "关闭源表输出"
 STEP_ID = re.compile(r"[a-z0-9][a-z0-9-]{0,39}")
 DEFAULT_SAFETY = {"max_current_mA": 400.0, "max_over_ms": 100.0, "stall_s": 2.0}
@@ -1109,8 +1110,8 @@ class Runner:
             return
         try:
             answer = self.console.prompt(
-                "finish", "采集结束。请选择源表输出：保持开启可避免手表断电后冷启动（开机冲击约 927 mA）。"
-                "超时未选择时保持开启。", PROMPT_MIN_S, pump=self._pump(), choices=(OUTPUT_KEEP, OUTPUT_OFF))
+                "finish", "采集结束。程序随后释放串口。即使不发关闭命令，释放端口后手表也可能失去供电。"
+                "超时默认仅释放串口。", PROMPT_MIN_S, pump=self._pump(), choices=(OUTPUT_KEEP, OUTPUT_OFF))
         except TimeoutError:
             answer = None
         if answer == OUTPUT_OFF:
