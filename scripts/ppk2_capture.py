@@ -37,6 +37,7 @@ OPERATOR_PORT = 8765
 HARD_LIMIT_MV = 4200
 MIN_MV = 800
 DEFAULT_MV = 3900
+AMPERE_METER, SOURCE_METER = 1, 2
 PROMPT_MIN_S = 600
 PROMPT_MAX_S = 900  # Console.prompt limit
 PPK2_USB = (0x1915, 0xC00A)
@@ -80,6 +81,10 @@ BLACK_AGAIN = ("短按 KEY1 让表盘亮起后放下手表，不再触碰，等�
 
 
 def builtin_plan(name):
+    if name in ("power-breakdown", "power-breakdown-running"):
+        return power_breakdown(name)
+    if name in ("cn3-5-6", "cn3-7-8", "cn3-11-12"):
+        return cn3_branch(name)
     ready = [{"id": "ready", "kind": "prompt", "title": "接管前确认", "message": READY}]
     comparison = black_steps("compare", "2026120402 黑屏对照", BLACK, [.653, .663])
     endurance = black_steps(
@@ -148,6 +153,116 @@ def baseline_steps():
     return steps
 
 
+def operator_step(key, title, message, scene=None):
+    step = {"id": key, "kind": "prompt", "title": title, "message": message}
+    if scene:
+        step["simulate_scene"] = scene
+    return step
+
+
+def record_action(key, title, message):
+    return {"id": key, "kind": "capture", "title": title, "seconds": 620,
+            "timeout_s": 600, "message": "采集已开始。" + message}
+
+
+def ota_steps(version):
+    return [
+        record_action(f"ota-{version}", f"手机 OTA {version}",
+                      f"停用 Gadgetbridge 自动重连。在手表进入更新接收，手机用 SIFLI BLE NOR DFU → OFFLINE 安装 "
+                      f"WristFlow-{version}.bin。看到更新成功、正确版本与正常表盘后确认。异常请取消，勿重试或切断电源。"),
+        operator_step(f"verify-{version}", "核对版本和控制条件",
+                      f"在手表核对 {version}、RTC、扩散表盘、亮度 50%。关闭 AOD、自动亮度、抬腕亮屏、持续亮屏，"
+                      "退出手机 OTA，保持 BLE 未连接。核对测试模式，静置手表。"),
+    ]
+
+
+def power_breakdown(name):
+    cold = name == "power-breakdown"
+    steps = [operator_step("ready", "接管前确认",
+                           ("仅在冷启动峰值已确认满足 Nordic 源表 600 mA 限值后使用。"
+                            "确认 PPK2 源表 3.90 V，输出 OFF，VOUT→官方 CN3-6，CN3-5 悬空，7–8 和 11–12 短接。"
+                            "无表端 USB、无实物电池、双 USB 为 PPK2 供电。确认后脚本只上电一次。" if cold else READY)
+                           + "手机备齐 WristFlow-2026120640 至 2026120645，核对各文件 SHA-256。"
+                             "两项事件若缺执行器或可用入口，记录缺测。本轮事件以外关闭提醒。")]
+    if cold:
+        steps.append({"id": "cold-start", "kind": "capture", "cold_start": True,
+                      "title": "录制单次冷启动", "seconds": 15})
+    steps += [
+        operator_step("initial-version", "核对既有基线", "请核对当前为 2026120501，手表启动正常。版本不符或重启请取消。"),
+        record_action("hibernate-entry", "关机转换", "在设置 → 系统操作 → 关机中确认。确认屏幕已关、未提示停充失败，然后点继续。"),
+        operator_step("hibernate-setup", "关机静置", "确认已进入关机流程终态，接线保持不动。随后静置 10 分钟。", "hibernate"),
+        {"id": "hibernate", "kind": "capture", "title": "Hibernate 10 分钟", "seconds": 600},
+        record_action("hibernate-wake", "KEY1 开机转换", "长按 KEY1 约 2.2 秒即松手，看到正常表盘后确认。"
+                      "若无法开机，取消并记录，保持无手表 USB。"),
+    ]
+    steps += ota_steps(2026120640)
+    steps += black_steps("reference", "同源码基线普通黑屏", BLACK)
+    steps += black_steps("reference-endurance", "同源码基线长续航", "进长续航并自然黑屏。", scene="endurance")
+    steps += [operator_step("leave-endurance-reference", "退出基线长续航", "长按 KEY1 约 3 秒退出并恢复普通表盘。")]
+    steps += black_steps("connected", "Gadgetbridge 已连接黑屏",
+                         "连接 Gadgetbridge，等同步结束，确认连接持续，保持手机与手表相对位置不变，等自然黑屏。")
+    steps.append(operator_step("connected-check", "核对连接持续", "在手机确认整个黑屏窗保持连接。如见断连，请取消并标注该窗无效。"))
+    for version, key, title in ((2026120641, "uart", "A：UART1 隔离"),
+                                (2026120642, "sensor", "B：传感器支路关闭"),
+                                (2026120643, "minimum", "C：长续航附加关断")):
+        steps += ota_steps(version)
+        steps += black_steps(key, title, "进入长续航并自然黑屏。" if key == "minimum" else BLACK,
+                             expected=(0, 3), scene="endurance" if key == "minimum" else "black")
+    steps += [operator_step("leave-endurance-minimum", "退出 C 长续航", "长按 KEY1 约 3 秒退出，核对亮屏和按键。")]
+    steps += ota_steps(2026120644)
+    steps += [operator_step("advertising-link", "准备断连阶跃", "先连接 Gadgetbridge，等同步结束并让手表自然黑屏。确认后等待采集提示。"),
+              record_action("advertising-transition", "快速到慢速广播", "等待约 10 秒，手动断开 Gadgetbridge 并禁止自动重连，"
+                            "手机保持原位，手表继续黑屏。断连后静置至少 75 秒再确认。"),
+              *black_steps("advertising-slow", "慢广播黑屏", "维持断连且黑屏，禁止自动重连，不再触碰手表。"),
+              record_action("advertising-reconnect", "慢广播重连", "发起一次 Gadgetbridge 连接，观察从操作到连接所需时间。连接且同步完成后报告用时并确认。")]
+    steps += ota_steps(2026120645)
+    steps += black_steps("reference-repeat", "恢复版普通黑屏复测", BLACK)
+    return {"name": name, "voltage_mV": DEFAULT_MV, "steps": steps + supplemental_steps()}
+
+
+def supplemental_steps():
+    steps = [
+        operator_step("aod-setup", "AOD 驻留", "核对 RTC 有效，开启居中时间／日期 AOD，确保时段覆盖接下来至少 8 分钟。"
+                      "BLE 保持断开，看到 AOD 稳定后确认。", "aod"),
+        {"id": "aod", "kind": "capture", "title": "AOD 7 分钟（取完整 6 个墙钟分钟）", "seconds": 420},
+        operator_step("lit-setup", "亮屏基线", "关闭 AOD，开启持续亮屏，亮度 50%，停在扩散表盘且 BLE 断开。", "lit"),
+        {"id": "lit-reference", "kind": "capture", "title": "滑动前静止基线 60 秒", "seconds": 60},
+        record_action("swipe", "亮屏滑动", "先静止 10 秒，再连续 60 秒按 1 次/秒来回滑动同一路线。"
+                      "记录有效手势数并静置至少 10 秒后确认。"),
+        operator_step("notification-setup", "准备单次通知", "关闭持续亮屏，连接 Gadgetbridge，确认勿扰关闭且启用震动。"
+                      "记录实际电机、震动档及预览设置，自然黑屏后确认。", "black"),
+        {**record_action("notification", "单次通知事件", "静置 10 秒，手机发送一条具有唯一标识的通知。"
+                         "报告有无震动与亮屏，回到黑屏后再等 10 秒并确认。"),
+         "can_skip": True},
+        operator_step("ring-setup", "准备单次响铃", "断开 BLE，若有已验证的界面响铃入口和喇叭，准备单次提醒，"
+                      "记录音量及震动设置，确保采集开启后才响。现有恢复包没有提醒音入口，应记缺测。"),
+        {**record_action("ring", "单次响铃事件", "若具备入口和喇叭，只触发一次响铃，观察实际出声和持续时间。"
+                         "回到同一状态并等 10 秒，再确认。"), "can_skip": True},
+    ]
+    for voltage, suffix in ((3900, ""), (3700, ""), (4150, ""), (3900, "-return")):
+        key = f"voltage-{voltage}{suffix}"
+        steps += [operator_step(f"{key}-ready", "改变或核对源表设定值",
+                                f"确认普通黑屏、BLE 断开，无 AOD、手表 USB 和电池。下一步将保持接线和串口，"
+                                f"设定 {voltage / 1000:.2f} V。若发生复位或掉电，取消并记录。", "black"),
+                  {"id": f"{key}-set", "kind": "voltage", "title": f"源表设定 {voltage} mV", "mV": voltage},
+                  {"id": f"{key}-settle", "kind": "settle", "title": "稳定 60 秒", "seconds": 60,
+                   "min_mA": RUNNING_FLOOR_MA, "max_mA": 3.0, "timeout_s": 600},
+                  {"id": key, "kind": "capture", "title": f"{voltage} mV 普通黑屏 6 分钟", "seconds": 360}]
+    return steps
+
+
+def cn3_branch(name):
+    branch = name.removeprefix("cn3-")
+    steps = [operator_step("ready", "核对断电改线", f"确认断电改接官方 CN3 {branch}，只拔这一组帽。"
+                           f"PPK2 在电流表模式，VIN 接 {branch.split('-')[0]}，VOUT 接 {branch.split('-')[1]}，共地。禁止手表 USB。"
+                           "确认单次冷启动的电流符合仪器限值、外部供电仍关闭。"),
+             {**record_action("external-cold", "外部电源冷启动", "打开外部供电一次，确认正常启动且同一基线版本。"
+                              "确认前请让手表留在亮屏，异常立刻断开外部供电并取消。"), "external_start": True},
+             *black_steps("branch-black", f"CN3 {branch} 黑屏", BLACK, expected=(0, 3)),
+             operator_step("external-off", "外部供电关闭", "关闭外部供电再确认。随后释放 PPK2，断电恢复原跳帽。")]
+    return {"name": name, "meter_mode": "ampere", "voltage_mV": 3300 if branch == "11-12" else DEFAULT_MV, "steps": steps}
+
+
 def validate_plan(plan, *, scale=1.0):
     if not isinstance(plan, dict) or not isinstance(plan.get("steps"), list) or not plan["steps"]:
         raise ValueError("Plan needs a non-empty steps list")
@@ -157,7 +272,12 @@ def validate_plan(plan, *, scale=1.0):
     safety = dict(DEFAULT_SAFETY, **plan.get("safety", {}))
     if not (0 < safety["max_current_mA"] <= 400 and 0 < safety["max_over_ms"] <= 100 and 0.5 <= safety["stall_s"] <= 2):
         raise ValueError("Safety limits out of range")
-    normalized = {"name": str(plan.get("name", "plan")), "description": plan.get("description", ""),
+    meter_mode = plan.get("meter_mode", "source")
+    if meter_mode not in ("source", "ampere"):
+        raise ValueError("meter_mode must be source or ampere")
+    if meter_mode == "ampere" and (plan.get("allow_voltage_change") or plan.get("allow_mode_change")):
+        raise ValueError("Ampere Meter may not change PPK2 mode or voltage")
+    normalized = {"name": str(plan.get("name", "plan")), "meter_mode": meter_mode, "description": plan.get("description", ""),
                   "voltage_mV": voltage, "allow_voltage_change": plan.get("allow_voltage_change") is True,
                   "allow_mode_change": plan.get("allow_mode_change") is True, "safety": safety,
                   "scale": scale, "steps": []}
@@ -170,8 +290,9 @@ def validate_plan(plan, *, scale=1.0):
         seen.add(step["id"])
         step.setdefault("title", step["id"])
         kind = step.get("kind")
-        if "cold_start" in step and (kind != "capture" or type(step["cold_start"]) is not bool):
-            raise ValueError(f"{step['id']}: cold_start must be a capture boolean")
+        for flag in ("cold_start", "external_start", "can_skip"):
+            if flag in step and (kind != "capture" or type(step[flag]) is not bool):
+                raise ValueError(f"{step['id']}: {flag} must be a capture boolean")
         if kind == "prompt":
             step.setdefault("timeout_s", PROMPT_MIN_S)
             if not step.get("message") or not PROMPT_MIN_S <= step["timeout_s"] <= PROMPT_MAX_S:
@@ -189,10 +310,14 @@ def validate_plan(plan, *, scale=1.0):
                 raise ValueError(f"{step['id']}: capture seconds must be 0..3000")
             step["samples"] = max(1, round(step["seconds"] * scale * ps.RATE))
             if step.get("cold_start"):
-                if (action_seen or "message" in step or step["samples"] <= COLD_START_PRETRIGGER
+                if (meter_mode != "source" or action_seen or "message" in step or step["samples"] <= COLD_START_PRETRIGGER
                         or normalized["allow_mode_change"] or normalized["allow_voltage_change"]):
                     raise ValueError(f"{step['id']}: cold start requires the first device action, pretrigger room "
                                      "and fixed mode and voltage")
+            if step.get("external_start") and (meter_mode != "ampere" or action_seen or "message" not in step):
+                raise ValueError("External startup requires the first action to be a prompted Ampere Meter capture")
+            if step.get("can_skip") and ("message" not in step or step.get("external_start")):
+                raise ValueError("Only prompted event captures may be skipped")
             if "message" in step:
                 timeout = step.setdefault("timeout_s", PROMPT_MIN_S)
                 if not step["message"] or not PROMPT_MIN_S <= timeout <= PROMPT_MAX_S or step["seconds"] < timeout + 15:
@@ -202,8 +327,12 @@ def validate_plan(plan, *, scale=1.0):
             if expect is not None and not (len(expect) == 2 and 0 <= expect[0] < expect[1]):
                 raise ValueError(f"{step['id']}: expect_mean_mA must be [low, high]")
         elif kind == "power":
-            if step.get("state") not in ("on", "off"):
+            if meter_mode != "source" or step.get("state") not in ("on", "off"):
                 raise ValueError(f"{step['id']}: power state must be on/off")
+        elif kind == "voltage":
+            if (meter_mode != "source" or not action_seen or type(step.get("mV")) is not int
+                    or step["mV"] not in (3700, 3900, 4150)):
+                raise ValueError("Live voltage step requires an active Source Meter at a supported setpoint")
         else:
             raise ValueError(f"{step['id']}: unknown kind {kind!r}")
         action_seen |= kind != "prompt"
@@ -325,6 +454,10 @@ class SimulatedWatch:
     def current(self, t):
         if self.scene == "overcurrent":
             return 500_000.0
+        if self.scene == "hibernate":
+            return 12.0
+        if self.scene == "aod":
+            return 2000.0
         if t - self.changed > self.timeout_s:
             if self.scene == "black":
                 return 20_000.0 if (t % .1) < .0002 else 620.0
@@ -336,12 +469,14 @@ class SimulatedWatch:
 class FakePpk2:
     """Real-time PPK2 stand-in for simulation and tests; records every command."""
 
-    def __init__(self, watch=None, *, vdd=3900, mode=2, drop=None, disconnect_after_s=None, fail_power=False):
+    def __init__(self, watch=None, *, vdd=3900, mode=SOURCE_METER, output_on=True, drop=None,
+                 disconnect_after_s=None, fail_power=False):
         self.watch = watch or SimulatedWatch()
         self.vdd, self.mode = vdd, mode
         self.drop = drop  # (sample_index, words)
         self.disconnect_after_s = disconnect_after_s
         self.fail_power = fail_power
+        self.output_on = output_on
         self.commands = []
         self.running = False
         self.produced = 0
@@ -369,6 +504,7 @@ class FakePpk2:
         self.commands.append(("power", on))
         if self.fail_power:
             raise OSError("simulated write failure")
+        self.output_on = on
 
     def start(self, vdd):
         self.commands.append(("start", vdd))
@@ -395,7 +531,7 @@ class FakePpk2:
         for index in range(self.produced, self.produced + due):
             if self.drop and index == self.drop[0]:
                 self.counter += self.drop[1]
-            value = round(self.watch.current(index / ps.RATE), 1)
+            value = round(self.watch.current(index / ps.RATE), 1) if self.output_on else 0.0
             word = self.cache.get(value)
             if word is None:
                 word = self.cache[value] = encode_word(value, 0)
@@ -772,14 +908,15 @@ class Runner:
         self.journal = Journal(self.out, binding=binding, mode="ppk2-capture")
         self.device = None
         self.engine = None
-        self.output_state = "assumed_on"
+        self.ampere = self.plan["meter_mode"] == "ampere"
+        self.output_state = "external" if self.ampere else "assumed_on"
         self.scene = None
         self.windows = []
         self.archive_task = None
         self.report = {"simulation": simulate, "plan": plan["name"], "windows": self.windows}
 
     def run(self):
-        phases = [(step["id"], step["title"]) for step in self.plan["steps"]] + [("finish", "结束时源表输出")]
+        phases = [(step["id"], step["title"]) for step in self.plan["steps"]] + [("finish", "结束采集")]
         mode = "PPK2 脚本采集" + (" · 模拟" if self.simulate else "")
         with Console(self.journal, phases, port=self.page_port, mode=mode) as console:
             self.console = console
@@ -861,7 +998,9 @@ class Runner:
         return f"{prefix}：{len(self.windows)} 个窗口，{valid} 个有效。{self._output_text()}"
 
     def _output_text(self):
-        return {"assumed_on": "脚本未切换源表输出。", "on_sent": "已按计划发送开启输出。",
+        return {"external": "请现场确认外部供电已关闭。",
+                "external_stop_required": "请立即断开外部供电，核对接线与负载。",
+                "assumed_on": "脚本未切换源表输出。", "on_sent": "已按计划发送开启输出。",
                 "off_sent": "已发送关闭源表输出。", "off_by_operator": "已按操作者选择发送关闭输出命令。",
                 "off_by_safety": "已发送关闭源表输出。",
                 "off_failed": "关闭输出命令未能发送，请在现场确认 PPK2 输出状态。"}[self.output_state]
@@ -882,20 +1021,26 @@ class Runner:
         vdd, mode = meta["vdd"], meta["mode"]
         self.report["metadata"] = {"vdd_mV": vdd, "mode": mode, "hw": meta.get("hw"), "calibrated": meta.get("calibrated")}
         self.journal.event("metadata", vdd=vdd, mode=mode)
-        if vdd > HARD_LIMIT_MV:
-            raise SafetyStop(f"PPK2 voltage setting {vdd} mV exceeds {HARD_LIMIT_MV} mV")
         target = self.plan["voltage_mV"]
-        if vdd != target and not self.plan["allow_voltage_change"]:
-            raise RuntimeError(f"PPK2 当前电压 {vdd:g} mV 与计划 {target} mV 不符，保持现场设置")
-        if mode != 2:
-            if not self.plan["allow_mode_change"]:
-                raise RuntimeError(f"PPK2 当前模式 {mode:g}，需预先设为源表模式")
-            self.device.use_source_meter()
-            self.journal.event("mode_set", mode=2)
-        if vdd != target:
-            self.device.set_voltage(target)
-            self.journal.event("voltage_set", mV=target)
-            vdd = target
+        if self.ampere:
+            if mode != AMPERE_METER:
+                raise RuntimeError("需预先设为电流表模式，程序保持现场设置")
+            vdd = target  # Nominal rail voltage for decode, never a measured VIN.
+        else:
+            if vdd > HARD_LIMIT_MV:
+                raise SafetyStop(f"PPK2 voltage setting {vdd} mV exceeds {HARD_LIMIT_MV} mV")
+            if vdd != target and not self.plan["allow_voltage_change"]:
+                raise RuntimeError(f"PPK2 当前电压 {vdd:g} mV 与计划 {target} mV 不符，保持现场设置")
+            if mode != SOURCE_METER:
+                if not self.plan["allow_mode_change"]:
+                    raise RuntimeError(f"PPK2 当前模式 {mode:g}，需预先设为源表模式")
+                self.device.use_source_meter()
+                self.journal.event("mode_set", mode=SOURCE_METER)
+            if vdd != target:
+                self.device.set_voltage(target)
+                self.journal.event("voltage_set", mV=target)
+                vdd = target
+        self.report["metadata"]["decode_voltage_mV"] = vdd
         modifiers, gains_reset = ps.modifiers_from_metadata(meta)
         self.report["metadata"]["user_gains_reset_host_side"] = gains_reset
         self.engine = Engine(self.device, self.journal, self.out, self.plan["safety"], self.console)
@@ -908,12 +1053,14 @@ class Runner:
                 raise DeviceLost("No complete second of data after start")
         first_action = next(step for step in self.plan["steps"] if step["kind"] != "prompt")
         if (self.engine.last_bin_mean < RUNNING_FLOOR_MA and first_action["kind"] != "power"
-                and not first_action.get("cold_start")):
+                and not (first_action.get("cold_start") or first_action.get("external_start"))):
             raise RuntimeError(f"首秒均值 {self.engine.last_bin_mean:.4f} mA，源表输出可能未开或手表未运行；"
                                "程序不会自动开启输出")
 
     def _emergency_off(self, reason, label="safety"):
-        if self.device is not None:
+        if self.ampere:
+            self.output_state = "external_stop_required"
+        elif self.device is not None:
             try:
                 self.device.power(False)
                 self.output_state = "off_by_safety"
@@ -972,6 +1119,15 @@ class Runner:
     def _capture(self, step):
         console, engine = self.console, self.engine
         console.stage(step["id"], "running")
+        if step.get("external_start") and engine.last_bin_mean >= RUNNING_FLOOR_MA:
+            raise ConditionFailed("外部上电前已有负载电流，请断开外部供电后核对接线")
+        if step.get("can_skip"):
+            answer = console.prompt(step["id"], "请确认执行器和触发入口具备，或将本事件记为缺测。",
+                                    PROMPT_MIN_S, pump=engine.pump, choices=("准备好", "缺测"))
+            if answer == "缺测":
+                self.journal.event("event_not_measured", step=step["id"])
+                console.stage(step["id"], "complete")
+                return
         engine.phase = step["id"]
         index = len(self.windows) + 1
         window = engine.open_window(self.out / f"{index:02d}-{step['id']}", step)
@@ -979,11 +1135,25 @@ class Runner:
         if step.get("cold_start"):
             self._start_output(window)
         if step.get("message"):
-            while not window.samples:
+            pretrigger = COLD_START_PRETRIGGER if step.get("external_start") else 1
+            while window.samples < pretrigger:
                 if console.cancelled.is_set():
                     raise Cancelled("Cancelled before recording")
                 engine.pump()
+            if step.get("external_start"):
+                if window.writer.stats.maximum >= RUNNING_FLOOR_MA * 1000:
+                    raise ConditionFailed("外部上电前原流已有负载电流，请断开外部供电后核对接线")
+                if self.simulate:
+                    self.device.output_on = True
             console.prompt(step["id"], step["message"], step["timeout_s"], pump=engine.pump)
+            if step.get("external_start"):
+                deadline = time.monotonic() + 5
+                while engine.last_bin_mean < RUNNING_FLOOR_MA:
+                    if console.cancelled.is_set():
+                        raise Cancelled("Cancelled during external startup")
+                    if time.monotonic() > deadline or window.full:
+                        raise ConditionFailed("未检测到外部上电，请断开外部供电并核对接线")
+                    engine.pump()
             # Include the USB blocks that reached the raw sink before the reply.
             with engine.sink_lock:
                 engine.sink = None
@@ -1008,7 +1178,7 @@ class Runner:
         if not summary["valid"]:
             raise ConditionFailed(f"{step['title']} 无效，计划停止。均值 {summary['stats']['mean_mA']:.3f} mA，"
                                   f"原因 {', '.join(summary['invalid_reasons'])}")
-        if step.get("cold_start") and summary["stats"]["mean_mA"] < RUNNING_FLOOR_MA:
+        if (step.get("cold_start") or step.get("external_start")) and summary["stats"]["mean_mA"] < RUNNING_FLOOR_MA:
             raise ConditionFailed("冷启动窗口未检测到运行电流，程序停止")
         console.stage(step["id"], "complete")
 
@@ -1104,8 +1274,20 @@ class Runner:
         self.journal.event("power", on=on, step=step["id"])
         self.console.stage(step["id"], "complete")
 
+    def _voltage(self, step):
+        self.engine.phase = step["id"]
+        target = step["mV"]
+        if self.engine.decoder.vdd_mV != target:
+            try:
+                self.device.set_voltage(target)
+            except OSError as error:
+                raise DeviceLost(f"源表设定命令失败：{error}") from error
+            self.engine.decoder.set_decode_voltage(target)
+            self.journal.event("voltage_set", step=step["id"], mV=target)
+        self.console.stage(step["id"], "complete")
+
     def _finish_choice(self):
-        if self.device is None or self.output_state == "off_sent":
+        if self.ampere or self.device is None or self.output_state == "off_sent":
             self.console.stage("finish", "complete")
             return
         try:
@@ -1173,7 +1355,10 @@ def main(argv=None):
         if not 0 < args.scale <= 1:
             parser.error("--scale must be in (0, 1]")
         plan = load_plan(args)
-        factory = FakePpk2
+        first = next((step for step in plan["steps"] if step["kind"] != "prompt"), {})
+        ampere = plan["meter_mode"] == "ampere"
+        factory = lambda: FakePpk2(mode=AMPERE_METER if ampere else SOURCE_METER,
+                                  vdd=plan["voltage_mV"], output_on=not (first.get("cold_start") or ampere))  # noqa: E731
     else:
         if args.scale != 1:
             parser.error("--scale is simulation only")

@@ -310,6 +310,66 @@ class RunnerTests(unittest.TestCase):
         self.assertLess(start_command["sequence"], next(e["sequence"] for e in events
                                                          if e["kind"] == "prompt" and e["phase"] == "ota-ready"))
 
+    @patch.object(ps, "RATE", 10_000)
+    @patch.object(cap, "COLD_START_PRETRIGGER", 2_500)
+    def test_power_breakdown_uses_one_stream_and_preserves_experiment_order(self):
+        plan = cap.validate_plan(cap.builtin_plan("power-breakdown"))
+        steps = plan["steps"]
+        windows = {s["id"]: s["seconds"] for s in steps if s["kind"] == "capture"}
+        self.assertEqual(list(windows)[:4], ["cold-start", "hibernate-entry", "hibernate", "hibernate-wake"])
+        self.assertEqual(windows["hibernate"], 600)
+        self.assertEqual([key for key in windows if key.startswith("ota-")],
+                         [f"ota-{version}" for version in range(2026120640, 2026120646)])
+        self.assertEqual([windows[key] for key in ("connected", "uart", "sensor", "minimum", "advertising-slow")],
+                         [360] * 5)
+        self.assertEqual([s["mV"] for s in steps if s["kind"] == "voltage"], [3900, 3700, 4150, 3900])
+        running = cap.validate_plan(cap.builtin_plan("power-breakdown-running"))
+        self.assertEqual([s["id"] for s in running["steps"]], [s["id"] for s in steps if not s.get("cold_start")])
+        shortened = []
+        for step in steps:
+            if step["kind"] == "settle":
+                continue
+            if step["kind"] == "capture" and "message" not in step:
+                step = dict(step, seconds=.5, expect_mean_mA=[0, 60])
+            shortened.append(step)
+        device = cap.FakePpk2(output_on=False)
+        code, result, out = run_plan(shortened, device, answers={"ring": "缺测"})
+        self.assertEqual(code, 0, result)
+        self.assertEqual(device.commands, [("metadata",), ("start", 3900), ("power", True),
+                                          ("voltage", 3700), ("voltage", 4150), ("voltage", 3900),
+                                          ("stop",), ("close",)])
+        self.assertEqual([w["window"] for w in result["windows"]], [key for key in windows if key != "ring"])
+        for name, voltage in (("voltage-3700", 3700), ("voltage-4150", 4150), ("voltage-3900-return", 3900)):
+            window = next(w for w in result["windows"] if w["window"] == name)
+            folder = out / window["directory"]
+            summary = json.loads((folder / "summary.json").read_text(encoding="utf-8"))
+            self.assertEqual(summary["decoder"]["vdd_mV"], voltage)
+            self.assertTrue(cap.replay_window(folder)["match"])
+
+    def test_cn3_uses_passive_meter_with_nominal_voltage_and_no_output_commands(self):
+        for branch, voltage in (("5-6", 3900), ("7-8", 3900), ("11-12", 3300)):
+            plan = cap.validate_plan(cap.builtin_plan("cn3-" + branch))
+            self.assertEqual(plan["meter_mode"], "ampere")
+            self.assertEqual(plan["voltage_mV"], voltage)
+            captures = [s for s in plan["steps"] if s["kind"] == "capture"]
+            self.assertTrue(captures[0]["external_start"])
+            self.assertEqual(captures[1]["seconds"], 360)
+        steps = [READY, captures[0], dict(captures[1], seconds=.3, expect_mean_mA=[0, 60])]
+        device = cap.FakePpk2(mode=cap.AMPERE_METER, output_on=False)
+        code, result, _ = run_plan(steps, device, meter_mode="ampere", voltage_mV=3300)
+        self.assertEqual(code, 0, result)
+        self.assertEqual(device.commands, [("metadata",), ("start", 3300), ("stop",), ("close",)])
+        self.assertEqual(result["metadata"]["vdd_mV"], 3900)
+        self.assertEqual(result["metadata"]["decode_voltage_mV"], 3300)
+        wrong = cap.FakePpk2(vdd=4500, output_on=False)
+        code, _, _ = run_plan(steps, wrong, meter_mode="ampere", voltage_mV=3300)
+        self.assertEqual(code, 1)
+        self.assertEqual(wrong.commands, [("metadata",), ("close",)])
+        with self.assertRaises(ValueError):
+            cap.validate_plan({"meter_mode": "ampere", "steps": steps + [{"id": "off", "kind": "power", "state": "off"}]})
+        with self.assertRaises(ValueError):
+            cap.validate_plan({"meter_mode": "ampere", "steps": steps + [{"id": "voltage", "kind": "voltage", "mV": 4150}]})
+
     def test_prompted_capture_has_raw_evidence_before_operator_can_start(self):
         device = cap.FakePpk2()
         observed = []
