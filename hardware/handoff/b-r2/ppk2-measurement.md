@@ -34,7 +34,11 @@
 
 采集入口为 [ppk2_capture.py](../../../scripts/ppk2_capture.py)，共用 `http://127.0.0.1:8765/` 协作页。现场条件、动作和当次授权按[操作者确认规则](../../../docs/HARDWARE-TEST-WORKFLOW.md#operator-confirmation)核对。工具通过 USB 序列号和 VID/PID 匹配仪器，正常接管要求已设为 Source Meter、输出已开且手表在运行。默认设定值为 3900 mV。GUI 先停止采集，再关闭或取消选择设备，保留 PPK2 的供电 USB，随后确认手表仍运行。交接是否保持供电以现场结果为准。
 
+同一 PPK2 可能枚举两个 CDC 串口。程序按 USB 接口位置选择采样口，跳过辅助口。多个接口无法区分时停止，可用 `--port` 指定已核对的采样口，仍检查序列号和 VID/PID。[Nordic 双串口说明](https://devzone.nordicsemi.com/f/nordic-q-a/113349/nordic-power-profiler-kit-2-nrf-ppk2-enumerates-2-ports-for-a-single-device-on-raspberry-pi/495593)
+
 当 PPK2 接官方 CN3-6 电池负载侧时，实物电池和手表 USB 必须拔除。保留 7–8、11–12 跳线，5 脚悬空。手表 USB 接入可能经充电芯片向源表倒灌约 200 mA。预先掉电或接管后首秒电流过低时停止，维持当前输出设置。12/05 曾记录单个 10 µs 样本为 927 mA，高于 Nordic 源表 600 mA 上限。这个启动峰值快于主机保护，黄山派冷启动须先确定适用的供电方式。[Nordic 最大允许电流](https://docs.nordicsemi.com/r/bundle/ug_ppk2/page/ug/ppk/ppk_max_dut_current.html)
+
+Nordic 在负载可能超过 400 mA 时建议给 PPK2 的 POWER ONLY 口另接额定至少 1 A 的 USB 供电。产品下载页提到双线可供至 1 A，用户指南的源表表格和 Nordic 技术支持均列 600 mA，本实验采用用户指南的限值。[供电说明](https://docs.nordicsemi.com/r/bundle/ug_ppk2/page/ug/ppk/ppk_power_supply.html) · [Nordic 下载页](https://www.nordicsemi.com/Products/Development-hardware/Power-Profiler-Kit-2/Download) · [Nordic 技术答复](https://devzone.nordicsemi.com/f/nordic-q-a/100345/power-profiler-kit-2-current-measurement-capabilities/435568)
 
 设备模式仅在独立 Python 环境中加载 IRNAS `ppk2-api==0.9.2`。本机环境已安装该版本和 `pyserial==3.5`。GPLv2 的 wheel 与安装环境留在仓库外。`ppk2_api-0.9.2-py3-none-any.whl` 的本机 SHA-256 为 `b7fb02156f87d8430bbce0006876d38c8309ada671fbcd15848173b431198803`，与 PyPI 发行记录一致。[PyPI 发行页](https://pypi.org/project/ppk2-api/0.9.2/) · [IRNAS 源码](https://github.com/IRNAS/ppk2-api-python)
 
