@@ -143,7 +143,7 @@ python -B scripts/ota_usb_install.py install \
 
 与 12/05 GUI 四个黑屏窗加权值 0.658443 mA 相比，本窗高 0.031595 mA（4.8%）。复用同一事件口径（1 mA 阈值、20 ms 合并，主脉冲峰值大于 5 mA 且净电荷 10–60 µC），主脉冲折算从 0.207001 mA 增至 0.235832 mA，本窗主脉冲间隔中位 104.91 ms。脉冲间平台从 0.445591 mA 变为 0.447845 mA。主脉冲周期与源码中的 BLE 广播周期相符，日间差异集中在脉冲电荷。绝对精度不能代替同机重复性，现有证据不足以判断差异由运行状态、USB 供电条件还是采集路径引起，也不足以确定 CH340 倒灌。工具保留原计划条件失败，归档完整性独立通过。源表复开前后缺少连续 VOUT 电压记录，无法定位负载何时及为何掉电。[Nordic 精度表](https://docs.nordicsemi.com/r/bundle/ug_ppk2/page/ug/ppk/ppk_measure_accuracy.html)
 
-主工作树证据目录为 `artifacts/ppk2/huangshanpai/20261206-2026120501-smu-3900mV/`。`01-cold-start/` 与 `02-compare/` 保留原始 USB 块、分块索引、归档及统计，两个采集段的 `events.jsonl` 记录操作与停止，`analysis/comparison-summary.json` 保留同口径分析。旧版对照归档 SHA-256 为 `203e5380fd1f2cea50c32083dd1a5f37bb12508ec4abf3ba204a058778b4f4e8`。主机执行版本和计划在 `binding.json` 中。
+主工作树证据目录为 `artifacts/ppk2/huangshanpai/20261206-2026120501-smu-3900mV/`。`01-cold-start/` 与 `02-compare/` 保留原始 USB 块、分块索引、归档及统计，两个采集段的 `events.jsonl` 记录操作与停止，`analysis/comparison-summary.json` 保留同口径分析。旧版对照归档 SHA-256 为 `203e5380fd1f2cea50c32083dd1a5f37bb12508ec4abf3ba204a058778b4f4e8`。主机执行版本和计划在 `binding.json` 中。12/06 为释放 D 盘空间，经用户确认，已删除本目录（含 `baseline-continuous/` 与 `analysis/input-links/`）全部 `raw-usb.bin` 与 `.ppk2` 归档。保留各窗的 `summary.json`、`chunks.csv`、`events.jsonl`、`monitor.csv`、`result.json`、`binding.json` 和 `analysis/` 结果，以及上述哈希。波形已不能回看，也不能重新分析。
 
 `2026120501` 的既有构建记录 `artifacts/product/20261205-185640-043/result.json` 为 `power_baseline`、`dev_usb_uart=false`、退出码 0。签名手机包 `WristFlow-2026120501.bin` 的 SHA-256 为 `20a12cc9281445c61d742312046bf5c66ca0073bdac09a83100db9c21aca6ec7`，与离线计划一致。上述首次采集在安装前停止。
 
