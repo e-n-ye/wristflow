@@ -39,6 +39,8 @@ DEFAULT_MV = 3900
 PROMPT_MIN_S = 600
 PROMPT_MAX_S = 900  # Console.prompt limit
 PPK2_USB = (0x1915, 0xC00A)
+CDC_DATA_LOCATION = re.compile(r":(?:x|\d+)\.1$")
+CDC_AUX_LOCATION = re.compile(r":(?:x|\d+)\.3$")
 OUTPUT_KEEP = "保持源表输出开启"
 OUTPUT_OFF = "关闭源表输出"
 STEP_ID = re.compile(r"[a-z0-9][a-z0-9-]{0,39}")
@@ -191,6 +193,22 @@ def validate_plan(plan, *, scale=1.0):
 
 # ---------------------------------------------------------------- devices
 
+def select_ppk2_port(ports, serial_number, port=None):
+    matches = [candidate for candidate in ports
+               if (candidate.serial_number or "").upper() == serial_number.upper()
+               and (candidate.vid, candidate.pid) == PPK2_USB]
+    data_ports = [candidate for candidate in matches if CDC_DATA_LOCATION.search(candidate.location or "")]
+    eligible = data_ports or [candidate for candidate in matches
+                              if not CDC_AUX_LOCATION.search(candidate.location or "")]
+    if port:
+        eligible = [candidate for candidate in eligible if candidate.device.upper() == port.upper()]
+    if len(eligible) != 1:
+        target = f" on {port}" if port else ""
+        raise DeviceLost(f"Expected one PPK2 data port for {serial_number}{target}; "
+                         f"enumerated {[(p.device, p.location) for p in matches]}")
+    return eligible[0]
+
+
 class Ppk2Device:
     """Thin wrapper over IRNAS ppk2-api 0.9.2; writes go straight to its serial port
     so that a failed write raises instead of being logged and ignored."""
@@ -203,14 +221,7 @@ class Ppk2Device:
         if self.api_version != "0.9.2":
             raise RuntimeError(f"Expected ppk2-api 0.9.2, found {self.api_version}")
 
-        matches = [p for p in list_ports.comports()
-                   if (p.serial_number or "").upper() == serial_number.upper() and (p.vid, p.pid) == PPK2_USB]
-        if port:
-            matches = [p for p in matches if p.device.upper() == port.upper()]
-        if len(matches) != 1:
-            raise DeviceLost(f"Expected exactly one PPK2 with serial {serial_number}" + (f" on {port}" if port else "") +
-                             f", found {[p.device for p in matches]}")
-        info = matches[0]
+        info = select_ppk2_port(list_ports.comports(), serial_number, port)
         self.info = {"port": info.device, "serial_number": info.serial_number, "hwid": info.hwid,
                      "location": info.location, "description": info.description}
         self.module = api_module

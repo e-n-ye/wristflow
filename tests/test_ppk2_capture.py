@@ -9,6 +9,7 @@ import struct
 import sys
 import threading
 import time
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 import uuid
@@ -227,6 +228,24 @@ def power_commands(device):
 
 
 class RunnerTests(unittest.TestCase):
+    def test_uses_data_endpoint_when_ppk2_enumerates_two_com_ports(self):
+        def port(device, position, serial="wristflow-ppk2"):
+            return SimpleNamespace(device=device, location=position, serial_number=serial,
+                                   vid=cap.PPK2_USB[0], pid=cap.PPK2_USB[1])
+
+        data = port("COM13", "1-1:x.1")
+        auxiliary = port("COM12", "1-1:x.3")
+        other = port("COM3", "1-2:x.1", serial="other")
+        candidates = (auxiliary, other, data)
+        self.assertIs(cap.select_ppk2_port(candidates, "WRISTFLOW-PPK2"), data)
+        self.assertIs(cap.select_ppk2_port(candidates, "wristflow-ppk2", "com13"), data)
+        with self.assertRaises(cap.DeviceLost):
+            cap.select_ppk2_port(candidates, "wristflow-ppk2", "COM12")
+        with self.assertRaises(cap.DeviceLost):
+            cap.select_ppk2_port((port("COM1", None), port("COM2", None)), "wristflow-ppk2")
+        single = port("COM15", None)
+        self.assertIs(cap.select_ppk2_port((single,), "wristflow-ppk2"), single)
+
     def test_builtin_plan_matches_first_round(self):
         plan = cap.validate_plan(cap.builtin_plan("first-retest"))
         captures = [s for s in plan["steps"] if s["kind"] == "capture"]
