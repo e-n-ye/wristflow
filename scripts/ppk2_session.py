@@ -88,11 +88,7 @@ class Decoder:
 
     def __init__(self, modifiers, vdd_mV, state=None):
         self.modifiers = {key: list(values) for key, values in modifiers.items()}
-        self.vdd_mV = float(vdd_mV)
-        m = self.modifiers
-        self.ranges = tuple(
-            (m["o"][r], ADC_MULT / m["r"][r], m["gs"][r], m["gi"][r], m["ug"][r],
-             m["s"][r] * (self.vdd_mV / 1000) + m["i"][r]) for r in range(5))
+        self.set_decode_voltage(vdd_mV)
         self.avg = None
         self.avg4 = None
         self.prev_range = None
@@ -111,6 +107,13 @@ class Decoder:
             self.range_age = state["range_age"]
             self.expected = state["expected"]
             self.remainder = bytes.fromhex(state["remainder"])
+
+    def set_decode_voltage(self, vdd_mV):
+        self.vdd_mV = float(vdd_mV)
+        m = self.modifiers
+        self.ranges = tuple(
+            (m["o"][r], ADC_MULT / m["r"][r], m["gs"][r], m["gi"][r], m["ug"][r],
+             m["s"][r] * (self.vdd_mV / 1000) + m["i"][r]) for r in range(5))
 
     def snapshot(self):
         return {"avg": self.avg, "avg4": self.avg4, "prev_range": self.prev_range,
