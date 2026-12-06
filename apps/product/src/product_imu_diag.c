@@ -591,9 +591,9 @@ static bool compare_imu_start(void)
     for (unsigned i = 0; i < sizeof compare_imu_regs; ++i)
         if (!read_reg(NULL, compare_imu_regs[i], &saved_imu[i], 1)) return false;
     if (saved_imu[4] != 0 || (saved_imu[0] & 0x10U)) return false;
-    /* ST AN5130 §§3,8: 26 Hz LP, accelerometer-only data set decimated
-     * by 32, continuous circular FIFO. No FIFO interrupt or extra host polling. */
-    const uint8_t values[] = {saved_imu[0] | 0x10U, 0, 7U << 3, 0, (2U << 3) | 6U};
+    /* ST AN5130 table 53: FIFO_CTRL3[2:0] selects accelerometer decimation,
+     * [5:3] selects gyro. Keep gyro out and buffer one XL sample per 32. */
+    const uint8_t values[] = {saved_imu[0] | 0x10U, 0, 7U, 0, (2U << 3) | 6U};
     for (unsigned i = 0; i < sizeof compare_imu_regs; ++i) {
         if (!compare_imu_write(compare_imu_regs[i], values[i])) {
             (void)compare_imu_restore();
