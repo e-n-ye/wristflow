@@ -100,6 +100,8 @@ python -m unittest discover -s tests -p test_ppk2_capture.py -v
 <a id="power-breakdown-20261206"></a>
 ## 下一轮功耗分解（12/06）
 
+**现场条件（12/06 用户确认）**　冷启动沿用 PPK2 源表 3.90 V 直接上电，用户接受启动冲击，下一轮不必另改实电池加电流表；CN3 支路改跳帽后的冷启动同样处理。电机未接，通知单次事件只采屏幕和 BLE 部分，震动电荷记为缺测，接电机后再补；响铃同样待提醒音版本补采。
+
 本轮只在主机准备。`power-breakdown` 从一段冷启动预触发原流开始，`power-breakdown-running` 接管已运行的原接线。进入任一计划前先核对本机签名包、实物接线、室温、手机位置及可用磁盘（建议预留 10 GB）。沿用 3.90 V、CN3-6、无实物电池、无手表 USB、扩散表盘、手动 50% 和静止设置。协作页 `http://127.0.0.1:8765/` 提示每次人工动作。固件切换、Hibernate、重连及调压均保持同一采集进程和 PPK2 串口连接。
 
 **上电前的现场决定**。已有冷启动点曾显示 927–1361 mA，最高量程出现饱和，无法证明符合源表 600 mA 或电流表 1 A 上限。两路 USB 供电和主机百毫秒保护都无法约束微秒浪涌。主控先核定有供电余量、限流和可验证启动条件的接法，再选计划。只有确认启动满足源表额定值时才运行 `power-breakdown`。若有已运行且能无中断接管的源表会话，用 `power-breakdown-running`。已发生掉电或没有可验证的供电方式时，暂停物理窗口。不要以旧的单次授权作为下一次上电凭据。[Nordic 电流上限答复](https://devzone.nordicsemi.com/f/nordic-q-a/100345/power-profiler-kit-2-current-measurement-capabilities/435568)
