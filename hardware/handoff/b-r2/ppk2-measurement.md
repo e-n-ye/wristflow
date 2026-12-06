@@ -29,6 +29,37 @@
 
 峰值与边沿用 PPK2 原生 100 kS/s。长窗若分箱，保留每箱时长、样本数和峰值，确保积分一致。BLE 事件计入续航平均值，广播与已连接独立记录。配对交错 A→B、B→A、A→B。保存饱和、漏样、复位及条件漂移的原流，标注无效原因。报告零点、夹具漏电和可分辨范围。见 [Nordic 精度表](https://docs.nordicsemi.com/r/bundle/ug_ppk2/page/ug/ppk/ppk_measure_accuracy.html)。
 
+<a id="ppk2-capture-tool"></a>
+## PPK2 脚本采集
+
+采集入口为 [ppk2_capture.py](../../../scripts/ppk2_capture.py)，共用 `http://127.0.0.1:8765/` 协作页。现场条件、动作和当次授权按[操作者确认规则](../../../docs/HARDWARE-TEST-WORKFLOW.md#operator-confirmation)核对。工具通过 USB 序列号和 VID/PID 匹配仪器，正常接管要求已设为 Source Meter、输出已开且手表在运行。默认设定值为 3900 mV。GUI 先停止采集，再关闭或取消选择设备，保留 PPK2 的供电 USB，随后确认手表仍运行。交接是否保持供电以现场结果为准。
+
+当 PPK2 接官方 CN3-6 电池负载侧时，实物电池和手表 USB 必须拔除。保留 7–8、11–12 跳线，5 脚悬空。手表 USB 接入可能经充电芯片向源表倒灌约 200 mA。预先掉电或接管后首秒电流过低时停止，维持当前输出设置。12/05 曾记录单个 10 µs 样本为 927 mA，高于 Nordic 源表 600 mA 上限。这个启动峰值快于主机保护，黄山派冷启动须先确定适用的供电方式。[Nordic 最大允许电流](https://docs.nordicsemi.com/r/bundle/ug_ppk2/page/ug/ppk/ppk_max_dut_current.html)
+
+设备模式仅在独立 Python 环境中加载 IRNAS `ppk2-api==0.9.2`。本机环境已安装该版本和 `pyserial==3.5`。GPLv2 的 wheel 与安装环境留在仓库外。`ppk2_api-0.9.2-py3-none-any.whl` 的本机 SHA-256 为 `b7fb02156f87d8430bbce0006876d38c8309ada671fbcd15848173b431198803`，与 PyPI 发行记录一致。[PyPI 发行页](https://pypi.org/project/ppk2-api/0.9.2/) · [IRNAS 源码](https://github.com/IRNAS/ppk2-api-python)
+
+在仓库根目录，用独立环境的 `python` 执行：
+
+```text
+python scripts/ppk2_capture.py plan --builtin second-window
+python scripts/ppk2_capture.py run --builtin first-check --simulate --scale 0.01 --out <新演练目录>
+python scripts/ppk2_capture.py run --builtin first-check --serial <已确认的PPK2序列号> --authorized "<当次明确授权>" --out <新采集目录>
+python scripts/ppk2_capture.py verify <窗口目录>
+python scripts/ppk2_capture.py inspect <采集文件.ppk2>
+python -m unittest discover -s tests -p test_ppk2_capture.py -v
+```
+
+| 计划 | 窗口与人工确认 |
+|---|---|
+| `first-check` | 关闭持续亮屏，短按 KEY1 后自然熄屏。60 秒稳定后采一组 6 分钟。`2026120402` 对照门限为 0.653–0.663 mA，超出时保留原流并停在对照窗口。 |
+| `first-retest` | 持续亮屏回表盘，采 60 秒 ×3。各次黑屏先稳定 60 秒再采 6 分钟，另采一组 20 分钟。 |
+| `endurance` | 确认进入长续航并自然熄屏，稳定后各采 6 分钟 ×2，末尾确认长按 KEY1 退出。 |
+| `second-window` | 对照有效后确认手机和签名包就绪。先打开采集窗口，再提示操作者安装 `2026120501`。看到版本成功提示和表盘后确认，随后执行基线复测和长续航。 |
+
+用 `--plan <JSON>` 可替换内置计划，`plan` 子命令输出可编辑的示例。每个 `prompt` 等待至少 600 秒。`settle` 按秒均值等待状态稳定，`capture` 按样本数完成，带 `message` 的采集从第一批样本写入后等人工确认并在确认时结束。输出的普通状态变更由明确的 `power` 步骤或结束页选择触发，模式、电压变更也需要在计划中显式允许。计划电压超过 4200 mV 在连接前拒绝。已连接时若读到超压，或超过 400 mA 持续超过 100 ms，或 USB 断开／数据流失效，程序优先尝试关输出并停止。断连时命令可能无法送达，结果会标记失败，由操作者核对仪器状态。人工取消、确认超时和普通退出保留当时的输出状态。
+
+每窗先保存 `raw-usb.bin` 和 `chunks.csv`，再解码成 `.ppk2` v2。压缩包包含 `metadata.json`、供 Nordic 4.4.1 概览图加载用的 `minimap.raw` 和 `session.raw`，每帧为小端 float32 µA 加大端 16 位逻辑值。`summary.json` 保存样本数、时长、均值、峰值、积分电荷、主机时间、计数器异常及文件 SHA-256。发现缺样或窗口条件不符时标记无效并停止计划。USB 计数器只有 6 位，丢失整 64 点的倍数可能绕过单次计数检查，另用主机时间与样本时间核对明显缺口。`events.jsonl` 保留人工确认及停止原因，`monitor.csv` 保留窗外和窗间的秒统计。已完成的原始窗口可按[核心证据规则](../../../docs/HARDWARE-TEST-WORKFLOW.md#core-evidence-first)独立审阅。
+
 ## 后续有针对性的支路对照
 
 A 是黄山派方案，B 是候选。整板和支路量测都保持同一板、屏、软件、业务活动和电压，节省电量取 A−B。下列焊接和改源在 CN3 首轮完成后安排，由工程师核实接线、隔离和安全时序。
