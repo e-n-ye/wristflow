@@ -945,7 +945,7 @@ PowerShell 将解析出的 `product_profile` 与 `dev_usb_uart` 显式传给 SCo
 <a id="dev-fps-overlay"></a>
 ### Product 开发版帧率显示
 
-普通 Product 构建默认在右上角启用锁定 LVGL 的性能监视器。项目配置是 [wristflow_lv_conf.h](../apps/product/project/wristflow_lv_conf.h)。发布构建可在 `scripts/Build.ps1 -Example product` 后加 `-DisableFpsOverlay`，直接用 SCons 时传 `wf_fps_overlay=0`。构建清单的命令行保留开关，非 Product 工程沿用原配置。
+Product 的 `development` 和 `power_baseline` 默认在右上角启用锁定 LVGL 的性能监视器，`release` 默认裁剪它。项目配置见 [wristflow_lv_conf.h](../apps/product/project/wristflow_lv_conf.h)。`-DisableFpsOverlay` 或 SCons `wf_fps_overlay=0` 可显式裁剪，直接运行 SCons 时可用 `wf_fps_overlay=1` 为发布配置显式启用。`power_baseline -PowerDiagnostic paired` 保持带标签的 Baseline，以便与 FPS off 同镜像配对。非 Product 工程沿用原配置。
 
 显示每约 300 ms 刷新一次，统计上个窗口的 LVGL 刷新次数。屏上 CPU 百分比来自 LVGL 定时器处理时间，适合在同一动作下比较 LVGL 负载。它与整个 HCPU 的利用率及物理面板扫描频率各有不同口径。叠层本身会使标签区域重绘。比较两份固件时保持叠层、亮度与页面一致，只取操作进行中的读数。[锁定 LVGL 性能监视器](../vendor/SiFli-SDK/external/lvgl_v9/src/others/sysmon/lv_sysmon.c#L258) · [定时器负载统计](../vendor/SiFli-SDK/external/lvgl_v9/src/misc/lv_timer.c#L131)
 
@@ -958,7 +958,7 @@ PowerShell 将解析出的 `product_profile` 与 `dev_usb_uart` 显式传给 SCo
 <a id="dev-render-bench"></a>
 ### Product 开发版滚动测量
 
-普通开发构建带帧率叠层和 `wf_bench`，发布构建的 `-DisableFpsOverlay` 同时裁剪命令、采集代码和 RAM 缓冲。命令从亮屏静止表盘开始，经 UI 线程导航和程序化滚动，走实际的 LVGL 布局、无效区、渲染和提交路径，绕过触摸驱动。表盘和卡片使用现有 LVGL 吸附，分别输出拖动和吸附。动画准备和结束后的页面恢复位于采样窗口外。
+普通开发构建带帧率叠层和 `wf_bench`，发布构建默认同时裁剪命令、采集代码和 RAM 缓冲。命令从亮屏静止表盘开始，经 UI 线程导航和程序化滚动，走实际的 LVGL 布局、无效区、渲染和提交路径，绕过触摸驱动。表盘和卡片使用现有 LVGL 吸附，分别输出拖动和吸附。动画准备和结束后的页面恢复位于采样窗口外。
 
 | FinSH 场景 | 路径 |
 | --- | --- |
