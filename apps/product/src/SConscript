@@ -2,7 +2,7 @@ import os
 from building import *
 from SCons.Script import ARGUMENTS, VariantDir, Dir
 
-Import('SIFLI_SDK')
+Import('SIFLI_SDK', 'fps_overlay')
 cwd = GetCurrentDir()
 base64 = os.path.join(SIFLI_SDK, 'external/mbedtls')
 memsic = os.path.join(SIFLI_SDK, 'customer/peripherals/sensor/mmc36x0kj')
@@ -34,7 +34,7 @@ if cycle == '1':
 ordinary = not any(flag == '1' for flag in (cycle, fs, storage, probe))
 if ordinary:
     local_defines.append('WF_OTA_PRODUCT')
-    if ARGUMENTS.get('wf_fps_overlay', '1') == '1':
+    if fps_overlay == '1':
         local_defines.append('WF_RENDER_BENCH')
 rollback_test = ARGUMENTS.get('ota_rollback_test', '0')
 if rollback_test not in ('0', '1') or (rollback_test == '1' and not ordinary):
@@ -54,7 +54,7 @@ power_diagnostic_defines = {
 }
 if power_diagnostic:
     if (power_diagnostic not in power_diagnostic_defines or product_profile != 'power_baseline'
-            or not ordinary or rollback_test == '1' or ARGUMENTS.get('wf_fps_overlay', '1') != '1'):
+            or not ordinary or rollback_test == '1' or fps_overlay != '1'):
         raise ValueError('power_diagnostic requires an unmodified Product power_baseline configuration')
     local_defines += power_diagnostic_defines[power_diagnostic]
 allow_dev_usb_uart = ordinary and product_profile == 'development'

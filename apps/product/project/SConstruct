@@ -3,9 +3,11 @@ import rtconfig
 from building import *
 from SCons.Script import ARGUMENTS
 
-fps_overlay = ARGUMENTS.get('wf_fps_overlay', '1')
+product_profile = ARGUMENTS.get('product_profile', 'development')
+fps_overlay = ARGUMENTS.get('wf_fps_overlay', '0' if product_profile == 'release' else '1')
 if fps_overlay not in ('0', '1'):
     raise ValueError('wf_fps_overlay must be 0 or 1')
+Export('fps_overlay')
 
 SIFLI_SDK = os.environ['SIFLI_SDK']
 PrepareEnv()
