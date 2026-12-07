@@ -1,8 +1,8 @@
 #include "imu_pedometer.h"
 
-enum { BANK = 0x01, INT1 = 0x0d, INT2 = 0x0e, WHO = 0x0f,
-    XL = 0x10, GYRO = 0x11, CTRL3 = 0x12, CTRL10 = 0x19,
-    STEP_L = 0x4b, STEP_H = 0x4c, MD1 = 0x5e, MD2 = 0x5f };
+enum { BANK = 0x01, FIFO_CTRL5 = 0x0a, INT1 = 0x0d, INT2 = 0x0e, WHO = 0x0f,
+    XL = 0x10, GYRO = 0x11, CTRL3 = 0x12, CTRL6_C = 0x15, CTRL10 = 0x19,
+    STEP_L = 0x4b, STEP_H = 0x4c, MD1 = 0x5e, MD2 = 0x5f, XL_HM_MODE = 1U << 4 };
 
 static bool read_byte(wf_imu_pedometer_t *d, uint8_t reg, uint8_t *value)
 {
@@ -119,6 +119,16 @@ static bool begin(wf_imu_pedometer_t *d, uint32_t now, uint32_t duration, bool c
         read_byte(d, 0x14, &d->snapshot.debounce);
     bool restored = set(d, BANK, 0);
     if (!configured || !restored) goto fail;
+#ifndef WF_POWER_DIAG_PAIRED
+    /* The daily owner uses the native low-power accelerometer. Its consumers
+     * read registers directly, so keep FIFO in bypass. Bounded probes retain
+     * high performance even when they follow a stopped daily session. */
+    uint8_t ctrl6;
+    if (!continuing(d) || !read_byte(d, CTRL6_C, &ctrl6)) goto fail;
+    uint8_t mode = continuous ? ctrl6 | XL_HM_MODE : ctrl6 & ~XL_HM_MODE;
+    if ((continuous && !configure(d, FIFO_CTRL5, 0)) ||
+        (mode != ctrl6 && !configure(d, CTRL6_C, mode))) goto fail;
+#endif
     /* Preparation precedes the experiment's active budget. From the first ODR
      * write onward, check the live deadline and cancellation between stages. */
     d->snapshot.started_ms = d->io.now_ms(d->io.context);
