@@ -233,7 +233,10 @@ int main(void)
     assert(!b.enabled && d.snapshot.ended == WF_IMU_DEADLINE && d.snapshot.stop_verified);
     stopped(&b);
     init(&b,&d); assert(wf_imu_pedometer_probe(&d));
+    b.user[0x15] = 0x08; /* Preserve unrelated CTRL6_C bits. */
+    b.user[0x0a] = 0x16; /* Stale FIFO configuration must end in bypass. */
     assert(wf_imu_pedometer_begin_continuous(&d));
+    assert(b.user[0x15] == 0x18 && b.user[0x0a] == 0 && b.user[0x11] == 0);
     unsigned resets=b.resets;
     b.count=42; b.now=600000;
     wf_imu_pedometer_poll(&d,b.now);
@@ -242,6 +245,13 @@ int main(void)
     b.user[0x19]=0;
     wf_imu_pedometer_poll(&d,600001);
     assert(d.snapshot.phase==WF_IMU_FAULT && d.snapshot.stop_verified && !d.continuous);
+    assert(wf_imu_pedometer_stop(&d, 600001, WF_IMU_USER_STOP));
+    assert(begin(&b, &d, 600002, 1000) && b.user[0x15] == 0x08);
+
+    init(&b, &d); assert(wf_imu_pedometer_probe(&d));
+    b.fail_write = 0x15;
+    assert(!wf_imu_pedometer_begin_continuous(&d));
+    assert(d.snapshot.phase == WF_IMU_FAULT && d.snapshot.stop_verified && !b.enabled);
     transient_reads();
     return 0;
 }
