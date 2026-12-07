@@ -635,7 +635,7 @@ static void screen_off(rt_device_t lcd, rt_device_t touch, lv_indev_t *pointer, 
             if(!wf_product_cycle_sampling())wristflow_product_power_request();
         }
         if (show_aod) {
-            wristflow_product_pm_screen(false); /* AOD retains the known LCD IDLE guard. */
+            wristflow_product_pm_screen(false); /* Protect frame submission and LCD commands. */
             if (!lcd_on) {
                 RT_ASSERT(rt_device_control(lcd, RTGRAPHIC_CTRL_POWERON, NULL) == RT_EOK);
                 lcd_on = true;
@@ -657,7 +657,7 @@ static void screen_off(rt_device_t lcd, rt_device_t touch, lv_indev_t *pointer, 
                 rendered_battery_unknown = resident.snapshot.battery_unavailable;
                 rendered_battery = resident.snapshot.battery_percent;
                 rendered_estimate = resident.snapshot.power.estimate_valid;
-                rt_kprintf("[aod-display] minute=%lu style=%u brightness=%u battery_valid=%u percent=%u; IDLE retained\n",
+                rt_kprintf("[aod-display] minute=%lu style=%u brightness=%u battery_valid=%u percent=%u\n",
                     (unsigned long)minute, settings.aod_style, WF_AOD_BRIGHTNESS,
                     !resident.snapshot.battery_unavailable, resident.snapshot.battery_percent);
             }
@@ -695,17 +695,12 @@ static void screen_off(rt_device_t lcd, rt_device_t touch, lv_indev_t *pointer, 
         if (wall.time_unavailable != resident.snapshot.time_unavailable ||
             wall.utc_seconds / 60U != resident.snapshot.utc_seconds / 60U) wait_ms = 1;
         if (!events) {
+            bool host_sleep = show_aod && !wf_product_ota_exit_busy();
 #ifdef WF_POWER_DIAG_PAIRED
-            bool host_sleep = power_mode == WF_POWER_AOD_HOST_SLEEP && show_aod &&
-                aod.phase == WF_AOD_PANEL_RESIDENT;
-            if (host_sleep) wristflow_product_pm_aod_light(true);
+            host_sleep = host_sleep && power_mode == WF_POWER_AOD_HOST_SLEEP;
 #endif
-            events = wristflow_product_event_wait(wait_ms == UINT32_MAX ? RT_WAITING_FOREVER :
-                (rt_int32_t)rt_tick_from_millisecond(wait_ms));
-#ifdef WF_POWER_DIAG_PAIRED
-            /* Reacquire before event handling, a minute redraw, or LCD recovery. */
-            if (host_sleep) wristflow_product_pm_aod_light(false);
-#endif
+            events = wristflow_product_pm_aod_wait(wait_ms == UINT32_MAX ? RT_WAITING_FOREVER :
+                (rt_int32_t)rt_tick_from_millisecond(wait_ms), &aod, host_sleep);
         }
 arbitrate_sleep_events:
 #ifdef WF_DEV_USB_UART

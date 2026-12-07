@@ -2,6 +2,7 @@
 #define WRISTFLOW_PRODUCT_PM_H
 #include <stdbool.h>
 #include <rtthread.h>
+#include "aod_display.h"
 
 #define WF_EVENT_KEY       1u
 #define WF_EVENT_PHONE     2u
@@ -22,9 +23,10 @@
 void wristflow_product_pm_start(void);
 void wristflow_product_event_send(rt_uint32_t events);
 rt_uint32_t wristflow_product_event_wait(rt_int32_t timeout);
+/* The UI thread regains its IDLE guard before this wait returns. */
+rt_uint32_t wristflow_product_pm_aod_wait(rt_int32_t timeout, const wf_aod_display_t *aod, bool allow_light);
 void wristflow_product_pm_screen(bool off);
 #ifdef WF_POWER_DIAG_PAIRED
-void wristflow_product_pm_aod_light(bool resident);
 rt_tick_t wristflow_product_pm_aod_light_ticks(bool reset);
 #endif
 #if defined(RT_USING_PM) && defined(WF_DEV_USB_UART)
