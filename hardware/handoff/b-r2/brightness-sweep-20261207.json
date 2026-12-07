@@ -1,0 +1,91 @@
+{
+  "name": "brightness-sweep-20261207",
+  "meter_mode": "source",
+  "voltage_mV": 3900,
+  "description": "黄山派 3.90 V 源表从 CN3-6 冷启动，2026120673 Baseline，亮屏静止 10/30/50/80% 各 60 秒。",
+  "steps": [
+    {
+      "id": "ready",
+      "kind": "prompt",
+      "title": "冷启动前核对",
+      "message": "核对源表 3.90 V、输出关闭、VOUT 接 CN3-6、共地、CN3-5 悬空、7–8 和 11–12 帽在位、无实物电池、无手表 USB、无数字探头，关闭 Power Profiler 后确认。程序随后开始采样，再开启输出一次。"
+    },
+    {
+      "id": "cold-start",
+      "kind": "capture",
+      "title": "一次 3.90 V 源表冷启动",
+      "seconds": 15,
+      "cold_start": true
+    },
+    {
+      "id": "verify-cold",
+      "kind": "prompt",
+      "title": "核对冷启动",
+      "message": "核对手表只启动一次、版本 2026120673、系统操作为 Baseline。关闭自动亮度、AOD、抬腕，手机不连接。若反复重启、持续过流或版本不明，取消并保留原流。"
+    },
+    {
+      "id": "lit-10-setup",
+      "kind": "prompt",
+      "title": "亮度 10% 准备",
+      "simulate_scene": "lit",
+      "message": "手动亮度调到 10%（以设置页读数为准，若无此档记录实际值），开启持续亮屏，回到同一扩散表盘，放平后静置 10 秒，再确认，直到采完不碰表。"
+    },
+    {
+      "id": "lit-10",
+      "kind": "capture",
+      "title": "亮度 10% 亮屏静止 60 秒",
+      "seconds": 60
+    },
+    {
+      "id": "lit-30-setup",
+      "kind": "prompt",
+      "title": "亮度 30% 准备",
+      "simulate_scene": "lit",
+      "message": "手动亮度调到 30%（以设置页读数为准，若无此档记录实际值），开启持续亮屏，回到同一扩散表盘，放平后静置 10 秒，再确认，直到采完不碰表。"
+    },
+    {
+      "id": "lit-30",
+      "kind": "capture",
+      "title": "亮度 30% 亮屏静止 60 秒",
+      "seconds": 60
+    },
+    {
+      "id": "lit-50-setup",
+      "kind": "prompt",
+      "title": "亮度 50% 准备",
+      "simulate_scene": "lit",
+      "message": "手动亮度调到 50%（以设置页读数为准，若无此档记录实际值），开启持续亮屏，回到同一扩散表盘，放平后静置 10 秒，再确认，直到采完不碰表。"
+    },
+    {
+      "id": "lit-50",
+      "kind": "capture",
+      "title": "亮度 50% 亮屏静止 60 秒",
+      "seconds": 60
+    },
+    {
+      "id": "lit-80-setup",
+      "kind": "prompt",
+      "title": "亮度 80% 准备",
+      "simulate_scene": "lit",
+      "message": "手动亮度调到 80%（以设置页读数为准，若无此档记录实际值），开启持续亮屏，回到同一扩散表盘，放平后静置 10 秒，再确认，直到采完不碰表。"
+    },
+    {
+      "id": "lit-80",
+      "kind": "capture",
+      "title": "亮度 80% 亮屏静止 60 秒",
+      "seconds": 60
+    },
+    {
+      "id": "restore",
+      "kind": "prompt",
+      "title": "收尾并关闭源表",
+      "message": "亮度恢复 50%，关闭持续亮屏。确认后程序关闭源表输出。之后断开源表、按 CN3 尾段文档改接电池。"
+    },
+    {
+      "id": "source-off",
+      "kind": "power",
+      "title": "关闭源表输出",
+      "state": "off"
+    }
+  ]
+}

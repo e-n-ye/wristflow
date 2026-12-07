@@ -118,6 +118,13 @@ git fetch --prune origin
 | `codex/b-r2-scheme3` | `archive/b-r2-scheme3` | B-R2 方案三逐网重布，PR #277 草稿已关闭 |
 | `codex/wearable-integrated-layout` | `archive/wearable-integrated-layout` | 11/07 外壳布局研究与规划检查点（`12bdbb0`），从未推送 |
 | `codex/ota-mapping-experiment` | `archive/ota-mapping-experiment` | 11/08–11/10 OTA 映射实验阶段分支（`264945d`），从未推送 |
+| `codex/double-draw-buffer` | `archive/double-draw-buffer` | 渲染候选 1 双绘制块对照，未采用（`3784893`） |
+| `codex/menu-round-fill-o2` | `archive/menu-round-fill-o2` | 渲染候选 4 单列菜单圆底 `-O2` 对照，PR #301 已关闭（`314f407`） |
+| `codex/ui-prism-samples` | `archive/ui-prism-samples` | UI-2 棱镜时字试样与字体候选，已收尾（`dbd41f2`） |
+| `codex/speaker-min-beep` | `archive/speaker-min-beep` | TD1511-C PR-A 原分支（PR #293），含短音降帧对照时的 `product_audio` 版本（`5e6a0b7`） |
+| `codex/ppk2-second-window-record` | `archive/ppk2-second-window-record` | 12/06 PPK2 第二窗原始记录，main 由 `8b98e0c` 改写收录（`9b12527`） |
+
+12/07 用户同意清理远程分支：上表后五个先存标签再删。`codex/dev-usb-uart-idle`、`codex/ui-design-tokens`、`codex/speaker-volume-preview` 的新增行 97–100% 已在 main（分别由 `c2d01e2`、`3bc3d74`、`5639fba` 等合入），直接删除。
 
 `codex/lab-second-callers` 和 `codex/lab-snapshots` 的内容已分别通过 #155 和 `12b707e` 进入 main，直接删除，没有打标签。其余 156 个本地分支的提交都已进入 main（逐个用 `git cherry` 核对），也已删除。同日还丢弃了两个 10 月的 stash，内容是 `.vscode` 设置和早期上板文档的几行修改，均已过时。
 
