@@ -1,0 +1,82 @@
+{
+  "name": "cn3-7-8-hibernate-20261207",
+  "meter_mode": "ampere",
+  "description": "电池经 PPK2 电流表（VIN 7 → VOUT 8）冷插入启动，2026120674 黑屏 6 分钟后关机，采 Hibernate 3 分钟。用户 12/07 接受每路重启。",
+  "voltage_mV": 3900,
+  "allow_voltage_change": false,
+  "allow_mode_change": false,
+  "safety": {
+    "max_current_mA": 400.0,
+    "max_over_ms": 100.0,
+    "stall_s": 2.0
+  },
+  "scale": 1.0,
+  "steps": [
+    {
+      "id": "ready",
+      "kind": "prompt",
+      "title": "核对断电改线",
+      "message": "确认断电改接官方 CN3 7-8，只拔这一组帽。PPK2 在电流表模式，VIN 接 7，VOUT 接 8，共地。禁止手表 USB。确认单次冷启动的电流符合仪器限值、外部供电仍关闭。",
+      "timeout_s": 600
+    },
+    {
+      "id": "external-cold",
+      "kind": "capture",
+      "title": "外部电源冷启动",
+      "seconds": 620,
+      "timeout_s": 600,
+      "message": "采集已开始。打开外部供电一次，确认正常启动且同一基线版本。确认前请让手表留在亮屏，异常立刻断开外部供电并取消。",
+      "external_start": true,
+      "samples": 62000000
+    },
+    {
+      "id": "branch-black-setup",
+      "kind": "prompt",
+      "title": "CN3 7-8 黑屏准备",
+      "simulate_scene": "black",
+      "message": "关闭持续亮屏并回到表盘，短按 KEY1 后放下手表，不再触碰，等它自然黑屏。程序检测到连续 60 秒 1 秒均值低于 3 mA 后自动开始 6 分钟采集。",
+      "timeout_s": 600
+    },
+    {
+      "id": "branch-black-settle",
+      "kind": "settle",
+      "title": "CN3 7-8 黑屏稳定 60 秒",
+      "seconds": 60,
+      "max_mA": 3.0,
+      "timeout_s": 600,
+      "bins": 60
+    },
+    {
+      "id": "branch-black",
+      "kind": "capture",
+      "title": "CN3 7-8 黑屏 6 分钟",
+      "seconds": 360,
+      "expect_mean_mA": [
+        0,
+        3
+      ],
+      "samples": 36000000
+    },
+    {
+      "id": "hibernate-transition",
+      "kind": "capture",
+      "title": "关机转换",
+      "seconds": 620,
+      "timeout_s": 600,
+      "message": "已开始记录。按 KEY1 亮屏，在设置 → 系统操作确认关机，看到关闭后等 30 秒再确认。若显示关机失败则取消。"
+    },
+    {
+      "id": "hibernate",
+      "kind": "capture",
+      "title": "CN3 7-8 Hibernate 3 分钟",
+      "seconds": 180
+    },
+    {
+      "id": "external-off",
+      "kind": "prompt",
+      "title": "外部供电关闭",
+      "message": "拔掉电池（外部供电关闭）后确认。随后释放 PPK2，恢复本组跳帽。",
+      "timeout_s": 600
+    }
+  ]
+}
