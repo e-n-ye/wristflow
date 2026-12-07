@@ -1,5 +1,11 @@
 # Product BLE 实验与队列契约
 
+## 2026-12-07 快慢广播默认策略
+
+日常 Product 从启动或断连开始以 100 ms 可连接广播。30 秒快档超时后，由锁定 SiFli SDK 的广播停止事件触发 1.5 s 慢档。重连、连接参数、GATT 与长续航暂停继续使用现有链路。普通 `power_baseline` 和 `sensor` 诊断将随日常版走快慢档，`-PowerDiagnostic advertising` 保留为原候选的构建入口。`paired` 的 Baseline 仍固定 100 ms，在已连接时选择 `BLE fast > slow` 后于下一次断连应用。
+
+12/07 同会话 `2026120673` 未连接黑屏为固定 100 ms 0.6724 mA、慢档稳态 0.4787 mA。操作者报告重连体感约 3–5 s，偶尔略慢。日常默认版的切档、慢档重连及成功率由组合版验收。[配对配置](../hardware/handoff/b-r2/ppk2-paired-20261206.md)
+
 <a id="queue-d8"></a>
 ## 2026-10-09 D8 多生产者入队契约
 
