@@ -3,8 +3,8 @@
 #include "aod_panel_probe.h"
 #define WF_AOD_BRIGHTNESS 8U
 
-/* Physical panel state, separate from the sleeping navigation policy. AOD
- * retains panel power and the normal IDLE guard until retention is measured. */
+/* Physical panel state, separate from the sleeping navigation policy.
+ * A completed resident frame can remain on the powered panel during LIGHT. */
 typedef enum { WF_AOD_PANEL_NORMAL, WF_AOD_PANEL_RESIDENT, WF_AOD_PANEL_FAULT } wf_aod_panel_phase_t;
 typedef struct {
     wf_aod_panel_phase_t phase;

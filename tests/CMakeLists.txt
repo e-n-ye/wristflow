@@ -319,6 +319,7 @@ foreach(pm_target product_pm product_pm_dev_usb product_pm_aod_light)
     add_executable(${pm_target} product_pm.c "${PRODUCT}/product_charger_detect.c")
     target_include_directories(${pm_target} PRIVATE "${CMAKE_CURRENT_LIST_DIR}/support/pm"
         "${CMAKE_CURRENT_LIST_DIR}/../boards/sf32lb52-lchspi-ulp")
+    target_link_libraries(${pm_target} PRIVATE watch_core)
     add_test(NAME ${pm_target} COMMAND ${pm_target})
 endforeach()
 target_compile_definitions(product_pm_dev_usb PRIVATE WF_DEV_USB_UART)
