@@ -9,4 +9,8 @@ void wf_product_hibernate_trace(void *context, uint32_t generation);
 bool wf_product_hibernate_enter(void *context);
 bool wf_product_touch_off(void);
 void wf_product_touch_off_begin(void);
+#ifdef WF_POWER_DIAG_PAIRED
+/* Diagnostic: keep every pad's last state through Hibernate (PMUC PIN_RET). */
+void wf_product_hibernate_retain_pins(bool retain);
+#endif
 #endif
