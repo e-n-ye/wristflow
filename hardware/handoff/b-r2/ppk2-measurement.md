@@ -159,7 +159,7 @@ python scripts/ppk2_capture.py plan --builtin cn3-11-12
 
 12/06 晚更新：时机、固件版本和供电方式改按[下一轮实验](#next-round-20261206)中的 CN3 第二段计划，本段的 `2026120645` 和外部供电条件被替代，针位和数据含义仍适用。
 
-整板恢复版完成后，三个支路均用 `2026120645`、普通黑屏、BLE 断开。每次**人**断电、只拔一组帽、从源侧串 PPK2 电流表，核对官方针序后才开始该支路计划。用合规外部供电从 BAT 侧启动，手表 USB 保持拔除。外部电源电压低压降且限流适当，选定前的历史峰值与量程限制同上。电表档脚本不改源表输出或设定，遇异常由**人**切外部供电。采完后**人**先断电再恢复跳帽。禁止把源表 3.90 V 送入 CN3-8 或 CN3-12。[Nordic 电流表接线](https://docs.nordicsemi.com/r/bundle/ug_ppk2/page/ug/ppk/measure_current_ampere_meter.html)
+整板恢复版完成后，三个支路均用 `2026120645`、普通黑屏、BLE 断开。每次**人**断电、只拔一组帽、从源侧串 PPK2 电流表，核对官方针序后才开始该支路计划。用合规外部供电从 BAT 侧启动，手表 USB 保持拔除。外部电源电压低压降且限流适当，选定前的历史峰值与量程限制同上。电表档脚本不改源表电压（12/08 起，计划设 `allow_mode_change` 时脚本在 ready 后切到电流表模式并打开直通，见[12/08 结果](ppk2-paired-20261206.md#results-20261208)），遇异常由**人**切外部供电。采完后**人**先断电再恢复跳帽。禁止把源表 3.90 V 送入 CN3-8 或 CN3-12。[Nordic 电流表接线](https://docs.nordicsemi.com/r/bundle/ug_ppk2/page/ug/ppk/measure_current_ampere_meter.html)
 
 | 内置计划 | VIN → VOUT | 数据含义 |
 |---|---|---|

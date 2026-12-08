@@ -254,13 +254,14 @@ def supplemental_steps():
 def cn3_branch(name):
     branch = name.removeprefix("cn3-")
     steps = [operator_step("ready", "核对断电改线", f"确认断电改接官方 CN3 {branch}，只拔这一组帽。"
-                           f"PPK2 在电流表模式，VIN 接 {branch.split('-')[0]}，VOUT 接 {branch.split('-')[1]}，共地。禁止手表 USB。"
+                           f"PPK2 由程序切到电流表模式并打开直通，VIN 接 {branch.split('-')[0]}，VOUT 接 {branch.split('-')[1]}，共地。禁止手表 USB。"
                            "确认单次冷启动的电流符合仪器限值、外部供电仍关闭。"),
              {**record_action("external-cold", "外部电源冷启动", "打开外部供电一次，确认正常启动且同一基线版本。"
                               "确认前请让手表留在亮屏，异常立刻断开外部供电并取消。"), "external_start": True},
              *black_steps("branch-black", f"CN3 {branch} 黑屏", BLACK, expected=(0, 3)),
              operator_step("external-off", "外部供电关闭", "关闭外部供电再确认。随后释放 PPK2，断电恢复原跳帽。")]
-    return {"name": name, "meter_mode": "ampere", "voltage_mV": 3300 if branch == "11-12" else DEFAULT_MV, "steps": steps}
+    return {"name": name, "meter_mode": "ampere", "voltage_mV": 3300 if branch == "11-12" else DEFAULT_MV,
+            "allow_mode_change": True, "steps": steps}
 
 
 def validate_plan(plan, *, scale=1.0):
@@ -275,8 +276,8 @@ def validate_plan(plan, *, scale=1.0):
     meter_mode = plan.get("meter_mode", "source")
     if meter_mode not in ("source", "ampere"):
         raise ValueError("meter_mode must be source or ampere")
-    if meter_mode == "ampere" and (plan.get("allow_voltage_change") or plan.get("allow_mode_change")):
-        raise ValueError("Ampere Meter may not change PPK2 mode or voltage")
+    if meter_mode == "ampere" and plan.get("allow_voltage_change"):
+        raise ValueError("Ampere Meter may not change PPK2 voltage")
     normalized = {"name": str(plan.get("name", "plan")), "meter_mode": meter_mode, "description": plan.get("description", ""),
                   "voltage_mV": voltage, "allow_voltage_change": plan.get("allow_voltage_change") is True,
                   "allow_mode_change": plan.get("allow_mode_change") is True, "safety": safety,
@@ -412,6 +413,9 @@ class Ppk2Device:
     def use_source_meter(self):
         self._write(self.commands.SET_POWER_MODE, 2)
 
+    def use_ampere_meter(self):
+        self._write(self.commands.SET_POWER_MODE, 1)
+
     def power(self, on):
         self._write(self.commands.DEVICE_RUNNING_SET, 1 if on else 0)
 
@@ -477,6 +481,7 @@ class FakePpk2:
         self.disconnect_after_s = disconnect_after_s
         self.fail_power = fail_power
         self.output_on = output_on
+        self.passthrough = False
         self.commands = []
         self.running = False
         self.produced = 0
@@ -500,11 +505,18 @@ class FakePpk2:
         self.commands.append(("mode", 2))
         self.mode = 2
 
+    def use_ampere_meter(self):
+        self.commands.append(("mode", 1))
+        self.mode = 1
+
     def power(self, on):
         self.commands.append(("power", on))
         if self.fail_power:
             raise OSError("simulated write failure")
-        self.output_on = on
+        if self.mode == AMPERE_METER:
+            self.passthrough = on  # output_on models the external supply in Ampere Meter mode.
+        else:
+            self.output_on = on
 
     def start(self, vdd):
         self.commands.append(("start", vdd))
@@ -531,7 +543,8 @@ class FakePpk2:
         for index in range(self.produced, self.produced + due):
             if self.drop and index == self.drop[0]:
                 self.counter += self.drop[1]
-            value = round(self.watch.current(index / ps.RATE), 1) if self.output_on else 0.0
+            live = self.output_on and (self.mode != AMPERE_METER or self.passthrough)
+            value = round(self.watch.current(index / ps.RATE), 1) if live else 0.0
             word = self.cache.get(value)
             if word is None:
                 word = self.cache[value] = encode_word(value, 0)
@@ -1024,7 +1037,13 @@ class Runner:
         target = self.plan["voltage_mV"]
         if self.ampere:
             if mode != AMPERE_METER:
-                raise RuntimeError("需预先设为电流表模式，程序保持现场设置")
+                if not self.plan["allow_mode_change"]:
+                    raise RuntimeError("需预先设为电流表模式，程序保持现场设置")
+                self.device.use_ampere_meter()
+                self.journal.event("mode_set", mode=AMPERE_METER)
+            # The PPK2 forwards VIN to VOUT only with DUT power on; the ready prompt has the external supply off.
+            self.device.power(True)
+            self.journal.event("passthrough", on=True)
             vdd = target  # Nominal rail voltage for decode, never a measured VIN.
         else:
             if vdd > HARD_LIMIT_MV:

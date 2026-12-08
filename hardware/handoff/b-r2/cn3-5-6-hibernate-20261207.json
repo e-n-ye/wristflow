@@ -4,7 +4,7 @@
   "description": "电池经 PPK2 电流表（VIN 5 → VOUT 6）冷插入启动，2026120674 黑屏 6 分钟后关机，采 Hibernate 3 分钟。用户 12/07 接受每路重启。",
   "voltage_mV": 3900,
   "allow_voltage_change": false,
-  "allow_mode_change": false,
+  "allow_mode_change": true,
   "safety": {
     "max_current_mA": 400.0,
     "max_over_ms": 100.0,
@@ -16,7 +16,7 @@
       "id": "ready",
       "kind": "prompt",
       "title": "核对断电改线",
-      "message": "确认断电改接官方 CN3 5-6，只拔这一组帽。PPK2 在电流表模式，VIN 接 5，VOUT 接 6，共地。禁止手表 USB。确认单次冷启动的电流符合仪器限值、外部供电仍关闭。",
+      "message": "确认断电改接官方 CN3 5-6，只拔这一组帽。PPK2 由程序切到电流表模式并打开直通，VIN 接 5，VOUT 接 6，共地。禁止手表 USB。确认单次冷启动的电流符合仪器限值、外部供电仍关闭。",
       "timeout_s": 600
     },
     {
