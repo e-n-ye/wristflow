@@ -1,5 +1,12 @@
 # Product BLE 实验与队列契约
 
+<a id="idle-link-interval-20261208"></a>
+## 2026-12-08 熄屏连接间隔候选（仅 paired 诊断）
+
+显示进入熄屏或 AOD 时，`wf_ble` 工作线程用锁定 SDK 连接管理器的 `CONNECTION_MANAGER_INTERVAL_LOW_POWER` 请求连接参数：80–100 × 1.25 ms（100–125 ms），从机延迟 2，超时 6 s。亮屏时只撤销自己的请求，改请求 `BALANCED`（30–50 ms，延迟 0），不改手机自选的快速链路（如 DFU）。上一次更新仍在等手机回复或 60 s 超时时，SDK 返回 `CM_PARAMETER_UPDATING`，工作线程每秒重试。新连接从手机参数开始。参数由 SDK 的 `BLE_GAP_UPDATE_CONN_PARAM_IND` 回读，诊断行显示熄屏期间最后被接受的参数（`idle`）和当前参数（`now`）。
+
+日常 release 中该策略编译为关闭，只保留亮灭屏挂钩和参数回读，不发请求。12/06 分解估算连接事件约 0.155 mA。是否改为默认，等 `2026120801` 在 CN3 5-6 电流表下的已连接黑屏对照、手机接受情况和通知延迟体感后再定。[构建与测量计划](../hardware/handoff/b-r2/ppk2-paired-20261206.md#diag-0801-20261208)
+
 ## 2026-12-07 快慢广播默认策略
 
 日常 Product 从启动或断连开始以 100 ms 可连接广播。30 秒快档超时后，由锁定 SiFli SDK 的广播停止事件触发 1.5 s 慢档。重连、连接参数、GATT 与长续航暂停继续使用现有链路。普通 `power_baseline` 和 `sensor` 诊断将随日常版走快慢档，`-PowerDiagnostic advertising` 保留为原候选的构建入口。`paired` 的 Baseline 仍固定 100 ms，在已连接时选择 `BLE fast > slow` 后于下一次断连应用。

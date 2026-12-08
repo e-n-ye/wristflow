@@ -35,8 +35,10 @@ static lv_obj_t *row(lv_obj_t *list, const char *name, const char *title, const 
 #ifdef WF_POWER_DIAG_PAIRED
 static const char *const power_names[] = {
     "Baseline", "MAG standby", "ALS standby", "IMU LP + FIFO", "BLE fast > slow",
-    "AOD Normal", "AOD host sleep", "FPS off"
+    "AOD Normal", "AOD host sleep", "FPS off", "BLE idle interval",
+    "Tone 30% x10", "Tone 50% x10", "Motor 250 ms x10"
 };
+_Static_assert(sizeof power_names / sizeof power_names[0] == WF_POWER_MODE_COUNT, "power row names");
 
 static void refresh_power_rows(lv_obj_t *root)
 {
