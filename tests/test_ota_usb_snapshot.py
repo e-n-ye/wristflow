@@ -42,6 +42,17 @@ def synthetic(index, token=7):
     return raw[:start] + b"[r" + POWER + b"ower] USB OK voltage_valid=1 VBAT=4000mV; estimate_valid=1 SO" + raw[end:]
 
 
+def early_splice(cut, token=7):
+    """A charge message cut a data line before its hex payload (12/08 shapes)."""
+    raw = clean(token)
+    marker = f"[record-data] token={token} offset=192 hex=".encode()
+    start = raw.index(marker)
+    end = raw.index(b"\r\n", start)
+    prefix = raw[start:start + len(b"[record-data] ") + cut]
+    return (raw[:start] + prefix + POWER + b" estimate_valid=1 SOC~90%\r\n\x00"
+            + raw[end - 20:end] + raw[end:])
+
+
 class Wire:
     def __init__(self):
         self.closed = False
@@ -101,6 +112,26 @@ class UsbSnapshot(unittest.TestCase):
                 self.assertEqual(result["records"]["token"], self.tokens[-1])
                 self.assertEqual(result["decode_start"], len(first))
                 self.assertTrue(raw.startswith(first) and self.wire.closed)
+
+    def test_power_splice_before_hex_requires_a_fresh_snapshot(self):
+        token = 6570606931538756418
+        for cut in (len("token=657060693153"), len(f"token={token} off"), len(f"token={token} offset=19")):
+            with self.subTest(cut=cut):
+                first = early_splice(cut, token)
+                with self.assertRaisesRegex(ValueError, "malformed field|sample wire data"):
+                    decoder.decode_capture(first, token)
+                result, raw = self.worker(first)
+                self.assertEqual(len(set(self.tokens)), 2)
+                self.assertEqual(result["records"]["token"], self.tokens[-1])
+
+    def test_foreign_prefix_before_power_is_not_a_splice(self):
+        import ota_rom_backup
+        token = 6570606931538756418
+        power = POWER.rstrip(b"\r\n")
+        for fragment in (b"token=6570606931538756419", f"token={token} offsex".encode(), b"garbage=1 "):
+            with self.subTest(fragment=fragment):
+                raw = b"[record-data] " + fragment + power + b"\r\n"
+                self.assertFalse(ota_rom_backup.power_log_splice(raw, token, ValueError("malformed field")))
 
     def test_standalone_power_line_and_corrupted_crc(self):
         raw = POWER + clean(7)
