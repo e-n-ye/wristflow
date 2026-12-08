@@ -113,8 +113,8 @@ bool wf_power_ble_idle_select(bool enable)
 void wf_power_ble_link(wf_power_link_t *now, wf_power_link_t *idle)
 {
     rt_base_t level = rt_hw_interrupt_disable();
-    *now = (wf_power_link_t){link_interval, link_latency, link_timeout};
-    *idle = (wf_power_link_t){idle_link_interval, idle_link_latency, 0};
+    *now = (wf_power_link_t){link_interval, link_latency, link_timeout, generation, connection != 0xff};
+    *idle = (wf_power_link_t){idle_link_interval, idle_link_latency, 0, generation, connection != 0xff};
     rt_hw_interrupt_enable(level);
 }
 #else

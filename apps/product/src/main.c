@@ -819,39 +819,60 @@ static char power_result[40];
 /* Load actions for PPK2 windows: after a 5 s settle, ten events 2 s apart. */
 enum { POWER_ACTION_DELAY_MS = 5000, POWER_ACTION_COUNT = 10, POWER_ACTION_PERIOD_MS = 2000,
        POWER_MOTOR_PULSE_MS = WRISTFLOW_MOTOR_MAX_MS };
+enum { POWER_ACTION_START = 1, POWER_ACTION_CANCEL = 2 };
 static struct rt_event power_action_event;
 static rt_thread_t power_action_thread;
+/* Run identity and counters change only under the IRQ lock. Entering or
+ * leaving a load mode bumps the sequence, so a stale run or start event
+ * can never submit or count after Baseline is selected. */
 static volatile uint32_t power_action_sequence;
-static volatile unsigned power_action_done, power_action_failed;
+static volatile wf_power_mode_t power_action_mode;
+static volatile unsigned power_action_sent, power_action_failed;
 
-static bool power_action_current(uint32_t sequence, wf_power_mode_t mode)
-{ return power_action_sequence == sequence && power_mode == mode; }
+static void power_action_wait(rt_int32_t ms)
+{
+    rt_uint32_t events;
+    /* Returns early on cancel; the caller rechecks the run identity. */
+    rt_event_recv(&power_action_event, POWER_ACTION_CANCEL, RT_EVENT_FLAG_OR | RT_EVENT_FLAG_CLEAR,
+                  rt_tick_from_millisecond(ms), &events);
+}
 
 static void power_action(void *context)
 {
     (void)context;
     for (;;) {
         rt_uint32_t events;
-        if (rt_event_recv(&power_action_event, 1, RT_EVENT_FLAG_OR | RT_EVENT_FLAG_CLEAR,
+        if (rt_event_recv(&power_action_event, POWER_ACTION_START, RT_EVENT_FLAG_OR | RT_EVENT_FLAG_CLEAR,
                           RT_WAITING_FOREVER, &events) != RT_EOK) continue;
+        rt_event_recv(&power_action_event, POWER_ACTION_CANCEL, RT_EVENT_FLAG_OR | RT_EVENT_FLAG_CLEAR,
+                      0, &events); /* Drop a cancel left by an earlier run. */
+        rt_base_t level = rt_hw_interrupt_disable();
         const uint32_t sequence = power_action_sequence;
-        const wf_power_mode_t mode = power_mode;
-        rt_thread_mdelay(POWER_ACTION_DELAY_MS);
-        for (unsigned i = 0; i < POWER_ACTION_COUNT && power_action_current(sequence, mode); ++i) {
+        const wf_power_mode_t mode = power_action_mode;
+        rt_hw_interrupt_enable(level);
+        power_action_wait(POWER_ACTION_DELAY_MS);
+        for (unsigned i = 0; i < POWER_ACTION_COUNT; ++i) {
+            if (shutdown_requested || wf_product_ota_exit_busy()) break;
             rt_tick_t start = rt_tick_get();
-            bool accepted = mode == WF_POWER_MOTOR ?
-                wristflow_product_motor_pulse(POWER_MOTOR_PULSE_MS) != 0 :
-                wf_product_audio_diag_beep(mode == WF_POWER_TONE_30 ? 30U : 50U);
-            if (accepted) ++power_action_done; else ++power_action_failed;
-            rt_kprintf("[power-action] mode=%u index=%u accepted=%u\n", mode, i, accepted);
+            level = rt_hw_interrupt_disable();
+            const bool live = power_action_sequence == sequence && power_mode == mode;
+            bool sent = false;
+            if (live) {
+                sent = mode == WF_POWER_MOTOR ? wristflow_product_motor_pulse(POWER_MOTOR_PULSE_MS) != 0 :
+                    wf_product_audio_diag_beep(mode == WF_POWER_TONE_30 ? 30U : 50U);
+                if (sent) ++power_action_sent; else ++power_action_failed;
+            }
+            rt_hw_interrupt_enable(level);
+            if (!live) break;
+            rt_kprintf("[power-action] mode=%u index=%u sent=%u\n", mode, i, sent);
             rt_tick_t elapsed = rt_tick_get() - start;
             rt_tick_t period = rt_tick_from_millisecond(POWER_ACTION_PERIOD_MS);
-            if (elapsed < period) rt_thread_delay(period - elapsed);
+            if (elapsed < period) power_action_wait((rt_int32_t)((period - elapsed) * 1000U / RT_TICK_PER_SECOND));
         }
     }
 }
 
-static bool power_action_start(void)
+static bool power_action_start(wf_power_mode_t mode)
 {
     if (!power_action_thread) {
         if (rt_event_init(&power_action_event, "wfpact", RT_IPC_FLAG_PRIO) != RT_EOK) return false;
@@ -863,9 +884,46 @@ static bool power_action_start(void)
         }
         power_action_thread = thread;
     }
+    wf_product_audio_diag_clear(); /* No VBAT from an earlier run. */
+    rt_base_t level = rt_hw_interrupt_disable();
     ++power_action_sequence;
-    power_action_done = power_action_failed = 0;
-    return rt_event_send(&power_action_event, 1) == RT_EOK;
+    power_action_mode = mode;
+    power_action_sent = power_action_failed = 0;
+    power_mode = mode;
+    rt_hw_interrupt_enable(level);
+    return rt_event_send(&power_action_event, POWER_ACTION_START) == RT_EOK;
+}
+
+static void power_action_stop(void)
+{
+    rt_base_t level = rt_hw_interrupt_disable();
+    ++power_action_sequence;
+    rt_hw_interrupt_enable(level);
+    if (power_action_thread) rt_event_send(&power_action_event, POWER_ACTION_CANCEL);
+}
+
+static void format_link(char *text, size_t size)
+{
+    wf_power_link_t now, idle;
+    wf_power_ble_link(&now, &idle);
+    /* g = link generation (changes on every connect/disconnect); idle = last
+     * phone update applied while the display was idle; n = current link. */
+    int n = snprintf(text, size, "g%u", now.generation);
+    if (n > 0 && (size_t)n < size)
+        n += idle.interval ? snprintf(text + n, size - (size_t)n, " i%u.%02uL%u", idle.interval * 125U / 100U,
+                                      idle.interval * 125U % 100U, idle.latency) :
+                             snprintf(text + n, size - (size_t)n, " i-");
+    if (n > 0 && (size_t)n < size)
+        now.connected ? snprintf(text + n, size - (size_t)n, " n%u.%02uL%u", now.interval * 125U / 100U,
+                                 now.interval * 125U % 100U, now.latency) :
+                        snprintf(text + n, size - (size_t)n, " n-");
+}
+
+const char *wf_power_link_text(void)
+{
+    static char text[40];
+    format_link(text, sizeof text);
+    return text;
 }
 
 wf_power_mode_t wf_power_mode(void) { return power_mode; }
@@ -883,20 +941,13 @@ const char *wf_power_result(void)
         }
     }
     if (power_mode == WF_POWER_BLE_IDLE) {
-        wf_power_link_t now, idle;
-        wf_power_ble_link(&now, &idle);
-        int n = idle.interval ?
-            snprintf(power_result, sizeof power_result, "idle %u.%02u L%u", idle.interval * 125U / 100U,
-                     idle.interval * 125U % 100U, idle.latency) :
-            snprintf(power_result, sizeof power_result, "idle none");
-        if (n > 0 && (size_t)n < sizeof power_result)
-            snprintf(power_result + n, sizeof power_result - (size_t)n, " now %u.%02u L%u",
-                     now.interval * 125U / 100U, now.interval * 125U % 100U, now.latency);
+        format_link(power_result, sizeof power_result);
         return power_result;
     }
     if (power_mode == WF_POWER_TONE_30 || power_mode == WF_POWER_TONE_50 || power_mode == WF_POWER_MOTOR) {
         unsigned mv[3] = {0};
-        int n = snprintf(power_result, sizeof power_result, "%u/%u", power_action_done, POWER_ACTION_COUNT);
+        /* Submitted requests, not completed events. */
+        int n = snprintf(power_result, sizeof power_result, "sent %u/%u", power_action_sent, POWER_ACTION_COUNT);
         if (power_action_failed && n > 0 && (size_t)n < sizeof power_result)
             n += snprintf(power_result + n, sizeof power_result - (size_t)n, " fail %u", power_action_failed);
         if (power_mode != WF_POWER_MOTOR && wf_product_audio_diag_vbat(mv) && n > 0 &&
@@ -938,15 +989,15 @@ bool wf_power_select(wf_power_mode_t mode)
     case WF_POWER_TONE_30:
     case WF_POWER_TONE_50:
     case WF_POWER_MOTOR:
-        /* Leaving the mode stops the sequence before its next event. */
+        /* Leaving the mode invalidates the run before its next event. */
         if (enable) {
-            power_mode = mode;
-            if (!power_action_start()) {
+            if (!power_action_start(mode)) {
                 power_mode = WF_POWER_BASELINE;
                 return false;
             }
             return true;
         }
+        power_action_stop();
         break;
     case WF_POWER_FPS_OFF:
         if (enable) {

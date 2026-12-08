@@ -46,7 +46,9 @@ static void refresh_power_rows(lv_obj_t *root)
         char name[20];
         snprintf(name, sizeof name, "power_compare_%u", i);
         lv_obj_t *choice = named(root, name);
-        label(named(choice, "row_detail"), i == (unsigned)wf_power_mode() ? wf_power_result() : "");
+        const char *detail = i == (unsigned)wf_power_mode() ? wf_power_result() :
+            i == WF_POWER_BLE_IDLE ? wf_power_link_text() : "";
+        label(named(choice, "row_detail"), detail);
     }
 }
 

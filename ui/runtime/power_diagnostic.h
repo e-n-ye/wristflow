@@ -26,10 +26,12 @@ const char *wf_power_result(void);
 bool wf_power_adv_select(bool enable);
 bool wf_power_ble_idle_select(bool enable);
 /* Link parameters in controller units: interval 1.25 ms, latency events, timeout 10 ms. */
-typedef struct { unsigned interval, latency, timeout; } wf_power_link_t;
+typedef struct { unsigned interval, latency, timeout, generation; bool connected; } wf_power_link_t;
 /* Current link, and the last update the phone applied while the display was idle
  * (interval 0 = none on this link). */
 void wf_power_ble_link(wf_power_link_t *now, wf_power_link_t *idle);
+/* Compact link summary, shown on the BLE idle row in every mode. */
+const char *wf_power_link_text(void);
 bool wf_power_sensor_select(wf_power_mode_t mode);
 wf_power_apply_t wf_power_sensor_status(void);
 unsigned wf_power_sensor_fifo_words(void);
