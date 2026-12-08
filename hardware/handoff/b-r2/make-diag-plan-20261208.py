@@ -1,4 +1,4 @@
-"""Generate the 12/08 ammeter plan for the paired diagnostic 2026120802 on CN3 5-6.
+"""Generate the 12/08 ammeter plan for the paired diagnostic 2026120803 on CN3 5-6.
 
 Run from the repository root: python hardware/handoff/b-r2/make-diag-plan-20261208.py
 The battery feeds the watch through the PPK2 ammeter (VIN 5 -> VOUT 6), so every window
@@ -40,11 +40,11 @@ def action(prefix, row, title, skip=False):
 def plan():
     s = [
         {"id": "ready", "kind": "prompt", "title": "核对断电改线", "timeout_s": 600,
-         "message": "手表已经过手机 OTA 安装 2026120802 后断电。确认改接官方 CN3 5-6，只拔这一组帽。"
+         "message": "手表已经过手机 OTA 安装 2026120803 后断电。确认改接官方 CN3 5-6，只拔这一组帽。"
                     "PPK2 在电流表模式，VIN 接 5，VOUT 接 6，共地。禁止手表 USB。外部供电（电池）仍断开。"},
         {"id": "external-cold", "kind": "capture", "title": "电池冷插入启动", "seconds": 620, "timeout_s": 600,
          "external_start": True,
-         "message": "采集已开始。插上电池一次，确认正常启动、关于页版本 2026120802、系统操作为 Baseline。"
+         "message": "采集已开始。插上电池一次，确认正常启动、关于页版本 2026120803、系统操作为 Baseline。"
                     "异常立刻拔电池并取消。"},
     ]
     s += black("base-conn", "Baseline 已连接黑屏",
@@ -68,16 +68,16 @@ def plan():
          "message": "关闭持续亮屏。拔掉电池（外部供电关闭）后确认。随后释放 PPK2，恢复本组跳帽。"
                     "末态版本由用户另行决定，不自动装回。"},
     ]
-    return {"name": "power-diag-0802-cn3-5-6-20261208", "meter_mode": "ampere", "voltage_mV": 3900,
+    return {"name": "power-diag-0803-cn3-5-6-20261208", "meter_mode": "ampere", "voltage_mV": 3900,
             "allow_voltage_change": False, "allow_mode_change": False, "safety": SAFETY,
-            "description": "电池经 PPK2 电流表（CN3 5→6）冷插入 2026120802：已连接黑屏 Baseline 对 BLE idle interval，"
+            "description": "电池经 PPK2 电流表（CN3 5→6）冷插入 2026120803：已连接黑屏 Baseline 对 BLE idle interval，"
                            "亮屏背景，喇叭 30%/50% 各十次，马达十次（未焊回则缺测）。",
             "steps": s}
 
 
 def main():
     p = plan()
-    out = HERE / "power-diag-0802-cn3-5-6-20261208.json"
+    out = HERE / "power-diag-0803-cn3-5-6-20261208.json"
     out.write_text(json.dumps(p, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(out.name, len(p["steps"]), "steps")
 
