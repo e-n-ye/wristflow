@@ -42,6 +42,9 @@ static uint32_t preview(wristflow_vibration_mode_t mode, void *context)
 }
 static void cancel_preview(uint32_t id, void *context)
 { assert(context == &preview_id && id == preview_id); ++cancellations; }
+static unsigned tone_requests;
+static uint32_t tone(void *context) { (void)context; return ++tone_requests; }
+static void cancel_tone(uint32_t id, void *context) { (void)id; (void)context; }
 static uint32_t request_settings(const wristflow_settings_t *value, void *context)
 {
     (void)context; ++store_requests; submitted=*value; store_state=WRISTFLOW_SAVE_PENDING;
@@ -185,6 +188,11 @@ int main(int argc,char **argv)
     back();
     press("settings_sound"); snapshot("sound");
     assert(lv_obj_has_state(named(lv_screen_active(),"sound_disabled"),LV_STATE_DISABLED));
+    assert(!strcmp(lv_label_get_text(named(named(lv_screen_active(),"sound_disabled"),"row_detail")),"暂未开放"));
+    wristflow_ui_shell_bind_reminder_tone(shell,tone,cancel_tone,NULL);back();press("settings_sound");snapshot("sound_tone");
+    assert(lv_obj_has_state(named(lv_screen_active(),"sound_disabled"),LV_STATE_DISABLED));
+    assert(!strcmp(lv_label_get_text(named(named(lv_screen_active(),"sound_disabled"),"row_detail")),"闹钟 50%"));
+    assert(!tone_requests); /* Settings never start the reminder tone. */
     press("vibration_mode"); surface(WRISTFLOW_SURFACE_VIBRATION_SETTINGS); snapshot("vibration_standard");
     assert(!previews && !lv_obj_has_flag(named(named(lv_screen_active(),"vibration_1"),"row_check"),LV_OBJ_FLAG_HIDDEN));
     press("vibration_1"); assert(!previews); /* Same value and ordinary page refresh never preview. */

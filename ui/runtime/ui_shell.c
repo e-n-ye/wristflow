@@ -72,6 +72,10 @@ struct wristflow_ui_shell {
     wristflow_vibration_cancel_cb_t reminder_vibration_cancel;
     void *reminder_vibration_context;
     uint32_t reminder_vibration_request;
+    wristflow_reminder_tone_cb_t reminder_tone;
+    wristflow_vibration_cancel_cb_t reminder_tone_cancel;
+    void *reminder_tone_context;
+    uint32_t reminder_tone_request;
     wristflow_display_policy_t display;
     lv_timer_t *display_timer;
     void (*awake_expired)(void *);
@@ -142,6 +146,13 @@ static void cancel_reminder_vibration(wristflow_ui_shell_t *shell)
     if (shell->reminder_vibration_request && shell->reminder_vibration_cancel)
         shell->reminder_vibration_cancel(shell->reminder_vibration_request, shell->reminder_vibration_context);
     shell->reminder_vibration_request = 0;
+}
+
+static void cancel_reminder_tone(wristflow_ui_shell_t *shell)
+{
+    if (shell->reminder_tone_request && shell->reminder_tone_cancel)
+        shell->reminder_tone_cancel(shell->reminder_tone_request, shell->reminder_tone_context);
+    shell->reminder_tone_request = 0;
 }
 
 static void apply_brightness(wristflow_ui_shell_t *shell, uint8_t value)
@@ -1004,6 +1015,7 @@ void wristflow_ui_shell_destroy(wristflow_ui_shell_t *shell)
     cancel_vibration_preview(shell);
     shell->ready = false;
     cancel_reminder_vibration(shell);
+    cancel_reminder_tone(shell);
     sync_visibility(shell);
     lv_timer_delete(shell->cleanup_timer);
     lv_timer_delete(shell->scroll_settle_timer);
@@ -1216,10 +1228,25 @@ void wristflow_ui_shell_bind_reminder_vibration(wristflow_ui_shell_t *shell,
 }
 bool wristflow_ui_shell_has_reminder_vibration(const wristflow_ui_shell_t *shell)
 { return shell && shell->reminder_vibration && shell->reminder_vibration_cancel; }
+void wristflow_ui_shell_bind_reminder_tone(wristflow_ui_shell_t *shell,
+    wristflow_reminder_tone_cb_t request, wristflow_vibration_cancel_cb_t cancel, void *context)
+{
+    if (!shell) return;
+    cancel_reminder_tone(shell);
+    shell->reminder_tone = request && cancel ? request : NULL;
+    shell->reminder_tone_cancel = request && cancel ? cancel : NULL;
+    shell->reminder_tone_context = context;
+}
+bool wristflow_ui_shell_has_reminder_tone(const wristflow_ui_shell_t *shell)
+{ return shell && shell->reminder_tone && shell->reminder_tone_cancel; }
 void wristflow_ui_shell_start_reminder_vibration(wristflow_ui_shell_t *shell)
 {
     if (!shell || !wristflow_ui_shell_reminder_active(shell)) return;
     cancel_reminder_vibration(shell);
+    cancel_reminder_tone(shell);
+    /* Alarm/countdown sound is independent of vibration, silent mode and DND. */
+    if (wristflow_ui_shell_has_reminder_tone(shell))
+        shell->reminder_tone_request = shell->reminder_tone(shell->reminder_tone_context);
     if (shell->preferences.vibration_mode != WRISTFLOW_VIBRATION_OFF && wristflow_ui_shell_has_reminder_vibration(shell))
         shell->reminder_vibration_request = shell->reminder_vibration(shell->preferences.vibration_mode,
             shell->reminder_vibration_context);
@@ -1551,6 +1578,7 @@ void wristflow_ui_shell_close_reminder(wristflow_ui_shell_t *shell)
 {
     if (!wristflow_ui_shell_reminder_active(shell)) return;
     cancel_reminder_vibration(shell);
+    cancel_reminder_tone(shell);
     uint32_t now = lv_tick_get();
     /* Advance the covered page's ORIGINAL policy, with exact logical deadlines
      * rather than treating closing/waking a reminder as new page activity. */

@@ -28,6 +28,10 @@ static uint32_t vibrate(wristflow_vibration_mode_t mode,void*context) {
 static void cancel_vibration(uint32_t id,void*context) {
     assert(context==&vibration_id&&id==vibration_id);++vibration_cancels;
 }
+static unsigned tone_starts, tone_cancels;
+static uint32_t tone_id;
+static uint32_t tone(void*context) { assert(context==&tone_id);++tone_starts;return ++tone_id; }
+static void cancel_tone(uint32_t id,void*context) { assert(context==&tone_id&&id==tone_id);++tone_cancels; }
 static uint32_t tick(void) { return ticks; }
 static void flush(lv_display_t *d,const lv_area_t*a,uint8_t*p) {
     unsigned w=a->x2-a->x1+1;
@@ -130,6 +134,8 @@ int main(int argc,char**argv) {
     unsigned initial=timers();shell=wristflow_product_ui_create_with_timers(&s,&settings,bright,NULL,NULL,NULL,NULL,NULL,&countdown_port,&alarm_port);assert(shell);
     wristflow_ui_shell_bind_reminder_vibration(shell,vibrate,cancel_vibration,&vibration_id);
     assert(wristflow_ui_shell_has_reminder_vibration(shell)&&!vibration_starts);
+    wristflow_ui_shell_bind_reminder_tone(shell,tone,cancel_tone,&tone_id);
+    assert(wristflow_ui_shell_has_reminder_tone(shell)&&!tone_starts&&!tone_cancels);
     lv_indev_t*input=lv_indev_create();lv_indev_set_type(input,LV_INDEV_TYPE_POINTER);lv_indev_set_read_cb(input,read_pointer);advance(400);
     wristflow_ui_shell_enable_display_policy(shell);assert(wristflow_ui_shell_key(shell));advance(240);
     assert(wristflow_ui_shell_open(shell,WRISTFLOW_SURFACE_ALARM));advance(240);
@@ -205,6 +211,7 @@ int main(int argc,char**argv) {
     assert(wristflow_ui_shell_reminder_event(shell));assert(!wristflow_ui_shell_reminder_event(shell));lv_timer_enable(true);advance(32);
     assert(wristflow_ui_shell_reminder_active(shell));assert(current_alarm());text(current_alarm(),"alarm_reminder_time","07:00");capture("first");
     assert(vibration_starts==1&&!vibration_cancels&&vibration_mode==WRISTFLOW_VIBRATION_STANDARD);
+    assert(tone_starts==1&&!tone_cancels); /* DND does not suppress the alarm/countdown tone. */
     /* B is pending only in the backend when A's release is dispatched. The
      * already-queued C must remain unseen until B has been collected/sorted. */
     lv_obj_t*c=first_hidden_alarm();reveal_on_release=true;click(current_alarm(),"alarm_reminder_close");
@@ -225,7 +232,7 @@ int main(int argc,char**argv) {
     click(named(lv_layer_top(),"countdown_reminder"),"countdown_close");assert(wristflow_ui_shell_reminder_active(shell));
     for(unsigned i=0;i<2;++i) { assert(current_alarm());click(current_alarm(),"alarm_reminder_close"); }
     assert(!wristflow_ui_shell_reminder_active(shell));
-    assert(vibration_starts==8&&vibration_cancels==8);
+    assert(vibration_starts==8&&vibration_cancels==8&&tone_starts==8&&tone_cancels==8);
     assert(lv_screen_active()==original);text(original,"alarm_title","设置");
     assert(lv_obj_has_flag(named(lv_layer_top(),"notification_banner"),LV_OBJ_FLAG_HIDDEN));
     /* OFF permits the reminder screen but never requests the hardware. Changing
@@ -234,6 +241,7 @@ int main(int argc,char**argv) {
     assert(wristflow_ui_shell_configure(shell,&settings));
     assert(wristflow_countdown_start(&countdown,1,now(NULL)));advance(1100);
     assert(wristflow_ui_shell_reminder_active(shell)&&vibration_starts==8);
+    assert(tone_starts==9); /* Vibration OFF does not silence the tone. */
     settings.vibration_mode=WRISTFLOW_VIBRATION_ENHANCED;assert(wristflow_ui_shell_configure(shell,&settings));
     wristflow_ui_shell_wake_reminder(shell);advance(32);assert(vibration_starts==8);
     click(named(lv_layer_top(),"countdown_reminder"),"countdown_close");assert(!wristflow_ui_shell_reminder_active(shell));
@@ -242,8 +250,9 @@ int main(int argc,char**argv) {
     click(named(lv_layer_top(),"countdown_reminder"),"countdown_repeat");
     advance(1100);
     assert(vibration_cancels==9&&vibration_starts==10); /* Fresh occurrence, reused key/content, fresh request. */
+    assert(tone_starts==11&&tone_cancels==10);
     settings.vibration_mode=WRISTFLOW_VIBRATION_OFF;assert(wristflow_ui_shell_configure(shell,&settings));
-    assert(vibration_cancels==10);
+    assert(vibration_cancels==10&&tone_cancels==10); /* A vibration mode change keeps the tone. */
     settings.vibration_mode=WRISTFLOW_VIBRATION_STANDARD;assert(wristflow_ui_shell_configure(shell,&settings));
     advance(32);assert(vibration_starts==10);
     click(named(lv_layer_top(),"countdown_reminder"),"countdown_close");
@@ -267,5 +276,6 @@ int main(int argc,char**argv) {
     assert(wristflow_countdown_start(&countdown,1,now(NULL)));advance(1100);assert(vibration_starts==15);
     wristflow_ui_shell_destroy(shell);shell=NULL;lv_indev_delete(input);assert(timers()==initial);
     assert(vibration_cancels==14); /* Destruction cancels the currently owned request once. */
+    assert(tone_starts==16&&tone_cancels==16);
     lv_display_delete(d);lv_deinit();puts("Product alarm UI: save/failure/delete/six-source queue/coalesce/context passed");return 0;
 }

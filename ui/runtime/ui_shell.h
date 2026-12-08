@@ -24,6 +24,7 @@ typedef wristflow_save_state_t (*wristflow_settings_status_cb_t)(uint32_t reques
 typedef uint32_t (*wristflow_vibration_preview_cb_t)(wristflow_vibration_mode_t, void *);
 typedef void (*wristflow_vibration_cancel_cb_t)(uint32_t request, void *);
 typedef uint32_t (*wristflow_reminder_vibration_cb_t)(wristflow_vibration_mode_t, void *);
+typedef uint32_t (*wristflow_reminder_tone_cb_t)(void *);
 typedef wristflow_input_observation_t (*wristflow_input_observation_cb_t)(void *);
 /* UI-thread cache/query and command acceptance only; callbacks must not do I/O.
  * Absent callbacks keep automatic brightness unavailable. The provider owns
@@ -153,6 +154,12 @@ bool wristflow_ui_shell_set_vibration_mode(wristflow_ui_shell_t *, wristflow_vib
 void wristflow_ui_shell_bind_reminder_vibration(wristflow_ui_shell_t *,
     wristflow_reminder_vibration_cb_t, wristflow_vibration_cancel_cb_t, void *);
 bool wristflow_ui_shell_has_reminder_vibration(const wristflow_ui_shell_t *);
+/* Alarm/countdown tone: same bind/start/close lifecycle as reminder vibration,
+ * but not gated by vibration mode, silent mode or DND. */
+void wristflow_ui_shell_bind_reminder_tone(wristflow_ui_shell_t *,
+    wristflow_reminder_tone_cb_t, wristflow_vibration_cancel_cb_t, void *);
+bool wristflow_ui_shell_has_reminder_tone(const wristflow_ui_shell_t *);
+/* Starts the bound reminder vibration and tone for the displayed occurrence. */
 void wristflow_ui_shell_start_reminder_vibration(wristflow_ui_shell_t *);
 void wristflow_ui_shell_enable_display_policy(wristflow_ui_shell_t *shell);
 /* Called by the platform's raw pointer read wrapper, before LVGL dispatch. */
