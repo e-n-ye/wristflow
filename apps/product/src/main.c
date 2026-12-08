@@ -944,7 +944,9 @@ const char *wf_power_result(void)
         }
     }
     if (power_mode == WF_POWER_BLE_IDLE) {
-        format_link(power_result, sizeof power_result);
+        /* "On" marks the selected row; the same link text shows unselected. */
+        memcpy(power_result, "On ", 3);
+        format_link(power_result + 3, sizeof power_result - 3);
         return power_result;
     }
     if (power_mode == WF_POWER_TONE_30 || power_mode == WF_POWER_TONE_50 || power_mode == WF_POWER_MOTOR) {
