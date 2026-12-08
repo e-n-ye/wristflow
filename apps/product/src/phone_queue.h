@@ -4,7 +4,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-enum { PACKET_POWER = 1, PACKET_LINK, PACKET_RX, PACKET_SUBSCRIBE, PACKET_TX_WEATHER_REQ, PACKET_RADIO };
+enum { PACKET_POWER = 1, PACKET_LINK, PACKET_RX, PACKET_SUBSCRIBE, PACKET_TX_WEATHER_REQ, PACKET_RADIO, PACKET_WAKE };
 enum { WF_PHONE_QUEUE_DEPTH = 32, WF_PHONE_PACKET_BYTES = 512 };
 typedef struct {
     uint32_t sequence, generation, request, epoch;
