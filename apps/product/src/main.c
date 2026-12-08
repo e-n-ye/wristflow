@@ -801,6 +801,10 @@ static uint32_t reminder_vibration(wristflow_vibration_mode_t mode, void *contex
 { (void)context; return wristflow_product_motor_reminder(mode == WRISTFLOW_VIBRATION_ENHANCED); }
 static void reminder_vibration_cancel(uint32_t request, void *context)
 { (void)context; (void)wristflow_product_motor_cancel_reminder(request); }
+static uint32_t reminder_tone(void *context)
+{ (void)context; return wf_product_audio_reminder_start(); }
+static void reminder_tone_cancel(uint32_t request, void *context)
+{ (void)context; wf_product_audio_reminder_stop(request); }
 
 typedef struct {
     rt_device_t lcd, touch;
@@ -1124,7 +1128,8 @@ int main(void)
     wristflow_product_pm_start();
     bool key_boot;
     bool hibernate_boot = wf_product_hibernate_boot(&key_boot);
-    if (!wf_product_audio_start()) rt_kprintf("[audio] unavailable; beep disabled\n");
+    bool audio_ready = wf_product_audio_start();
+    if (!audio_ready) rt_kprintf("[audio] unavailable; beep disabled\n");
     bool motor_ready = wristflow_product_motor_start(wristflow_product_motor_board_io());
     if (!motor_ready)
         rt_kprintf("[motor] unavailable; manual pulse disabled\n");
@@ -1154,6 +1159,7 @@ int main(void)
     wristflow_ui_shell_bind_notification_delete(shell, wristflow_product_ble_delete, NULL);
     if (motor_ready) wristflow_ui_shell_bind_vibration_preview(shell, vibration_preview, vibration_cancel, NULL);
     if (motor_ready) wristflow_ui_shell_bind_reminder_vibration(shell, reminder_vibration, reminder_vibration_cancel, NULL);
+    if (audio_ready) wristflow_ui_shell_bind_reminder_tone(shell, reminder_tone, reminder_tone_cancel, NULL);
     rt_device_t touch = rt_device_find("touch");
     RT_ASSERT(touch);
     lv_indev_t *pointer = lv_indev_get_next(NULL);

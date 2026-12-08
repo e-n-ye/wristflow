@@ -22,7 +22,10 @@ enum {
     /* The locked speaker path uses 960-byte (30 ms) DMA halves at 16 kHz.
      * Allow for the queued halves and the next DMA refill. */
     DRAIN_MS = BEEP_MS + 90, LOAD_SAMPLE_MS = 150,
-    PLAY_REQUEST = 1
+    /* Alarm/countdown tone: one fixed 50% beep per second for up to 30 s. */
+    REMINDER_PERCENT = 50, REMINDER_PERIOD_MS = 1000, REMINDER_MS = 30000,
+    REMINDER_RETRY_MS = 50,
+    PLAY_REQUEST = 1, REMINDER_WAKE = 2
 };
 
 typedef enum {
@@ -38,6 +41,10 @@ static bool ready, active, exit_held, pa_on, fault;
 static audio_end_t end_reason;
 static unsigned preview_percent;
 static uint32_t preview_sequence;
+/* Reminder session state shares the same IRQ lock as the beep session. */
+static bool reminder_on, reminder_beep;
+static uint32_t reminder_id;
+static rt_tick_t reminder_started, reminder_next;
 
 typedef struct {
     unsigned valid, mv;
@@ -127,7 +134,7 @@ static voltage_observation_t observe_vbat(void)
     return (voltage_observation_t){sample.voltage_valid, sample.millivolts, begin, rt_tick_get() - started};
 }
 
-static void play(unsigned percent)
+static void play(unsigned percent, bool observe)
 {
     audio_parameter_t format = {
         .write_bits_per_sample = 16,
@@ -140,9 +147,10 @@ static void play(unsigned percent)
     bool attempted_enable = false;
 
     preview_observation_t observation = {0};
+    observe = observe && percent;
     render_pcm(percent ? percent : 5);
     rt_pm_request(PM_SLEEP_MODE_IDLE);
-    if (percent && continuing(false)) observation.before = observe_vbat();
+    if (observe && continuing(false)) observation.before = observe_vbat();
     if (continuing(false) && audio_server_set_private_volume(AUDIO_TYPE_ALARM, BEEP_VOLUME) == 0 &&
         continuing(false)) {
         /* SDK starts the DAC with an empty, zero-filled speaker path. The
@@ -153,7 +161,7 @@ static void play(unsigned percent)
             if (continuing(true)) {
                 rt_thread_mdelay(WF_BOARD_AUDIO_PA_START_MS);
                 if (continuing(false) && audio_write(client, (uint8_t *)pcm, sizeof pcm) == (int)sizeof pcm) {
-                    if (percent) {
+                    if (observe) {
                         observation.queued = rt_tick_get() - started;
                         rt_thread_mdelay(LOAD_SAMPLE_MS);
                         if (continuing(false)) observation.load = observe_vbat();
@@ -175,7 +183,7 @@ static void play(unsigned percent)
     rt_hw_interrupt_enable(level);
     if (attempted_enable) rt_thread_mdelay(WF_BOARD_AUDIO_PA_STOP_MS);
     bool closed = !client || audio_close(client) == 0;
-    if (percent && complete && closed) observation.after = observe_vbat();
+    if (observe && complete && closed) observation.after = observe_vbat();
     rt_pm_release(PM_SLEEP_MODE_IDLE);
 
     level = rt_hw_interrupt_disable();
@@ -184,22 +192,71 @@ static void play(unsigned percent)
         end_reason = END_FAILED;
         fault = true;
     }
-    if (percent) preview_observation = observation;
+    if (observe) preview_observation = observation;
     active = false;
+    reminder_beep = false;
     rt_hw_interrupt_enable(level);
+}
+
+static bool begin_locked(unsigned percent)
+{
+    if (!ready || active || exit_held || fault) return false;
+    active = true;
+    end_reason = END_NONE;
+    started = rt_tick_get();
+    if (rt_timer_start(&deadline) != RT_EOK) {
+        end_locked(END_FAILED);
+        active = false;
+        return false;
+    }
+    (void)percent;
+    return true;
+}
+
+/* Starts a due reminder beep (returns 0) or returns the ticks to wait. */
+static rt_int32_t reminder_schedule(bool *start)
+{
+    *start = false;
+    rt_int32_t wait = RT_WAITING_FOREVER;
+    rt_base_t level = rt_hw_interrupt_disable();
+    if (reminder_on && (exit_held || fault)) reminder_on = false;
+    if (reminder_on) {
+        rt_tick_t now = rt_tick_get();
+        if (now - reminder_started >= (rt_tick_t)rt_tick_from_millisecond(REMINDER_MS)) {
+            reminder_on = false;
+        } else if ((rt_int32_t)(now - reminder_next) < 0) {
+            wait = (rt_int32_t)(reminder_next - now);
+        } else if (begin_locked(REMINDER_PERCENT)) {
+            reminder_beep = true;
+            reminder_next = now + rt_tick_from_millisecond(REMINDER_PERIOD_MS);
+            *start = true;
+            wait = 0;
+        } else {
+            /* A preview beep owns the speaker; its queued request runs first. */
+            wait = rt_tick_from_millisecond(REMINDER_RETRY_MS);
+        }
+    }
+    rt_hw_interrupt_enable(level);
+    return wait;
 }
 
 static void audio_worker(void *context)
 {
     (void)context;
     for (;;) {
-        rt_uint32_t events;
-        if (rt_event_recv(&request, PLAY_REQUEST, RT_EVENT_FLAG_OR | RT_EVENT_FLAG_CLEAR,
-                          RT_WAITING_FOREVER, &events) == RT_EOK) {
+        bool start;
+        rt_int32_t wait = reminder_schedule(&start);
+        if (start) {
+            play(REMINDER_PERCENT, false);
+            continue;
+        }
+        rt_uint32_t events = 0;
+        if (rt_event_recv(&request, PLAY_REQUEST | REMINDER_WAKE, RT_EVENT_FLAG_OR | RT_EVENT_FLAG_CLEAR,
+                          wait, &events) == RT_EOK && (events & PLAY_REQUEST)) {
             rt_base_t level = rt_hw_interrupt_disable();
             unsigned percent = preview_percent;
             rt_hw_interrupt_enable(level);
-            play(percent);
+            play(percent, true);
         }
     }
 }
@@ -236,24 +293,47 @@ bool wf_product_audio_start(void)
 static bool beep(unsigned percent)
 {
     rt_base_t level = rt_hw_interrupt_disable();
-    if (!ready || active || exit_held || fault) {
-        rt_hw_interrupt_enable(level);
-        return false;
+    bool accepted = begin_locked(percent);
+    if (accepted) {
+        preview_percent = percent;
+        preview_observation = (preview_observation_t){0};
+        if (rt_event_send(&request, PLAY_REQUEST) != RT_EOK) {
+            end_locked(END_FAILED);
+            active = false;
+            rt_timer_stop(&deadline);
+            accepted = false;
+        }
     }
-    preview_percent = percent;
-    preview_observation = (preview_observation_t){0};
-    active = true;
-    end_reason = END_NONE;
-    started = rt_tick_get();
-    if (rt_timer_start(&deadline) != RT_EOK || rt_event_send(&request, PLAY_REQUEST) != RT_EOK) {
-        end_locked(END_FAILED);
-        active = false;
-        rt_timer_stop(&deadline);
-    }
-    bool accepted = active;
     if (accepted) ++preview_sequence;
     rt_hw_interrupt_enable(level);
     return accepted;
+}
+
+uint32_t wf_product_audio_reminder_start(void)
+{
+    rt_base_t level = rt_hw_interrupt_disable();
+    uint32_t id = 0;
+    if (ready && !exit_held && !fault) {
+        id = ++reminder_id ? reminder_id : ++reminder_id;
+        reminder_on = true;
+        reminder_started = reminder_next = rt_tick_get();
+        if (rt_event_send(&request, REMINDER_WAKE) != RT_EOK) {
+            reminder_on = false;
+            id = 0;
+        }
+    }
+    rt_hw_interrupt_enable(level);
+    return id;
+}
+
+void wf_product_audio_reminder_stop(uint32_t id)
+{
+    rt_base_t level = rt_hw_interrupt_disable();
+    if (id && id == reminder_id && reminder_on) {
+        reminder_on = false;
+        if (active && reminder_beep) end_locked(END_STOP);
+    }
+    rt_hw_interrupt_enable(level);
 }
 
 #ifdef WF_POWER_DIAG_PAIRED
@@ -283,6 +363,7 @@ void wf_product_audio_hold_for_exit(void)
 {
     rt_base_t level = rt_hw_interrupt_disable();
     exit_held = true;
+    reminder_on = false;
     if (ready) end_locked(END_EXIT);
     rt_hw_interrupt_enable(level);
 }

@@ -407,9 +407,15 @@ lv_obj_t *wristflow_settings_screen(wristflow_ui_shell_t *shell, wristflow_surfa
         lv_obj_add_event_cb(obj, long_press_row, LV_EVENT_SHORT_CLICKED, shell);
         obj = named(obj, "row_switch"); lv_obj_remove_flag(obj, LV_OBJ_FLAG_HIDDEN);
         lv_obj_add_event_cb(obj, silent_changed, LV_EVENT_VALUE_CHANGED, shell);
-        unavailable(list, "sound_disabled", "声音提醒", "暂未开放");
+        /* No volume setting yet: the row stays disabled and shows the fixed level. */
+        unavailable(list, "sound_disabled", "声音提醒",
+                    wristflow_ui_shell_has_reminder_tone(shell) ? "闹钟 50%" : "暂未开放");
         route(row(list, "vibration_mode", "振动模式", "标准"), WRISTFLOW_SURFACE_VIBRATION_SETTINGS, shell);
-        obj = settings_note_create(list, wristflow_ui_shell_has_reminder_vibration(shell) ?
+        obj = settings_note_create(list, wristflow_ui_shell_has_reminder_tone(shell) ?
+            (wristflow_ui_shell_has_reminder_vibration(shell) ?
+             "闹钟和倒计时提示音固定 50%，不受静音和勿扰影响；其他提示音待接入。静音不关闭振动，提醒按振动模式执行。" :
+             "闹钟和倒计时提示音固定 50%，不受静音和勿扰影响；其他提示音待接入。") :
+            wristflow_ui_shell_has_reminder_vibration(shell) ?
             "静音偏好可保存；音频待接入。静音不关闭振动，闹钟和倒计时声音独立。当前提醒按振动模式执行。" :
             "静音偏好可保存，音频待接入。提醒仅通过屏幕显示。");
         lv_obj_set_style_text_font(obj, notification_22, 0);

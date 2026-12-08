@@ -89,7 +89,7 @@ int rt_event_init(struct rt_event *event, const char *name, unsigned flags)
 int rt_event_detach(struct rt_event *event) { (void)event; return RT_EOK; }
 int rt_event_send(struct rt_event *event, unsigned bits)
 {
-    assert(irq && event == &request && bits == PLAY_REQUEST);
+    assert(irq && event == &request && (bits == PLAY_REQUEST || bits == REMINDER_WAKE));
     if (event_error) return -RT_ERROR;
     event->bits |= bits;
     return RT_EOK;
@@ -233,7 +233,7 @@ static void run_play(test_case_t scenario, audio_end_t reason, unsigned playback
     request.bits = 0;
     uint8_t before = run_mode;
     unsigned before_changes = run_changes;
-    play(0);
+    play(0, false);
     assert(run_mode == before && run_changes == before_changes);
     assert(end_reason == reason && !active && !idle && !timer_armed);
     assert(writes - prev_writes == playback && enable_count - prev_enables == en_count);
@@ -259,7 +259,7 @@ static int preview_wire(void)
         puts(">>> wf_audio preview");
         if (command("preview") != 0) return 1;
         request.bits = 0;
-        play(percents[i]);
+        play(percents[i], true);
         puts(">>> wf_audio preview");
         if (command("preview") != 0) return 1;
     }
@@ -280,7 +280,7 @@ int main(int argc, char **options)
         if (percent != 5 && percent != 15 && percent != 30 && percent != 50) continue;
         assert(beep(percent));
         request.bits = 0;
-        play(percent);
+        play(percent, true);
         assert(!active && !gpio.latch && end_reason == END_DONE);
         assert(pcm[164] == 1638 * (int)percent / 5 && pcm[172] == -pcm[164]);
         assert(preview_observation.before.mv == 4100 && preview_observation.after.mv == 4100);
@@ -322,11 +322,76 @@ int main(int argc, char **options)
     run_play(FAIL_OPEN, END_FAILED, 0, 0);
     run_play(FAIL_WRITE, END_FAILED, 1, 1);
 
+    /* Reminder tone: one 50% beep per second for 30 s, without VBAT observation. */
+    {
+        bool start;
+        test_case = NORMAL;
+        uint32_t id = wf_product_audio_reminder_start();
+        assert(id && request.bits == REMINDER_WAKE);
+        request.bits = 0;
+        rt_tick_t begin = now;
+        unsigned beeps = 0, prev_writes = writes;
+        preview_observation.queued = 7;
+        for (;;) {
+            rt_int32_t wait = reminder_schedule(&start);
+            if (start) {
+                assert(wait == 0 && active && reminder_beep && now - begin == beeps * 1000u);
+                play(REMINDER_PERCENT, false);
+                assert(end_reason == END_DONE && !active && !reminder_beep && !gpio.latch);
+                ++beeps;
+                continue;
+            }
+            if (wait == RT_WAITING_FOREVER) break;
+            assert(wait > 0 && wait < 1000);
+            advance((rt_tick_t)wait);
+        }
+        assert(beeps == 30 && writes - prev_writes == 30 && !reminder_on);
+        assert(pcm[164] == 1638 * REMINDER_PERCENT / 5 && preview_observation.queued == 7);
+        wf_product_audio_reminder_stop(id); /* Finished sessions ignore a late cancel. */
+
+        /* A stale id is ignored; the live id mutes the beep it owns. */
+        uint32_t next = wf_product_audio_reminder_start();
+        assert(next && next != id);
+        request.bits = 0;
+        assert(reminder_schedule(&start) == 0 && start);
+        wf_product_audio_reminder_stop(id);
+        assert(reminder_on && end_reason == END_NONE);
+        prev_writes = writes;
+        unsigned prev_enables = enable_count;
+        wf_product_audio_reminder_stop(next);
+        play(REMINDER_PERCENT, false);
+        assert(end_reason == END_STOP && writes == prev_writes && enable_count == prev_enables);
+        assert(reminder_schedule(&start) == RT_WAITING_FOREVER && !start);
+
+        /* A preview beep keeps the speaker; the reminder retries after it. */
+        next = wf_product_audio_reminder_start();
+        request.bits = 0;
+        assert(beep(0));
+        assert(reminder_schedule(&start) == REMINDER_RETRY_MS && !start);
+        request.bits = 0;
+        play(0, true);
+        assert(reminder_schedule(&start) == 0 && start && reminder_beep);
+        play(REMINDER_PERCENT, false);
+        wf_product_audio_reminder_stop(next);
+        assert(reminder_schedule(&start) == RT_WAITING_FOREVER && !start);
+
+        /* Exit hold ends the session and refuses new ones until released. */
+        next = wf_product_audio_reminder_start();
+        request.bits = 0;
+        wf_product_audio_hold_for_exit();
+        assert(!wf_product_audio_reminder_start());
+        assert(reminder_schedule(&start) == RT_WAITING_FOREVER && !start && !reminder_on);
+        wf_product_audio_release_exit();
+        event_error = true;
+        assert(!wf_product_audio_reminder_start() && !reminder_on);
+        event_error = false;
+    }
+
     assert(beep(0));
     unsigned prev_opens = opens;
     advance(1000);
     request.bits = 0;
-    play(0);
+    play(0, false);
     assert(end_reason == END_DEADLINE && prev_opens == opens && !active);
 
     event_error = true;
