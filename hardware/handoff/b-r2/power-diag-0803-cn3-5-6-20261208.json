@@ -3,7 +3,7 @@
   "meter_mode": "ampere",
   "voltage_mV": 3900,
   "allow_voltage_change": false,
-  "allow_mode_change": false,
+  "allow_mode_change": true,
   "safety": {
     "max_current_mA": 400.0,
     "max_over_ms": 100.0,
@@ -16,7 +16,7 @@
       "kind": "prompt",
       "title": "核对断电改线",
       "timeout_s": 600,
-      "message": "手表已经过手机 OTA 安装 2026120803 后断电。确认改接官方 CN3 5-6，只拔这一组帽。PPK2 在电流表模式，VIN 接 5，VOUT 接 6，共地。禁止手表 USB。外部供电（电池）仍断开。"
+      "message": "手表已经过手机 OTA 安装 2026120803 后断电。确认改接官方 CN3 5-6，只拔这一组帽。PPK2 由程序切到电流表模式并打开直通，VIN 接 5，VOUT 接 6，共地。禁止手表 USB。外部供电（电池）仍断开。"
     },
     {
       "id": "external-cold",
