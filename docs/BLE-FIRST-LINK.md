@@ -15,7 +15,12 @@
 
 构建：源码基于 `main@0dc4ec9`。`Build.ps1 -Example product -ProductProfile release -Jobs 8` 生成 `artifacts/product/20261208-192544-658`，`-ProductProfile power_baseline -PowerDiagnostic paired` 生成 `20261208-192141-815`，本次改动的文件均无编译警告。完整主机 CTest **105/105**。中途停掉的一次 paired 编译让 SCons 记录与目标文件不一致，导致一次 release 链接失败（缺 `lv_sysmon_*`）；等 paired 完整跑完后，release 重编通过，与本次改动无关。尚无真机证据。
 
-主机：`link_policy` 覆盖归属往返、手机自选、`SAME`、快速链路、归属丢失、忙重试、CNF 失败、超时、3 次上限、迟到确认、撤销失败、换代结果作废、诊断开关和时间回绕。尚未完成的日常版验收：熄屏长间隔下入站通知时延、天气／GPS 出站回复成功率、亮屏恢复时延，以及在日常固件上复核约 0.125 mA 的收益。
+主机：`link_policy` 覆盖归属往返、手机自选、`SAME`、快速链路、归属丢失、忙重试、CNF 失败、超时、3 次上限、迟到确认、撤销失败、换代结果作废、诊断开关和时间回绕。<a id="idle-link-acceptance-20261208"></a>
+**日常版验收（12/08 晚）**：`2026120805`（development 配置，源码 `main@37d29ae`，构建 `artifacts/product/20261208-193113-993`，签名包 `artifacts/ble-idle-default/WristFlow-2026120805.bin`，SHA-256 `0470a70c3b7223634472c0aea68728fa814f6693094ce964a47336febbffd7d2`），电池供电，USB 只接 CH340 串口做只读记录。
+
+- 串口（COM14，日志在主目录 `artifacts/ble-idle-default/acceptance/`，不入库）：熄屏状态下重连后立即请求 LOW，约 0.5 s 后手机回 96 × 1.25 ms（120 ms）／延迟 2，`state=2`。亮屏后请求 `BALANCED`，1.6–2.4 s 内回到 24（30 ms）／延迟 0，`state=0`。共 3 次熄屏、2 次亮屏，均一次提交成功，没有重试、拒绝或断连。重连后天气（7 天预报）和时间同步正常。打开 COM14 时手表重启了一次：这个端口没有设置“禁用 Modem 流控”，见 [FLASHING](FLASHING.md)。
+- 操作者回报：熄屏和亮屏收通知都很快，体感几乎没有差别；熄屏时刷新天气、手机关开蓝牙后重连，都没有问题。另报一个旧问题：通知偶尔一开始不推送，打开手机上红米 Watch 的配套 App 后才开始推送。这发生在手机侧的通知使用权服务，手表端此时也没有收到通知事件，与本次改动无关。
+- 仍待做：日常佩戴观察（断连、漏通知、亮屏卡顿），以及在日常固件上复核约 0.125 mA 的收益（可选）。
 
 <a id="idle-link-interval-20261208"></a>
 ## 2026-12-08 熄屏连接间隔候选（仅 paired 诊断；已由[日常默认](#idle-link-default-20261208)取代）
