@@ -36,7 +36,7 @@ static lv_obj_t *row(lv_obj_t *list, const char *name, const char *title, const 
 static const char *const power_names[] = {
     "Baseline", "MAG standby", "ALS standby", "IMU LP + FIFO", "BLE fast > slow",
     "AOD Normal", "AOD host sleep", "FPS off", "BLE idle interval",
-    "Tone 30% x10", "Tone 50% x10", "Motor 250 ms x10", "Hibernate hold pins"
+    "Tone 30% x10", "Tone 50% x10", "Motor 250 ms x10", "Hib sensor pulldown"
 };
 _Static_assert(sizeof power_names / sizeof power_names[0] == WF_POWER_MODE_COUNT, "power row names");
 
