@@ -11,6 +11,22 @@
 
 static volatile bool touch_off;
 enum { KEY_HOLD_TICKS = 64000 };
+#ifdef WF_POWER_DIAG_PAIRED
+static volatile bool retain_pins;
+void wf_product_hibernate_retain_pins(bool retain) { retain_pins = retain; }
+
+/* PMUC is always on, so a retained-pin Hibernate leaves PIN_RET set after the
+ * wake. Release it before any device driver drives its pads. */
+static int release_retained_pins(void)
+{
+    if (hwp_pmuc->CR & PMUC_CR_PIN_RET) {
+        hwp_pmuc->CR &= ~PMUC_CR_PIN_RET;
+        rt_kprintf("[shutdown] released retained pins\n");
+    }
+    return 0;
+}
+INIT_BOARD_EXPORT(release_retained_pins);
+#endif
 
 void __real_BSP_TP_PowerDown(void);
 void __wrap_BSP_TP_PowerDown(void)
@@ -100,6 +116,10 @@ bool wf_product_hibernate_enter(void *context)
     HAL_GPIO_Init(GET_GPIO_INSTANCE(GET_PIN(WF_BOARD_GPIO_PORT_A, WF_BOARD_SENSOR_SCL_NUMBER)), &sensor_input);
     BSP_GPIO_Set(WF_BOARD_SENSOR_EN_NUMBER, 0, WF_BOARD_GPIO_PORT_A); /* Sensor LDO, downstream of VSYS_1. */
     BSP_GPIO_Set(WF_BOARD_DISPLAY_MAIN_EN_NUMBER, 0, WF_BOARD_GPIO_PORT_A); /* Screen VBAT and upstream sensor/LCD rail. */
+#ifdef WF_POWER_DIAG_PAIRED
+    /* Set last, after the final pad writes, so the retained states are the ones above. */
+    if (retain_pins) hwp_pmuc->CR |= PMUC_CR_PIN_RET;
+#endif
     HAL_PMU_EnterHibernate();
     return true;
 }
