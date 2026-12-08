@@ -850,6 +850,9 @@ static void power_action(void *context)
         const uint32_t sequence = power_action_sequence;
         const wf_power_mode_t mode = power_action_mode;
         rt_hw_interrupt_enable(level);
+        /* The latched run is the newest; a START that raced in belongs to it. */
+        rt_event_recv(&power_action_event, POWER_ACTION_START, RT_EVENT_FLAG_OR | RT_EVENT_FLAG_CLEAR,
+                      0, &events);
         power_action_wait(POWER_ACTION_DELAY_MS);
         for (unsigned i = 0; i < POWER_ACTION_COUNT; ++i) {
             if (shutdown_requested || wf_product_ota_exit_busy()) break;
