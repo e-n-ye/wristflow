@@ -5,6 +5,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include <errno.h>
+#include <stddef.h>
 #include "bf0_ble_gap.h"
 #include "bf0_sibles.h"
 #include "bf0_sibles_internal.h"
@@ -12,6 +13,7 @@
 #include "ble_connection_manager.h"
 #include "phone_protocol.h"
 #include "phone_queue.h"
+#include "link_policy.h"
 #include "product_ble.h"
 #include "product_services.h"
 #include "product_pm.h"
@@ -87,27 +89,44 @@ bool wf_power_adv_select(bool enable)
 #else
 static const bool fast_slow = true;
 #endif
-/* Idle link interval: while the display is not interactive (off or AOD), ask
- * the phone for the locked SDK's LOW_POWER level; on wake, undo only our own
- * request with BALANCED so phone-chosen fast links (e.g. DFU) stay untouched. */
-static bool enqueue(unsigned kind, const uint8_t *data, unsigned size, uint32_t request);
-enum { LINK_PHONE, LINK_LOW };
-static volatile bool display_idle;
-static uint8_t link_requested = LINK_PHONE;
-static uint32_t link_generation;
-static bool link_retry;
-static uint8_t link_result = 0xff;
+/* Idle link interval (core/link_policy.h): while the display is not
+ * interactive (off or AOD), ask the phone once per idle period for the locked
+ * SDK's LOW_POWER level; on wake, undo only a LOW link the phone confirmed for
+ * our request. Daily builds enable it; the paired diagnostic keeps the phone's
+ * link as its baseline until the "BLE idle interval" row selects it.
+ * IRQ guard owns `idle_link`; only the worker submits SDK requests. */
+_Static_assert((int)WF_LINK_LOW_MIN == (int)LOW_POWER_INTERVAL_MIN &&
+               (int)WF_LINK_LOW_MAX == (int)LOW_POWER_INTERVAL_MAX &&
+               (int)WF_LINK_LOW_LATENCY == (int)LOW_POWER_LATENCY &&
+               (int)WF_LINK_BALANCED_MIN == (int)BANLANCED_INTERVAL_MIN,
+               "Link policy follows the locked SDK levels");
+static wf_link_policy_t idle_link;
+static volatile bool display_idle, wake_pending;
 /* Current link parameters, and the last ones the phone applied while idle. */
 static volatile uint16_t link_interval, link_latency, link_timeout;
 static volatile uint16_t idle_link_interval, idle_link_latency;
+/* Internal control wake: bypasses the phone queue's sequence numbers, so a
+ * full queue never turns a display edge into a phone-stream gap. At most one
+ * is queued; a dropped wake is harmless because the worker reconciles on
+ * every packet. */
+static void wake(void)
+{
+    if (!packets || wake_pending) return;
+    wake_pending = true;
+    static wf_phone_packet_t packet = {.kind = PACKET_WAKE}; /* rt_mq_send takes non-const. */
+    if (rt_mq_send(packets, &packet,offsetof(wf_phone_packet_t, data)) != RT_EOK) wake_pending = false;
+}
 #ifdef WF_POWER_DIAG_PAIRED
-static volatile bool idle_interval;
+enum { LINK_DEFAULT = false };
 
 bool wf_power_ble_idle_select(bool enable)
 {
     if (!ready) return false;
-    idle_interval = enable;
-    return enqueue(PACKET_RADIO, NULL, 0, 0);
+    rt_base_t level = rt_hw_interrupt_disable();
+    wf_link_enable(&idle_link, enable);
+    rt_hw_interrupt_enable(level);
+    wake();
+    return true;
 }
 
 void wf_power_ble_link(wf_power_link_t *now, wf_power_link_t *idle)
@@ -118,7 +137,7 @@ void wf_power_ble_link(wf_power_link_t *now, wf_power_link_t *idle)
     rt_hw_interrupt_enable(level);
 }
 #else
-static const bool idle_interval = false;
+enum { LINK_DEFAULT = true };
 #endif
 
 static sibles_adv_config_t adv_config(unsigned mode)
@@ -290,35 +309,42 @@ static void reconcile_radio(void)
         wristflow_product_event_send(WF_EVENT_RADIO);
     }
 }
-/* Worker thread only. Returns true while a request still has to be retried. */
-static bool reconcile_link(void)
+/* Worker thread only. Returns milliseconds until the policy needs another
+ * pass without an event, or 0. The policy bounds every retry, so packet
+ * traffic waking the worker cannot raise the SDK request rate. */
+static uint32_t reconcile_link(void)
 {
     rt_base_t level = rt_hw_interrupt_disable();
     uint8_t peer = connection;
-    uint32_t peer_generation = generation;
-    bool want_low = idle_interval && display_idle;
+    uint32_t now = radio_now(), epoch;
+    wf_link_action_t action = wf_link_next(&idle_link, now, &epoch);
     rt_hw_interrupt_enable(level);
-    if (peer_generation != link_generation) {
-        link_generation = peer_generation;
-        link_requested = LINK_PHONE; /* A new link starts with the phone's parameters. */
+    if (action != WF_LINK_NONE) {
+        bool low = action == WF_LINK_REQUEST_LOW;
+        uint8_t result = connection_manager_update_parameter(peer,
+            low ? CONNECTION_MANAGER_INTERVAL_LOW_POWER : CONNECTION_MANAGER_INTERVAL_BALANCED, NULL);
+        wf_link_submit_t submit = result == CM_STATUS_OK ? WF_LINK_SENT :
+            result == CM_PARAMETER_SAME ? WF_LINK_SAME :
+            result == CM_PARAMETER_UPDATING ? WF_LINK_BUSY : WF_LINK_REFUSED;
+        level = rt_hw_interrupt_disable();
+        wf_link_result(&idle_link, action, epoch, submit, now);
+        rt_hw_interrupt_enable(level);
+        rt_kprintf("[ble-link] request=%s result=%u\n", low ? "low_power" : "balanced", result);
     }
-    if (peer == 0xff) return false;
-    uint8_t target = want_low ? LINK_LOW : LINK_PHONE;
-    if (target == link_requested) return false;
-    uint8_t result = connection_manager_update_parameter(peer,
-        want_low ? CONNECTION_MANAGER_INTERVAL_LOW_POWER : CONNECTION_MANAGER_INTERVAL_BALANCED, NULL);
-    bool sent = result == CM_STATUS_OK || result == CM_PARAMETER_SAME;
-    if (sent) link_requested = target;
-    if (result != link_result)
-        rt_kprintf("[ble-link] request=%s result=%u\n", want_low ? "low_power" : "balanced", result);
-    link_result = sent ? 0xff : result; /* Log each refusal kind once per attempt run. */
-    return !sent;
+    level = rt_hw_interrupt_disable();
+    uint32_t wait = wf_link_wait(&idle_link, radio_now());
+    rt_hw_interrupt_enable(level);
+    return wait;
 }
 void wristflow_product_ble_display_idle(bool idle)
 {
     if (!ready || display_idle == idle) return;
+    rt_base_t level = rt_hw_interrupt_disable();
     display_idle = idle;
-    if (idle_interval || link_requested != LINK_PHONE) enqueue(PACKET_RADIO, NULL, 0, 0);
+    wf_link_idle(&idle_link, idle);
+    bool act = idle_link.enabled || idle_link.state != WF_LINK_PHONE;
+    rt_hw_interrupt_enable(level);
+    if (act) wake();
 }
 static bool protocol_current(uint32_t peer, uint32_t epoch)
 {
@@ -381,16 +407,21 @@ static void worker(void *context)
     wf_phone_packet_t p;
     for (;;) {
         reconcile_radio();
-        link_retry = reconcile_link();
+        uint32_t link_wait = reconcile_link();
         if (wristflow_weather_poll()) wristflow_product_event_send(WF_EVENT_PHONE);
         uint32_t remaining = wristflow_weather_request_remaining_ms();
         /* At most three hours between tick-extension samples, including while off. */
         rt_int32_t wait = rt_tick_from_millisecond(remaining ? remaining : (uint32_t)WRISTFLOW_WEATHER_EXPIRY_MS);
         wf_radio_policy_t state = wristflow_product_ble_radio();
         if (!state.failed && !wf_radio_settled(&state)) wait = rt_tick_from_millisecond(100);
-        /* SDK refuses while its previous update is pending (phone reply or 60 s timer). */
-        else if (link_retry) wait = rt_tick_from_millisecond(1000);
+        if (link_wait && (rt_int32_t)rt_tick_from_millisecond(link_wait) < wait) wait = rt_tick_from_millisecond(link_wait);
         if (rt_mq_recv(packets, &p, sizeof p, wait) != RT_EOK) continue;
+        if (p.kind == PACKET_WAKE) {
+            /* Unsequenced: never reaches the phone stream. Clearing before the
+             * next reconcile keeps at most one wake queued and loses no edge. */
+            wake_pending = false;
+            continue;
+        }
         rt_mutex_take(&phone_lock, RT_WAITING_FOREVER);
         if (wf_phone_queue_barrier(&receiver, pause_epoch)) {
             wf_phone_gap(&phone); gps_reply = weather_reply = false;
@@ -458,6 +489,7 @@ static int ble_event(uint16_t e, uint8_t *data, uint16_t len, uint32_t context)
         connection = ind->conn_idx;
         link_interval = ind->con_interval; link_latency = ind->con_latency; link_timeout = ind->sup_to;
         idle_link_interval = idle_link_latency = 0;
+        wf_link_connected(&idle_link, ind->con_interval, ind->con_latency);
         ++generation; subscribed = 0; cccd[0] = 0;
         wf_radio_link(&radio, true, radio_now());
         rt_hw_interrupt_enable(level);
@@ -468,6 +500,7 @@ static int ble_event(uint16_t e, uint8_t *data, uint16_t len, uint32_t context)
         rt_base_t level = rt_hw_interrupt_disable();
         connection = 0xff; subscribed = 0; cccd[0] = 0; ++generation;
         slow_requested = false;
+        wf_link_disconnected(&idle_link);
         wf_radio_link(&radio, false, radio_now());
         rt_hw_interrupt_enable(level);
         enqueue(PACKET_LINK, NULL, 0, 0);
@@ -477,9 +510,22 @@ static int ble_event(uint16_t e, uint8_t *data, uint16_t len, uint32_t context)
         if (ind->conn_idx == connection) {
             link_interval = ind->con_interval; link_latency = ind->con_latency; link_timeout = ind->sup_to;
             if (display_idle) { idle_link_interval = ind->con_interval; idle_link_latency = ind->con_latency; }
+            wf_link_params(&idle_link, ind->con_interval, ind->con_latency);
         }
+        unsigned state = idle_link.state;
         rt_hw_interrupt_enable(level);
-        rt_kprintf("[ble-link] interval=%u latency=%u timeout=%u\n", ind->con_interval, ind->con_latency, ind->sup_to);
+        wake();
+        rt_kprintf("[ble-link] interval=%u latency=%u timeout=%u state=%u\n",
+            ind->con_interval, ind->con_latency, ind->sup_to, state);
+    } else if (e == BLE_GAP_UPDATE_CONN_PARAM_CNF) {
+        const ble_gap_update_conn_param_cnf_t *cnf = (const ble_gap_update_conn_param_cnf_t *)data;
+        if (cnf->status) {
+            rt_base_t level = rt_hw_interrupt_disable();
+            if (cnf->conn_idx == connection) wf_link_rejected(&idle_link, radio_now());
+            rt_hw_interrupt_enable(level);
+            wake();
+            rt_kprintf("[ble-link] update rejected status=0x%02x\n", cnf->status);
+        }
     } else if (e == SIBLES_MTU_EXCHANGE_IND)
         rt_kprintf("[ble] MTU=%u\n", ((sibles_mtu_exchange_ind_t *)data)->mtu);
     return 0;
@@ -494,6 +540,7 @@ ble_common_update_type_t ble_request_public_address(bd_addr_t *addr)
 void wristflow_product_ble_start(bool enabled)
 {
     wf_radio_init(&radio, enabled);
+    wf_link_init(&idle_link, LINK_DEFAULT);
     RT_ASSERT(rt_mutex_init(&phone_lock, "wf_phone", RT_IPC_FLAG_PRIO) == RT_EOK);
     wf_phone_init(&phone, phone_event, NULL);
     phone.trace = trace_notification;

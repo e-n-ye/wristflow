@@ -1,7 +1,24 @@
 # Product BLE 实验与队列契约
 
+<a id="idle-link-default-20261208"></a>
+## 2026-12-08 熄屏连接间隔转为日常默认（源码与编译，待日常版验收）
+
+依据：12/08 `2026120803` 在 CN3 5-6 电池净电流下，已连接黑屏从 0.6061 降到 0.4814 mA（−0.125 mA，−20.6%），手机接受 120 ms／延迟 2，亮屏回到 30 ms。连续 10 条通知全部收到，节奏正常。[实测](../hardware/handoff/b-r2/ppk2-paired-20261206.md#results-20261208)
+
+策略移到可在主机测试的 `core/link_policy.c`。`product_ble.c` 只负责在中断保护下喂事件，并由 `wf_ble` 工作线程提交 SDK 请求。release、development 和普通 `power_baseline` 默认开启。`paired` 诊断默认关闭，保留手机链路作为对照基线，选中 “BLE idle interval” 行后开启。这次补齐了[审阅暂缓项](../hardware/handoff/b-r2/ppk2-paired-20261206.md#diag-0803-20261208)中的代码部分：
+
+- **归属**：请求 `LOW_POWER` 后，只有当手机回报的参数落在 80–100 且延迟为 2 时，才认定这是本机的低速链路；手机回了别的参数就视为手机自己的选择，本次熄屏不再请求。超时之后才到的 LOW 回报仍归本机。本机持有的 LOW 被手机改走后，归属随之失效。亮屏只撤销本机持有的 LOW。SDK 返回 `SAME`（链路本来就在 LOW 档）时不认领。
+- **快速链路**：当前间隔低于 `BALANCED` 下限（24 × 1.25 ms，即 30 ms）时不请求，例如 DFU 或手机高优先级的快速链路。等手机放宽后，由参数回报事件重新判断。OTA 接收在另一个镜像中运行，不与本策略同时存在。
+- **失败与超时**：`BLE_GAP_UPDATE_CONN_PARAM_CNF` 失败，或请求超过 61 s 没有回报（SDK 自身 60 s 定时器），都记为失败，按 2、4、8 s 退避，封顶 60 s。每个熄屏周期最多失败 3 次，之后不再请求，直到下一次熄屏。撤销失败时保留归属，按同样的退避重试。
+- **限速**：重试时间由策略决定。通知包唤醒工作线程不会增加 SDK 请求，`CM_PARAMETER_UPDATING` 时每秒最多一次。每次提交打印一行 `[ble-link] request=… result=…`。
+- **控制唤醒**：亮灭屏、参数回报、CNF 失败和诊断开关改用不分配序号的 `PACKET_WAKE` 控制包，直接写入同一个消息队列（只发 528 B 包的头部），并做合并。队列满时丢弃这个唤醒包，不会标记手机数据流断档；工作线程处理任何包时都会重新判断。修订 [D8 契约](#queue-d8)中“失败控制包也保守标记断流”的范围：`PACKET_RADIO` 等既有控制包仍按 D8 规则分配序号，本次未改。
+
+构建：源码基于 `main@0dc4ec9`。`Build.ps1 -Example product -ProductProfile release -Jobs 8` 生成 `artifacts/product/20261208-192544-658`，`-ProductProfile power_baseline -PowerDiagnostic paired` 生成 `20261208-192141-815`，本次改动的文件均无编译警告。完整主机 CTest **105/105**。中途停掉的一次 paired 编译让 SCons 记录与目标文件不一致，导致一次 release 链接失败（缺 `lv_sysmon_*`）；等 paired 完整跑完后，release 重编通过，与本次改动无关。尚无真机证据。
+
+主机：`link_policy` 覆盖归属往返、手机自选、`SAME`、快速链路、归属丢失、忙重试、CNF 失败、超时、3 次上限、迟到确认、撤销失败、换代结果作废、诊断开关和时间回绕。尚未完成的日常版验收：熄屏长间隔下入站通知时延、天气／GPS 出站回复成功率、亮屏恢复时延，以及在日常固件上复核约 0.125 mA 的收益。
+
 <a id="idle-link-interval-20261208"></a>
-## 2026-12-08 熄屏连接间隔候选（仅 paired 诊断）
+## 2026-12-08 熄屏连接间隔候选（仅 paired 诊断；已由[日常默认](#idle-link-default-20261208)取代）
 
 显示进入熄屏或 AOD 时，`wf_ble` 工作线程用锁定 SDK 连接管理器的 `CONNECTION_MANAGER_INTERVAL_LOW_POWER` 请求连接参数：80–100 × 1.25 ms（100–125 ms），从机延迟 2，超时 6 s。亮屏时只撤销自己的请求，改请求 `BALANCED`（30–50 ms，延迟 0），不改手机自选的快速链路（如 DFU）。上一次更新仍在等手机回复或 60 s 超时时，SDK 返回 `CM_PARAMETER_UPDATING`，工作线程每秒重试。新连接从手机参数开始。参数由 SDK 的 `BLE_GAP_UPDATE_CONN_PARAM_IND` 回读，诊断行显示熄屏期间最后被接受的参数（`idle`）和当前参数（`now`）。
 
