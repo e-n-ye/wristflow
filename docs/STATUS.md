@@ -5,6 +5,8 @@
 
 本区是活动任务和下一步的唯一权威来源；历史命令和计划不构成执行授权。
 
+**12/09 开工交接（UI 选样）**　先按 [12/08 用户选样](UI-DESIGN.md#ui-review-choices-20261208)细化各页和主页卡片的剩余选择，确认后再准备 LVGL XML 落地。呼吸训练只改画面，保留训练中横滑、结束与重新开始的交互。12/08 本轮止于记录与保存参考截图。
+
 **板级引脚表验收**　[PR #289](https://github.com/e-n-ye/wristflow/pull/289) 按用户 12/02 选定的 A 方案实现[板级引脚表与黄山派板卡目录](BASELINE.md#board-pin-contract-20261202)。原版、薄板切换、语义迁移矩阵各八目标通过。板卡切换所有 BIN 相同，迁移后 Product／CycleLog／Bringup／UI Demo 仅断言行号差异，其他主镜像及子镜像相同，主机 100/100。详见 [BUILD](BUILD.md#当前机器直接使用)。关机、开机和船运的既有边界见 [Hibernate 契约](PM-EVENT-WAKE.md#hibernate-20261202)。
 
 **最新实机**　TD1511-C PR-A 的 Product `2026120301` 已经板载 USB 安装到稳定 A 槽，试启动、健康、RTC 和运行记录检查通过，耗时 125.431 秒。[本次实机记录](HARDWARE.md#td1511c-first-window-20261203)
