@@ -590,6 +590,7 @@ static void screen_off(rt_device_t lcd, rt_device_t touch, lv_indev_t *pointer, 
     RT_ASSERT(rt_device_control(touch, RTGRAPHIC_CTRL_POWEROFF, NULL) == RT_EOK);
     /* Touch power work is asynchronous and holds its own SDK idle request. */
     rt_kprintf("[product] display sleeping; notification events active\n");
+    wristflow_product_ble_display_idle(true);
     wristflow_product_power_screen(false);
     wristflow_product_steps_screen(false);
 #ifdef WF_POWER_DIAG_UART
@@ -746,6 +747,7 @@ arbitrate_sleep_events:
         }
     }
     wristflow_product_pm_screen(false); /* Hold idle before restoring the display. */
+    wristflow_product_ble_display_idle(false);
 #ifdef WF_POWER_DIAG_UART
     if (uart_isolated) power_diag_uart(false);
 #endif
@@ -814,6 +816,57 @@ static bool lcd_idle(rt_device_t lcd)
 
 #ifdef WF_POWER_DIAG_PAIRED
 static char power_result[40];
+/* Load actions for PPK2 windows: after a 5 s settle, ten events 2 s apart. */
+enum { POWER_ACTION_DELAY_MS = 5000, POWER_ACTION_COUNT = 10, POWER_ACTION_PERIOD_MS = 2000,
+       POWER_MOTOR_PULSE_MS = WRISTFLOW_MOTOR_MAX_MS };
+static struct rt_event power_action_event;
+static rt_thread_t power_action_thread;
+static volatile uint32_t power_action_sequence;
+static volatile unsigned power_action_done, power_action_failed;
+
+static bool power_action_current(uint32_t sequence, wf_power_mode_t mode)
+{ return power_action_sequence == sequence && power_mode == mode; }
+
+static void power_action(void *context)
+{
+    (void)context;
+    for (;;) {
+        rt_uint32_t events;
+        if (rt_event_recv(&power_action_event, 1, RT_EVENT_FLAG_OR | RT_EVENT_FLAG_CLEAR,
+                          RT_WAITING_FOREVER, &events) != RT_EOK) continue;
+        const uint32_t sequence = power_action_sequence;
+        const wf_power_mode_t mode = power_mode;
+        rt_thread_mdelay(POWER_ACTION_DELAY_MS);
+        for (unsigned i = 0; i < POWER_ACTION_COUNT && power_action_current(sequence, mode); ++i) {
+            rt_tick_t start = rt_tick_get();
+            bool accepted = mode == WF_POWER_MOTOR ?
+                wristflow_product_motor_pulse(POWER_MOTOR_PULSE_MS) != 0 :
+                wf_product_audio_diag_beep(mode == WF_POWER_TONE_30 ? 30U : 50U);
+            if (accepted) ++power_action_done; else ++power_action_failed;
+            rt_kprintf("[power-action] mode=%u index=%u accepted=%u\n", mode, i, accepted);
+            rt_tick_t elapsed = rt_tick_get() - start;
+            rt_tick_t period = rt_tick_from_millisecond(POWER_ACTION_PERIOD_MS);
+            if (elapsed < period) rt_thread_delay(period - elapsed);
+        }
+    }
+}
+
+static bool power_action_start(void)
+{
+    if (!power_action_thread) {
+        if (rt_event_init(&power_action_event, "wfpact", RT_IPC_FLAG_PRIO) != RT_EOK) return false;
+        rt_thread_t thread = rt_thread_create("wf_pact", power_action, RT_NULL, 2048, 22, 10);
+        if (!thread || rt_thread_startup(thread) != RT_EOK) {
+            if (thread) rt_thread_delete(thread);
+            rt_event_detach(&power_action_event);
+            return false;
+        }
+        power_action_thread = thread;
+    }
+    ++power_action_sequence;
+    power_action_done = power_action_failed = 0;
+    return rt_event_send(&power_action_event, 1) == RT_EOK;
+}
 
 wf_power_mode_t wf_power_mode(void) { return power_mode; }
 
@@ -828,6 +881,28 @@ const char *wf_power_result(void)
             snprintf(power_result, sizeof power_result, "LIGHT %lu ticks", (unsigned long)ticks);
             return power_result;
         }
+    }
+    if (power_mode == WF_POWER_BLE_IDLE) {
+        wf_power_link_t now, idle;
+        wf_power_ble_link(&now, &idle);
+        int n = idle.interval ?
+            snprintf(power_result, sizeof power_result, "idle %u.%02u L%u", idle.interval * 125U / 100U,
+                     idle.interval * 125U % 100U, idle.latency) :
+            snprintf(power_result, sizeof power_result, "idle none");
+        if (n > 0 && (size_t)n < sizeof power_result)
+            snprintf(power_result + n, sizeof power_result - (size_t)n, " now %u.%02u L%u",
+                     now.interval * 125U / 100U, now.interval * 125U % 100U, now.latency);
+        return power_result;
+    }
+    if (power_mode == WF_POWER_TONE_30 || power_mode == WF_POWER_TONE_50 || power_mode == WF_POWER_MOTOR) {
+        unsigned mv[3] = {0};
+        int n = snprintf(power_result, sizeof power_result, "%u/%u", power_action_done, POWER_ACTION_COUNT);
+        if (power_action_failed && n > 0 && (size_t)n < sizeof power_result)
+            n += snprintf(power_result + n, sizeof power_result - (size_t)n, " fail %u", power_action_failed);
+        if (power_mode != WF_POWER_MOTOR && wf_product_audio_diag_vbat(mv) && n > 0 &&
+            (size_t)n < sizeof power_result)
+            snprintf(power_result + n, sizeof power_result - (size_t)n, " %u>%u>%u", mv[0], mv[1], mv[2]);
+        return power_result;
     }
     if (power_mode == WF_POWER_BASELINE && wf_power_sensor_fifo_words()) {
         snprintf(power_result, sizeof power_result, "FIFO %u words", wf_power_sensor_fifo_words());
@@ -856,6 +931,22 @@ bool wf_power_select(wf_power_mode_t mode)
         break;
     case WF_POWER_AOD_HOST_SLEEP:
         if (enable) wristflow_product_pm_aod_light_ticks(true);
+        break;
+    case WF_POWER_BLE_IDLE:
+        if (!wf_power_ble_idle_select(enable)) return false;
+        break;
+    case WF_POWER_TONE_30:
+    case WF_POWER_TONE_50:
+    case WF_POWER_MOTOR:
+        /* Leaving the mode stops the sequence before its next event. */
+        if (enable) {
+            power_mode = mode;
+            if (!power_action_start()) {
+                power_mode = WF_POWER_BASELINE;
+                return false;
+            }
+            return true;
+        }
         break;
     case WF_POWER_FPS_OFF:
         if (enable) {

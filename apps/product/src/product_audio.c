@@ -256,6 +256,22 @@ static bool beep(unsigned percent)
     return accepted;
 }
 
+#ifdef WF_POWER_DIAG_PAIRED
+bool wf_product_audio_diag_beep(unsigned percent) { return beep(percent); }
+
+bool wf_product_audio_diag_vbat(unsigned millivolts[3])
+{
+    rt_base_t level = rt_hw_interrupt_disable();
+    preview_observation_t o = preview_observation;
+    bool idle = !active;
+    rt_hw_interrupt_enable(level);
+    millivolts[0] = o.before.valid ? o.before.mv : 0;
+    millivolts[1] = o.load.valid ? o.load.mv : 0;
+    millivolts[2] = o.after.valid ? o.after.mv : 0;
+    return idle && (millivolts[0] || millivolts[1] || millivolts[2]);
+}
+#endif
+
 void wf_product_audio_hold_for_exit(void)
 {
     rt_base_t level = rt_hw_interrupt_disable();
