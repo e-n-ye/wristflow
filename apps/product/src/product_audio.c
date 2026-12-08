@@ -259,6 +259,13 @@ static bool beep(unsigned percent)
 #ifdef WF_POWER_DIAG_PAIRED
 bool wf_product_audio_diag_beep(unsigned percent) { return beep(percent); }
 
+void wf_product_audio_diag_clear(void)
+{
+    rt_base_t level = rt_hw_interrupt_disable();
+    if (!active) preview_observation = (preview_observation_t){0};
+    rt_hw_interrupt_enable(level);
+}
+
 bool wf_product_audio_diag_vbat(unsigned millivolts[3])
 {
     rt_base_t level = rt_hw_interrupt_disable();
