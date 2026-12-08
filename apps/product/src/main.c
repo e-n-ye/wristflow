@@ -1004,8 +1004,8 @@ bool wf_power_select(wf_power_mode_t mode)
         }
         power_action_stop();
         break;
-    case WF_POWER_HIB_HOLD:
-        wf_product_hibernate_retain_pins(enable);
+    case WF_POWER_HIB_SENSOR_PULLDOWN:
+        wf_product_hibernate_sensor_pulldown(enable);
         break;
     case WF_POWER_FPS_OFF:
         if (enable) {

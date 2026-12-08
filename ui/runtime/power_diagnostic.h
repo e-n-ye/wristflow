@@ -15,7 +15,7 @@ typedef enum {
     WF_POWER_TONE_30,
     WF_POWER_TONE_50,
     WF_POWER_MOTOR,
-    WF_POWER_HIB_HOLD,
+    WF_POWER_HIB_SENSOR_PULLDOWN,
     WF_POWER_MODE_COUNT
 } wf_power_mode_t;
 

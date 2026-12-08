@@ -10,7 +10,7 @@ bool wf_product_hibernate_enter(void *context);
 bool wf_product_touch_off(void);
 void wf_product_touch_off_begin(void);
 #ifdef WF_POWER_DIAG_PAIRED
-/* Diagnostic: keep every pad's last state through Hibernate (PMUC PIN_RET). */
-void wf_product_hibernate_retain_pins(bool retain);
+/* Diagnostic: AON pull-down on the sensor I2C pads (PA39/PA40) through Hibernate. */
+void wf_product_hibernate_sensor_pulldown(bool enable);
 #endif
 #endif

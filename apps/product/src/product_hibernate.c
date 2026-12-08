@@ -12,20 +12,13 @@
 static volatile bool touch_off;
 enum { KEY_HOLD_TICKS = 64000 };
 #ifdef WF_POWER_DIAG_PAIRED
-static volatile bool retain_pins;
-void wf_product_hibernate_retain_pins(bool retain) { retain_pins = retain; }
-
-/* PMUC is always on, so a retained-pin Hibernate leaves PIN_RET set after the
- * wake. Release it before any device driver drives its pads. */
-static int release_retained_pins(void)
-{
-    if (hwp_pmuc->CR & PMUC_CR_PIN_RET) {
-        hwp_pmuc->CR &= ~PMUC_CR_PIN_RET;
-        rt_kprintf("[shutdown] released retained pins\n");
-    }
-    return 0;
-}
-INIT_BOARD_EXPORT(release_retained_pins);
+/* Diagnostic A/B: give the sensor I2C pads (PA39/PA40, external 2.2 kOhm
+ * pull-ups to the unpowered GS_3V3) an AON pull-down through Hibernate.
+ * PIN_RET stays clear: the 12/08 global retention test raised VSYS to 5.92 mA. */
+static volatile bool sensor_pulldown;
+void wf_product_hibernate_sensor_pulldown(bool enable) { sensor_pulldown = enable; }
+#else
+static const bool sensor_pulldown = false;
 #endif
 
 void __real_BSP_TP_PowerDown(void);
@@ -54,6 +47,15 @@ void wf_product_hibernate_trace(void *context, uint32_t generation)
         (unsigned long)generation, KEY_HOLD_TICKS, WF_BOARD_CHARGE_PRESENT_HIB_TICKS);
 }
 
+/* Read back the AON pull bits that stay active in Hibernate (RTC PAWK1R/2R,
+ * offset from PA28 as in the locked HAL_PIN_SetAonPE). */
+static bool sensor_pull_applied(void)
+{
+    uint32_t bits = (1UL << (WF_BOARD_SENSOR_SDA_NUMBER - 28)) | (1UL << (WF_BOARD_SENSOR_SCL_NUMBER - 28));
+    return (hwp_rtc->PAWK1R & (bits << RTC_PAWK1R_PE_Pos)) == (bits << RTC_PAWK1R_PE_Pos) &&
+           (hwp_rtc->PAWK2R & (bits << RTC_PAWK2R_PS_Pos)) == 0;
+}
+
 bool wf_product_hibernate_enter(void *context)
 {
     (void)context;
@@ -74,6 +76,7 @@ bool wf_product_hibernate_enter(void *context)
     };
     uint32_t pad_settings[sizeof pads / sizeof pads[0]];
     for (unsigned i = 0; i < sizeof pads / sizeof pads[0]; ++i) pad_settings[i] = *pads[i];
+    const int sensor_pull = sensor_pulldown ? PIN_PULLDOWN : PIN_NOPULL;
     const uint32_t sources = WF_BOARD_SIDE_KEY_HIB_WER | WF_BOARD_CHARGE_PRESENT_HIB_WER;
     const uint32_t wake_mask = sources | PMUC_WER_RTC | PMUC_WER_CHG | PMUC_WER_LOWBAT;
     uint32_t wake_count = (KEY_HOLD_TICKS << WF_BOARD_SIDE_KEY_HIB_COUNT_POS) |
@@ -94,8 +97,9 @@ bool wf_product_hibernate_enter(void *context)
     hwp_pmuc->WER &= ~(PMUC_WER_CHG | PMUC_WER_LOWBAT);
     if (!configured || (hwp_pmuc->WER & wake_mask) != sources || hwp_pmuc->WKUP_CNT != wake_count ||
         HAL_PIN_Set(WF_BOARD_IMU_INT1_PAD, WF_BOARD_IMU_INT1_GPIO, PIN_NOPULL, WF_BOARD_GPIO_PORT_A) != 0 ||
-        HAL_PIN_Set(WF_BOARD_SENSOR_SDA_PAD, WF_BOARD_SENSOR_SDA_GPIO, PIN_NOPULL, WF_BOARD_GPIO_PORT_A) != 0 ||
-        HAL_PIN_Set(WF_BOARD_SENSOR_SCL_PAD, WF_BOARD_SENSOR_SCL_GPIO, PIN_NOPULL, WF_BOARD_GPIO_PORT_A) != 0 ||
+        HAL_PIN_Set(WF_BOARD_SENSOR_SDA_PAD, WF_BOARD_SENSOR_SDA_GPIO, sensor_pull, WF_BOARD_GPIO_PORT_A) != 0 ||
+        HAL_PIN_Set(WF_BOARD_SENSOR_SCL_PAD, WF_BOARD_SENSOR_SCL_GPIO, sensor_pull, WF_BOARD_GPIO_PORT_A) != 0 ||
+        (sensor_pulldown && !sensor_pull_applied()) ||
         HAL_PIN_Set(WF_BOARD_DISPLAY_MAIN_EN_PAD, WF_BOARD_DISPLAY_MAIN_EN_GPIO, PIN_PULLDOWN, WF_BOARD_GPIO_PORT_A) != 0 ||
         rt_pin_read(WF_BOARD_SIDE_KEY_PIN) != key_released_level) {
         hwp_pmuc->WER &= ~sources;
@@ -116,10 +120,6 @@ bool wf_product_hibernate_enter(void *context)
     HAL_GPIO_Init(GET_GPIO_INSTANCE(GET_PIN(WF_BOARD_GPIO_PORT_A, WF_BOARD_SENSOR_SCL_NUMBER)), &sensor_input);
     BSP_GPIO_Set(WF_BOARD_SENSOR_EN_NUMBER, 0, WF_BOARD_GPIO_PORT_A); /* Sensor LDO, downstream of VSYS_1. */
     BSP_GPIO_Set(WF_BOARD_DISPLAY_MAIN_EN_NUMBER, 0, WF_BOARD_GPIO_PORT_A); /* Screen VBAT and upstream sensor/LCD rail. */
-#ifdef WF_POWER_DIAG_PAIRED
-    /* Set last, after the final pad writes, so the retained states are the ones above. */
-    if (retain_pins) hwp_pmuc->CR |= PMUC_CR_PIN_RET;
-#endif
     HAL_PMU_EnterHibernate();
     return true;
 }
