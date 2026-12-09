@@ -1,4 +1,5 @@
 #include "breathing_view.h"
+#include "header_clock.h"
 #include "breathing.h"
 #include "wristflow_ui.h"
 #include <stdio.h>
@@ -64,9 +65,7 @@ static void render(wristflow_breathing_view_t *v)
         v->page == RESULT ? "训练结果" : "呼吸训练";
     lv_label_set_text(named(v, "breathing_title"), title);
     char text[32];
-    if (v->clock.time_unavailable) snprintf(text, sizeof text, "--:--");
-    else snprintf(text, sizeof text, "%02u:%02u", v->clock.hour_24, v->clock.minute);
-    lv_label_set_text(named(v, "breathing_clock"), text);
+    wristflow_header_clock(named(v, "breathing_clock"), &v->clock);
     snprintf(text, sizeof text, "%u分钟", v->session.minutes);
     lv_label_set_text(named(v, "breathing_duration_text"), text);
     snprintf(text, sizeof text, "呼吸%u次", v->draft * 7);

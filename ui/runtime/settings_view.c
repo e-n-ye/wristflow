@@ -1,4 +1,5 @@
 #include "settings_view.h"
+#include "header_clock.h"
 #include "aod_view.h"
 #include "wristflow_ui.h"
 #include <stdio.h>
@@ -592,12 +593,7 @@ void wristflow_settings_refresh(lv_obj_t *root, wristflow_surface_t surface, wri
     }
     unsigned minutes = wristflow_ui_shell_keep_minutes(shell);
     lv_obj_t *clock = lv_obj_find_by_name(root, "settings_clock");
-    if (clock) {
-        const wristflow_watch_snapshot_t *snapshot = wristflow_ui_shell_snapshot(shell);
-        if (snapshot->time_unavailable) snprintf(value, sizeof value, "--:--");
-        else snprintf(value, sizeof value, "%02u:%02u", snapshot->hour_24, snapshot->minute);
-        label(clock, value);
-    }
+    wristflow_header_clock(clock, wristflow_ui_shell_snapshot(shell));
     if (surface == WRISTFLOW_SURFACE_FACE_MANAGEMENT)
         lv_obj_set_state(named(root, "row_switch"), LV_STATE_CHECKED, settings.face_long_press);
     else if (surface == WRISTFLOW_SURFACE_DND_SETTINGS) {

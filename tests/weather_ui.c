@@ -215,7 +215,7 @@ int main(int argc, char **argv)
     text(screen, "weather_temp", "--");
     text(screen, "weather_condition", "--");
     text(screen, "weather_state_label", "暂无天气数据");
-    text(screen, "weather_sun_clock", "--:--");
+    assert(lv_obj_has_flag(named(screen, "weather_sun_clock"), LV_OBJ_FLAG_HIDDEN));
     missing_forecasts(screen);
     assert(lv_obj_has_flag(named(screen, "weather_pager"), LV_OBJ_FLAG_HIDDEN));
     snapshot(argv[1], "weather_product_empty");

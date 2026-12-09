@@ -2,8 +2,8 @@
     <view width="390" height="450" scrollable="false" style_bg_color="#bg_black" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0">
         <tile_grid name="tile_slots" x="#tile_area_x" y="#tile_area_y">
             <metric_half name="slot_0" style_grid_cell_column_pos="0" style_grid_cell_row_pos="0" />
-            <card_container name="slot_1" style_grid_cell_column_pos="0" style_grid_cell_row_pos="1" card_title="距离 / 千米" metric_val="4.2" icon="&#xf012;" accent_color="#legacy_rgb_67e1f7" />
-            <card_container name="slot_2" style_grid_cell_column_pos="1" style_grid_cell_row_pos="1" card_title="目标完成" metric_val="78%" icon="&#xf017;" surface_color="#legacy_rgb_67e1f7" accent_color="#legacy_rgb_09272c" value_color="#legacy_rgb_09272c" caption_color="#legacy_rgb_234b54" />
+            <card_container name="slot_1" style_grid_cell_column_pos="0" style_grid_cell_row_pos="1" card_title="距离 / 千米" metric_val="4.2" icon="&#xf012;" accent_color="#card_cyan" />
+            <card_container name="slot_2" style_grid_cell_column_pos="1" style_grid_cell_row_pos="1" card_title="目标完成" metric_val="78%" icon="&#xf017;" surface_color="#card_cyan" accent_color="#card_ink_cyan" value_color="#card_ink_cyan" caption_color="#card_caption_cyan" />
         </tile_grid>
         <page_dots x="165" y="#pager_bottom_y" active_x="18" />
     </view>

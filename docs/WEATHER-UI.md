@@ -230,7 +230,7 @@ CRLF 补构建 `artifacts/product/20261008-194850-771/result.json` 已成功，3
 2026-10-05 18:05 乱码与时间同步修复真机闭环：
 - 中文乱码根因修复：`apps/product/src/phone_protocol.c` 原 `normalize` 对 `c >= 128` 单字节盲目转为 `\u00xx`，导致 UTF-8 多字节中文（如“杭州市”、“晴”）被拆散为 Latin-1 符号（`æ · å`）。新增多字节 UTF-8 序列探测与直通逻辑，兼顾 ISO-8859-1 回退兼容。修复后真机直接正确显示“杭州市”、“晴”。
 - 指数页缺字方块修复：`ui/runtime/weather_screen.c` 指数数值采用纯 ASCII `metric_56` 字体，无法显示全角破折号 `—` 产生缺失字块 `[]`。将空值改用 ASCII `--`，并将风力提取纯数值，避免 88px 容器字符溢出截断。
-- 右上角时间联动：`ui/runtime/apps.c` 与 `weather_screen.c` 接入系统 RTC 快照动态联动；未校时显示 `--:--`，校时后各预测与指数页右上角时间随系统实时更新。
+- 右上角时间联动：`ui/runtime/apps.c` 与 `weather_screen.c` 接入系统 RTC 快照动态联动；未校时显示 `--:--`（12/09 UI-7 起改为隐藏，见 [UI-DESIGN](UI-DESIGN.md#ui-7-small-fixes-20261209)），校时后各预测与指数页右上角时间随系统实时更新。
 - 硬件复验：编译生成 `main.bin`（7,614,332 B）并烧录通过；受控 RTS 脉冲复位后注入 `wf_time 1791223500` 与 `wf_ble mock_weather`，串口准确输出 `[product] weather updated: 杭州市 25 C, condition=晴 code=800 hum=65%`，屏幕时间同步与中文字符正常。
 
 2026-10-05 18:30 卡片缺字方块修复与 BLE 主动同步落地：

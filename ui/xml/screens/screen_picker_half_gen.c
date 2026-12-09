@@ -72,7 +72,7 @@ lv_obj_t * screen_picker_half_create(void)
         lv_obj_set_x(activity_dark, 0);
         lv_obj_set_y(activity_dark, 36);
 
-        lv_obj_t * activity_color = metric_half_create(choices, "今日活动", "6,280", "目标 8,000 步", "", LEGACY_RGB_67E1F7, LEGACY_RGB_09272C, LEGACY_RGB_09272C);
+        lv_obj_t * activity_color = metric_half_create(choices, "今日活动", "6,280", "目标 8,000 步", "", CARD_CYAN, CARD_INK_CYAN, CARD_INK_CYAN);
         lv_obj_set_name(activity_color, "activity_color");
         lv_obj_set_x(activity_color, 0);
         lv_obj_set_y(activity_color, 228);

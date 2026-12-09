@@ -1,6 +1,6 @@
 <component>
     <api><prop name="center_hidden" type="bool" default="false" /><prop name="corner_hidden" type="bool" default="true" /></api>
-    <view extends="lv_obj" y="6" width="234" height="286" clickable="true" scrollable="false" style_bg_color="#bg_black" style_border_width="1" style_border_color="#legacy_rgb_454a50" style_radius="28" style_pad_all="0" style_text_color="#fg_primary">
+    <view extends="lv_obj" y="6" width="234" height="286" clickable="true" scrollable="false" style_bg_color="#bg_black" style_border_width="1" style_border_color="#thumbnail_border" style_radius="28" style_pad_all="0" style_text_color="#fg_primary">
         <lv_obj name="aod_thumb_center" x="2" y="8" width="228" height="264" hidden="$center_hidden" scrollable="false" clickable="false" style_bg_opa="0%" style_border_width="0" style_pad_all="0" style_radius="0" style_text_color="#fg_primary">
             <lv_label x="12" y="91" width="204" text="09:28" style_text_font="aod_preview_48" style_text_align="center" />
             <lv_label x="14" y="146" width="200" text="5月18日 周一" style_text_font="aod_preview_14" style_text_align="center" />

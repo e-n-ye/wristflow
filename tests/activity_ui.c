@@ -102,7 +102,7 @@ int main(int argc,char **argv)
             lv_obj_t *root=lv_screen_active(), *scroll=named(root,"activity_scroll");
             assert(lv_obj_get_scroll_y(scroll)==0 && lv_obj_get_scroll_snap_y(scroll)==LV_SCROLL_SNAP_NONE);
             assert(lv_obj_get_scroll_dir(scroll)==LV_DIR_VER);
-            text(root,"overview_steps","--"); text(root,"activity_time","--:--"); glyphs(root);
+            text(root,"overview_steps","--"); assert(lv_obj_has_flag(lv_obj_find_by_name(root,"activity_time"),LV_OBJ_FLAG_HIDDEN)); glyphs(root);
             if(!page && !slot) snapshot("activity-empty-overview");
             assert(wristflow_ui_shell_back(shell)); advance(400); assert(lv_screen_active()==home);
         }

@@ -294,28 +294,94 @@ bool wristflow_ui_check_target(uint32_t target);
  * 2048 tile max
  */
 #define GAME_TILE_MAX lv_color_hex(0x8cf3e4)
-#define LEGACY_RGB_09272C lv_color_hex(0x09272c)
-#define LEGACY_RGB_16BA82 lv_color_hex(0x16ba82)
-#define LEGACY_RGB_173A69 lv_color_hex(0x173a69)
-#define LEGACY_RGB_21A1BD lv_color_hex(0x21a1bd)
-#define LEGACY_RGB_234B54 lv_color_hex(0x234b54)
-#define LEGACY_RGB_24111B lv_color_hex(0x24111b)
-#define LEGACY_RGB_32D6A0 lv_color_hex(0x32d6a0)
-#define LEGACY_RGB_333333 lv_color_hex(0x333333)
-#define LEGACY_RGB_388BFA lv_color_hex(0x388bfa)
-#define LEGACY_RGB_454A50 lv_color_hex(0x454a50)
-#define LEGACY_RGB_4C2435 lv_color_hex(0x4c2435)
-#define LEGACY_RGB_616C77 lv_color_hex(0x616c77)
-#define LEGACY_RGB_647783 lv_color_hex(0x647783)
-#define LEGACY_RGB_67E1F7 lv_color_hex(0x67e1f7)
-#define LEGACY_RGB_707070 lv_color_hex(0x707070)
-#define LEGACY_RGB_777777 lv_color_hex(0x777777)
-#define LEGACY_RGB_8B71BF lv_color_hex(0x8b71bf)
-#define LEGACY_RGB_B8B8B8 lv_color_hex(0xb8b8b8)
-#define LEGACY_RGB_EF4770 lv_color_hex(0xef4770)
-#define LEGACY_RGB_F2A33B lv_color_hex(0xf2a33b)
-#define LEGACY_RGB_FF5678 lv_color_hex(0xff5678)
-#define LEGACY_RGB_FF648A lv_color_hex(0xff648a)
+/**
+ * Value and symbol ink on the cyan demo card
+ */
+#define CARD_INK_CYAN lv_color_hex(0x09272c)
+/**
+ * Launcher preview tint: activity
+ */
+#define MENU_TINT_ACTIVITY lv_color_hex(0x16ba82)
+/**
+ * Launcher preview tint: compass
+ */
+#define MENU_TINT_COMPASS lv_color_hex(0x173a69)
+/**
+ * Launcher preview tint: system
+ */
+#define MENU_TINT_SYSTEM lv_color_hex(0x21a1bd)
+/**
+ * Caption ink on the cyan demo card
+ */
+#define CARD_CAPTION_CYAN lv_color_hex(0x234b54)
+/**
+ * Value and symbol ink on the pink demo card
+ */
+#define CARD_INK_PINK lv_color_hex(0x24111b)
+/**
+ * Launcher icon default tint
+ */
+#define MENU_TINT_DEFAULT lv_color_hex(0x32d6a0)
+/**
+ * Component layout preview block
+ */
+#define LAYOUT_BLOCK_FILL lv_color_hex(0x333333)
+/**
+ * Sleep product card surface
+ */
+#define CARD_SLEEP_BLUE lv_color_hex(0x388bfa)
+/**
+ * Face and AOD thumbnail border
+ */
+#define THUMBNAIL_BORDER lv_color_hex(0x454a50)
+/**
+ * Caption ink on the pink demo card
+ */
+#define CARD_CAPTION_PINK lv_color_hex(0x4c2435)
+/**
+ * Launcher preview tint: faces
+ */
+#define MENU_TINT_FACES lv_color_hex(0x616c77)
+/**
+ * Launcher preview tint: settings
+ */
+#define MENU_TINT_SETTINGS lv_color_hex(0x647783)
+/**
+ * Cyan demo card surface and accent
+ */
+#define CARD_CYAN lv_color_hex(0x67e1f7)
+/**
+ * Control center disconnected link symbol
+ */
+#define CONTROL_LINK_OFF lv_color_hex(0x707070)
+/**
+ * Control center grab handle
+ */
+#define GRAB_HANDLE lv_color_hex(0x777777)
+/**
+ * Launcher preview tint: flashlight
+ */
+#define MENU_TINT_FLASHLIGHT lv_color_hex(0x8b71bf)
+/**
+ * Compass calibration guide text
+ */
+#define CALIBRATION_TEXT lv_color_hex(0xb8b8b8)
+/**
+ * Heart rate launcher tint and product health card
+ */
+#define APP_HEART_ROSE lv_color_hex(0xef4770)
+/**
+ * Launcher preview tint: stopwatch
+ */
+#define MENU_TINT_STOPWATCH lv_color_hex(0xf2a33b)
+/**
+ * Heart accent on dark demo cards
+ */
+#define CARD_HEART lv_color_hex(0xff5678)
+/**
+ * Pink demo card surface and accent
+ */
+#define CARD_PINK lv_color_hex(0xff648a)
 
 
 #ifndef LV_XML_EVAL_STRING_BUF_SIZE

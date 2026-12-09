@@ -1,4 +1,5 @@
 #include "alarm_view.h"
+#include "header_clock.h"
 #include "alarm.h"
 #include "wristflow_ui.h"
 #include "reminders.h"
@@ -58,10 +59,7 @@ static void rule(char *text, size_t size, uint8_t mask)
 static void clock_text(wristflow_alarm_view_t *view)
 {
     if (!view->root) return;
-    char clock[8];
-    if (view->clock.time_unavailable) snprintf(clock, sizeof clock, "--:--");
-    else snprintf(clock, sizeof clock, "%02u:%02u", view->clock.hour_24, view->clock.minute);
-    lv_label_set_text(named(view, "alarm_clock"), clock);
+    wristflow_header_clock(named(view, "alarm_clock"), &view->clock);
 }
 
 static void render(wristflow_alarm_view_t *view)

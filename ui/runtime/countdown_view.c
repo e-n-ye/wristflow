@@ -1,4 +1,5 @@
 #include "countdown_view.h"
+#include "header_clock.h"
 #include "countdown.h"
 #include "wristflow_ui.h"
 #include "mount_screen.h"
@@ -68,10 +69,7 @@ static bool command(wristflow_countdown_view_t *view, wristflow_countdown_comman
 
 static void render_clock(wristflow_countdown_view_t *view, lv_obj_t *root)
 {
-    char time[8];
-    if (view->clock.time_unavailable) snprintf(time, sizeof time, "--:--");
-    else snprintf(time, sizeof time, "%02u:%02u", view->clock.hour_24, view->clock.minute);
-    lv_label_set_text(lv_obj_find_by_name(root, "countdown_clock"), time);
+    wristflow_header_clock(lv_obj_find_by_name(root, "countdown_clock"), &view->clock);
 }
 
 static void render(wristflow_countdown_view_t *view)
