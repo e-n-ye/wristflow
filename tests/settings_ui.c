@@ -522,7 +522,7 @@ int main(int argc,char **argv)
     assert(store_requests==8 && submitted.menu_layout==WRISTFLOW_MENU_GRID);
     home();
     assert(wristflow_ui_shell_set_watchface(shell,&wristflow_default_watchface)); advance(240);
-    assert(store_requests==9 && !strcmp(submitted.face_id,"diffusion"));
+    assert(store_requests==9 && !strcmp(submitted.face_id,"large"));
     key(); open(WRISTFLOW_SURFACE_SETTINGS); press("settings_sound"); press("vibration_mode");
     press("vibration_2");
     assert(store_requests==10 && submitted.vibration_mode==WRISTFLOW_VIBRATION_ENHANCED);

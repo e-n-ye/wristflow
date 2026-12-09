@@ -1,6 +1,6 @@
 <screen>
     <view width="390" height="450" scrollable="false" style_bg_color="#bg_black" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0" style_text_font="body_20" style_text_color="#fg_primary">
-        <lv_label name="face_name" x="24" y="28" width="342" text="扩散" style_text_font="title_24" style_text_align="center" />
+        <lv_label name="face_name" x="24" y="28" width="342" text="大字" style_text_font="notification_22" style_text_align="center" />
         <lv_obj name="face_carousel" x="0" y="80" width="390" height="304" scrollbar_mode="off" style_bg_opa="0%" style_border_width="0" style_pad_all="0" style_radius="0">
             <face_thumbnail name="face_slot_0" x="78" simple="true" />
             <face_thumbnail name="face_slot_1" x="344" />

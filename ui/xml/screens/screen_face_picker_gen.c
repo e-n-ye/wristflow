@@ -57,8 +57,8 @@ lv_obj_t * screen_face_picker_create(void)
         lv_obj_set_x(face_name, 24);
         lv_obj_set_y(face_name, 28);
         lv_obj_set_width(face_name, 342);
-        lv_label_set_text(face_name, "扩散");
-        lv_obj_set_style_text_font(face_name, title_24, 0);
+        lv_label_set_text(face_name, "大字");
+        lv_obj_set_style_text_font(face_name, notification_22, 0);
         lv_obj_set_style_text_align(face_name, LV_TEXT_ALIGN_CENTER, 0);
 
         lv_obj_t * face_carousel = lv_obj_create(lv_obj_0);

@@ -4,7 +4,7 @@
 
 wristflow_settings_t wristflow_settings_default(void)
 {
-    return (wristflow_settings_t){.brightness = 60, .face_id = "diffusion",
+    return (wristflow_settings_t){.brightness = 60, .face_id = "large",
         .menu_layout = WRISTFLOW_MENU_LIST, .face_long_press = true,
         .screen_timeout = 10, .dnd_mode = WRISTFLOW_DND_OFF, .breathing_minutes = 1,
         .vibration_mode = WRISTFLOW_VIBRATION_STANDARD,
@@ -32,8 +32,18 @@ bool wristflow_settings_valid(const wristflow_settings_t *settings)
         settings->dnd_start_minute < 1440 && settings->dnd_end_minute < 1440 &&
         (settings->dnd_mode != WRISTFLOW_DND_SCHEDULED ||
             settings->dnd_start_minute != settings->dnd_end_minute) &&
-        (memcmp(settings->face_id, "diffusion\0", 10) == 0 ||
+        (memcmp(settings->face_id, "large\0", 6) == 0 ||
          memcmp(settings->face_id, "simple\0", 7) == 0);
+}
+
+/* UI-8 (12/09) replaced the diffusion face with 「大字」; stored records keep
+ * their bytes and are read as the new default face. */
+static void migrate_face(char face_id[16])
+{
+    if (strcmp(face_id, "diffusion") == 0) {
+        memset(face_id, 0, 16);
+        strcpy(face_id, "large");
+    }
 }
 
 bool wristflow_settings_equal(const wristflow_settings_t *a, const wristflow_settings_t *b)
@@ -85,7 +95,7 @@ bool wristflow_settings_encode(const wristflow_settings_t *settings, uint8_t dat
     if (!data || !wristflow_settings_valid(settings)) return false;
     memset(data, 0, WRISTFLOW_SETTINGS_BYTES);
     data[0] = 'W'; data[1] = 'F'; data[2] = 12; data[3] = settings->brightness;
-    /* v11 uses an explicit face code (0 diffusion, 1 simple), freeing bytes
+    /* v11 uses an explicit face code (0 large, formerly diffusion; 1 simple), freeing bytes
      * 5..12 for AOD while retaining the 24-byte record/checksum boundary.
      * v5 belongs to the separate wrist-wake draft and is never reinterpreted. */
     data[4] = strcmp(settings->face_id, "simple") == 0;
@@ -125,7 +135,7 @@ bool wristflow_settings_decode(wristflow_settings_t *settings, const uint8_t *da
         if (data[2] >= 11) {
             if (data[4] > 1 || (data[9] & ~3U) || data[10] > (data[2] >= 12 ? 1U : 0U) || data[11] || data[12]) return false;
             decoded.auto_brightness = data[2] >= 12 && data[10];
-            strcpy(decoded.face_id, data[4] ? "simple" : "diffusion");
+            strcpy(decoded.face_id, data[4] ? "simple" : "large");
             decoded.aod_start_minute = data[5] | (uint16_t)data[6] << 8;
             decoded.aod_end_minute = data[7] | (uint16_t)data[8] << 8;
             decoded.aod_mode = (wristflow_aod_mode_t)(data[9] & 1U);
@@ -141,6 +151,7 @@ bool wristflow_settings_decode(wristflow_settings_t *settings, const uint8_t *da
         decoded.screen_timeout = data[15];
         decoded.dnd_start_minute = data[16] | (uint16_t)data[17] << 8;
         decoded.dnd_end_minute = data[18] | (uint16_t)data[19] << 8;
+        migrate_face(decoded.face_id);
         if (!wristflow_settings_valid(&decoded)) return false;
         *settings = decoded;
         return true;
@@ -148,6 +159,7 @@ bool wristflow_settings_decode(wristflow_settings_t *settings, const uint8_t *da
     decoded.brightness = data[3];
     memset(decoded.face_id, 0, sizeof decoded.face_id);
     memcpy(decoded.face_id, data + 4, data[2] == 8 ? 9 : data[2] == 7 ? 10 : data[2] == 6 ? 11 : data[2] == 4 ? 12 : data[2] == 3 ? 13 : 15);
+    migrate_face(decoded.face_id);
     decoded.menu_layout = data[2] == 1 ? WRISTFLOW_MENU_LIST : (wristflow_menu_layout_t)data[19];
     if (data[2] >= 3) {
         if (data[17] > 1) return false;

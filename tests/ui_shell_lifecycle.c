@@ -111,7 +111,7 @@ int main(void)
     lv_obj_t *carousel = lv_obj_find_by_name(home, "demo_carousel");
     lv_obj_t *card = lv_obj_get_child(carousel, 2);
     assert(wristflow_ui_shell_set_watchface(shell, &alternate));
-    assert(!lv_obj_find_by_name(home, "hour_artwork"));
+    assert(!lv_obj_find_by_name(home, "large_hour"));
     assert(alive == 2 && visible == 1);
     check_copies(carousel, "22:48 / 53");
     settle();
@@ -158,9 +158,9 @@ int main(void)
     fail_on_create = 0;
     assert(wristflow_ui_shell_set_watchface(shell, &wristflow_default_watchface));
     assert(alive == 0 && visible == 0);
-    assert(strcmp(wristflow_ui_shell_watchface_id(shell), "diffusion") == 0);
-    assert(strcmp(lv_label_get_text(lv_obj_find_by_name(home, "minute_label")), "59") == 0);
-    assert(strcmp(lv_label_get_text(lv_obj_find_by_name(home, "battery_label")), "0%") == 0);
+    assert(strcmp(wristflow_ui_shell_watchface_id(shell), "large") == 0);
+    assert(strcmp(lv_label_get_text(lv_obj_find_by_name(home, "large_minute")), "59") == 0);
+    assert(strcmp(lv_label_get_text(lv_obj_find_by_name(home, "large_hour")), "23") == 0);
     assert(wristflow_ui_shell_set_watchface(shell, &alternate));
     check_copies(carousel, "23:59 / 0");
     assert(lv_screen_active() == controls && !strcmp(lv_label_get_text(clock), "23:59"));

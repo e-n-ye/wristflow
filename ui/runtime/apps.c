@@ -60,7 +60,7 @@ struct wristflow_apps {
 static const wristflow_watchface_t *const faces[] = {
     &wristflow_default_watchface, &wristflow_simple_watchface
 };
-static const char *const face_names[] = {"扩散", "简洁"};
+static const char *const face_names[] = {"大字", "简洁"};
 static const char *const picker_slots[] = {"face_slot_0", "face_slot_1", "face_slot_2", "face_slot_3"};
 
 static lv_obj_t *named(lv_obj_t *root, const char *name)
@@ -301,7 +301,9 @@ static void picker_render(wristflow_apps_t *apps, unsigned int slot)
     if (slot > 3U) slot = 3U;
     apps->picker_slot = slot;
     apps->face_index = picker_slot_face(slot);
-    lv_label_set_text(named(root, "face_name"), face_names[apps->face_index]);
+    lv_obj_t *name = named(root, "face_name");
+    lv_obj_set_style_text_font(name, apps->face_index == 0 ? notification_22 : title_24, 0);
+    lv_label_set_text(name, face_names[apps->face_index]);
     lv_obj_set_flag(named(root, "face_selected"), LV_OBJ_FLAG_HIDDEN,
         strcmp(faces[apps->face_index]->id, wristflow_ui_shell_watchface_id(apps->shell)) != 0);
 }

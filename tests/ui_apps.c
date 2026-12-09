@@ -142,7 +142,7 @@ int main(int argc, char **argv)
     wristflow_ui_shell_t *shell = wristflow_ui_shell_create(&config);
     assert(shell && brightness == 60);
     advance(400);
-    snapshot("apps_diffusion");
+    snapshot("apps_large");
     assert(wristflow_ui_shell_key(shell));
     assert(!wristflow_ui_shell_key(shell));
     advance(400);
@@ -243,7 +243,7 @@ int main(int argc, char **argv)
     sample(195, 170, false);
     advance(400);
     surface(shell, WRISTFLOW_SURFACE_FACE_PICKER);
-    snapshot("apps_picker_diffusion");
+    snapshot("apps_picker_large");
     sample(300, 220, true);
     sample(220, 220, true);
     assert(lv_obj_get_scroll_x(named("face_carousel")) > 266);
@@ -254,7 +254,7 @@ int main(int argc, char **argv)
     sample(195, 220, false);
     advance(400);
     surface(shell, WRISTFLOW_SURFACE_FACE_PICKER);
-    assert(strcmp(wristflow_ui_shell_watchface_id(shell), "diffusion") == 0);
+    assert(strcmp(wristflow_ui_shell_watchface_id(shell), "large") == 0);
     assert(lv_obj_get_scroll_x(named("face_carousel")) == 532);
     /* A retained browser parent resumes at its pending selection. */
     assert(wristflow_ui_shell_open(shell, WRISTFLOW_SURFACE_SETTINGS));
@@ -276,7 +276,7 @@ int main(int argc, char **argv)
     assert(lv_obj_find_by_name(lv_screen_active(), "face_apply") == NULL);
     assert(lv_obj_get_scroll_x(named("face_carousel")) == 532);
     wristflow_ui_shell_back(shell);
-    assert(strcmp(wristflow_ui_shell_watchface_id(shell), "diffusion") == 0);
+    assert(strcmp(wristflow_ui_shell_watchface_id(shell), "large") == 0);
     advance(400);
     sample(195, 170, true);
     advance(600);
@@ -426,7 +426,7 @@ int main(int argc, char **argv)
     shell = wristflow_ui_shell_create(&config);
     assert(shell && brightness == 60);
     lv_obj_delete(blank);
-    assert(strcmp(wristflow_ui_shell_watchface_id(shell), "diffusion") == 0);
+    assert(strcmp(wristflow_ui_shell_watchface_id(shell), "large") == 0);
     assert(wristflow_ui_shell_key(shell));
     advance(240);
     assert(wristflow_ui_shell_open(shell, WRISTFLOW_SURFACE_SETTINGS));

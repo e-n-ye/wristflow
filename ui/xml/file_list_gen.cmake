@@ -68,6 +68,7 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/fonts/body_20_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/clock_80_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/compass_32_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/fonts/display_216_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/guide_40_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/icons_20_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/icons_34_data.c
@@ -116,19 +117,6 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/images/countdown_dial_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/countdown_dial_pressed_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/flashlight_hint_chevron_data.c
-  ${CMAKE_CURRENT_LIST_DIR}/images/hour_1_data.c
-  ${CMAKE_CURRENT_LIST_DIR}/images/hour_2_data.c
-  ${CMAKE_CURRENT_LIST_DIR}/images/hour_3_data.c
-  ${CMAKE_CURRENT_LIST_DIR}/images/hour_4_data.c
-  ${CMAKE_CURRENT_LIST_DIR}/images/hour_5_data.c
-  ${CMAKE_CURRENT_LIST_DIR}/images/hour_6_data.c
-  ${CMAKE_CURRENT_LIST_DIR}/images/hour_7_data.c
-  ${CMAKE_CURRENT_LIST_DIR}/images/hour_8_data.c
-  ${CMAKE_CURRENT_LIST_DIR}/images/hour_9_data.c
-  ${CMAKE_CURRENT_LIST_DIR}/images/hour_10_data.c
-  ${CMAKE_CURRENT_LIST_DIR}/images/hour_11_data.c
-  ${CMAKE_CURRENT_LIST_DIR}/images/hour_12_data.c
-  ${CMAKE_CURRENT_LIST_DIR}/images/hour_unknown_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/menu_activity_56_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/menu_activity_56_pressed_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/menu_activity_88_data.c

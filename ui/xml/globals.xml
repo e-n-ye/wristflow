@@ -142,19 +142,6 @@
             <data name="control_drain" src_path="images/control_drain.png" color_format="argb8888" />
             <data name="control_battery" src_path="images/control_battery.png" color_format="argb8888" />
             <data name="control_awake" src_path="images/control_awake.png" color_format="argb8888" />
-			<data name="hour_unknown" src_path="images/hour_unknown.png" color_format="rgb565" />
-		<data name="hour_1" src_path="images/hour_1.png" color_format="rgb565" />
-		<data name="hour_2" src_path="images/hour_2.png" color_format="rgb565" />
-		<data name="hour_3" src_path="images/hour_3.png" color_format="rgb565" />
-		<data name="hour_4" src_path="images/hour_4.png" color_format="rgb565" />
-		<data name="hour_5" src_path="images/hour_5.png" color_format="rgb565" />
-		<data name="hour_6" src_path="images/hour_6.png" color_format="rgb565" />
-		<data name="hour_7" src_path="images/hour_7.png" color_format="rgb565" />
-		<data name="hour_8" src_path="images/hour_8.png" color_format="rgb565" />
-		<data name="hour_9" src_path="images/hour_9.png" color_format="rgb565" />
-		<data name="hour_10" src_path="images/hour_10.png" color_format="rgb565" />
-		<data name="hour_11" src_path="images/hour_11.png" color_format="rgb565" />
-		<data name="hour_12" src_path="images/hour_12.png" color_format="rgb565" />
 		<data name="weather_sun_track" src_path="images/weather_sun_track.png" color_format="argb8888" />
         <data name="weather_icon_sun_48" src_path="images/weather_icon_sun_48.png" color_format="rgb565" />
         <data name="weather_icon_sun_32" src_path="images/weather_icon_sun_32.png" color_format="rgb565" />
@@ -291,5 +278,7 @@
         <bin name="icons_20" src_path="fonts/WristFlowIcons.ttf" size="20" bpp="4" as_file="false" range="0xf004-0xf70c" symbols="&#xf1d8; &#xf185; &#xf186;" />
         <!-- 12/09 R6 confirm/cancel buttons: 34 px check and xmark only. -->
         <bin name="icons_34" src_path="fonts/WristFlowIcons.ttf" size="34" bpp="4" as_file="false" range="0xf00c-0xf00d" symbols="&#xf06d;&#xf70c;&#xf017;&#xf183;&#xf04b;&#xf04c;&#xf04d;&#xf2f9;" />
+        <!-- 12/09 UI-8 「大字」: Noto Sans SC Bold 700 digit subset (scripts/generate_display_font.py). -->
+        <bin name="display_216" src_path="fonts/WristFlowDisplay-Bold.ttf" size="216" bpp="4" as_file="false" range="0x30-0x39" symbols="-" />
 	</fonts>
 </globals>

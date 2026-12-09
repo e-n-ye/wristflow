@@ -140,7 +140,7 @@ int main(int argc, char **argv)
     lv_obj_t *face = lv_screen_active();
     carousel = lv_obj_find_by_name(face, "demo_carousel");
     assert(carousel && page_index() == 0);
-    assert(lv_obj_find_by_name(face, "minute_label"));
+    assert(lv_obj_find_by_name(face, "large_minute"));
     check_indicator(0);
     snapshot("navigation_watchface");
 

@@ -75,6 +75,8 @@ lv_font_t * icons_20;
 extern lv_font_t icons_20_data;
 lv_font_t * icons_34;
 extern lv_font_t icons_34_data;
+lv_font_t * display_216;
+extern lv_font_t display_216_data;
 
 /*----------------
  * Images
@@ -105,32 +107,6 @@ const void * control_battery = NULL;
 extern const void * control_battery_data;
 const void * control_awake = NULL;
 extern const void * control_awake_data;
-const void * hour_unknown = NULL;
-extern const void * hour_unknown_data;
-const void * hour_1 = NULL;
-extern const void * hour_1_data;
-const void * hour_2 = NULL;
-extern const void * hour_2_data;
-const void * hour_3 = NULL;
-extern const void * hour_3_data;
-const void * hour_4 = NULL;
-extern const void * hour_4_data;
-const void * hour_5 = NULL;
-extern const void * hour_5_data;
-const void * hour_6 = NULL;
-extern const void * hour_6_data;
-const void * hour_7 = NULL;
-extern const void * hour_7_data;
-const void * hour_8 = NULL;
-extern const void * hour_8_data;
-const void * hour_9 = NULL;
-extern const void * hour_9_data;
-const void * hour_10 = NULL;
-extern const void * hour_10_data;
-const void * hour_11 = NULL;
-extern const void * hour_11_data;
-const void * hour_12 = NULL;
-extern const void * hour_12_data;
 const void * weather_sun_track = NULL;
 extern const void * weather_sun_track_data;
 const void * weather_icon_sun_48 = NULL;
@@ -494,6 +470,12 @@ void wristflow_ui_init_gen(const char * asset_path)
             icons_34 = &icons_34_data;
 
         }
+        if (!display_216) {
+            /* display_216 */
+            /* get font 'display_216' from a C array */
+            display_216 = &display_216_data;
+
+        }
     }
     #endif
 
@@ -551,58 +533,6 @@ void wristflow_ui_init_gen(const char * asset_path)
         /* control_awake */
         if (!control_awake) {
             control_awake = &control_awake_data;
-        }
-        /* hour_unknown */
-        if (!hour_unknown) {
-            hour_unknown = &hour_unknown_data;
-        }
-        /* hour_1 */
-        if (!hour_1) {
-            hour_1 = &hour_1_data;
-        }
-        /* hour_2 */
-        if (!hour_2) {
-            hour_2 = &hour_2_data;
-        }
-        /* hour_3 */
-        if (!hour_3) {
-            hour_3 = &hour_3_data;
-        }
-        /* hour_4 */
-        if (!hour_4) {
-            hour_4 = &hour_4_data;
-        }
-        /* hour_5 */
-        if (!hour_5) {
-            hour_5 = &hour_5_data;
-        }
-        /* hour_6 */
-        if (!hour_6) {
-            hour_6 = &hour_6_data;
-        }
-        /* hour_7 */
-        if (!hour_7) {
-            hour_7 = &hour_7_data;
-        }
-        /* hour_8 */
-        if (!hour_8) {
-            hour_8 = &hour_8_data;
-        }
-        /* hour_9 */
-        if (!hour_9) {
-            hour_9 = &hour_9_data;
-        }
-        /* hour_10 */
-        if (!hour_10) {
-            hour_10 = &hour_10_data;
-        }
-        /* hour_11 */
-        if (!hour_11) {
-            hour_11 = &hour_11_data;
-        }
-        /* hour_12 */
-        if (!hour_12) {
-            hour_12 = &hour_12_data;
         }
         /* weather_sun_track */
         if (!weather_sun_track) {
@@ -1127,6 +1057,7 @@ void wristflow_ui_init_gen(const char * asset_path)
     check_font(&icons_44, "icons_44");
     check_font(&icons_20, "icons_20");
     check_font(&icons_34, "icons_34");
+    check_font(&display_216, "display_216");
 
     /* Register fonts */
     lv_xml_register_font(NULL, "compass_32", compass_32);
@@ -1143,6 +1074,7 @@ void wristflow_ui_init_gen(const char * asset_path)
     lv_xml_register_font(NULL, "icons_44", icons_44);
     lv_xml_register_font(NULL, "icons_20", icons_20);
     lv_xml_register_font(NULL, "icons_34", icons_34);
+    lv_xml_register_font(NULL, "display_216", display_216);
 
     /* Register subjects */
 
@@ -1165,19 +1097,6 @@ void wristflow_ui_init_gen(const char * asset_path)
     lv_xml_register_image(NULL, "control_drain", control_drain);
     lv_xml_register_image(NULL, "control_battery", control_battery);
     lv_xml_register_image(NULL, "control_awake", control_awake);
-    lv_xml_register_image(NULL, "hour_unknown", hour_unknown);
-    lv_xml_register_image(NULL, "hour_1", hour_1);
-    lv_xml_register_image(NULL, "hour_2", hour_2);
-    lv_xml_register_image(NULL, "hour_3", hour_3);
-    lv_xml_register_image(NULL, "hour_4", hour_4);
-    lv_xml_register_image(NULL, "hour_5", hour_5);
-    lv_xml_register_image(NULL, "hour_6", hour_6);
-    lv_xml_register_image(NULL, "hour_7", hour_7);
-    lv_xml_register_image(NULL, "hour_8", hour_8);
-    lv_xml_register_image(NULL, "hour_9", hour_9);
-    lv_xml_register_image(NULL, "hour_10", hour_10);
-    lv_xml_register_image(NULL, "hour_11", hour_11);
-    lv_xml_register_image(NULL, "hour_12", hour_12);
     lv_xml_register_image(NULL, "weather_sun_track", weather_sun_track);
     lv_xml_register_image(NULL, "weather_icon_sun_48", weather_icon_sun_48);
     lv_xml_register_image(NULL, "weather_icon_sun_32", weather_icon_sun_32);
