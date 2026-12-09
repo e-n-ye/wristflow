@@ -43,7 +43,7 @@ lv_obj_t * product_metric_full_create(lv_obj_t * parent)
         lv_obj_set_name_static(tile_full_0, "product_metric_full_#");
         lv_obj_set_style_bg_color(tile_full_0, BG_SURFACE, 0);
         lv_obj_set_style_bg_opa(tile_full_0, (255 * 100 / 100), 0);
-        lv_obj_set_style_radius(tile_full_0, RADIUS_LG, 0);
+        lv_obj_set_style_radius(tile_full_0, 0, 0);
 
         lv_obj_t * icon_label = lv_label_create(tile_full_0);
         lv_obj_set_name(icon_label, "icon_label");

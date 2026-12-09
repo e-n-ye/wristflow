@@ -206,19 +206,47 @@ bool wristflow_ui_check_target(uint32_t target);
  * WristFlow system interaction accent
  */
 #define ACCENT_SYSTEM lv_color_hex(0x008cff)
+/**
+ * Activity steps accent
+ */
+#define ACTIVITY_STEPS lv_color_hex(0xe2db48)
+/**
+ * Activity standing accent
+ */
+#define ACTIVITY_STAND lv_color_hex(0x10d6b0)
+/**
+ * Activity page calorie ring track
+ */
+#define ACTIVITY_TRACK_CALORIE lv_color_hex(0x492819)
+/**
+ * Activity page steps ring track
+ */
+#define ACTIVITY_TRACK_STEPS lv_color_hex(0x3d3b1a)
+/**
+ * Activity page minutes ring track
+ */
+#define ACTIVITY_TRACK_MINUTES lv_color_hex(0x163847)
+/**
+ * Home activity card calorie track
+ */
+#define ACTIVITY_CARD_TRACK_CALORIE lv_color_hex(0x593820)
+/**
+ * Home activity card steps track
+ */
+#define ACTIVITY_CARD_TRACK_STEPS lv_color_hex(0x4c491f)
+/**
+ * Home activity card minutes track
+ */
+#define ACTIVITY_CARD_TRACK_MINUTES lv_color_hex(0x183f50)
 #define LEGACY_RGB_0065FF lv_color_hex(0x0065ff)
 #define LEGACY_RGB_00CABF lv_color_hex(0x00cabf)
 #define LEGACY_RGB_00DFC0 lv_color_hex(0x00dfc0)
 #define LEGACY_RGB_09272C lv_color_hex(0x09272c)
-#define LEGACY_RGB_10D6B0 lv_color_hex(0x10d6b0)
-#define LEGACY_RGB_121519 lv_color_hex(0x121519)
 #define LEGACY_RGB_143D63 lv_color_hex(0x143d63)
-#define LEGACY_RGB_163847 lv_color_hex(0x163847)
 #define LEGACY_RGB_163B38 lv_color_hex(0x163b38)
 #define LEGACY_RGB_164E80 lv_color_hex(0x164e80)
 #define LEGACY_RGB_16BA82 lv_color_hex(0x16ba82)
 #define LEGACY_RGB_173A69 lv_color_hex(0x173a69)
-#define LEGACY_RGB_183F50 lv_color_hex(0x183f50)
 #define LEGACY_RGB_202124 lv_color_hex(0x202124)
 #define LEGACY_RGB_21A1BD lv_color_hex(0x21a1bd)
 #define LEGACY_RGB_234B54 lv_color_hex(0x234b54)
@@ -230,19 +258,14 @@ bool wristflow_ui_check_target(uint32_t target);
 #define LEGACY_RGB_303030 lv_color_hex(0x303030)
 #define LEGACY_RGB_32D6A0 lv_color_hex(0x32d6a0)
 #define LEGACY_RGB_333333 lv_color_hex(0x333333)
-#define LEGACY_RGB_363B43 lv_color_hex(0x363b43)
 #define LEGACY_RGB_388BFA lv_color_hex(0x388bfa)
 #define LEGACY_RGB_3B3831 lv_color_hex(0x3b3831)
-#define LEGACY_RGB_3D3B1A lv_color_hex(0x3d3b1a)
 #define LEGACY_RGB_40382F lv_color_hex(0x40382f)
 #define LEGACY_RGB_444444 lv_color_hex(0x444444)
 #define LEGACY_RGB_454A50 lv_color_hex(0x454a50)
-#define LEGACY_RGB_492819 lv_color_hex(0x492819)
 #define LEGACY_RGB_4C2435 lv_color_hex(0x4c2435)
-#define LEGACY_RGB_4C491F lv_color_hex(0x4c491f)
 #define LEGACY_RGB_56595E lv_color_hex(0x56595e)
 #define LEGACY_RGB_58E7FF lv_color_hex(0x58e7ff)
-#define LEGACY_RGB_593820 lv_color_hex(0x593820)
 #define LEGACY_RGB_60656C lv_color_hex(0x60656c)
 #define LEGACY_RGB_616C77 lv_color_hex(0x616c77)
 #define LEGACY_RGB_645333 lv_color_hex(0x645333)
@@ -260,7 +283,6 @@ bool wristflow_ui_check_target(uint32_t target);
 #define LEGACY_RGB_C99B2B lv_color_hex(0xc99b2b)
 #define LEGACY_RGB_D8AD3E lv_color_hex(0xd8ad3e)
 #define LEGACY_RGB_DF4C42 lv_color_hex(0xdf4c42)
-#define LEGACY_RGB_E2DB48 lv_color_hex(0xe2db48)
 #define LEGACY_RGB_E3BF58 lv_color_hex(0xe3bf58)
 #define LEGACY_RGB_E8664D lv_color_hex(0xe8664d)
 #define LEGACY_RGB_EAD6AC lv_color_hex(0xead6ac)

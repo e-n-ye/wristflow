@@ -213,6 +213,13 @@ int main(int argc,char **argv)
     text(steps_card,"metric_value","4294967295"); assert(lv_arc_get_value(named(root,"activity_ring_1"))==100);
     lv_obj_scroll_to_y(scroll,0,LV_ANIM_OFF); advance(32); snapshot("activity-large-overview");
     assert(lv_obj_get_height(named(root,"overview_steps"))<=48);
+    /* Activity A reads "current / goal" as one right-aligned figure in one size. */
+    text(root,"overview_goal_1"," / 1");
+    assert(lv_obj_get_style_text_font(named(root,"overview_goal_1"),0)==lv_obj_get_style_text_font(named(root,"overview_steps"),0));
+    lv_obj_update_layout(root);
+    lv_area_t goal_area; lv_obj_get_coords(named(root,"overview_goal_1"),&goal_area);
+    assert(goal_area.x2==365);
+    assert(lv_obj_get_style_radius(steps_card,0)==12);
     lv_obj_scroll_to_y(scroll,856,LV_ANIM_OFF); advance(32);
     lv_obj_t *maximum=named(steps_card,"chart_max"), *plot=named(steps_card,"metric_plot");
     assert(lv_obj_get_y(maximum)+lv_obj_get_height(maximum)<=lv_obj_get_y(plot));

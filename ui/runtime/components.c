@@ -73,16 +73,16 @@ static void paint(lv_obj_t *card, const wristflow_component_t *component,
         lv_label_set_text(caption, "不可用");
         if (notification_22) lv_obj_set_style_text_font(caption, notification_22, 0);
         lv_label_set_text(named(card, "value_label"), "--");
-        lv_obj_set_style_bg_color(card, lv_color_hex(0x191c20), 0);
-        lv_obj_set_style_text_color(caption, lv_color_hex(0xa7adb5), 0);
-        lv_obj_set_style_text_color(named(card, "value_label"), lv_color_hex(0xa7adb5), 0);
+        lv_obj_set_style_bg_color(card, BG_SURFACE, 0);
+        lv_obj_set_style_text_color(caption, FG_SECONDARY, 0);
+        lv_obj_set_style_text_color(named(card, "value_label"), FG_SECONDARY, 0);
         lv_obj_t *icon = lv_obj_find_by_name(card, "icon_label");
         if (icon) lv_label_set_text(icon, "");
         lv_obj_t *detail = lv_obj_find_by_name(card, "detail_label");
         if (detail) {
             lv_label_set_text(detail, "请选择其他组件");
             if (notification_22) lv_obj_set_style_text_font(detail, notification_22, 0);
-            lv_obj_set_style_text_color(detail, lv_color_hex(0xa7adb5), 0);
+            lv_obj_set_style_text_color(detail, FG_SECONDARY, 0);
         }
         return;
     }
@@ -93,16 +93,16 @@ static void paint(lv_obj_t *card, const wristflow_component_t *component,
     lv_color_t fg = component->variant ? lv_color_white() : lv_color_hex(app->color);
     lv_obj_t *icon = lv_obj_find_by_name(card, "icon_label");
     if (icon) { lv_label_set_text(icon, app->icon); lv_obj_set_style_text_color(icon, fg, 0); }
-    lv_obj_set_style_bg_color(card, lv_color_hex(component->variant ? app->color : 0x191c20), 0);
+    lv_obj_set_style_bg_color(card, component->variant ? lv_color_hex(app->color) : BG_SURFACE, 0);
     lv_obj_set_style_text_color(named(card, "caption_label"),
-        component->variant ? lv_color_white() : lv_color_hex(0xa7adb5), 0);
+        component->variant ? lv_color_white() : FG_SECONDARY, 0);
     lv_obj_t *detail = lv_obj_find_by_name(card, "detail_label");
     if (detail) {
         if ((!strcmp(app->id, "weather") || !strcmp(app->id, "battery")) && notification_22) {
             lv_obj_set_style_text_font(detail, notification_22, 0);
         }
         lv_label_set_text(detail, data.reason);
-        lv_obj_set_style_text_color(detail, component->variant ? lv_color_white() : lv_color_hex(0xa7adb5), 0);
+        lv_obj_set_style_text_color(detail, component->variant ? lv_color_white() : FG_SECONDARY, 0);
     }
     wristflow_activity_card(card, component, snapshot);
 }
@@ -112,12 +112,12 @@ static lv_obj_t *make_card(lv_obj_t *parent, const wristflow_component_t *slot,
 {
     lv_obj_t *card;
     if (slot->size == WRISTFLOW_CARD_QUARTER)
-        card = card_container_create(parent, "", "--", "", lv_color_hex(0x191c20),
+        card = card_container_create(parent, "", "--", "", BG_SURFACE,
             lv_color_white(), lv_color_white(), lv_color_white());
     else if (slot->size == WRISTFLOW_CARD_FULL) card = supported_app(slot) && !strcmp(slot->app_id, "activity")
         ? activity_full_create(parent) : product_metric_full_create(parent);
     else if (supported_app(slot) && !strcmp(slot->app_id, "activity")) card = activity_summary_create(parent);
-    else card = metric_half_create(parent, "", "--", "", "", lv_color_hex(0x191c20), lv_color_white(), lv_color_white());
+    else card = metric_half_create(parent, "", "--", "", "", BG_SURFACE, lv_color_white(), lv_color_white());
     paint(card, slot, snapshot);
     return card;
 }

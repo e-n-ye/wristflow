@@ -68,21 +68,25 @@
 		<color name="weather_sky" value="0x59b8ff" help="Weather sky-blue symbols and sun arc" />
 		<color name="weather_sun" value="0xf5b048" help="Weather sun symbols" />
 		<color name="accent_system" value="0x008cff" help="WristFlow system interaction accent" />
+		<color name="activity_steps" value="0xe2db48" help="Activity steps accent" />
+		<color name="activity_stand" value="0x10d6b0" help="Activity standing accent" />
+		<color name="activity_track_calorie" value="0x492819" help="Activity page calorie ring track" />
+		<color name="activity_track_steps" value="0x3d3b1a" help="Activity page steps ring track" />
+		<color name="activity_track_minutes" value="0x163847" help="Activity page minutes ring track" />
+		<color name="activity_card_track_calorie" value="0x593820" help="Home activity card calorie track" />
+		<color name="activity_card_track_steps" value="0x4c491f" help="Home activity card steps track" />
+		<color name="activity_card_track_minutes" value="0x183f50" help="Home activity card minutes track" />
 
 		<!-- Existing RGB values retained during the UI redesign. Migrate usages by semantic role. -->
 		<color name="legacy_rgb_0065ff" value="0x0065ff" />
 		<color name="legacy_rgb_00cabf" value="0x00cabf" />
 		<color name="legacy_rgb_00dfc0" value="0x00dfc0" />
 		<color name="legacy_rgb_09272c" value="0x09272c" />
-		<color name="legacy_rgb_10d6b0" value="0x10d6b0" />
-		<color name="legacy_rgb_121519" value="0x121519" />
 		<color name="legacy_rgb_143d63" value="0x143d63" />
-		<color name="legacy_rgb_163847" value="0x163847" />
 		<color name="legacy_rgb_163b38" value="0x163b38" />
 		<color name="legacy_rgb_164e80" value="0x164e80" />
 		<color name="legacy_rgb_16ba82" value="0x16ba82" />
 		<color name="legacy_rgb_173a69" value="0x173a69" />
-		<color name="legacy_rgb_183f50" value="0x183f50" />
 		<color name="legacy_rgb_202124" value="0x202124" />
 		<color name="legacy_rgb_21a1bd" value="0x21a1bd" />
 		<color name="legacy_rgb_234b54" value="0x234b54" />
@@ -94,19 +98,14 @@
 		<color name="legacy_rgb_303030" value="0x303030" />
 		<color name="legacy_rgb_32d6a0" value="0x32d6a0" />
 		<color name="legacy_rgb_333333" value="0x333333" />
-		<color name="legacy_rgb_363b43" value="0x363b43" />
 		<color name="legacy_rgb_388bfa" value="0x388bfa" />
 		<color name="legacy_rgb_3b3831" value="0x3b3831" />
-		<color name="legacy_rgb_3d3b1a" value="0x3d3b1a" />
 		<color name="legacy_rgb_40382f" value="0x40382f" />
 		<color name="legacy_rgb_444444" value="0x444444" />
 		<color name="legacy_rgb_454a50" value="0x454a50" />
-		<color name="legacy_rgb_492819" value="0x492819" />
 		<color name="legacy_rgb_4c2435" value="0x4c2435" />
-		<color name="legacy_rgb_4c491f" value="0x4c491f" />
 		<color name="legacy_rgb_56595e" value="0x56595e" />
 		<color name="legacy_rgb_58e7ff" value="0x58e7ff" />
-		<color name="legacy_rgb_593820" value="0x593820" />
 		<color name="legacy_rgb_60656c" value="0x60656c" />
 		<color name="legacy_rgb_616c77" value="0x616c77" />
 		<color name="legacy_rgb_645333" value="0x645333" />
@@ -124,7 +123,6 @@
 		<color name="legacy_rgb_c99b2b" value="0xc99b2b" />
 		<color name="legacy_rgb_d8ad3e" value="0xd8ad3e" />
 		<color name="legacy_rgb_df4c42" value="0xdf4c42" />
-		<color name="legacy_rgb_e2db48" value="0xe2db48" />
 		<color name="legacy_rgb_e3bf58" value="0xe3bf58" />
 		<color name="legacy_rgb_e8664d" value="0xe8664d" />
 		<color name="legacy_rgb_ead6ac" value="0xead6ac" />
@@ -288,6 +286,6 @@
         <bin name="icons_44" src_path="fonts/WristFlowIcons.ttf" size="44" bpp="4" as_file="false" range="0xf004-0xf70c" symbols="&#xf1d8; &#xf185; &#xf186;" />
         <bin name="icons_20" src_path="fonts/WristFlowIcons.ttf" size="20" bpp="4" as_file="false" range="0xf004-0xf70c" symbols="&#xf1d8; &#xf185; &#xf186;" />
         <!-- 12/09 R6 confirm/cancel buttons: 34 px check and xmark only. -->
-        <bin name="icons_34" src_path="fonts/WristFlowIcons.ttf" size="34" bpp="4" as_file="false" range="0xf00c-0xf00d" />
+        <bin name="icons_34" src_path="fonts/WristFlowIcons.ttf" size="34" bpp="4" as_file="false" range="0xf00c-0xf00d" symbols="&#xf06d;&#xf70c;&#xf017;&#xf183;" />
 	</fonts>
 </globals>

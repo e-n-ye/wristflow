@@ -45,10 +45,10 @@ lv_obj_t * activity_plot_create(lv_obj_t * parent)
         lv_obj_set_height(lv_obj_0, 110);
         lv_obj_set_flag(lv_obj_0, LV_OBJ_FLAG_SCROLLABLE, false);
         lv_obj_set_flag(lv_obj_0, LV_OBJ_FLAG_CLICKABLE, false);
-        lv_obj_set_style_bg_color(lv_obj_0, LEGACY_RGB_121519, 0);
+        lv_obj_set_style_bg_color(lv_obj_0, BG_SURFACE_SUBTLE, 0);
         lv_obj_set_style_bg_opa(lv_obj_0, (255 * 100 / 100), 0);
         lv_obj_set_style_border_width(lv_obj_0, 0, 0);
-        lv_obj_set_style_radius(lv_obj_0, 6, 0);
+        lv_obj_set_style_radius(lv_obj_0, 0, 0);
         lv_obj_set_style_pad_all(lv_obj_0, 0, 0);
 
         lv_obj_t * lv_obj_1 = lv_obj_create(lv_obj_0);
@@ -58,7 +58,7 @@ lv_obj_t * activity_plot_create(lv_obj_t * parent)
         lv_obj_set_height(lv_obj_1, 110);
         lv_obj_set_flag(lv_obj_1, LV_OBJ_FLAG_SCROLLABLE, false);
         lv_obj_set_flag(lv_obj_1, LV_OBJ_FLAG_CLICKABLE, false);
-        lv_obj_set_style_bg_color(lv_obj_1, LEGACY_RGB_363B43, 0);
+        lv_obj_set_style_bg_color(lv_obj_1, BG_SURFACE_PRESSED, 0);
         lv_obj_set_style_bg_opa(lv_obj_1, (255 * 100 / 100), 0);
         lv_obj_set_style_border_width(lv_obj_1, 0, 0);
         lv_obj_set_style_pad_all(lv_obj_1, 0, 0);
@@ -70,7 +70,7 @@ lv_obj_t * activity_plot_create(lv_obj_t * parent)
         lv_obj_set_height(lv_obj_2, 110);
         lv_obj_set_flag(lv_obj_2, LV_OBJ_FLAG_SCROLLABLE, false);
         lv_obj_set_flag(lv_obj_2, LV_OBJ_FLAG_CLICKABLE, false);
-        lv_obj_set_style_bg_color(lv_obj_2, LEGACY_RGB_363B43, 0);
+        lv_obj_set_style_bg_color(lv_obj_2, BG_SURFACE_PRESSED, 0);
         lv_obj_set_style_bg_opa(lv_obj_2, (255 * 100 / 100), 0);
         lv_obj_set_style_border_width(lv_obj_2, 0, 0);
         lv_obj_set_style_pad_all(lv_obj_2, 0, 0);
@@ -82,7 +82,7 @@ lv_obj_t * activity_plot_create(lv_obj_t * parent)
         lv_obj_set_height(lv_obj_3, 110);
         lv_obj_set_flag(lv_obj_3, LV_OBJ_FLAG_SCROLLABLE, false);
         lv_obj_set_flag(lv_obj_3, LV_OBJ_FLAG_CLICKABLE, false);
-        lv_obj_set_style_bg_color(lv_obj_3, LEGACY_RGB_363B43, 0);
+        lv_obj_set_style_bg_color(lv_obj_3, BG_SURFACE_PRESSED, 0);
         lv_obj_set_style_bg_opa(lv_obj_3, (255 * 100 / 100), 0);
         lv_obj_set_style_border_width(lv_obj_3, 0, 0);
         lv_obj_set_style_pad_all(lv_obj_3, 0, 0);
@@ -98,7 +98,7 @@ lv_obj_t * activity_plot_create(lv_obj_t * parent)
         lv_obj_set_flag(hour_0, LV_OBJ_FLAG_CLICKABLE, false);
         lv_obj_set_style_bg_opa(hour_0, (255 * 100 / 100), 0);
         lv_obj_set_style_border_width(hour_0, 0, 0);
-        lv_obj_set_style_radius(hour_0, 2, 0);
+        lv_obj_set_style_radius(hour_0, 0, 0);
         lv_obj_set_style_pad_all(hour_0, 0, 0);
 
         lv_obj_t * hour_1 = lv_obj_create(lv_obj_0);
@@ -112,7 +112,7 @@ lv_obj_t * activity_plot_create(lv_obj_t * parent)
         lv_obj_set_flag(hour_1, LV_OBJ_FLAG_CLICKABLE, false);
         lv_obj_set_style_bg_opa(hour_1, (255 * 100 / 100), 0);
         lv_obj_set_style_border_width(hour_1, 0, 0);
-        lv_obj_set_style_radius(hour_1, 2, 0);
+        lv_obj_set_style_radius(hour_1, 0, 0);
         lv_obj_set_style_pad_all(hour_1, 0, 0);
 
         lv_obj_t * hour_2 = lv_obj_create(lv_obj_0);
@@ -126,7 +126,7 @@ lv_obj_t * activity_plot_create(lv_obj_t * parent)
         lv_obj_set_flag(hour_2, LV_OBJ_FLAG_CLICKABLE, false);
         lv_obj_set_style_bg_opa(hour_2, (255 * 100 / 100), 0);
         lv_obj_set_style_border_width(hour_2, 0, 0);
-        lv_obj_set_style_radius(hour_2, 2, 0);
+        lv_obj_set_style_radius(hour_2, 0, 0);
         lv_obj_set_style_pad_all(hour_2, 0, 0);
 
         lv_obj_t * hour_3 = lv_obj_create(lv_obj_0);
@@ -140,7 +140,7 @@ lv_obj_t * activity_plot_create(lv_obj_t * parent)
         lv_obj_set_flag(hour_3, LV_OBJ_FLAG_CLICKABLE, false);
         lv_obj_set_style_bg_opa(hour_3, (255 * 100 / 100), 0);
         lv_obj_set_style_border_width(hour_3, 0, 0);
-        lv_obj_set_style_radius(hour_3, 2, 0);
+        lv_obj_set_style_radius(hour_3, 0, 0);
         lv_obj_set_style_pad_all(hour_3, 0, 0);
 
         lv_obj_t * hour_4 = lv_obj_create(lv_obj_0);
@@ -154,7 +154,7 @@ lv_obj_t * activity_plot_create(lv_obj_t * parent)
         lv_obj_set_flag(hour_4, LV_OBJ_FLAG_CLICKABLE, false);
         lv_obj_set_style_bg_opa(hour_4, (255 * 100 / 100), 0);
         lv_obj_set_style_border_width(hour_4, 0, 0);
-        lv_obj_set_style_radius(hour_4, 2, 0);
+        lv_obj_set_style_radius(hour_4, 0, 0);
         lv_obj_set_style_pad_all(hour_4, 0, 0);
 
         lv_obj_t * hour_5 = lv_obj_create(lv_obj_0);
@@ -168,7 +168,7 @@ lv_obj_t * activity_plot_create(lv_obj_t * parent)
         lv_obj_set_flag(hour_5, LV_OBJ_FLAG_CLICKABLE, false);
         lv_obj_set_style_bg_opa(hour_5, (255 * 100 / 100), 0);
         lv_obj_set_style_border_width(hour_5, 0, 0);
-        lv_obj_set_style_radius(hour_5, 2, 0);
+        lv_obj_set_style_radius(hour_5, 0, 0);
         lv_obj_set_style_pad_all(hour_5, 0, 0);
 
         lv_obj_t * hour_6 = lv_obj_create(lv_obj_0);
@@ -182,7 +182,7 @@ lv_obj_t * activity_plot_create(lv_obj_t * parent)
         lv_obj_set_flag(hour_6, LV_OBJ_FLAG_CLICKABLE, false);
         lv_obj_set_style_bg_opa(hour_6, (255 * 100 / 100), 0);
         lv_obj_set_style_border_width(hour_6, 0, 0);
-        lv_obj_set_style_radius(hour_6, 2, 0);
+        lv_obj_set_style_radius(hour_6, 0, 0);
         lv_obj_set_style_pad_all(hour_6, 0, 0);
 
         lv_obj_t * hour_7 = lv_obj_create(lv_obj_0);
@@ -196,7 +196,7 @@ lv_obj_t * activity_plot_create(lv_obj_t * parent)
         lv_obj_set_flag(hour_7, LV_OBJ_FLAG_CLICKABLE, false);
         lv_obj_set_style_bg_opa(hour_7, (255 * 100 / 100), 0);
         lv_obj_set_style_border_width(hour_7, 0, 0);
-        lv_obj_set_style_radius(hour_7, 2, 0);
+        lv_obj_set_style_radius(hour_7, 0, 0);
         lv_obj_set_style_pad_all(hour_7, 0, 0);
 
         lv_obj_t * hour_8 = lv_obj_create(lv_obj_0);
@@ -210,7 +210,7 @@ lv_obj_t * activity_plot_create(lv_obj_t * parent)
         lv_obj_set_flag(hour_8, LV_OBJ_FLAG_CLICKABLE, false);
         lv_obj_set_style_bg_opa(hour_8, (255 * 100 / 100), 0);
         lv_obj_set_style_border_width(hour_8, 0, 0);
-        lv_obj_set_style_radius(hour_8, 2, 0);
+        lv_obj_set_style_radius(hour_8, 0, 0);
         lv_obj_set_style_pad_all(hour_8, 0, 0);
 
         lv_obj_t * hour_9 = lv_obj_create(lv_obj_0);
@@ -224,7 +224,7 @@ lv_obj_t * activity_plot_create(lv_obj_t * parent)
         lv_obj_set_flag(hour_9, LV_OBJ_FLAG_CLICKABLE, false);
         lv_obj_set_style_bg_opa(hour_9, (255 * 100 / 100), 0);
         lv_obj_set_style_border_width(hour_9, 0, 0);
-        lv_obj_set_style_radius(hour_9, 2, 0);
+        lv_obj_set_style_radius(hour_9, 0, 0);
         lv_obj_set_style_pad_all(hour_9, 0, 0);
 
         lv_obj_t * hour_10 = lv_obj_create(lv_obj_0);
@@ -238,7 +238,7 @@ lv_obj_t * activity_plot_create(lv_obj_t * parent)
         lv_obj_set_flag(hour_10, LV_OBJ_FLAG_CLICKABLE, false);
         lv_obj_set_style_bg_opa(hour_10, (255 * 100 / 100), 0);
         lv_obj_set_style_border_width(hour_10, 0, 0);
-        lv_obj_set_style_radius(hour_10, 2, 0);
+        lv_obj_set_style_radius(hour_10, 0, 0);
         lv_obj_set_style_pad_all(hour_10, 0, 0);
 
         lv_obj_t * hour_11 = lv_obj_create(lv_obj_0);
@@ -252,7 +252,7 @@ lv_obj_t * activity_plot_create(lv_obj_t * parent)
         lv_obj_set_flag(hour_11, LV_OBJ_FLAG_CLICKABLE, false);
         lv_obj_set_style_bg_opa(hour_11, (255 * 100 / 100), 0);
         lv_obj_set_style_border_width(hour_11, 0, 0);
-        lv_obj_set_style_radius(hour_11, 2, 0);
+        lv_obj_set_style_radius(hour_11, 0, 0);
         lv_obj_set_style_pad_all(hour_11, 0, 0);
 
         lv_obj_t * hour_12 = lv_obj_create(lv_obj_0);
@@ -266,7 +266,7 @@ lv_obj_t * activity_plot_create(lv_obj_t * parent)
         lv_obj_set_flag(hour_12, LV_OBJ_FLAG_CLICKABLE, false);
         lv_obj_set_style_bg_opa(hour_12, (255 * 100 / 100), 0);
         lv_obj_set_style_border_width(hour_12, 0, 0);
-        lv_obj_set_style_radius(hour_12, 2, 0);
+        lv_obj_set_style_radius(hour_12, 0, 0);
         lv_obj_set_style_pad_all(hour_12, 0, 0);
 
         lv_obj_t * hour_13 = lv_obj_create(lv_obj_0);
@@ -280,7 +280,7 @@ lv_obj_t * activity_plot_create(lv_obj_t * parent)
         lv_obj_set_flag(hour_13, LV_OBJ_FLAG_CLICKABLE, false);
         lv_obj_set_style_bg_opa(hour_13, (255 * 100 / 100), 0);
         lv_obj_set_style_border_width(hour_13, 0, 0);
-        lv_obj_set_style_radius(hour_13, 2, 0);
+        lv_obj_set_style_radius(hour_13, 0, 0);
         lv_obj_set_style_pad_all(hour_13, 0, 0);
 
         lv_obj_t * hour_14 = lv_obj_create(lv_obj_0);
@@ -294,7 +294,7 @@ lv_obj_t * activity_plot_create(lv_obj_t * parent)
         lv_obj_set_flag(hour_14, LV_OBJ_FLAG_CLICKABLE, false);
         lv_obj_set_style_bg_opa(hour_14, (255 * 100 / 100), 0);
         lv_obj_set_style_border_width(hour_14, 0, 0);
-        lv_obj_set_style_radius(hour_14, 2, 0);
+        lv_obj_set_style_radius(hour_14, 0, 0);
         lv_obj_set_style_pad_all(hour_14, 0, 0);
 
         lv_obj_t * hour_15 = lv_obj_create(lv_obj_0);
@@ -308,7 +308,7 @@ lv_obj_t * activity_plot_create(lv_obj_t * parent)
         lv_obj_set_flag(hour_15, LV_OBJ_FLAG_CLICKABLE, false);
         lv_obj_set_style_bg_opa(hour_15, (255 * 100 / 100), 0);
         lv_obj_set_style_border_width(hour_15, 0, 0);
-        lv_obj_set_style_radius(hour_15, 2, 0);
+        lv_obj_set_style_radius(hour_15, 0, 0);
         lv_obj_set_style_pad_all(hour_15, 0, 0);
 
         lv_obj_t * hour_16 = lv_obj_create(lv_obj_0);
@@ -322,7 +322,7 @@ lv_obj_t * activity_plot_create(lv_obj_t * parent)
         lv_obj_set_flag(hour_16, LV_OBJ_FLAG_CLICKABLE, false);
         lv_obj_set_style_bg_opa(hour_16, (255 * 100 / 100), 0);
         lv_obj_set_style_border_width(hour_16, 0, 0);
-        lv_obj_set_style_radius(hour_16, 2, 0);
+        lv_obj_set_style_radius(hour_16, 0, 0);
         lv_obj_set_style_pad_all(hour_16, 0, 0);
 
         lv_obj_t * hour_17 = lv_obj_create(lv_obj_0);
@@ -336,7 +336,7 @@ lv_obj_t * activity_plot_create(lv_obj_t * parent)
         lv_obj_set_flag(hour_17, LV_OBJ_FLAG_CLICKABLE, false);
         lv_obj_set_style_bg_opa(hour_17, (255 * 100 / 100), 0);
         lv_obj_set_style_border_width(hour_17, 0, 0);
-        lv_obj_set_style_radius(hour_17, 2, 0);
+        lv_obj_set_style_radius(hour_17, 0, 0);
         lv_obj_set_style_pad_all(hour_17, 0, 0);
 
         lv_obj_t * hour_18 = lv_obj_create(lv_obj_0);
@@ -350,7 +350,7 @@ lv_obj_t * activity_plot_create(lv_obj_t * parent)
         lv_obj_set_flag(hour_18, LV_OBJ_FLAG_CLICKABLE, false);
         lv_obj_set_style_bg_opa(hour_18, (255 * 100 / 100), 0);
         lv_obj_set_style_border_width(hour_18, 0, 0);
-        lv_obj_set_style_radius(hour_18, 2, 0);
+        lv_obj_set_style_radius(hour_18, 0, 0);
         lv_obj_set_style_pad_all(hour_18, 0, 0);
 
         lv_obj_t * hour_19 = lv_obj_create(lv_obj_0);
@@ -364,7 +364,7 @@ lv_obj_t * activity_plot_create(lv_obj_t * parent)
         lv_obj_set_flag(hour_19, LV_OBJ_FLAG_CLICKABLE, false);
         lv_obj_set_style_bg_opa(hour_19, (255 * 100 / 100), 0);
         lv_obj_set_style_border_width(hour_19, 0, 0);
-        lv_obj_set_style_radius(hour_19, 2, 0);
+        lv_obj_set_style_radius(hour_19, 0, 0);
         lv_obj_set_style_pad_all(hour_19, 0, 0);
 
         lv_obj_t * hour_20 = lv_obj_create(lv_obj_0);
@@ -378,7 +378,7 @@ lv_obj_t * activity_plot_create(lv_obj_t * parent)
         lv_obj_set_flag(hour_20, LV_OBJ_FLAG_CLICKABLE, false);
         lv_obj_set_style_bg_opa(hour_20, (255 * 100 / 100), 0);
         lv_obj_set_style_border_width(hour_20, 0, 0);
-        lv_obj_set_style_radius(hour_20, 2, 0);
+        lv_obj_set_style_radius(hour_20, 0, 0);
         lv_obj_set_style_pad_all(hour_20, 0, 0);
 
         lv_obj_t * hour_21 = lv_obj_create(lv_obj_0);
@@ -392,7 +392,7 @@ lv_obj_t * activity_plot_create(lv_obj_t * parent)
         lv_obj_set_flag(hour_21, LV_OBJ_FLAG_CLICKABLE, false);
         lv_obj_set_style_bg_opa(hour_21, (255 * 100 / 100), 0);
         lv_obj_set_style_border_width(hour_21, 0, 0);
-        lv_obj_set_style_radius(hour_21, 2, 0);
+        lv_obj_set_style_radius(hour_21, 0, 0);
         lv_obj_set_style_pad_all(hour_21, 0, 0);
 
         lv_obj_t * hour_22 = lv_obj_create(lv_obj_0);
@@ -406,7 +406,7 @@ lv_obj_t * activity_plot_create(lv_obj_t * parent)
         lv_obj_set_flag(hour_22, LV_OBJ_FLAG_CLICKABLE, false);
         lv_obj_set_style_bg_opa(hour_22, (255 * 100 / 100), 0);
         lv_obj_set_style_border_width(hour_22, 0, 0);
-        lv_obj_set_style_radius(hour_22, 2, 0);
+        lv_obj_set_style_radius(hour_22, 0, 0);
         lv_obj_set_style_pad_all(hour_22, 0, 0);
 
         lv_obj_t * hour_23 = lv_obj_create(lv_obj_0);
@@ -420,7 +420,7 @@ lv_obj_t * activity_plot_create(lv_obj_t * parent)
         lv_obj_set_flag(hour_23, LV_OBJ_FLAG_CLICKABLE, false);
         lv_obj_set_style_bg_opa(hour_23, (255 * 100 / 100), 0);
         lv_obj_set_style_border_width(hour_23, 0, 0);
-        lv_obj_set_style_radius(hour_23, 2, 0);
+        lv_obj_set_style_radius(hour_23, 0, 0);
         lv_obj_set_style_pad_all(hour_23, 0, 0);
 
         lv_obj_t * chart_empty = lv_label_create(lv_obj_0);
