@@ -19,6 +19,9 @@ extern "C" {
  *      DEFINES
  *********************/
 
+/* component_confirm: accept-button state for destructive actions (soft grey, red check). */
+#define WRISTFLOW_CONFIRM_DANGER LV_STATE_USER_1
+
 /**********************
  *      TYPEDEFS
  **********************/

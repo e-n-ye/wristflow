@@ -186,7 +186,7 @@ static void render_stopwatch(wristflow_apps_t *apps)
     lv_obj_set_flag(named(root, "stopwatch_reset"), LV_OBJ_FLAG_HIDDEN, initial);
     lv_obj_set_pos(toggle, initial ? 24 : 202, 342);
     lv_obj_set_width(toggle, initial ? 342 : 164);
-    lv_obj_set_style_bg_color(toggle, lv_color_hex(initial ? 0x252525 : 0x008cff), 0);
+    lv_obj_set_style_bg_color(toggle, initial ? BG_SURFACE_SUBTLE : ACCENT_SYSTEM, 0);
     lv_obj_set_style_text_font(icon, initial ? title_24 : icons_44, 0);
     lv_label_set_text(icon, initial ? "开始" : apps->stopwatch.running ? "\xef\x81\x8c" : "\xef\x81\x8b");
     lv_label_set_text(named(root, "stopwatch_reset_icon"), apps->stopwatch.running ? "\xef\x80\xa4" : "\xef\x8b\xb1");
@@ -204,7 +204,7 @@ static void render_stopwatch(wristflow_apps_t *apps)
         for (unsigned row = 0; row < apps->stopwatch.lap_count; ++row) {
             unsigned index = apps->stopwatch.lap_count - row - 1;
             lv_obj_t *lap = stopwatch_lap_create(list);
-            lv_obj_set_y(lap, (int32_t)row * 64);
+            lv_obj_set_y(lap, (int32_t)row * 78);
             char name[32]; snprintf(name, sizeof name, "stopwatch_lap_%u", index + 1);
             lv_obj_set_name(lap, name);
             lv_label_set_text_fmt(named(lap, "lap_number"), "%02u", index + 1);

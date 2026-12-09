@@ -1,4 +1,5 @@
 <screen>
+    <styles><style name="button_pressed" bg_color="#bg_surface_pressed" /></styles>
     <view width="390" height="450" scrollable="false" style_bg_color="#bg_black" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0" style_text_font="body_20" style_text_color="#fg_primary">
         <app_header title="秒表" />
         <lv_label name="stopwatch_clock" x="260" y="30" width="106" text="13:40" style_text_align="right" />
@@ -8,10 +9,11 @@
         </lv_obj>
         <lv_obj name="stopwatch_laps" x="24" y="171" width="342" height="159" hidden="true" scrollbar_mode="off" style_bg_opa="0%" style_border_width="0" style_pad_all="0" style_radius="0" />
         <lv_label name="stopwatch_limit" x="24" y="309" width="342" text="已达上限" hidden="true" style_text_color="#fg_secondary" style_text_align="center" />
-        <lv_button name="stopwatch_reset" x="24" y="342" width="164" height="72" hidden="true" style_radius="36" style_bg_color="#legacy_rgb_252525" style_shadow_width="0" style_pad_all="0" style_text_color="#fg_primary">
+        <lv_button name="stopwatch_reset" x="24" y="342" width="164" height="72" hidden="true" style_radius="36" style_bg_color="#bg_surface_subtle" style_shadow_width="0" style_pad_all="0" style_text_color="#fg_primary">
+            <style name="button_pressed" selector="pressed" />
             <lv_label name="stopwatch_reset_icon" align="center" text="&#xf2f1;" style_text_font="icons_44" />
         </lv_button>
-        <lv_button name="stopwatch_toggle" x="24" y="342" width="342" height="72" style_radius="36" style_bg_color="#legacy_rgb_252525" style_shadow_width="0" style_pad_all="0" style_text_color="#fg_primary">
+        <lv_button name="stopwatch_toggle" x="24" y="342" width="342" height="72" style_radius="36" style_bg_color="#bg_surface_subtle" style_shadow_width="0" style_pad_all="0" style_text_color="#fg_primary">
             <lv_label name="stopwatch_toggle_icon" align="center" text="开始" style_text_font="title_24" />
         </lv_button>
     </view>

@@ -100,10 +100,8 @@
 		<color name="legacy_rgb_3d3b1a" value="0x3d3b1a" />
 		<color name="legacy_rgb_40382f" value="0x40382f" />
 		<color name="legacy_rgb_444444" value="0x444444" />
-		<color name="legacy_rgb_44484e" value="0x44484e" />
 		<color name="legacy_rgb_454a50" value="0x454a50" />
 		<color name="legacy_rgb_492819" value="0x492819" />
-		<color name="legacy_rgb_4b5563" value="0x4b5563" />
 		<color name="legacy_rgb_4c2435" value="0x4c2435" />
 		<color name="legacy_rgb_4c491f" value="0x4c491f" />
 		<color name="legacy_rgb_56595e" value="0x56595e" />
@@ -113,7 +111,6 @@
 		<color name="legacy_rgb_616c77" value="0x616c77" />
 		<color name="legacy_rgb_645333" value="0x645333" />
 		<color name="legacy_rgb_647783" value="0x647783" />
-		<color name="legacy_rgb_666666" value="0x666666" />
 		<color name="legacy_rgb_67e1f7" value="0x67e1f7" />
 		<color name="legacy_rgb_707070" value="0x707070" />
 		<color name="legacy_rgb_71b9ff" value="0x71b9ff" />

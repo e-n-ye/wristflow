@@ -3,8 +3,9 @@
         <style name="wheel_selected" bg_opa="0%" text_color="#fg_primary" text_font="value_36" />
     </styles>
     <view width="390" height="450" scrollable="false" style_bg_color="#bg_black" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0" style_text_font="body_20" style_text_color="#fg_primary">
-        <lv_button name="app_back" x="18" y="14" width="218" height="52" style_bg_opa="0%" style_border_width="0" style_shadow_width="0" style_pad_all="0">
-            <lv_label name="countdown_title" x="6" y="12" text="倒计时" style_text_font="title_24" />
+        <lv_button name="app_back" x="24" y="18" width="218" height="48" style_bg_opa="0%" style_border_width="0" style_shadow_width="0" style_pad_all="0">
+            <lv_label x="1" align="left_mid" text="&#xf053;" style_text_font="icons_20" />
+            <lv_label name="countdown_title" x="30" align="left_mid" text="倒计时" style_text_font="title_24" />
         </lv_button>
         <lv_label name="countdown_clock" x="270" y="26" width="96" text="13:40" style_text_font="title_24" style_text_align="right" />
         <lv_obj name="countdown_picker" x="0" y="78" width="390" height="350" scrollable="false" style_bg_opa="0%" style_border_width="0" style_pad_all="0">

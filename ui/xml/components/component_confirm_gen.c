@@ -34,6 +34,23 @@ lv_obj_t * component_confirm_create(lv_obj_t * parent)
 {
     LV_TRACE_OBJ_CREATE("begin");
 
+    static lv_style_t cancel_pressed;
+    static lv_style_t danger_accept;
+
+    static bool style_inited = false;
+
+    if (!style_inited) {
+        /*Init all styles*/
+        lv_style_init(&cancel_pressed);
+        lv_style_init(&danger_accept);
+
+        lv_style_set_bg_color(&cancel_pressed, BG_SURFACE_PRESSED);
+        lv_style_set_bg_color(&danger_accept, BG_DANGER);
+        lv_style_set_text_color(&danger_accept, FG_DANGER);
+
+        style_inited = true;
+    }
+
 
     lv_obj_t * the_root = NULL;
 
@@ -70,6 +87,7 @@ lv_obj_t * component_confirm_create(lv_obj_t * parent)
         lv_obj_set_style_radius(confirm_cancel, 32, 0);
         lv_obj_set_style_shadow_width(confirm_cancel, 0, 0);
         lv_obj_set_style_pad_all(confirm_cancel, 0, 0);
+        lv_obj_add_style(confirm_cancel, &cancel_pressed, LV_STATE_PRESSED);
         lv_obj_t * lv_label_0 = lv_label_create(confirm_cancel);
         lv_obj_set_align(lv_label_0, LV_ALIGN_CENTER);
         lv_label_set_text(lv_label_0, "");
@@ -86,11 +104,12 @@ lv_obj_t * component_confirm_create(lv_obj_t * parent)
         lv_obj_set_style_radius(confirm_accept, 32, 0);
         lv_obj_set_style_shadow_width(confirm_accept, 0, 0);
         lv_obj_set_style_pad_all(confirm_accept, 0, 0);
+        lv_obj_set_style_text_color(confirm_accept, FG_PRIMARY, 0);
+        lv_obj_add_style(confirm_accept, &danger_accept, LV_STATE_USER_1);
         lv_obj_t * lv_label_1 = lv_label_create(confirm_accept);
         lv_obj_set_align(lv_label_1, LV_ALIGN_CENTER);
         lv_label_set_text(lv_label_1, "");
         lv_obj_set_style_text_font(lv_label_1, icons_34, 0);
-        lv_obj_set_style_text_color(lv_label_1, FG_PRIMARY, 0);
 
         the_root = lv_obj_0;
     }

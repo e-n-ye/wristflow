@@ -322,6 +322,7 @@ static void confirm(wristflow_components_t *c, bool deleting, bool home)
     }
     lv_label_set_text(named(c->confirmation, "confirm_text"), deleting ? "是否删除当前小组件？" :
         "组件编辑未完成，退出将不再保存，确认退出？");
+    lv_obj_set_state(named(c->confirmation, "confirm_accept"), WRISTFLOW_CONFIRM_DANGER, deleting);
     lv_obj_remove_flag(c->confirmation, LV_OBJ_FLAG_HIDDEN);
     lv_obj_move_foreground(c->confirmation);
 }

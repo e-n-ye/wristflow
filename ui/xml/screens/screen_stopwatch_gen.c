@@ -34,6 +34,19 @@ lv_obj_t * screen_stopwatch_create(void)
 {
     LV_TRACE_OBJ_CREATE("begin");
 
+    static lv_style_t button_pressed;
+
+    static bool style_inited = false;
+
+    if (!style_inited) {
+        /*Init all styles*/
+        lv_style_init(&button_pressed);
+
+        lv_style_set_bg_color(&button_pressed, BG_SURFACE_PRESSED);
+
+        style_inited = true;
+    }
+
 
     lv_obj_t * the_root = NULL;
 
@@ -119,10 +132,11 @@ lv_obj_t * screen_stopwatch_create(void)
         lv_obj_set_height(stopwatch_reset, 72);
         lv_obj_set_flag(stopwatch_reset, LV_OBJ_FLAG_HIDDEN, true);
         lv_obj_set_style_radius(stopwatch_reset, 36, 0);
-        lv_obj_set_style_bg_color(stopwatch_reset, LEGACY_RGB_252525, 0);
+        lv_obj_set_style_bg_color(stopwatch_reset, BG_SURFACE_SUBTLE, 0);
         lv_obj_set_style_shadow_width(stopwatch_reset, 0, 0);
         lv_obj_set_style_pad_all(stopwatch_reset, 0, 0);
         lv_obj_set_style_text_color(stopwatch_reset, FG_PRIMARY, 0);
+        lv_obj_add_style(stopwatch_reset, &button_pressed, LV_STATE_PRESSED);
         lv_obj_t * stopwatch_reset_icon = lv_label_create(stopwatch_reset);
         lv_obj_set_name(stopwatch_reset_icon, "stopwatch_reset_icon");
         lv_obj_set_align(stopwatch_reset_icon, LV_ALIGN_CENTER);
@@ -136,7 +150,7 @@ lv_obj_t * screen_stopwatch_create(void)
         lv_obj_set_width(stopwatch_toggle, 342);
         lv_obj_set_height(stopwatch_toggle, 72);
         lv_obj_set_style_radius(stopwatch_toggle, 36, 0);
-        lv_obj_set_style_bg_color(stopwatch_toggle, LEGACY_RGB_252525, 0);
+        lv_obj_set_style_bg_color(stopwatch_toggle, BG_SURFACE_SUBTLE, 0);
         lv_obj_set_style_shadow_width(stopwatch_toggle, 0, 0);
         lv_obj_set_style_pad_all(stopwatch_toggle, 0, 0);
         lv_obj_set_style_text_color(stopwatch_toggle, FG_PRIMARY, 0);

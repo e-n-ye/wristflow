@@ -34,6 +34,19 @@ lv_obj_t * screen_alarm_create(void)
 {
     LV_TRACE_OBJ_CREATE("begin");
 
+    static lv_style_t surface_pressed;
+
+    static bool style_inited = false;
+
+    if (!style_inited) {
+        /*Init all styles*/
+        lv_style_init(&surface_pressed);
+
+        lv_style_set_bg_color(&surface_pressed, BG_SURFACE_PRESSED);
+
+        style_inited = true;
+    }
+
 
     lv_obj_t * the_root = NULL;
 
@@ -54,26 +67,25 @@ lv_obj_t * screen_alarm_create(void)
 
         lv_obj_t * app_back = lv_button_create(lv_obj_0);
         lv_obj_set_name(app_back, "app_back");
-        lv_obj_set_x(app_back, 18);
-        lv_obj_set_y(app_back, 14);
+        lv_obj_set_x(app_back, 24);
+        lv_obj_set_y(app_back, 18);
         lv_obj_set_width(app_back, 222);
-        lv_obj_set_height(app_back, 52);
+        lv_obj_set_height(app_back, 48);
         lv_obj_set_style_bg_opa(app_back, (255 * 0 / 100), 0);
         lv_obj_set_style_border_width(app_back, 0, 0);
         lv_obj_set_style_shadow_width(app_back, 0, 0);
         lv_obj_set_style_pad_all(app_back, 0, 0);
         lv_obj_t * alarm_back_icon = lv_label_create(app_back);
         lv_obj_set_name(alarm_back_icon, "alarm_back_icon");
-        lv_obj_set_x(alarm_back_icon, 0);
-        lv_obj_set_y(alarm_back_icon, 15);
-        lv_obj_set_flag(alarm_back_icon, LV_OBJ_FLAG_HIDDEN, true);
+        lv_obj_set_x(alarm_back_icon, 1);
+        lv_obj_set_align(alarm_back_icon, LV_ALIGN_LEFT_MID);
         lv_label_set_text(alarm_back_icon, "");
         lv_obj_set_style_text_font(alarm_back_icon, icons_20, 0);
 
         lv_obj_t * alarm_title = lv_label_create(app_back);
         lv_obj_set_name(alarm_title, "alarm_title");
-        lv_obj_set_x(alarm_title, 6);
-        lv_obj_set_y(alarm_title, 12);
+        lv_obj_set_x(alarm_title, 30);
+        lv_obj_set_align(alarm_title, LV_ALIGN_LEFT_MID);
         lv_label_set_text(alarm_title, "闹钟");
         lv_obj_set_style_text_font(alarm_title, title_24, 0);
 
@@ -211,22 +223,24 @@ lv_obj_t * screen_alarm_create(void)
         lv_obj_set_y(alarm_edit_time, 2);
         lv_obj_set_width(alarm_edit_time, 342);
         lv_obj_set_height(alarm_edit_time, 104);
-        lv_obj_set_style_bg_color(alarm_edit_time, LEGACY_RGB_202124, 0);
-        lv_obj_set_style_radius(alarm_edit_time, 24, 0);
+        lv_obj_set_style_bg_color(alarm_edit_time, BG_SURFACE, 0);
+        lv_obj_set_style_radius(alarm_edit_time, 12, 0);
         lv_obj_set_style_shadow_width(alarm_edit_time, 0, 0);
         lv_obj_set_style_pad_all(alarm_edit_time, 0, 0);
+        lv_obj_add_style(alarm_edit_time, &surface_pressed, LV_STATE_PRESSED);
         lv_obj_t * lv_label_1 = lv_label_create(alarm_edit_time);
-        lv_obj_set_x(lv_label_1, 20);
-        lv_obj_set_y(lv_label_1, 12);
+        lv_obj_set_x(lv_label_1, 16);
+        lv_obj_set_y(lv_label_1, 16);
         lv_label_set_text(lv_label_1, "时间设置");
         lv_obj_set_style_text_font(lv_label_1, title_24, 0);
 
         lv_obj_t * alarm_draft_time = lv_label_create(alarm_edit_time);
         lv_obj_set_name(alarm_draft_time, "alarm_draft_time");
-        lv_obj_set_x(alarm_draft_time, 20);
-        lv_obj_set_y(alarm_draft_time, 54);
+        lv_obj_set_x(alarm_draft_time, 16);
+        lv_obj_set_y(alarm_draft_time, 57);
         lv_label_set_text(alarm_draft_time, "07:00");
-        lv_obj_set_style_text_font(alarm_draft_time, value_36, 0);
+        lv_obj_set_style_text_font(alarm_draft_time, body_20, 0);
+        lv_obj_set_style_text_color(alarm_draft_time, FG_SECONDARY, 0);
 
         lv_obj_t * alarm_edit_repeat = lv_button_create(alarm_settings_panel);
         lv_obj_set_name(alarm_edit_repeat, "alarm_edit_repeat");
@@ -234,21 +248,22 @@ lv_obj_t * screen_alarm_create(void)
         lv_obj_set_y(alarm_edit_repeat, 120);
         lv_obj_set_width(alarm_edit_repeat, 342);
         lv_obj_set_height(alarm_edit_repeat, 104);
-        lv_obj_set_style_bg_color(alarm_edit_repeat, LEGACY_RGB_202124, 0);
-        lv_obj_set_style_radius(alarm_edit_repeat, 24, 0);
+        lv_obj_set_style_bg_color(alarm_edit_repeat, BG_SURFACE, 0);
+        lv_obj_set_style_radius(alarm_edit_repeat, 12, 0);
         lv_obj_set_style_shadow_width(alarm_edit_repeat, 0, 0);
         lv_obj_set_style_pad_all(alarm_edit_repeat, 0, 0);
+        lv_obj_add_style(alarm_edit_repeat, &surface_pressed, LV_STATE_PRESSED);
         lv_obj_t * lv_label_2 = lv_label_create(alarm_edit_repeat);
-        lv_obj_set_x(lv_label_2, 20);
-        lv_obj_set_y(lv_label_2, 12);
+        lv_obj_set_x(lv_label_2, 16);
+        lv_obj_set_y(lv_label_2, 16);
         lv_label_set_text(lv_label_2, "重复");
         lv_obj_set_style_text_font(lv_label_2, title_24, 0);
 
         lv_obj_t * alarm_draft_rule = lv_label_create(alarm_edit_repeat);
         lv_obj_set_name(alarm_draft_rule, "alarm_draft_rule");
-        lv_obj_set_x(alarm_draft_rule, 20);
+        lv_obj_set_x(alarm_draft_rule, 16);
         lv_obj_set_y(alarm_draft_rule, 57);
-        lv_obj_set_width(alarm_draft_rule, 302);
+        lv_obj_set_width(alarm_draft_rule, 310);
         lv_label_set_text(alarm_draft_rule, "仅一次");
         lv_obj_set_style_text_font(alarm_draft_rule, body_20, 0);
         lv_obj_set_style_text_color(alarm_draft_rule, FG_SECONDARY, 0);
@@ -259,10 +274,11 @@ lv_obj_t * screen_alarm_create(void)
         lv_obj_set_y(alarm_delete, 279);
         lv_obj_set_width(alarm_delete, 144);
         lv_obj_set_height(alarm_delete, 66);
-        lv_obj_set_style_bg_color(alarm_delete, LEGACY_RGB_202124, 0);
+        lv_obj_set_style_bg_color(alarm_delete, BG_SURFACE_SUBTLE, 0);
         lv_obj_set_style_radius(alarm_delete, 33, 0);
         lv_obj_set_style_shadow_width(alarm_delete, 0, 0);
         lv_obj_set_style_pad_all(alarm_delete, 0, 0);
+        lv_obj_add_style(alarm_delete, &surface_pressed, LV_STATE_PRESSED);
         lv_obj_t * lv_label_3 = lv_label_create(alarm_delete);
         lv_obj_set_align(lv_label_3, LV_ALIGN_CENTER);
         lv_label_set_text(lv_label_3, "");
@@ -410,7 +426,7 @@ lv_obj_t * screen_alarm_create(void)
         lv_obj_set_width(alarm_error, 342);
         lv_obj_set_flag(alarm_error, LV_OBJ_FLAG_HIDDEN, true);
         lv_label_set_text(alarm_error, "保存失败");
-        lv_obj_set_style_text_color(alarm_error, ACCENT_RED, 0);
+        lv_obj_set_style_text_color(alarm_error, FG_DANGER, 0);
         lv_obj_set_style_text_align(alarm_error, LV_TEXT_ALIGN_CENTER, 0);
 
         lv_obj_t * alarm_status = lv_label_create(lv_obj_0);

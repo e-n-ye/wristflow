@@ -83,7 +83,7 @@ lv_obj_t * alarm_reminder_create(lv_obj_t * parent)
         lv_obj_set_y(alarm_reminder_close, 330);
         lv_obj_set_width(alarm_reminder_close, 342);
         lv_obj_set_height(alarm_reminder_close, 66);
-        lv_obj_set_style_bg_color(alarm_reminder_close, BG_SURFACE, 0);
+        lv_obj_set_style_bg_color(alarm_reminder_close, BG_SURFACE_SUBTLE, 0);
         lv_obj_set_style_radius(alarm_reminder_close, 33, 0);
         lv_obj_set_style_shadow_width(alarm_reminder_close, 0, 0);
         lv_obj_set_style_pad_all(alarm_reminder_close, 0, 0);

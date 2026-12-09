@@ -59,7 +59,7 @@ lv_obj_t * notification_history_message_create(lv_obj_t * parent)
         lv_obj_set_name(message_source, "message_source");
         lv_obj_set_width(message_source, 342);
         lv_label_set_text(message_source, "QQ");
-        lv_obj_set_style_text_color(message_source, ACCENT_BLUE, 0);
+        lv_obj_set_style_text_color(message_source, ACCENT_SYSTEM, 0);
 
         lv_obj_t * message_title = lv_label_create(lv_obj_0);
         lv_obj_set_name(message_title, "message_title");
