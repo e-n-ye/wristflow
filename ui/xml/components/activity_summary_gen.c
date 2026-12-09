@@ -86,7 +86,7 @@ lv_obj_t * activity_summary_create(lv_obj_t * parent)
         lv_label_set_long_mode(activity_value_1, LV_LABEL_LONG_MODE_DOTS);
         lv_label_set_text(activity_value_1, "--");
         lv_obj_set_style_text_font(activity_value_1, value_36, 0);
-        lv_obj_set_style_text_color(activity_value_1, LEGACY_RGB_E2DB48, 0);
+        lv_obj_set_style_text_color(activity_value_1, ACTIVITY_STEPS, 0);
 
         lv_obj_t * activity_value_2 = lv_label_create(tile_half_0);
         lv_obj_set_name(activity_value_2, "activity_value_2");
@@ -109,7 +109,7 @@ lv_obj_t * activity_summary_create(lv_obj_t * parent)
         lv_arc_set_bg_start_angle(activity_ring_0, 180);
         lv_arc_set_bg_end_angle(activity_ring_0, 360);
         lv_obj_set_style_arc_width(activity_ring_0, 12, 0);
-        lv_obj_set_style_arc_color(activity_ring_0, LEGACY_RGB_593820, 0);
+        lv_obj_set_style_arc_color(activity_ring_0, ACTIVITY_CARD_TRACK_CALORIE, 0);
         lv_obj_add_style(activity_ring_0, &empty_indicator, LV_PART_INDICATOR);
         lv_obj_add_style(activity_ring_0, &hidden_knob, LV_PART_KNOB);
 
@@ -124,7 +124,7 @@ lv_obj_t * activity_summary_create(lv_obj_t * parent)
         lv_arc_set_bg_start_angle(activity_ring_1, 180);
         lv_arc_set_bg_end_angle(activity_ring_1, 360);
         lv_obj_set_style_arc_width(activity_ring_1, 12, 0);
-        lv_obj_set_style_arc_color(activity_ring_1, LEGACY_RGB_4C491F, 0);
+        lv_obj_set_style_arc_color(activity_ring_1, ACTIVITY_CARD_TRACK_STEPS, 0);
         lv_obj_add_style(activity_ring_1, &empty_indicator, LV_PART_INDICATOR);
         lv_obj_add_style(activity_ring_1, &hidden_knob, LV_PART_KNOB);
 
@@ -139,7 +139,7 @@ lv_obj_t * activity_summary_create(lv_obj_t * parent)
         lv_arc_set_bg_start_angle(activity_ring_2, 180);
         lv_arc_set_bg_end_angle(activity_ring_2, 360);
         lv_obj_set_style_arc_width(activity_ring_2, 12, 0);
-        lv_obj_set_style_arc_color(activity_ring_2, LEGACY_RGB_183F50, 0);
+        lv_obj_set_style_arc_color(activity_ring_2, ACTIVITY_CARD_TRACK_MINUTES, 0);
         lv_obj_add_style(activity_ring_2, &empty_indicator, LV_PART_INDICATOR);
         lv_obj_add_style(activity_ring_2, &hidden_knob, LV_PART_KNOB);
 

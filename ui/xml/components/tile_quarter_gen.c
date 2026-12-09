@@ -46,7 +46,7 @@ lv_obj_t * tile_quarter_create(lv_obj_t * parent, lv_color_t surface_color)
         lv_obj_set_flag(lv_obj_0, LV_OBJ_FLAG_SCROLLABLE, false);
         lv_obj_set_style_bg_color(lv_obj_0, surface_color, 0);
         lv_obj_set_style_bg_opa(lv_obj_0, (255 * 100 / 100), 0);
-        lv_obj_set_style_radius(lv_obj_0, RADIUS_LG, 0);
+        lv_obj_set_style_radius(lv_obj_0, 12, 0);
         lv_obj_set_style_border_width(lv_obj_0, 0, 0);
         lv_obj_set_style_pad_all(lv_obj_0, 0, 0);
         lv_obj_set_style_grid_cell_column_span(lv_obj_0, 1, 0);

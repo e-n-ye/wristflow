@@ -99,11 +99,14 @@ void wristflow_activity_render(lv_obj_t *root, const wristflow_watch_snapshot_t 
         if (i >= 3) continue;
         char text[32], name[32]; wristflow_activity_value(metric, text, sizeof text);
         lv_obj_t *value = named(root, values[i]); lv_label_set_text(value, text);
-        lv_obj_set_style_text_font(value, metric->total_valid && metric->total > 99999 ? title_24 : value_36, 0);
+        const lv_font_t *font = metric->total_valid && metric->total > 99999 ? title_24 : value_36;
+        lv_obj_set_style_text_font(value, font, 0);
         snprintf(name, sizeof name, "overview_goal_%u", i);
-        if (metric->goal_valid && metric->goal) snprintf(text, sizeof text, "/ %lu", (unsigned long)metric->goal);
-        else snprintf(text, sizeof text, "/ --");
+        if (metric->goal_valid && metric->goal) snprintf(text, sizeof text, " / %lu", (unsigned long)metric->goal);
+        else snprintf(text, sizeof text, " / --");
         lv_label_set_text(named(root, name), text);
+        /* Current and goal read as one "186 / 400" figure, so they share a size. */
+        lv_obj_set_style_text_font(named(root, name), font, 0);
     }
 }
 
