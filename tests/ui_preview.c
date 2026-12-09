@@ -50,7 +50,9 @@ int main(int argc, char **argv)
         char expected[3];
         snprintf(expected, sizeof(expected), "%02u", time % 60);
         assert(wristflow_watchface_set_time(face, time / 60, time % 60));
-        assert(strcmp(lv_label_get_text(lv_obj_find_by_name(face, "minute_label")), expected) == 0);
+        assert(strcmp(lv_label_get_text(lv_obj_find_by_name(face, "large_minute")), expected) == 0);
+        snprintf(expected, sizeof(expected), "%02u", time / 60);
+        assert(strcmp(lv_label_get_text(lv_obj_find_by_name(face, "large_hour")), expected) == 0);
     }
     for (unsigned int hour = 1; hour <= 12; ++hour) {
         char name[32];

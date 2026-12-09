@@ -52,25 +52,27 @@ lv_obj_t * face_thumbnail_create(lv_obj_t * parent, bool simple)
         lv_obj_set_style_radius(lv_obj_0, 24, 0);
         lv_obj_set_style_pad_all(lv_obj_0, 0, 0);
 
-        lv_obj_t * thumb_hour = lv_image_create(lv_obj_0);
-        lv_obj_set_name(thumb_hour, "thumb_hour");
-        lv_obj_set_x(thumb_hour, 31);
-        lv_obj_set_y(thumb_hour, 26);
-        lv_obj_set_width(thumb_hour, 171);
-        lv_obj_set_height(thumb_hour, 141);
-        lv_image_set_src(thumb_hour, hour_10);
-        lv_image_set_inner_align(thumb_hour, LV_IMAGE_ALIGN_STRETCH);
-        lv_obj_set_flag(thumb_hour, LV_OBJ_FLAG_HIDDEN, simple);
+        lv_obj_t * thumb_large_hour = lv_label_create(lv_obj_0);
+        lv_obj_set_name(thumb_large_hour, "thumb_large_hour");
+        lv_obj_set_x(thumb_large_hour, 0);
+        lv_obj_set_y(thumb_large_hour, 40);
+        lv_obj_set_width(thumb_large_hour, 234);
+        lv_label_set_text(thumb_large_hour, "10");
+        lv_obj_set_style_text_font(thumb_large_hour, clock_80, 0);
+        lv_obj_set_style_text_color(thumb_large_hour, ACCENT_SYSTEM, 0);
+        lv_obj_set_style_text_align(thumb_large_hour, LV_TEXT_ALIGN_CENTER, 0);
+        lv_obj_set_flag(thumb_large_hour, LV_OBJ_FLAG_HIDDEN, simple);
 
-        lv_obj_t * thumb_minute = lv_label_create(lv_obj_0);
-        lv_obj_set_name(thumb_minute, "thumb_minute");
-        lv_obj_set_x(thumb_minute, 0);
-        lv_obj_set_y(thumb_minute, 216);
-        lv_obj_set_width(thumb_minute, 234);
-        lv_label_set_text(thumb_minute, "48");
-        lv_obj_set_style_text_font(thumb_minute, value_36, 0);
-        lv_obj_set_style_text_align(thumb_minute, LV_TEXT_ALIGN_CENTER, 0);
-        lv_obj_set_flag(thumb_minute, LV_OBJ_FLAG_HIDDEN, simple);
+        lv_obj_t * thumb_large_minute = lv_label_create(lv_obj_0);
+        lv_obj_set_name(thumb_large_minute, "thumb_large_minute");
+        lv_obj_set_x(thumb_large_minute, 0);
+        lv_obj_set_y(thumb_large_minute, 140);
+        lv_obj_set_width(thumb_large_minute, 234);
+        lv_label_set_text(thumb_large_minute, "08");
+        lv_obj_set_style_text_font(thumb_large_minute, clock_80, 0);
+        lv_obj_set_style_text_color(thumb_large_minute, ACCENT_SYSTEM, 0);
+        lv_obj_set_style_text_align(thumb_large_minute, LV_TEXT_ALIGN_CENTER, 0);
+        lv_obj_set_flag(thumb_large_minute, LV_OBJ_FLAG_HIDDEN, simple);
 
         lv_obj_t * thumb_simple = lv_label_create(lv_obj_0);
         lv_obj_set_name(thumb_simple, "thumb_simple");

@@ -12,6 +12,13 @@ It is a demo subset, not a complete font for incoming notification text.
 The editor converts this TTF to embedded bitmap fonts at the sizes declared
 in `globals.xml`. Generated fonts and their subsets remain covered by the OFL.
 
+`WristFlowDisplay-Bold.ttf` is the weight-700 instance of the Noto Sans SC
+variable font pinned in [UI-1](../../../docs/UI-DESIGN.md#ui-1-bold-samples-r2).
+It uses the family name `WristFlow Display` under the same OFL. Reproduce the
+time-only subset with `scripts/generate_display_font.py <source.ttf>`. The
+script checks the source SHA-256 before subsetting. In UI-8a the official
+Editor exports digits and hyphen at 216 px into `display_216_data.c`.
+
 `WristFlowIcons.ttf` is a renamed subset of the fixed SDK's
 `scripts/built_in_font/FontAwesome5-Solid+Brands+Regular.woff` (Fonticons, Inc.).
 Its OFL and attribution are retained in `ICONS-LICENSE.txt`. It contains only

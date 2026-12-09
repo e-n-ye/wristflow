@@ -1,6 +1,7 @@
 #include "ui_demo.h"
 #include "wristflow_ui.h"
 #include "ui_shell.h"
+#include "product_state.h"
 
 static wristflow_ui_shell_t *shell;
 static wristflow_brightness_cb_t brightness_cb;
@@ -42,7 +43,9 @@ void wristflow_demo_start(void)
     };
     wristflow_ui_shell_config_t config = {
         .watchface = &wristflow_default_watchface, .cards = cards, .card_count = sizeof(cards) / sizeof(cards[0]),
-        .controls = screen_control_center_create, .initial_snapshot = {.hour_24 = 22, .minute = 48, .battery_percent = 53},
+        .controls = screen_control_center_create,
+        .initial_snapshot = {.hour_24 = 22, .minute = 48, .battery_percent = 53,
+            .utc_seconds = WRISTFLOW_TIME_MIN + 14U * 3600U + 48U * 60U},
         .enable_apps = true, .set_brightness = brightness_cb, .platform_context = platform_context
     };
     /* UI-only sample data. This source is not compiled into Product. */

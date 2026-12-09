@@ -23,12 +23,14 @@ int main(void)
     assert(shell);
     wristflow_ui_shell_enable_display_policy(shell);
     wf_resource_probe_t probe = {0};
-    const void *images[] = {hour_1, hour_7, hour_unknown, NULL,
-        hour_2, hour_3, hour_4, hour_5, hour_6, hour_8, hour_9, hour_10, hour_11, hour_12};
+    const void *images[] = {menu_activity_88, menu_alarm_88, menu_blood_oxygen_88, NULL,
+        menu_breathing_88, menu_compass_88, menu_countdown_88, menu_flashlight_88,
+        menu_game_2048_88, menu_heart_rate_88, menu_settings_88, menu_sleep_88,
+        menu_stopwatch_88, menu_weather_88};
     for (unsigned i = 0; i < 14; ++i) {
         if (i == 3) continue;
         assert(wf_resource_probe_start(&probe, shell, i, i+1));
-        assert(lv_image_get_src(lv_obj_find_by_name(probe.root, "hour_artwork")) == images[i]);
+        assert(lv_image_get_src(lv_obj_find_by_name(probe.root, "resource_image")) == images[i]);
         assert(!wf_resource_probe_start(&probe, shell, i, i+1));
         wf_resource_probe_stop(&probe, 2);
         assert(!probe.active && !probe.root && probe.reason == 2);
@@ -46,9 +48,9 @@ int main(void)
     wristflow_ui_shell_release_awake(shell, &owner);
     assert(!wf_resource_probe_start(&probe, shell, 15, 100));
     assert(wf_resource_probe_start(&probe, shell, 14, 100));
-    lv_obj_t *thumb = lv_obj_find_by_name(probe.root, "thumb_hour");
-    assert(thumb && lv_image_get_src(thumb) == hour_10);
-    assert(lv_image_get_inner_align(thumb) == LV_IMAGE_ALIGN_STRETCH);
+    lv_obj_t *thumb = lv_obj_find_by_name(probe.root, "thumb_large_hour");
+    assert(thumb && !lv_obj_has_flag(thumb, LV_OBJ_FLAG_HIDDEN));
+    assert(lv_obj_get_style_text_font(thumb, 0) == clock_80);
     wf_resource_probe_stop(&probe, 2);
     assert(!wf_resource_probe_start(&probe, shell, 3, 0));
     assert(wf_resource_probe_start(&probe, shell, 3, 100));

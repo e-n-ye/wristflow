@@ -156,10 +156,10 @@ int main(int argc, char **argv)
     advance(80000); assert(strcmp(paused, lv_label_get_text(named("countdown_remaining"))) == 0);
     assert(wristflow_ui_shell_key(shell)); advance(400);
     visible("countdown_indicator", true); snapshot("countdown_home_paused");
-    lv_area_t indicator_area, battery_area;
+    lv_area_t indicator_area, date_area;
     lv_obj_get_coords(named("countdown_indicator"), &indicator_area);
-    lv_obj_get_coords(named("battery_label"), &battery_area);
-    assert(indicator_area.x1 > battery_area.x2);
+    lv_obj_get_coords(named("large_date"), &date_area);
+    assert(indicator_area.x1 > date_area.x2);
     click("countdown_indicator"); visible("countdown_paused", true);
     assert(strcmp(paused, lv_label_get_text(named("countdown_remaining"))) == 0);
     click("countdown_toggle"); visible("countdown_paused", false);

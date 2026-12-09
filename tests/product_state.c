@@ -40,7 +40,7 @@ static void legacy_record(const wristflow_settings_t *s, unsigned version, uint8
 int main(void)
 {
     wristflow_settings_t defaults = wristflow_settings_default();
-    assert(defaults.brightness == 60 && strcmp(defaults.face_id, "diffusion") == 0);
+    assert(defaults.brightness == 60 && strcmp(defaults.face_id, "large") == 0);
     assert(defaults.menu_layout == WRISTFLOW_MENU_LIST);
     assert(defaults.face_long_press && defaults.screen_timeout == 10);
     assert(defaults.breathing_minutes == 1 && defaults.vibration_mode == WRISTFLOW_VIBRATION_STANDARD && !defaults.wrist_wake);
@@ -91,9 +91,14 @@ int main(void)
     assert(wristflow_settings_decode(&restored, record, sizeof record));
     wristflow_settings_t v7 = chosen; v7.wrist_wake = false;
     assert(wristflow_settings_equal(&restored, &v7));
-    legacy_record(&defaults, 8, record); record[13] = 1; seal(record);
+    wristflow_settings_t legacy_face = defaults;
+    strcpy(legacy_face.face_id, "diffusion");
+    legacy_record(&legacy_face, 10, record);
     assert(wristflow_settings_decode(&restored, record, sizeof record));
-    assert(!strcmp(restored.face_id, "diffusion") && restored.wrist_wake);
+    assert(wristflow_settings_equal(&restored, &defaults));
+    legacy_record(&legacy_face, 8, record); record[13] = 1; seal(record);
+    assert(wristflow_settings_decode(&restored, record, sizeof record));
+    assert(!strcmp(restored.face_id, "large") && restored.wrist_wake);
     for (unsigned flag = 2; flag <= 255; ++flag) {
         record[13] = (uint8_t)flag; seal(record); restored = defaults;
         assert(!wristflow_settings_decode(&restored, record, sizeof record));
@@ -121,7 +126,7 @@ int main(void)
     restored = chosen; restored.vibration_mode = (wristflow_vibration_mode_t)-1;
     assert(!wristflow_settings_encode(&restored, record));
     assert(wristflow_settings_encode(&defaults, record));
-    assert(wristflow_settings_decode(&restored, record, sizeof record) && !strcmp(restored.face_id, "diffusion"));
+    assert(wristflow_settings_decode(&restored, record, sizeof record) && !strcmp(restored.face_id, "large"));
     assert(wristflow_settings_encode(&chosen, record));
     for (unsigned byte = 0; byte < sizeof record; ++byte) {
         for (unsigned bit = 0; bit < 8; ++bit) {

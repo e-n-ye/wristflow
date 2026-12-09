@@ -429,6 +429,7 @@ extern lv_font_t * value_36;
 extern lv_font_t * icons_44;
 extern lv_font_t * icons_20;
 extern lv_font_t * icons_34;
+extern lv_font_t * display_216;
 
 
 /*----------------
@@ -448,19 +449,6 @@ extern const void * control_phone;
 extern const void * control_drain;
 extern const void * control_battery;
 extern const void * control_awake;
-extern const void * hour_unknown;
-extern const void * hour_1;
-extern const void * hour_2;
-extern const void * hour_3;
-extern const void * hour_4;
-extern const void * hour_5;
-extern const void * hour_6;
-extern const void * hour_7;
-extern const void * hour_8;
-extern const void * hour_9;
-extern const void * hour_10;
-extern const void * hour_11;
-extern const void * hour_12;
 extern const void * weather_sun_track;
 extern const void * weather_icon_sun_48;
 extern const void * weather_icon_sun_32;

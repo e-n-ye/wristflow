@@ -49,37 +49,33 @@ lv_obj_t * screen_watchface_create(void)
         lv_obj_set_style_border_width(lv_obj_0, 0, 0);
         lv_obj_set_style_pad_all(lv_obj_0, 0, 0);
         lv_obj_set_style_radius(lv_obj_0, 0, 0);
-        lv_obj_set_style_text_color(lv_obj_0, FG_PRIMARY, 0);
-        lv_obj_set_style_text_font(lv_obj_0, body_20, 0);
+        lv_obj_set_style_text_color(lv_obj_0, ACCENT_SYSTEM, 0);
+        lv_obj_set_style_text_font(lv_obj_0, display_216, 0);
 
-        lv_obj_t * battery_icon = lv_label_create(lv_obj_0);
-        lv_obj_set_name(battery_icon, "battery_icon");
-        lv_obj_set_x(battery_icon, 151);
-        lv_obj_set_y(battery_icon, 25);
-        lv_label_set_text(battery_icon, "");
-        lv_obj_set_style_text_font(battery_icon, icons_20, 0);
+        lv_obj_t * large_hour = lv_label_create(lv_obj_0);
+        lv_obj_set_name(large_hour, "large_hour");
+        lv_obj_set_x(large_hour, 0);
+        lv_obj_set_y(large_hour, 72);
+        lv_obj_set_width(large_hour, 390);
+        lv_label_set_text(large_hour, "10");
+        lv_obj_set_style_text_align(large_hour, LV_TEXT_ALIGN_CENTER, 0);
 
-        lv_obj_t * battery_label = lv_label_create(lv_obj_0);
-        lv_obj_set_name(battery_label, "battery_label");
-        lv_obj_set_x(battery_label, 181);
-        lv_obj_set_y(battery_label, 20);
-        lv_obj_set_width(battery_label, 65);
-        lv_label_set_text(battery_label, "53%");
+        lv_obj_t * large_minute = lv_label_create(lv_obj_0);
+        lv_obj_set_name(large_minute, "large_minute");
+        lv_obj_set_x(large_minute, 0);
+        lv_obj_set_y(large_minute, 248);
+        lv_obj_set_width(large_minute, 390);
+        lv_label_set_text(large_minute, "08");
+        lv_obj_set_style_text_align(large_minute, LV_TEXT_ALIGN_CENTER, 0);
 
-        lv_obj_t * hour_artwork = lv_image_create(lv_obj_0);
-        lv_obj_set_name(hour_artwork, "hour_artwork");
-        lv_obj_set_x(hour_artwork, 24);
-        lv_obj_set_y(hour_artwork, 66);
-        lv_image_set_src(hour_artwork, hour_10);
-
-        lv_obj_t * minute_label = lv_label_create(lv_obj_0);
-        lv_obj_set_name(minute_label, "minute_label");
-        lv_obj_set_x(minute_label, 0);
-        lv_obj_set_y(minute_label, 365);
-        lv_obj_set_width(minute_label, 390);
-        lv_label_set_text(minute_label, "48");
-        lv_obj_set_style_text_align(minute_label, LV_TEXT_ALIGN_CENTER, 0);
-        lv_obj_set_style_text_font(minute_label, metric_56, 0);
+        lv_obj_t * large_date = lv_label_create(lv_obj_0);
+        lv_obj_set_name(large_date, "large_date");
+        lv_obj_set_x(large_date, 24);
+        lv_obj_set_y(large_date, 24);
+        lv_obj_set_width(large_date, 242);
+        lv_label_set_text(large_date, "12月8日 周二");
+        lv_obj_set_style_text_font(large_date, body_20, 0);
+        lv_obj_set_style_text_color(large_date, FG_SECONDARY, 0);
 
         the_root = lv_obj_0;
     }
