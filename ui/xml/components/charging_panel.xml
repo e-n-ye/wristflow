@@ -1,12 +1,45 @@
 <component>
+    <!-- UI batch 8 (R5 C): 24 edge segments clockwise from the top-left
+         (top 0-5, right 6-11, bottom 12-17, left 18-23), four static corner
+         marks and a baked angular bolt.  Runtime lights segments for the
+         estimate and swaps the bolt/state colour on fault. -->
     <view name="charging_panel" width="390" height="450" scrollable="false" clickable="true" style_bg_color="#bg_black" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0" style_text_color="#fg_primary">
-        <lv_obj name="charging_ring" x="24" y="24" width="342" height="402" scrollable="false" clickable="false" style_bg_opa="0%" style_border_width="12" style_border_color="#legacy_rgb_163b38" style_radius="70" style_pad_all="0" />
-        <lv_obj x="163" y="8" width="64" height="56" scrollable="false" clickable="false" style_bg_color="#bg_black" style_bg_opa="100%" style_border_width="0" style_pad_all="0">
-            <lv_label name="charging_bolt" align="center" text="&#xf0e7;" style_text_font="icons_44" style_text_color="#legacy_rgb_00dfc0" />
-        </lv_obj>
-        <lv_label name="charging_clock" x="40" y="172" width="310" height="100" text="21:10" style_text_font="clock_80" style_text_align="center" />
-        <lv_label name="charging_percent" x="60" y="278" width="270" height="48" text="~59%" style_text_font="value_36" style_text_align="center" />
-        <lv_label name="charging_state" x="60" y="333" width="270" text="充电中" style_text_font="notification_22" style_text_align="center" />
-        <lv_label name="charging_hint" x="60" y="368" width="270" text="估算电量" style_text_font="notification_22" style_text_align="center" style_text_color="#fg_secondary" />
+        <lv_obj x="37" y="30" width="12" height="2" scrollable="false" clickable="false" style_bg_color="#fg_muted" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0" />
+        <lv_obj x="37" y="30" width="2" height="20" scrollable="false" clickable="false" style_bg_color="#fg_muted" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0" />
+        <lv_obj x="341" y="30" width="12" height="2" scrollable="false" clickable="false" style_bg_color="#fg_muted" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0" />
+        <lv_obj x="351" y="30" width="2" height="20" scrollable="false" clickable="false" style_bg_color="#fg_muted" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0" />
+        <lv_obj x="37" y="415" width="12" height="2" scrollable="false" clickable="false" style_bg_color="#fg_muted" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0" />
+        <lv_obj x="37" y="397" width="2" height="20" scrollable="false" clickable="false" style_bg_color="#fg_muted" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0" />
+        <lv_obj x="341" y="415" width="12" height="2" scrollable="false" clickable="false" style_bg_color="#fg_muted" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0" />
+        <lv_obj x="351" y="397" width="2" height="20" scrollable="false" clickable="false" style_bg_color="#fg_muted" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0" />
+        <lv_obj name="charging_seg_0" x="52" y="31" width="38" height="5" scrollable="false" clickable="false" style_bg_color="#control_off" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0" />
+        <lv_obj name="charging_seg_1" x="100" y="31" width="38" height="5" scrollable="false" clickable="false" style_bg_color="#control_off" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0" />
+        <lv_obj name="charging_seg_2" x="148" y="31" width="38" height="5" scrollable="false" clickable="false" style_bg_color="#control_off" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0" />
+        <lv_obj name="charging_seg_3" x="196" y="31" width="38" height="5" scrollable="false" clickable="false" style_bg_color="#control_off" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0" />
+        <lv_obj name="charging_seg_4" x="244" y="31" width="38" height="5" scrollable="false" clickable="false" style_bg_color="#control_off" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0" />
+        <lv_obj name="charging_seg_5" x="292" y="31" width="38" height="5" scrollable="false" clickable="false" style_bg_color="#control_off" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0" />
+        <lv_obj name="charging_seg_6" x="348" y="69" width="5" height="41" scrollable="false" clickable="false" style_bg_color="#control_off" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0" />
+        <lv_obj name="charging_seg_7" x="348" y="124" width="5" height="41" scrollable="false" clickable="false" style_bg_color="#control_off" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0" />
+        <lv_obj name="charging_seg_8" x="348" y="179" width="5" height="41" scrollable="false" clickable="false" style_bg_color="#control_off" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0" />
+        <lv_obj name="charging_seg_9" x="348" y="234" width="5" height="41" scrollable="false" clickable="false" style_bg_color="#control_off" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0" />
+        <lv_obj name="charging_seg_10" x="348" y="289" width="5" height="41" scrollable="false" clickable="false" style_bg_color="#control_off" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0" />
+        <lv_obj name="charging_seg_11" x="348" y="344" width="5" height="41" scrollable="false" clickable="false" style_bg_color="#control_off" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0" />
+        <lv_obj name="charging_seg_12" x="292" y="411" width="38" height="5" scrollable="false" clickable="false" style_bg_color="#control_off" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0" />
+        <lv_obj name="charging_seg_13" x="244" y="411" width="38" height="5" scrollable="false" clickable="false" style_bg_color="#control_off" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0" />
+        <lv_obj name="charging_seg_14" x="196" y="411" width="38" height="5" scrollable="false" clickable="false" style_bg_color="#control_off" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0" />
+        <lv_obj name="charging_seg_15" x="148" y="411" width="38" height="5" scrollable="false" clickable="false" style_bg_color="#control_off" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0" />
+        <lv_obj name="charging_seg_16" x="100" y="411" width="38" height="5" scrollable="false" clickable="false" style_bg_color="#control_off" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0" />
+        <lv_obj name="charging_seg_17" x="52" y="411" width="38" height="5" scrollable="false" clickable="false" style_bg_color="#control_off" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0" />
+        <lv_obj name="charging_seg_18" x="37" y="344" width="5" height="41" scrollable="false" clickable="false" style_bg_color="#control_off" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0" />
+        <lv_obj name="charging_seg_19" x="37" y="289" width="5" height="41" scrollable="false" clickable="false" style_bg_color="#control_off" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0" />
+        <lv_obj name="charging_seg_20" x="37" y="234" width="5" height="41" scrollable="false" clickable="false" style_bg_color="#control_off" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0" />
+        <lv_obj name="charging_seg_21" x="37" y="179" width="5" height="41" scrollable="false" clickable="false" style_bg_color="#control_off" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0" />
+        <lv_obj name="charging_seg_22" x="37" y="124" width="5" height="41" scrollable="false" clickable="false" style_bg_color="#control_off" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0" />
+        <lv_obj name="charging_seg_23" x="37" y="69" width="5" height="41" scrollable="false" clickable="false" style_bg_color="#control_off" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0" />
+        <lv_image name="charging_bolt" src="charging_bolt" x="172" y="66" width="50" height="62" />
+        <lv_label name="charging_clock" x="40" y="151" width="310" height="100" text="21:10" style_text_font="clock_80" style_text_align="center" />
+        <lv_label name="charging_percent" x="40" y="233" width="310" height="64" text="~59%" style_text_font="metric_56" style_text_align="center" />
+        <lv_label name="charging_state" x="60" y="320" width="270" text="充电中" style_text_font="notification_22" style_text_align="center" style_text_color="#status_success" />
+        <lv_label name="charging_hint" x="60" y="354" width="270" text="估算电量" style_text_font="notification_22" style_text_align="center" style_text_color="#fg_secondary" />
     </view>
 </component>

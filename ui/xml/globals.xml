@@ -80,10 +80,8 @@
 		<!-- Existing RGB values retained during the UI redesign. Migrate usages by semantic role. -->
 		<color name="legacy_rgb_0065ff" value="0x0065ff" />
 		<color name="legacy_rgb_00cabf" value="0x00cabf" />
-		<color name="legacy_rgb_00dfc0" value="0x00dfc0" />
 		<color name="legacy_rgb_09272c" value="0x09272c" />
 		<color name="legacy_rgb_143d63" value="0x143d63" />
-		<color name="legacy_rgb_163b38" value="0x163b38" />
 		<color name="legacy_rgb_164e80" value="0x164e80" />
 		<color name="legacy_rgb_16ba82" value="0x16ba82" />
 		<color name="legacy_rgb_173a69" value="0x173a69" />
@@ -192,6 +190,8 @@
         <data name="weather_icon_fog_32" src_path="images/weather_icon_fog_32.png" color_format="rgb565" />
         <data name="countdown_dial" src_path="images/countdown_dial.png" color_format="rgb565" />
         <data name="countdown_dial_pressed" src_path="images/countdown_dial_pressed.png" color_format="rgb565" />
+        <data name="charging_bolt" src_path="images/charging_bolt.png" color_format="rgb565" />
+        <data name="charging_bolt_fault" src_path="images/charging_bolt_fault.png" color_format="rgb565" />
         <data name="flashlight_hint_chevron" src_path="images/flashlight_hint_chevron.png" color_format="rgb565" />
         <data name="card_icon_heart_rate" src_path="images/card_icon_heart_rate.png" color_format="rgb565" />
         <data name="card_icon_heart_rate_white" src_path="images/card_icon_heart_rate_white.png" color_format="rgb565" />
