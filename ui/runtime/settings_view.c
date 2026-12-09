@@ -322,7 +322,6 @@ lv_obj_t *wristflow_settings_screen(wristflow_ui_shell_t *shell, wristflow_surfa
             SETTINGS_ROW("settings_sound", WRISTFLOW_SURFACE_SOUND_SETTINGS, sound),
             SETTINGS_ROW("settings_dnd", WRISTFLOW_SURFACE_DND_SETTINGS, dnd),
             SETTINGS_ROW("settings_notifications", WRISTFLOW_SURFACE_NOTIFICATION_SETTINGS, notifications),
-            SETTINGS_ROW("settings_keys", WRISTFLOW_SURFACE_KEY_SETTINGS, keys),
             SETTINGS_ROW("settings_layout", WRISTFLOW_SURFACE_MENU_LAYOUT, layout),
             SETTINGS_ROW("settings_battery", WRISTFLOW_SURFACE_SYSTEM, battery),
             SETTINGS_ROW("settings_system", WRISTFLOW_SURFACE_SYSTEM_SETTINGS, system),

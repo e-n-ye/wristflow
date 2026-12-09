@@ -232,8 +232,6 @@
         <data name="settings_dnd_56_pressed" src_path="images/settings_dnd_56_pressed.png" color_format="rgb565" />
         <data name="settings_notifications_56" src_path="images/settings_notifications_56.png" color_format="rgb565" />
         <data name="settings_notifications_56_pressed" src_path="images/settings_notifications_56_pressed.png" color_format="rgb565" />
-        <data name="settings_keys_56" src_path="images/settings_keys_56.png" color_format="rgb565" />
-        <data name="settings_keys_56_pressed" src_path="images/settings_keys_56_pressed.png" color_format="rgb565" />
         <data name="settings_layout_56" src_path="images/settings_layout_56.png" color_format="rgb565" />
         <data name="settings_layout_56_pressed" src_path="images/settings_layout_56_pressed.png" color_format="rgb565" />
         <data name="settings_battery_56" src_path="images/settings_battery_56.png" color_format="rgb565" />

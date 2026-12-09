@@ -7,7 +7,6 @@
             <settings_entry name="settings_sound" title="声音与振动" />
             <settings_entry name="settings_dnd" title="勿扰模式" />
             <settings_entry name="settings_notifications" title="消息通知" />
-            <settings_entry name="settings_keys" title="按键设置" />
             <settings_entry name="settings_layout" title="应用布局" />
             <settings_entry name="settings_battery" title="电池" />
             <settings_entry name="settings_system" title="系统操作" />

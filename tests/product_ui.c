@@ -452,7 +452,7 @@ int main(int argc, char **argv)
     assert(!lv_obj_find_by_name(lv_screen_active(), "brightness_slider"));
     assert(wristflow_ui_shell_open(shell, WRISTFLOW_SURFACE_SETTINGS));
     advance();
-    assert(lv_obj_get_child_count(named(lv_screen_active(), "settings_scroll")) == 10);
+    assert(lv_obj_get_child_count(named(lv_screen_active(), "settings_scroll")) == 9);
     {
         lv_obj_t *faces = named(lv_screen_active(), "settings_faces");
         lv_obj_t *slot = named(faces, "settings_icon_slot");
@@ -461,8 +461,9 @@ int main(int argc, char **argv)
         lv_obj_add_state(faces, LV_STATE_PRESSED);
         assert(lv_obj_get_style_bg_image_src(slot, LV_PART_MAIN) == settings_watchfaces_56_pressed);
         lv_obj_remove_state(faces, LV_STATE_PRESSED);
-        assert(lv_obj_get_style_bg_image_src(named(named(lv_screen_active(), "settings_keys"), "settings_icon_slot"),
-            LV_PART_MAIN) == settings_keys_56);
+        assert(lv_obj_get_style_bg_image_src(named(named(lv_screen_active(), "settings_dnd"), "settings_icon_slot"),
+            LV_PART_MAIN) == settings_dnd_56);
+        assert(!lv_obj_find_by_name(lv_screen_active(), "settings_keys"));
     }
     lv_obj_scroll_to_view(named(lv_screen_active(), "settings_battery"), LV_ANIM_OFF); advance();
     click(named(lv_screen_active(), "settings_battery"));
