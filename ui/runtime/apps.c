@@ -1,4 +1,5 @@
 #include "apps.h"
+#include "header_clock.h"
 #include "endurance_view.h"
 #include "stopwatch.h"
 #include "app_registry.h"
@@ -192,8 +193,7 @@ static void render_stopwatch(wristflow_apps_t *apps)
     lv_label_set_text(named(root, "stopwatch_reset_icon"), apps->stopwatch.running ? "\xef\x80\xa4" : "\xef\x8b\xb1");
     lv_obj_set_state(named(root, "stopwatch_reset"), LV_STATE_DISABLED, apps->stopwatch.running && full);
     lv_obj_set_flag(named(root, "stopwatch_limit"), LV_OBJ_FLAG_HIDDEN, !full);
-    if (apps->snapshot.time_unavailable) lv_label_set_text(named(root, "stopwatch_clock"), "--:--");
-    else lv_label_set_text_fmt(named(root, "stopwatch_clock"), "%02u:%02u", apps->snapshot.hour_24, apps->snapshot.minute);
+    wristflow_header_clock(named(root, "stopwatch_clock"), &apps->snapshot);
 
     lv_obj_t *list = named(root, "stopwatch_laps");
     lv_obj_set_flag(list, LV_OBJ_FLAG_HIDDEN, !apps->stopwatch.lap_count);
@@ -410,8 +410,7 @@ static void render_power(lv_obj_t *root, const wristflow_watch_snapshot_t *snaps
         power->input_good ? "USB 输入有效" : "USB 输入无效");
     /* R5 removed the estimate notes; only UI Demo still marks its sample data. */
     lv_obj_set_flag(named(root, "battery_source"), LV_OBJ_FLAG_HIDDEN, product_mode);
-    if (snapshot->time_unavailable) lv_label_set_text(named(root, "battery_time"), "--:--");
-    else lv_label_set_text_fmt(named(root, "battery_time"), "%02u:%02u", snapshot->hour_24, snapshot->minute);
+    wristflow_header_clock(named(root, "battery_time"), snapshot);
 }
 
 static void sync_brightness(wristflow_apps_t *apps)
@@ -786,11 +785,8 @@ lv_obj_t *wristflow_apps_screen(wristflow_apps_t *apps, wristflow_surface_t surf
         bind_click(root, "layout_grid", choose_menu_layout, apps);
         sync_menu_layout(apps);
     } else if (surface == WRISTFLOW_SURFACE_WEATHER) {
-        /* Weather owns its full-screen view and has no common app header. */
-        char time_str[8];
-        if (apps->snapshot.time_unavailable) snprintf(time_str, sizeof time_str, "--:--");
-        else snprintf(time_str, sizeof time_str, "%02u:%02u", apps->snapshot.hour_24, apps->snapshot.minute);
-        wristflow_weather_screen_set_time(root, time_str);
+        /* Weather owns its full-screen view and per-page back headers. */
+        wristflow_weather_screen_set_time(root, &apps->snapshot);
     } else if (surface == WRISTFLOW_SURFACE_ACTIVITY || surface == WRISTFLOW_SURFACE_ACTIVITY_INFO) {
         activity_scroll(root, surface == WRISTFLOW_SURFACE_ACTIVITY ? "activity_scroll" : "activity_info_scroll");
         if (surface == WRISTFLOW_SURFACE_ACTIVITY) bind_click(root, "activity_info", activity_info, apps);
@@ -902,12 +898,7 @@ void wristflow_apps_update(wristflow_apps_t *apps, const wristflow_watch_snapsho
         wristflow_stopwatch_update(&apps->stopwatch, lv_tick_get());
         render_stopwatch(apps);
     }
-    if (apps->screens[WRISTFLOW_SURFACE_WEATHER]) {
-        char time_str[8];
-        if (snapshot->time_unavailable) snprintf(time_str, sizeof time_str, "--:--");
-        else snprintf(time_str, sizeof time_str, "%02u:%02u", snapshot->hour_24, snapshot->minute);
-        wristflow_weather_screen_set_time(apps->screens[WRISTFLOW_SURFACE_WEATHER], time_str);
-    }
+    wristflow_weather_screen_set_time(apps->screens[WRISTFLOW_SURFACE_WEATHER], snapshot);
     sync_brightness(apps);
     render_power(apps->screens[WRISTFLOW_SURFACE_SYSTEM], snapshot, apps->product_mode);
     wristflow_activity_render(apps->screens[WRISTFLOW_SURFACE_ACTIVITY], snapshot);

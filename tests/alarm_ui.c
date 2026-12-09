@@ -210,7 +210,7 @@ int main(int argc, char **argv)
     back(shell); advance(5050); advance(120000); assert(wristflow_ui_shell_key(shell)); advance(400);
     assert(wristflow_ui_shell_navigation(shell)->surface==WRISTFLOW_SURFACE_HOME);
     open(shell); reveal("alarm_row_4"); visible("alarm_row_4",true);
-    wristflow_watch_snapshot_t clock={.time_unavailable=true}; assert(wristflow_ui_shell_update(shell,&clock)); text(named("alarm_clock"),"--:--");
+    wristflow_watch_snapshot_t clock={.time_unavailable=true}; assert(wristflow_ui_shell_update(shell,&clock)); assert(lv_obj_has_flag(named("alarm_clock"),LV_OBJ_FLAG_HIDDEN));
     wristflow_ui_shell_destroy(shell); advance(400); assert(timers()==baseline_timers);
     shell=create(false); open(shell); visible("alarm_empty",true); wristflow_ui_shell_destroy(shell); advance(400);
     shell=create(true); assert(wristflow_ui_shell_key(shell)); advance(400);

@@ -1,4 +1,5 @@
 #include "control_center.h"
+#include "header_clock.h"
 #include "wristflow_ui.h"
 #include <string.h>
 #include <stdio.h>
@@ -127,9 +128,7 @@ void wristflow_control_center_update(wristflow_control_center_t *view, const wri
     if (snapshot->battery_unavailable) snprintf(text, sizeof text, "--");
     else snprintf(text, sizeof text, "%s%u%%", snapshot->power.estimate_valid ? "~" : "", snapshot->battery_percent);
     label(named(view->root, "control_battery_value"), text);
-    if (snapshot->time_unavailable) snprintf(text, sizeof text, "--:--");
-    else snprintf(text, sizeof text, "%02u:%02u", snapshot->hour_24, snapshot->minute);
-    label(named(view->root, "control_clock"), text);
+    wristflow_header_clock(named(view->root, "control_clock"), snapshot);
     lv_obj_set_style_text_color(named(view->root, "connection_status"),
         wristflow_ui_shell_phone_connected(view->shell) ? ACCENT_SYSTEM : FG_MUTED, 0);
     wristflow_settings_t settings;

@@ -533,7 +533,7 @@ int main(int argc, char **argv)
     text(lv_screen_active(),"battery_reason","");
     assert(lv_color_eq(lv_obj_get_style_text_color(named(lv_screen_active(),"battery_status"),0),lv_color_hex(0x22d3a6)));
     state.time_unavailable=true; assert(wristflow_ui_shell_update(shell,&state));
-    text(lv_screen_active(),"battery_time","--:--");
+    assert(lv_obj_has_flag(named(lv_screen_active(),"battery_time"),LV_OBJ_FLAG_HIDDEN));
     state.time_unavailable=false; state.hour_24=21; state.minute=12;
     assert(wristflow_ui_shell_update(shell,&state));
     text(lv_screen_active(),"battery_time","21:12");

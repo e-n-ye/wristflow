@@ -59,12 +59,12 @@ lv_obj_t * screen_tile_activity_create(void)
         lv_obj_set_style_grid_cell_column_pos(slot_0, 0, 0);
         lv_obj_set_style_grid_cell_row_pos(slot_0, 0, 0);
 
-        lv_obj_t * slot_1 = card_container_create(tile_slots, "距离 / 千米", "4.2", "", BG_SURFACE, FG_PRIMARY, FG_SECONDARY, LEGACY_RGB_67E1F7);
+        lv_obj_t * slot_1 = card_container_create(tile_slots, "距离 / 千米", "4.2", "", BG_SURFACE, FG_PRIMARY, FG_SECONDARY, CARD_CYAN);
         lv_obj_set_name(slot_1, "slot_1");
         lv_obj_set_style_grid_cell_column_pos(slot_1, 0, 0);
         lv_obj_set_style_grid_cell_row_pos(slot_1, 1, 0);
 
-        lv_obj_t * slot_2 = card_container_create(tile_slots, "目标完成", "78%", "", LEGACY_RGB_67E1F7, LEGACY_RGB_09272C, LEGACY_RGB_234B54, LEGACY_RGB_09272C);
+        lv_obj_t * slot_2 = card_container_create(tile_slots, "目标完成", "78%", "", CARD_CYAN, CARD_INK_CYAN, CARD_CAPTION_CYAN, CARD_INK_CYAN);
         lv_obj_set_name(slot_2, "slot_2");
         lv_obj_set_style_grid_cell_column_pos(slot_2, 1, 0);
         lv_obj_set_style_grid_cell_row_pos(slot_2, 1, 0);

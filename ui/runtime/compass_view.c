@@ -1,4 +1,5 @@
 #include "compass_view.h"
+#include "header_clock.h"
 #include "wristflow_ui.h"
 #include <stdint.h>
 #include <stdio.h>
@@ -94,9 +95,5 @@ void wristflow_compass_render(lv_obj_t *root, const wristflow_compass_display_t 
 void wristflow_compass_clock(lv_obj_t *root, const wristflow_watch_snapshot_t *snapshot)
 {
     if (!root || !snapshot) return;
-    lv_obj_t *clock = named(root, "compass_clock");
-    /* UI-DESIGN header rule: an invalid device time hides the header time. */
-    lv_obj_set_flag(clock, LV_OBJ_FLAG_HIDDEN, snapshot->time_unavailable);
-    if (!snapshot->time_unavailable)
-        lv_label_set_text_fmt(clock, "%02u:%02u", snapshot->hour_24, snapshot->minute);
+    wristflow_header_clock(named(root, "compass_clock"), snapshot);
 }

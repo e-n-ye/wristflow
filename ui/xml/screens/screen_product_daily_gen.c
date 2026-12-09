@@ -59,7 +59,7 @@ lv_obj_t * screen_product_daily_create(void)
         lv_obj_set_style_grid_cell_column_pos(slot_0, 0, 0);
         lv_obj_set_style_grid_cell_row_pos(slot_0, 0, 0);
 
-        lv_obj_t * slot_1 = card_container_create(tile_slots, "睡眠", "--", "", LEGACY_RGB_388BFA, FG_PRIMARY, FG_PRIMARY, FG_PRIMARY);
+        lv_obj_t * slot_1 = card_container_create(tile_slots, "睡眠", "--", "", CARD_SLEEP_BLUE, FG_PRIMARY, FG_PRIMARY, FG_PRIMARY);
         lv_obj_set_name(slot_1, "slot_1");
         lv_obj_set_style_grid_cell_column_pos(slot_1, 0, 0);
         lv_obj_set_style_grid_cell_row_pos(slot_1, 1, 0);

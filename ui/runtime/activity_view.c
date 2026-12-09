@@ -1,4 +1,5 @@
 #include "activity_view.h"
+#include "header_clock.h"
 #include "wristflow_ui.h"
 #include <stdio.h>
 #include <string.h>
@@ -87,9 +88,7 @@ static void metric_render(lv_obj_t *card, const wristflow_activity_metric_t *met
 void wristflow_activity_render(lv_obj_t *root, const wristflow_watch_snapshot_t *snapshot)
 {
     if (!root || !snapshot) return;
-    lv_obj_t *clock = named(root, "activity_time");
-    if (snapshot->time_unavailable) lv_label_set_text(clock, "--:--");
-    else lv_label_set_text_fmt(clock, "%02u:%02u", snapshot->hour_24, snapshot->minute);
+    wristflow_header_clock(named(root, "activity_time"), snapshot);
     if (!lv_obj_find_by_name(root, "activity_overview")) return;
     lv_obj_update_layout(root);
     rings(root, snapshot, false);

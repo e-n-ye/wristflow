@@ -54,22 +54,22 @@ lv_obj_t * screen_tile_heart_rate_create(void)
         lv_obj_set_name(tile_slots, "tile_slots");
         lv_obj_set_x(tile_slots, TILE_AREA_X);
         lv_obj_set_y(tile_slots, TILE_AREA_Y);
-        lv_obj_t * slot_0 = card_container_create(tile_slots, "心率", "--", "", BG_SURFACE, FG_PRIMARY, FG_SECONDARY, LEGACY_RGB_FF5678);
+        lv_obj_t * slot_0 = card_container_create(tile_slots, "心率", "--", "", BG_SURFACE, FG_PRIMARY, FG_SECONDARY, CARD_HEART);
         lv_obj_set_name(slot_0, "slot_0");
         lv_obj_set_style_grid_cell_column_pos(slot_0, 0, 0);
         lv_obj_set_style_grid_cell_row_pos(slot_0, 0, 0);
 
-        lv_obj_t * slot_1 = card_container_create(tile_slots, "今日步数", "6,280", "", LEGACY_RGB_FF648A, LEGACY_RGB_24111B, LEGACY_RGB_4C2435, LEGACY_RGB_24111B);
+        lv_obj_t * slot_1 = card_container_create(tile_slots, "今日步数", "6,280", "", CARD_PINK, CARD_INK_PINK, CARD_CAPTION_PINK, CARD_INK_PINK);
         lv_obj_set_name(slot_1, "slot_1");
         lv_obj_set_style_grid_cell_column_pos(slot_1, 1, 0);
         lv_obj_set_style_grid_cell_row_pos(slot_1, 0, 0);
 
-        lv_obj_t * slot_2 = card_container_create(tile_slots, "电池", "53%", "", LEGACY_RGB_67E1F7, LEGACY_RGB_09272C, LEGACY_RGB_234B54, LEGACY_RGB_09272C);
+        lv_obj_t * slot_2 = card_container_create(tile_slots, "电池", "53%", "", CARD_CYAN, CARD_INK_CYAN, CARD_CAPTION_CYAN, CARD_INK_CYAN);
         lv_obj_set_name(slot_2, "slot_2");
         lv_obj_set_style_grid_cell_column_pos(slot_2, 0, 0);
         lv_obj_set_style_grid_cell_row_pos(slot_2, 1, 0);
 
-        lv_obj_t * slot_3 = card_container_create(tile_slots, "蓝牙", "已连接", "", BG_SURFACE, FG_PRIMARY, FG_SECONDARY, LEGACY_RGB_67E1F7);
+        lv_obj_t * slot_3 = card_container_create(tile_slots, "蓝牙", "已连接", "", BG_SURFACE, FG_PRIMARY, FG_SECONDARY, CARD_CYAN);
         lv_obj_set_name(slot_3, "slot_3");
         lv_obj_set_style_grid_cell_column_pos(slot_3, 1, 0);
         lv_obj_set_style_grid_cell_row_pos(slot_3, 1, 0);

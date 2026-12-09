@@ -72,7 +72,7 @@ lv_obj_t * screen_control_center_create(void)
         lv_obj_set_height(lv_obj_1, 4);
         lv_obj_set_flag(lv_obj_1, LV_OBJ_FLAG_CLICKABLE, false);
         lv_obj_set_flag(lv_obj_1, LV_OBJ_FLAG_SCROLLABLE, false);
-        lv_obj_set_style_bg_color(lv_obj_1, LEGACY_RGB_777777, 0);
+        lv_obj_set_style_bg_color(lv_obj_1, GRAB_HANDLE, 0);
         lv_obj_set_style_bg_opa(lv_obj_1, (255 * 100 / 100), 0);
         lv_obj_set_style_border_width(lv_obj_1, 0, 0);
         lv_obj_set_style_radius(lv_obj_1, 2, 0);
@@ -114,7 +114,7 @@ lv_obj_t * screen_control_center_create(void)
         lv_obj_set_y(connection_status, 39);
         lv_label_set_text(connection_status, "");
         lv_obj_set_style_text_font(connection_status, icons_20, 0);
-        lv_obj_set_style_text_color(connection_status, LEGACY_RGB_707070, 0);
+        lv_obj_set_style_text_color(connection_status, CONTROL_LINK_OFF, 0);
 
         lv_obj_t * control_clock = lv_label_create(lv_obj_0);
         lv_obj_set_name(control_clock, "control_clock");

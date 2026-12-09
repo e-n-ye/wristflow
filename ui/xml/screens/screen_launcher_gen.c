@@ -72,37 +72,37 @@ lv_obj_t * screen_launcher_create(void)
         lv_obj_set_style_border_width(launcher_canvas, 0, 0);
         lv_obj_set_style_pad_all(launcher_canvas, 0, 0);
         lv_obj_set_style_radius(launcher_canvas, 0, 0);
-        lv_obj_t * launch_stopwatch = launcher_icon_create(launcher_canvas, "", LEGACY_RGB_F2A33B);
+        lv_obj_t * launch_stopwatch = launcher_icon_create(launcher_canvas, "", MENU_TINT_STOPWATCH);
         lv_obj_set_name(launch_stopwatch, "launch_stopwatch");
         lv_obj_set_x(launch_stopwatch, 275);
         lv_obj_set_y(launch_stopwatch, 275);
 
-        lv_obj_t * launch_activity = launcher_icon_create(launcher_canvas, "", LEGACY_RGB_16BA82);
+        lv_obj_t * launch_activity = launcher_icon_create(launcher_canvas, "", MENU_TINT_ACTIVITY);
         lv_obj_set_name(launch_activity, "launch_activity");
         lv_obj_set_x(launch_activity, 155);
         lv_obj_set_y(launch_activity, 275);
 
-        lv_obj_t * launch_heart = launcher_icon_create(launcher_canvas, "", LEGACY_RGB_EF4770);
+        lv_obj_t * launch_heart = launcher_icon_create(launcher_canvas, "", APP_HEART_ROSE);
         lv_obj_set_name(launch_heart, "launch_heart");
         lv_obj_set_x(launch_heart, 395);
         lv_obj_set_y(launch_heart, 275);
 
-        lv_obj_t * launch_faces = launcher_icon_create(launcher_canvas, "", LEGACY_RGB_616C77);
+        lv_obj_t * launch_faces = launcher_icon_create(launcher_canvas, "", MENU_TINT_FACES);
         lv_obj_set_name(launch_faces, "launch_faces");
         lv_obj_set_x(launch_faces, 215);
         lv_obj_set_y(launch_faces, 171);
 
-        lv_obj_t * launch_system = launcher_icon_create(launcher_canvas, "", LEGACY_RGB_21A1BD);
+        lv_obj_t * launch_system = launcher_icon_create(launcher_canvas, "", MENU_TINT_SYSTEM);
         lv_obj_set_name(launch_system, "launch_system");
         lv_obj_set_x(launch_system, 335);
         lv_obj_set_y(launch_system, 171);
 
-        lv_obj_t * launch_flashlight = launcher_icon_create(launcher_canvas, "", LEGACY_RGB_8B71BF);
+        lv_obj_t * launch_flashlight = launcher_icon_create(launcher_canvas, "", MENU_TINT_FLASHLIGHT);
         lv_obj_set_name(launch_flashlight, "launch_flashlight");
         lv_obj_set_x(launch_flashlight, 215);
         lv_obj_set_y(launch_flashlight, 379);
 
-        lv_obj_t * launch_settings = launcher_icon_create(launcher_canvas, "", LEGACY_RGB_647783);
+        lv_obj_t * launch_settings = launcher_icon_create(launcher_canvas, "", MENU_TINT_SETTINGS);
         lv_obj_set_name(launch_settings, "launch_settings");
         lv_obj_set_x(launch_settings, 335);
         lv_obj_set_y(launch_settings, 379);
@@ -122,7 +122,7 @@ lv_obj_t * screen_launcher_create(void)
         lv_obj_set_x(launch_breathing, 155);
         lv_obj_set_y(launch_breathing, 483);
 
-        lv_obj_t * launch_compass = launcher_icon_create(launcher_canvas, "", LEGACY_RGB_173A69);
+        lv_obj_t * launch_compass = launcher_icon_create(launcher_canvas, "", MENU_TINT_COMPASS);
         lv_obj_set_name(launch_compass, "launch_compass");
         lv_obj_set_x(launch_compass, 275);
         lv_obj_set_y(launch_compass, 483);

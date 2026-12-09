@@ -1,4 +1,5 @@
 #include "weather_screen.h"
+#include "header_clock.h"
 #include "mount_screen.h"
 #include "wristflow_ui.h"
 #include <stdio.h>
@@ -344,7 +345,9 @@ static void attach_pages(weather_view_t *view)
         snprintf(name, sizeof name, "weather_content_%s", names[i]);
         lv_obj_set_name(view->contents[i], name);
     }
-    wristflow_weather_screen_set_time(view->root, "--:--");
+    /* Header times stay hidden until the app shell supplies a valid time. */
+    static const wristflow_watch_snapshot_t unknown = {.time_unavailable = true};
+    wristflow_weather_screen_set_time(view->root, &unknown);
     /* Each page shows its own back header; the app shell binds only app_back. */
     static const char *const backs[] = {"weather_back_daily", "weather_back_indices", "weather_back_sun"};
     for (unsigned i = 0; i < sizeof backs / sizeof backs[0]; ++i)
@@ -420,13 +423,13 @@ void wristflow_weather_screen_refresh(lv_obj_t *screen)
     render_state(view);
 }
 
-void wristflow_weather_screen_set_time(lv_obj_t *screen, const char *time_str)
+void wristflow_weather_screen_set_time(lv_obj_t *screen, const wristflow_watch_snapshot_t *snapshot)
 {
-    if (!screen || !time_str) return;
-    set_text(screen, "weather_hourly_clock", time_str);
-    set_text(screen, "weather_daily_clock", time_str);
-    set_text(screen, "weather_indices_clock", time_str);
-    set_text(screen, "weather_sun_clock", time_str);
+    if (!screen || !snapshot) return;
+    static const char *const clocks[] = {"weather_hourly_clock", "weather_daily_clock",
+        "weather_indices_clock", "weather_sun_clock"};
+    for (unsigned i = 0; i < sizeof clocks / sizeof clocks[0]; ++i)
+        wristflow_header_clock(lv_obj_find_by_name(screen, clocks[i]), snapshot);
 }
 
 lv_obj_t *screen_weather_create(void)

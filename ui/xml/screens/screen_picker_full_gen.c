@@ -63,7 +63,7 @@ lv_obj_t * screen_picker_full_create(void)
         lv_obj_set_x(activity_full, 0);
         lv_obj_set_y(activity_full, 0);
 
-        lv_obj_t * battery_full = metric_full_create(choices, "电池", "53%", "未充电", "", LEGACY_RGB_67E1F7);
+        lv_obj_t * battery_full = metric_full_create(choices, "电池", "53%", "未充电", "", CARD_CYAN);
         lv_obj_set_name(battery_full, "battery_full");
         lv_obj_set_x(battery_full, 0);
         lv_obj_set_y(battery_full, 384);

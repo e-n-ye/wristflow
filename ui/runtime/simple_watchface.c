@@ -27,9 +27,10 @@ static void update(lv_obj_t *root, const wristflow_watch_snapshot_t *snapshot)
         snprintf(text, sizeof text, "%s", wristflow_power_charge_text(&snapshot->power));
     }
     lv_obj_set_style_text_color(lv_obj_find_by_name(root, "simple_battery"),
-        lv_color_hex(snapshot->power.charge == WF_POWER_CHARGE_FAULT ? 0xf87171 :
+        /* UI-7: charge states share the charging and battery page tokens. */
+        snapshot->power.charge == WF_POWER_CHARGE_FAULT ? FG_DANGER :
         snapshot->power.charge == WF_POWER_CHARGE_ACTIVE || snapshot->power.charge == WF_POWER_CHARGE_FULL ?
-        0x00dfc0 : 0xa7adb5), 0);
+        STATUS_SUCCESS : lv_color_hex(0xa7adb5), 0);
     lv_label_set_text(lv_obj_find_by_name(root, "simple_battery"), text);
 }
 

@@ -92,29 +92,29 @@
 		<color name="game_tile_2048" value="0x52ebd6" help="2048 tile 2048" />
 		<color name="game_tile_max" value="0x8cf3e4" help="2048 tile max" />
 
-		<!-- Existing RGB values retained during the UI redesign. Migrate usages by semantic role. -->
-		<color name="legacy_rgb_09272c" value="0x09272c" />
-		<color name="legacy_rgb_16ba82" value="0x16ba82" />
-		<color name="legacy_rgb_173a69" value="0x173a69" />
-		<color name="legacy_rgb_21a1bd" value="0x21a1bd" />
-		<color name="legacy_rgb_234b54" value="0x234b54" />
-		<color name="legacy_rgb_24111b" value="0x24111b" />
-		<color name="legacy_rgb_32d6a0" value="0x32d6a0" />
-		<color name="legacy_rgb_333333" value="0x333333" />
-		<color name="legacy_rgb_388bfa" value="0x388bfa" />
-		<color name="legacy_rgb_454a50" value="0x454a50" />
-		<color name="legacy_rgb_4c2435" value="0x4c2435" />
-		<color name="legacy_rgb_616c77" value="0x616c77" />
-		<color name="legacy_rgb_647783" value="0x647783" />
-		<color name="legacy_rgb_67e1f7" value="0x67e1f7" />
-		<color name="legacy_rgb_707070" value="0x707070" />
-		<color name="legacy_rgb_777777" value="0x777777" />
-		<color name="legacy_rgb_8b71bf" value="0x8b71bf" />
-		<color name="legacy_rgb_b8b8b8" value="0xb8b8b8" />
-		<color name="legacy_rgb_ef4770" value="0xef4770" />
-		<color name="legacy_rgb_f2a33b" value="0xf2a33b" />
-		<color name="legacy_rgb_ff5678" value="0xff5678" />
-		<color name="legacy_rgb_ff648a" value="0xff648a" />
+		<!-- 12/09 UI-7: transition colours renamed by role; pixels unchanged. -->
+		<color name="card_ink_cyan" value="0x09272c" help="Value and symbol ink on the cyan demo card" />
+		<color name="menu_tint_activity" value="0x16ba82" help="Launcher preview tint: activity" />
+		<color name="menu_tint_compass" value="0x173a69" help="Launcher preview tint: compass" />
+		<color name="menu_tint_system" value="0x21a1bd" help="Launcher preview tint: system" />
+		<color name="card_caption_cyan" value="0x234b54" help="Caption ink on the cyan demo card" />
+		<color name="card_ink_pink" value="0x24111b" help="Value and symbol ink on the pink demo card" />
+		<color name="menu_tint_default" value="0x32d6a0" help="Launcher icon default tint" />
+		<color name="layout_block_fill" value="0x333333" help="Component layout preview block" />
+		<color name="card_sleep_blue" value="0x388bfa" help="Sleep product card surface" />
+		<color name="thumbnail_border" value="0x454a50" help="Face and AOD thumbnail border" />
+		<color name="card_caption_pink" value="0x4c2435" help="Caption ink on the pink demo card" />
+		<color name="menu_tint_faces" value="0x616c77" help="Launcher preview tint: faces" />
+		<color name="menu_tint_settings" value="0x647783" help="Launcher preview tint: settings" />
+		<color name="card_cyan" value="0x67e1f7" help="Cyan demo card surface and accent" />
+		<color name="control_link_off" value="0x707070" help="Control center disconnected link symbol" />
+		<color name="grab_handle" value="0x777777" help="Control center grab handle" />
+		<color name="menu_tint_flashlight" value="0x8b71bf" help="Launcher preview tint: flashlight" />
+		<color name="calibration_text" value="0xb8b8b8" help="Compass calibration guide text" />
+		<color name="app_heart_rose" value="0xef4770" help="Heart rate launcher tint and product health card" />
+		<color name="menu_tint_stopwatch" value="0xf2a33b" help="Launcher preview tint: stopwatch" />
+		<color name="card_heart" value="0xff5678" help="Heart accent on dark demo cards" />
+		<color name="card_pink" value="0xff648a" help="Pink demo card surface and accent" />
 	</consts>
 
 	<styles>
