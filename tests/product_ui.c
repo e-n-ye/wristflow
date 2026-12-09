@@ -453,6 +453,17 @@ int main(int argc, char **argv)
     assert(wristflow_ui_shell_open(shell, WRISTFLOW_SURFACE_SETTINGS));
     advance();
     assert(lv_obj_get_child_count(named(lv_screen_active(), "settings_scroll")) == 10);
+    {
+        lv_obj_t *faces = named(lv_screen_active(), "settings_faces");
+        lv_obj_t *slot = named(faces, "settings_icon_slot");
+        assert(lv_obj_has_flag(faces, LV_OBJ_FLAG_STATE_TRICKLE));
+        assert(lv_obj_get_style_bg_image_src(slot, LV_PART_MAIN) == settings_watchfaces_56);
+        lv_obj_add_state(faces, LV_STATE_PRESSED);
+        assert(lv_obj_get_style_bg_image_src(slot, LV_PART_MAIN) == settings_watchfaces_56_pressed);
+        lv_obj_remove_state(faces, LV_STATE_PRESSED);
+        assert(lv_obj_get_style_bg_image_src(named(named(lv_screen_active(), "settings_keys"), "settings_icon_slot"),
+            LV_PART_MAIN) == settings_keys_56);
+    }
     lv_obj_scroll_to_view(named(lv_screen_active(), "settings_battery"), LV_ANIM_OFF); advance();
     click(named(lv_screen_active(), "settings_battery"));
     assert(wristflow_ui_shell_navigation(shell)->surface == WRISTFLOW_SURFACE_SYSTEM);
@@ -461,22 +472,22 @@ int main(int argc, char **argv)
     text(lv_screen_active(), "battery_voltage", "--");
     text(lv_screen_active(), "battery_status", "状态未知");
     text(lv_screen_active(), "battery_input", "USB 输入未知");
-    text(lv_screen_active(), "battery_source", "暂无法估算电量");
+    assert(lv_obj_has_flag(named(lv_screen_active(), "battery_source"), LV_OBJ_FLAG_HIDDEN));
     assert(!lv_obj_find_by_name(lv_screen_active(), "placeholder_label"));
-    assert(lv_obj_get_style_text_font(named(lv_screen_active(), "battery_percent"),0)==battery_80);
+    assert(lv_obj_get_style_text_font(named(lv_screen_active(), "battery_percent"),0)==metric_56);
     lv_point_t battery_size;
-    lv_text_get_size(&battery_size,"~100%",battery_80,0,0,LV_COORD_MAX,LV_TEXT_FLAG_NONE);
-    assert(battery_size.x<=272&&battery_size.y<=112);
-    glyphs(battery_80,"~0123456789%--");
-    glyphs(title_24,"电压长续航模式续航优化");
-    lv_obj_t *details = named(lv_screen_active(), "battery_details");
+    lv_text_get_size(&battery_size,"~100%",metric_56,0,0,LV_COORD_MAX,LV_TEXT_FLAG_NONE);
+    assert(battery_size.x<=342&&battery_size.y<=65);
+    glyphs(metric_56,"~0123456789%--");
+    glyphs(title_24,"长续航模式续航优化");
     lv_obj_t *endurance = named(lv_screen_active(), "battery_endurance");
-    assert(lv_color_eq(lv_obj_get_style_bg_color(details, 0), lv_obj_get_style_bg_color(endurance, 0)));
-    assert(lv_obj_get_style_radius(details, 0) == lv_obj_get_style_radius(endurance, 0));
-    glyphs(notification_22,"电压估算，仅供参考暂无法估算电量演示数据USB 输入有效无效未知");
+    lv_obj_t *optimize = named(lv_screen_active(), "battery_optimize");
+    assert(lv_color_eq(lv_obj_get_style_bg_color(endurance, 0), lv_color_hex(0x191c20)));
+    assert(lv_color_eq(lv_obj_get_style_bg_color(optimize, 0), lv_color_hex(0x191c20)));
+    assert(lv_obj_get_style_radius(endurance, 0) == 12 && lv_obj_get_style_radius(optimize, 0) == 12);
+    glyphs(notification_22,"演示数据USB 输入有效无效未知 · ");
     lv_font_glyph_dsc_t battery_glyph;
-    assert(lv_font_get_glyph_dsc(icons_20,&battery_glyph,0xf0e7,0)&&!battery_glyph.is_placeholder);
-    assert(lv_font_get_glyph_dsc(icons_20,&battery_glyph,0xf240,0)&&!battery_glyph.is_placeholder);
+    assert(lv_font_get_glyph_dsc(icons_20,&battery_glyph,0xf054,0)&&!battery_glyph.is_placeholder);
     state.power = (wristflow_power_snapshot_t){true, true, true, 3872};
     assert(wristflow_ui_shell_update(shell, &state));
     text(lv_screen_active(), "battery_percent", "--%");
@@ -509,7 +520,7 @@ int main(int argc, char **argv)
     assert(wristflow_ui_shell_update(shell, &state));
     text(lv_screen_active(), "battery_status", "充电异常");
     text(lv_screen_active(), "battery_reason", "通信失败");
-    assert(lv_color_eq(lv_obj_get_style_border_color(named(lv_screen_active(),"battery_badge"),0),lv_color_hex(0xf87171)));
+    assert(lv_color_eq(lv_obj_get_style_text_color(named(lv_screen_active(),"battery_status"),0),lv_color_hex(0xff4d4f)));
     snapshot(argv[1], "power_charge_fault");
     state.power.charge=WF_POWER_CHARGE_ACTIVE; state.power.charge_reason=WF_POWER_CHARGE_REASON_NONE;
     state.power.estimate_valid=true; state.power.estimated_percent=59;
@@ -519,7 +530,7 @@ int main(int argc, char **argv)
     text(lv_screen_active(),"battery_voltage","3.96V");
     text(lv_screen_active(),"battery_status","充电中");
     text(lv_screen_active(),"battery_reason","");
-    text(lv_screen_active(),"battery_source","电压估算，仅供参考");
+    assert(lv_color_eq(lv_obj_get_style_text_color(named(lv_screen_active(),"battery_status"),0),lv_color_hex(0x22d3a6)));
     state.time_unavailable=true; assert(wristflow_ui_shell_update(shell,&state));
     text(lv_screen_active(),"battery_time","--:--");
     state.time_unavailable=false; state.hour_24=21; state.minute=12;
@@ -540,7 +551,7 @@ int main(int argc, char **argv)
     assert(wristflow_ui_shell_update(shell,&state));
     text(lv_screen_active(),"battery_percent","--%");
     text(lv_screen_active(),"battery_voltage","3.96V");
-    text(lv_screen_active(),"battery_source","暂无法估算电量");
+    assert(lv_obj_has_flag(named(lv_screen_active(),"battery_source"),LV_OBJ_FLAG_HIDDEN));
     state.power=(wristflow_power_snapshot_t){0};
     wristflow_product_apply_power(&state,&state.power);
     assert(wristflow_ui_shell_update(shell, &state));

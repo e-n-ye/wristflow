@@ -1,29 +1,36 @@
 <screen>
+    <styles>
+        <style name="row_pressed" bg_color="#bg_surface_pressed" />
+    </styles>
+    <!-- 12/09 R6 P2: centered reading, one gray line for voltage and USB, list-row entries. -->
     <view name="battery_page" width="390" height="450" scrollable="false" style_bg_color="#bg_black" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0" style_text_color="#fg_primary" style_text_font="notification_22">
         <app_header title="电池" />
         <lv_label name="battery_time" x="260" y="30" width="106" height="28" text="21:12" style_text_font="body_20" style_text_align="right" />
-        <lv_obj name="battery_scroll" x="0" y="82" width="390" height="348" scrollbar_mode="off" style_bg_opa="0%" style_border_width="0" style_pad_all="0" style_radius="0" style_text_color="#fg_primary" style_text_font="notification_22">
-        <lv_obj name="battery_badge" x="28" y="46" width="54" height="54" scrollable="false" clickable="false" style_bg_opa="0%" style_border_width="3" style_border_color="#legacy_rgb_00dfc0" style_radius="27" style_pad_all="0">
-            <lv_label name="battery_icon" align="center" text="&#xf0e7;" style_text_font="icons_20" style_text_color="#legacy_rgb_00dfc0" />
-        </lv_obj>
-        <lv_label name="battery_percent" x="94" y="14" width="272" height="112" text="~91%" style_text_font="battery_80" />
-        <lv_label name="battery_status" x="24" y="132" width="342" height="30" text="充电中" style_text_align="center" style_text_color="#legacy_rgb_00dfc0" />
-        <lv_label name="battery_reason" x="24" y="166" width="342" height="30" text="" style_text_align="center" style_text_color="#fg_secondary" />
-        <lv_obj name="battery_details" x="24" y="203" width="342" height="98" scrollable="false" clickable="false" style_bg_color="#legacy_rgb_252525" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="22" style_text_color="#fg_primary" style_text_font="title_24">
-            <lv_label x="18" y="14" text="电压" />
-            <lv_label name="battery_voltage" x="140" y="14" width="184" height="36" text="4.04V" style_text_font="title_24" style_text_align="right" />
-            <lv_label name="battery_input" x="18" y="58" width="306" height="30" text="USB 输入有效" style_text_font="notification_22" style_text_color="#fg_secondary" />
-        </lv_obj>
-        <lv_label name="battery_source" x="24" y="320" width="342" height="30" text="电压估算，仅供参考" style_text_align="center" style_text_color="#fg_secondary" />
-        <lv_button name="battery_endurance" x="24" y="368" width="342" height="90" style_bg_color="#legacy_rgb_252525" style_border_width="0" style_radius="22" style_shadow_width="0">
-            <lv_label align="center" text="长续航模式" style_text_font="title_24" style_text_color="#fg_primary" />
-        </lv_button>
-        <lv_button name="battery_optimize" x="24" y="470" width="342" height="90" style_bg_color="#legacy_rgb_252525" style_border_width="0" style_radius="22" style_shadow_width="0">
-            <lv_label align="center" text="续航优化" style_text_font="title_24" style_text_color="#fg_primary" />
-        </lv_button>
-        <lv_button name="battery_info" x="161" y="582" width="68" height="54" style_bg_color="#legacy_rgb_252525" style_border_width="0" style_radius="27" style_shadow_width="0">
-            <lv_label align="center" text="&#xf05a;" style_text_font="icons_20" style_text_color="#fg_primary" />
-        </lv_button>
+        <lv_obj name="battery_scroll" x="0" y="66" width="390" height="364" scrollbar_mode="off" style_bg_opa="0%" style_border_width="0" style_pad_all="0" style_radius="0" style_text_color="#fg_primary" style_text_font="notification_22">
+            <lv_label name="battery_percent" x="24" y="0" width="342" height="65" text="~91%" style_text_font="metric_56" style_text_align="center" />
+            <lv_label name="battery_status" x="24" y="59" width="342" height="31" text="充电中" style_text_align="center" style_text_color="#status_success" />
+            <lv_obj name="battery_line" align="top_mid" y="90" width="content" height="31" scrollable="false" clickable="false" style_layout="flex" style_flex_flow="row" style_bg_opa="0%" style_border_width="0" style_pad_all="0" style_radius="0" style_text_color="#fg_secondary">
+                <lv_label name="battery_voltage" text="4.04V" />
+                <lv_label text=" · " />
+                <lv_label name="battery_input" text="USB 输入有效" />
+            </lv_obj>
+            <lv_label name="battery_reason" x="24" y="121" width="342" height="31" text="" style_text_align="center" style_text_color="#fg_secondary" />
+            <lv_button name="battery_endurance" x="24" y="152" width="342" height="96" style_bg_color="#bg_surface" style_border_width="0" style_radius="12" style_shadow_width="0" style_pad_all="0">
+                <style name="row_pressed" selector="pressed" />
+                <lv_label x="16" align="left_mid" text="长续航模式" style_text_font="title_24" style_text_color="#fg_primary" />
+                <lv_label x="-16" align="right_mid" text="&#xf054;" style_text_font="icons_20" style_text_color="#fg_secondary" />
+            </lv_button>
+            <lv_button name="battery_optimize" x="24" y="260" width="342" height="96" style_bg_color="#bg_surface" style_border_width="0" style_radius="12" style_shadow_width="0" style_pad_all="0">
+                <style name="row_pressed" selector="pressed" />
+                <lv_label x="16" align="left_mid" text="续航优化" style_text_font="title_24" style_text_color="#fg_primary" />
+                <lv_label x="-16" align="right_mid" text="&#xf054;" style_text_font="icons_20" style_text_color="#fg_secondary" />
+            </lv_button>
+            <lv_button name="battery_info" x="161" y="368" width="68" height="54" style_bg_color="#bg_surface" style_border_width="0" style_radius="27" style_shadow_width="0" style_pad_all="0">
+                <style name="row_pressed" selector="pressed" />
+                <lv_label align="center" text="&#xf05a;" style_text_font="icons_20" style_text_color="#fg_primary" />
+            </lv_button>
+            <!-- UI Demo only: marks sample data. Product keeps it hidden. -->
+            <lv_label name="battery_source" x="24" y="434" width="342" height="31" text="演示数据" hidden="true" style_text_align="center" style_text_color="#fg_secondary" />
         </lv_obj>
     </view>
 </screen>

@@ -44,7 +44,7 @@ lv_obj_t * screen_brightness_adjust_create(void)
         lv_style_init(&brightness_fill);
         lv_style_init(&brightness_knob);
 
-        lv_style_set_bg_color(&brightness_fill, ACCENT_BLUE);
+        lv_style_set_bg_color(&brightness_fill, ACCENT_SYSTEM);
         lv_style_set_radius(&brightness_fill, 32);
         lv_style_set_bg_opa(&brightness_knob, (255 * 0 / 100));
         lv_style_set_pad_all(&brightness_knob, 0);

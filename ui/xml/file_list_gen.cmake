@@ -65,7 +65,6 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/fonts/aod_preview_14_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/aod_preview_32_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/aod_preview_48_data.c
-  ${CMAKE_CURRENT_LIST_DIR}/fonts/battery_80_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/body_20_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/clock_80_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/compass_32_data.c
@@ -159,6 +158,26 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/images/menu_weather_56_pressed_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/menu_weather_88_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/menu_weather_88_pressed_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/settings_about_56_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/settings_about_56_pressed_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/settings_battery_56_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/settings_battery_56_pressed_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/settings_display_56_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/settings_display_56_pressed_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/settings_dnd_56_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/settings_dnd_56_pressed_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/settings_keys_56_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/settings_keys_56_pressed_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/settings_layout_56_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/settings_layout_56_pressed_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/settings_notifications_56_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/settings_notifications_56_pressed_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/settings_sound_56_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/settings_sound_56_pressed_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/settings_system_56_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/settings_system_56_pressed_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/settings_watchfaces_56_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/settings_watchfaces_56_pressed_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/weather_sun_track_data.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/screen_activity_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/screen_activity_info_gen.c

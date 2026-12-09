@@ -1,6 +1,6 @@
 <screen>
     <styles>
-        <style name="brightness_fill" bg_color="#accent_blue" radius="32" />
+        <style name="brightness_fill" bg_color="#accent_system" radius="32" />
         <style name="brightness_knob" bg_opa="0%" pad_all="0" />
     </styles>
     <view width="390" height="450" scrollable="false" style_bg_color="#bg_black" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0" style_text_font="body_20" style_text_color="#fg_primary">

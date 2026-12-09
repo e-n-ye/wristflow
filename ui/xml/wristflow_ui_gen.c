@@ -63,8 +63,6 @@ lv_font_t * title_24;
 extern lv_font_t title_24_data;
 lv_font_t * metric_56;
 extern lv_font_t metric_56_data;
-lv_font_t * battery_80;
-extern lv_font_t battery_80_data;
 lv_font_t * guide_40;
 extern lv_font_t guide_40_data;
 lv_font_t * clock_80;
@@ -209,6 +207,46 @@ const void * menu_heart_rate_88 = NULL;
 extern const void * menu_heart_rate_88_data;
 const void * menu_heart_rate_88_pressed = NULL;
 extern const void * menu_heart_rate_88_pressed_data;
+const void * settings_watchfaces_56 = NULL;
+extern const void * settings_watchfaces_56_data;
+const void * settings_watchfaces_56_pressed = NULL;
+extern const void * settings_watchfaces_56_pressed_data;
+const void * settings_display_56 = NULL;
+extern const void * settings_display_56_data;
+const void * settings_display_56_pressed = NULL;
+extern const void * settings_display_56_pressed_data;
+const void * settings_sound_56 = NULL;
+extern const void * settings_sound_56_data;
+const void * settings_sound_56_pressed = NULL;
+extern const void * settings_sound_56_pressed_data;
+const void * settings_dnd_56 = NULL;
+extern const void * settings_dnd_56_data;
+const void * settings_dnd_56_pressed = NULL;
+extern const void * settings_dnd_56_pressed_data;
+const void * settings_notifications_56 = NULL;
+extern const void * settings_notifications_56_data;
+const void * settings_notifications_56_pressed = NULL;
+extern const void * settings_notifications_56_pressed_data;
+const void * settings_keys_56 = NULL;
+extern const void * settings_keys_56_data;
+const void * settings_keys_56_pressed = NULL;
+extern const void * settings_keys_56_pressed_data;
+const void * settings_layout_56 = NULL;
+extern const void * settings_layout_56_data;
+const void * settings_layout_56_pressed = NULL;
+extern const void * settings_layout_56_pressed_data;
+const void * settings_battery_56 = NULL;
+extern const void * settings_battery_56_data;
+const void * settings_battery_56_pressed = NULL;
+extern const void * settings_battery_56_pressed_data;
+const void * settings_system_56 = NULL;
+extern const void * settings_system_56_data;
+const void * settings_system_56_pressed = NULL;
+extern const void * settings_system_56_pressed_data;
+const void * settings_about_56 = NULL;
+extern const void * settings_about_56_data;
+const void * settings_about_56_pressed = NULL;
+extern const void * settings_about_56_pressed_data;
 const void * menu_settings_56 = NULL;
 extern const void * menu_settings_56_data;
 const void * menu_settings_56_pressed = NULL;
@@ -340,12 +378,6 @@ void wristflow_ui_init_gen(const char * asset_path)
             /* metric_56 */
             /* get font 'metric_56' from a C array */
             metric_56 = &metric_56_data;
-
-        }
-        if (!battery_80) {
-            /* battery_80 */
-            /* get font 'battery_80' from a C array */
-            battery_80 = &battery_80_data;
 
         }
         if (!guide_40) {
@@ -646,6 +678,86 @@ void wristflow_ui_init_gen(const char * asset_path)
         if (!menu_heart_rate_88_pressed) {
             menu_heart_rate_88_pressed = &menu_heart_rate_88_pressed_data;
         }
+        /* settings_watchfaces_56 */
+        if (!settings_watchfaces_56) {
+            settings_watchfaces_56 = &settings_watchfaces_56_data;
+        }
+        /* settings_watchfaces_56_pressed */
+        if (!settings_watchfaces_56_pressed) {
+            settings_watchfaces_56_pressed = &settings_watchfaces_56_pressed_data;
+        }
+        /* settings_display_56 */
+        if (!settings_display_56) {
+            settings_display_56 = &settings_display_56_data;
+        }
+        /* settings_display_56_pressed */
+        if (!settings_display_56_pressed) {
+            settings_display_56_pressed = &settings_display_56_pressed_data;
+        }
+        /* settings_sound_56 */
+        if (!settings_sound_56) {
+            settings_sound_56 = &settings_sound_56_data;
+        }
+        /* settings_sound_56_pressed */
+        if (!settings_sound_56_pressed) {
+            settings_sound_56_pressed = &settings_sound_56_pressed_data;
+        }
+        /* settings_dnd_56 */
+        if (!settings_dnd_56) {
+            settings_dnd_56 = &settings_dnd_56_data;
+        }
+        /* settings_dnd_56_pressed */
+        if (!settings_dnd_56_pressed) {
+            settings_dnd_56_pressed = &settings_dnd_56_pressed_data;
+        }
+        /* settings_notifications_56 */
+        if (!settings_notifications_56) {
+            settings_notifications_56 = &settings_notifications_56_data;
+        }
+        /* settings_notifications_56_pressed */
+        if (!settings_notifications_56_pressed) {
+            settings_notifications_56_pressed = &settings_notifications_56_pressed_data;
+        }
+        /* settings_keys_56 */
+        if (!settings_keys_56) {
+            settings_keys_56 = &settings_keys_56_data;
+        }
+        /* settings_keys_56_pressed */
+        if (!settings_keys_56_pressed) {
+            settings_keys_56_pressed = &settings_keys_56_pressed_data;
+        }
+        /* settings_layout_56 */
+        if (!settings_layout_56) {
+            settings_layout_56 = &settings_layout_56_data;
+        }
+        /* settings_layout_56_pressed */
+        if (!settings_layout_56_pressed) {
+            settings_layout_56_pressed = &settings_layout_56_pressed_data;
+        }
+        /* settings_battery_56 */
+        if (!settings_battery_56) {
+            settings_battery_56 = &settings_battery_56_data;
+        }
+        /* settings_battery_56_pressed */
+        if (!settings_battery_56_pressed) {
+            settings_battery_56_pressed = &settings_battery_56_pressed_data;
+        }
+        /* settings_system_56 */
+        if (!settings_system_56) {
+            settings_system_56 = &settings_system_56_data;
+        }
+        /* settings_system_56_pressed */
+        if (!settings_system_56_pressed) {
+            settings_system_56_pressed = &settings_system_56_pressed_data;
+        }
+        /* settings_about_56 */
+        if (!settings_about_56) {
+            settings_about_56 = &settings_about_56_data;
+        }
+        /* settings_about_56_pressed */
+        if (!settings_about_56_pressed) {
+            settings_about_56_pressed = &settings_about_56_pressed_data;
+        }
         /* menu_settings_56 */
         if (!menu_settings_56) {
             menu_settings_56 = &menu_settings_56_data;
@@ -775,7 +887,6 @@ void wristflow_ui_init_gen(const char * asset_path)
     check_font(&body_20, "body_20");
     check_font(&title_24, "title_24");
     check_font(&metric_56, "metric_56");
-    check_font(&battery_80, "battery_80");
     check_font(&guide_40, "guide_40");
     check_font(&clock_80, "clock_80");
     check_font(&value_36, "value_36");
@@ -792,7 +903,6 @@ void wristflow_ui_init_gen(const char * asset_path)
     lv_xml_register_font(NULL, "body_20", body_20);
     lv_xml_register_font(NULL, "title_24", title_24);
     lv_xml_register_font(NULL, "metric_56", metric_56);
-    lv_xml_register_font(NULL, "battery_80", battery_80);
     lv_xml_register_font(NULL, "guide_40", guide_40);
     lv_xml_register_font(NULL, "clock_80", clock_80);
     lv_xml_register_font(NULL, "value_36", value_36);
@@ -872,6 +982,26 @@ void wristflow_ui_init_gen(const char * asset_path)
     lv_xml_register_image(NULL, "menu_heart_rate_56_pressed", menu_heart_rate_56_pressed);
     lv_xml_register_image(NULL, "menu_heart_rate_88", menu_heart_rate_88);
     lv_xml_register_image(NULL, "menu_heart_rate_88_pressed", menu_heart_rate_88_pressed);
+    lv_xml_register_image(NULL, "settings_watchfaces_56", settings_watchfaces_56);
+    lv_xml_register_image(NULL, "settings_watchfaces_56_pressed", settings_watchfaces_56_pressed);
+    lv_xml_register_image(NULL, "settings_display_56", settings_display_56);
+    lv_xml_register_image(NULL, "settings_display_56_pressed", settings_display_56_pressed);
+    lv_xml_register_image(NULL, "settings_sound_56", settings_sound_56);
+    lv_xml_register_image(NULL, "settings_sound_56_pressed", settings_sound_56_pressed);
+    lv_xml_register_image(NULL, "settings_dnd_56", settings_dnd_56);
+    lv_xml_register_image(NULL, "settings_dnd_56_pressed", settings_dnd_56_pressed);
+    lv_xml_register_image(NULL, "settings_notifications_56", settings_notifications_56);
+    lv_xml_register_image(NULL, "settings_notifications_56_pressed", settings_notifications_56_pressed);
+    lv_xml_register_image(NULL, "settings_keys_56", settings_keys_56);
+    lv_xml_register_image(NULL, "settings_keys_56_pressed", settings_keys_56_pressed);
+    lv_xml_register_image(NULL, "settings_layout_56", settings_layout_56);
+    lv_xml_register_image(NULL, "settings_layout_56_pressed", settings_layout_56_pressed);
+    lv_xml_register_image(NULL, "settings_battery_56", settings_battery_56);
+    lv_xml_register_image(NULL, "settings_battery_56_pressed", settings_battery_56_pressed);
+    lv_xml_register_image(NULL, "settings_system_56", settings_system_56);
+    lv_xml_register_image(NULL, "settings_system_56_pressed", settings_system_56_pressed);
+    lv_xml_register_image(NULL, "settings_about_56", settings_about_56);
+    lv_xml_register_image(NULL, "settings_about_56_pressed", settings_about_56_pressed);
     lv_xml_register_image(NULL, "menu_settings_56", menu_settings_56);
     lv_xml_register_image(NULL, "menu_settings_56_pressed", menu_settings_56_pressed);
     lv_xml_register_image(NULL, "menu_settings_88", menu_settings_88);
