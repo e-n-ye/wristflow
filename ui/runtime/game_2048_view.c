@@ -20,8 +20,12 @@ static lv_obj_t *named(wristflow_2048_view_t *v, const char *name)
 static void render(wristflow_2048_view_t *v)
 {
     if (!v->root) return;
-    static const uint32_t colors[] = {0x191c20, 0xede4d6, 0xead6ac, 0xeea365,
-        0xec8354, 0xe8664d, 0xdf4c42, 0xe3bf58, 0xd8ad3e, 0xc99b2b, 0xbc8820, 0xefd068};
+    /* 12/09 UI-6 brand teal ladder: empty, 2 ... 2048, then one colour above it.
+     * Tiles from 32 use dark digits; up to three digits use value_36. */
+    const lv_color_t colors[] = {BG_SURFACE_SUBTLE, GAME_TILE_2, GAME_TILE_4, GAME_TILE_8,
+        GAME_TILE_16, GAME_TILE_32, GAME_TILE_64, GAME_TILE_128, GAME_TILE_256, GAME_TILE_512,
+        GAME_TILE_1024, GAME_TILE_2048, GAME_TILE_MAX};
+    const unsigned last = sizeof colors / sizeof colors[0] - 1;
     for (unsigned i = 0; i < 16; ++i) {
         char name[24], text[16];
         snprintf(name, sizeof name, "game_tile_%u", i);
@@ -32,9 +36,9 @@ static void render(wristflow_2048_view_t *v)
         else if (e <= 15) snprintf(text, sizeof text, "%lu", (unsigned long)(UINT32_C(1) << e));
         else snprintf(text, sizeof text, "2^%u", e);
         lv_label_set_text(number, text);
-        lv_obj_set_style_text_font(number, e < 7 ? value_36 : title_24, 0);
-        lv_obj_set_style_text_color(number, lv_color_hex(e >= 3 && e <= 6 ? 0xffffff : 0x40382f), 0);
-        lv_obj_set_style_bg_color(tile, lv_color_hex(colors[e < 12 ? e : 11]), 0);
+        lv_obj_set_style_text_font(number, e < 10 ? value_36 : title_24, 0);
+        lv_obj_set_style_text_color(number, e >= 5 ? GAME_DIGIT_DARK : FG_PRIMARY, 0);
+        lv_obj_set_style_bg_color(tile, colors[e < last ? e : last], 0);
     }
     lv_label_set_text_fmt(named(v, "game_score"), v->game.score >= 1000000 ? "得分 %luK" : "得分 %lu",
         (unsigned long)(v->game.score >= 1000000 ? v->game.score / 1000 : v->game.score));

@@ -12,7 +12,7 @@
 | 主文、次文、辅助、禁用 | `fg_primary`、`fg_secondary_neutral`、`fg_muted_neutral`、`fg_disabled` | `#FFFFFF`、`#A3A3A3`、`#6B6B6B`、`#3F3F3F` |
 | 交互强调、选中、开关 | `accent_system` | `#008CFF` |
 | 成功、警示、危险 | `status_success`、`status_warning`、`status_danger` | `#22D3A6`、`#FF9F1A`、`#FF4D4F` |
-| 2048 游戏内强调 | `game_teal` | 样张采用品牌青，具体明度阶梯随 UI-6 出图 |
+| 2048 游戏内强调 | `game_teal` `#29BDB0` | 12/09 UI-6 定为品牌青明度阶梯 `game_tile_2`…`game_tile_max`，详见 [UI-6](#ui-6-2048-20261209) |
 
 纯黑、系统蓝和中性文字方向已确认。表面三档与文字灰阶已在 12/09 R6 定稿，并自第 1 批进入 `globals.xml`；状态色的精确值仍是实施草案，实际应用前按对应页面审核。UI-0 只在 [globals.xml](../ui/xml/globals.xml) 做等值迁移。共享的既有令牌沿用原值，按色值命名的 `legacy_rgb_*` 只作过渡。
 
@@ -363,6 +363,25 @@
     - 主机 CTest 105/105。`compass_ui` 改为断言：14 个航向下 tape 存储的航向值、中央指示显示、无数据时度数和指示隐藏且显示「暂时无法读取方向」。
     - 对照页本地文件 `artifacts/ui-5/compare.html`。
     - `scripts/Build.ps1` 编译 Product（`artifacts/product/20261209-221238-945/`）和 UI Demo（`artifacts/ui_demo/20261209-221417-583/`）均通过，未烧录。`main.bin` 分别为 3,299,240／2,940,252 B，比 UI-4 各少约 3.4 KB。未上板。
+
+- <a id="ui-6-2048-20261209"></a>**UI-6 2048（分支 `codex/ui-6-2048`）**
+  - **方块**：按 12/03 品牌青明度阶梯和 12/08 旧图数字选样取色。
+    - 空格为 `bg_surface_subtle`。
+    - 2→2048 为 `game_tile_2`…`game_tile_2048`（`#1B5F5C` → `#52EBD6`），更大的数共用 `game_tile_max` `#8CF3E4`。
+    - 2–16 白字，32 起深色字 `game_digit_dark` `#0B2523`。
+    - 三位数以内用 `value_36`，四位数以上用 `title_24`。
+    - 字重仍为 Regular，遵守 [UI-1 决定](#ui-1-bold-samples-r2)。若要旧图那样的粗体，可在 UI-8 引入粗体字库后另行决定。
+  - **页头与结束态**：
+    - 「重来」为 `bg_surface_subtle` 胶囊、`game_teal` 字。得分白字，最高灰字。
+    - 确认、达成、结束三种提示不再整屏压暗，改为底部 366×202 不透明面板 `bg_surface`，比空格方块深，叠在棋盘上能分清边界。
+    - 「返回／继续」柔和灰，「重来」青底深字。
+    - 交互、动画、计分和触摸契约不变。
+  - **清理**：删除 18 个只由 2048 使用的 `legacy_rgb_*`。菜单图标沿用 UI-3 砂金色。
+  - **验证**：
+    - 用户官方导出两次。第二次把面板从 `bg_surface_subtle` 改为 `bg_surface`，因为第一次面板与空格同色。
+    - 主机 CTest 105/105。`game_2048_ui` 新增断言：阶梯首末级、32 深色数字、面板不透明、整屏不压暗。
+    - 对照页本地文件 `artifacts/ui-6/compare.html`。
+    - `scripts/Build.ps1` 编译 Product（`artifacts/product/20261209-222518-842/`）和 UI Demo（`artifacts/ui_demo/20261209-222655-015/`）均通过，未烧录。`main.bin` 分别为 3,300,112／2,941,124 B，比 UI-5 各增 872 B。未上板。
 
 <a id="ui-3-icon-samples-20261203"></a>
 ### UI-3 首批图标样张（12/03，历史）

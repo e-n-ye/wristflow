@@ -182,7 +182,16 @@ int main(int argc,char **argv)
         lv_text_get_size(&size,lv_label_get_text(label),lv_obj_get_style_text_font(label,0),0,0,1000,LV_TEXT_FLAG_NONE);
         assert(size.x<=74 && size.y<=74);
     }
+    /* UI-6 teal ladder: 2 is the darkest teal with white digits, 32 switches to
+     * dark digits, and values above 2048 share the lightest tile. */
+    lv_obj_t *two=object("game_tile_0"),*thirty_two=object("game_tile_4"),*top=object("game_tile_15");
+    assert(lv_color_eq(lv_obj_get_style_bg_color(two,0),GAME_TILE_2));
+    assert(lv_color_eq(lv_obj_get_style_text_color(lv_obj_find_by_name(two,"game_number"),0),FG_PRIMARY));
+    assert(lv_color_eq(lv_obj_get_style_text_color(lv_obj_find_by_name(thirty_two,"game_number"),0),GAME_DIGIT_DARK));
+    assert(lv_color_eq(lv_obj_get_style_bg_color(top,0),GAME_TILE_MAX));
     v->game.won=true; render(v); advance(100); snapshot("2048-win");
+    assert(lv_obj_get_style_bg_opa(object("game_overlay"),0)==LV_OPA_TRANSP);
+    assert(lv_obj_get_style_bg_opa(object("game_panel"),0)==LV_OPA_COVER);
     click("game_cancel"); assert(v->game.continued && !lv_obj_is_visible(object("game_overlay")));
     v->game.over=true; render(v); advance(100); snapshot("2048-over");
     click("game_confirm"); assert(!v->game.over && !v->game.score && v->game.best==UINT32_MAX);

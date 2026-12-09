@@ -238,44 +238,82 @@ bool wristflow_ui_check_target(uint32_t target);
  * Home activity card minutes track
  */
 #define ACTIVITY_CARD_TRACK_MINUTES lv_color_hex(0x183f50)
+/**
+ * 2048 accent and restart action
+ */
+#define GAME_TEAL lv_color_hex(0x29bdb0)
+/**
+ * 2048 digits on light teal tiles
+ */
+#define GAME_DIGIT_DARK lv_color_hex(0x0b2523)
+/**
+ * 2048 tile 2
+ */
+#define GAME_TILE_2 lv_color_hex(0x1b5f5c)
+/**
+ * 2048 tile 4
+ */
+#define GAME_TILE_4 lv_color_hex(0x217873)
+/**
+ * 2048 tile 8
+ */
+#define GAME_TILE_8 lv_color_hex(0x26877f)
+/**
+ * 2048 tile 16
+ */
+#define GAME_TILE_16 lv_color_hex(0x2b9588)
+/**
+ * 2048 tile 32
+ */
+#define GAME_TILE_32 lv_color_hex(0x27ab99)
+/**
+ * 2048 tile 64
+ */
+#define GAME_TILE_64 lv_color_hex(0x29bdb0)
+/**
+ * 2048 tile 128
+ */
+#define GAME_TILE_128 lv_color_hex(0x25ccbb)
+/**
+ * 2048 tile 256
+ */
+#define GAME_TILE_256 lv_color_hex(0x21d5c1)
+/**
+ * 2048 tile 512
+ */
+#define GAME_TILE_512 lv_color_hex(0x1ddfc7)
+/**
+ * 2048 tile 1024
+ */
+#define GAME_TILE_1024 lv_color_hex(0x38e5cf)
+/**
+ * 2048 tile 2048
+ */
+#define GAME_TILE_2048 lv_color_hex(0x52ebd6)
+/**
+ * 2048 tile max
+ */
+#define GAME_TILE_MAX lv_color_hex(0x8cf3e4)
 #define LEGACY_RGB_09272C lv_color_hex(0x09272c)
 #define LEGACY_RGB_16BA82 lv_color_hex(0x16ba82)
 #define LEGACY_RGB_173A69 lv_color_hex(0x173a69)
 #define LEGACY_RGB_21A1BD lv_color_hex(0x21a1bd)
 #define LEGACY_RGB_234B54 lv_color_hex(0x234b54)
 #define LEGACY_RGB_24111B lv_color_hex(0x24111b)
-#define LEGACY_RGB_24211C lv_color_hex(0x24211c)
-#define LEGACY_RGB_262018 lv_color_hex(0x262018)
-#define LEGACY_RGB_29251F lv_color_hex(0x29251f)
 #define LEGACY_RGB_32D6A0 lv_color_hex(0x32d6a0)
 #define LEGACY_RGB_333333 lv_color_hex(0x333333)
 #define LEGACY_RGB_388BFA lv_color_hex(0x388bfa)
-#define LEGACY_RGB_3B3831 lv_color_hex(0x3b3831)
-#define LEGACY_RGB_40382F lv_color_hex(0x40382f)
 #define LEGACY_RGB_454A50 lv_color_hex(0x454a50)
 #define LEGACY_RGB_4C2435 lv_color_hex(0x4c2435)
 #define LEGACY_RGB_616C77 lv_color_hex(0x616c77)
-#define LEGACY_RGB_645333 lv_color_hex(0x645333)
 #define LEGACY_RGB_647783 lv_color_hex(0x647783)
 #define LEGACY_RGB_67E1F7 lv_color_hex(0x67e1f7)
 #define LEGACY_RGB_707070 lv_color_hex(0x707070)
 #define LEGACY_RGB_777777 lv_color_hex(0x777777)
 #define LEGACY_RGB_8B71BF lv_color_hex(0x8b71bf)
 #define LEGACY_RGB_B8B8B8 lv_color_hex(0xb8b8b8)
-#define LEGACY_RGB_BC8820 lv_color_hex(0xbc8820)
-#define LEGACY_RGB_C99B2B lv_color_hex(0xc99b2b)
-#define LEGACY_RGB_D8AD3E lv_color_hex(0xd8ad3e)
-#define LEGACY_RGB_DF4C42 lv_color_hex(0xdf4c42)
-#define LEGACY_RGB_E3BF58 lv_color_hex(0xe3bf58)
-#define LEGACY_RGB_E8664D lv_color_hex(0xe8664d)
-#define LEGACY_RGB_EAD6AC lv_color_hex(0xead6ac)
-#define LEGACY_RGB_EC8354 lv_color_hex(0xec8354)
-#define LEGACY_RGB_EDE4D6 lv_color_hex(0xede4d6)
-#define LEGACY_RGB_EEA365 lv_color_hex(0xeea365)
 #define LEGACY_RGB_EF4770 lv_color_hex(0xef4770)
-#define LEGACY_RGB_EFD068 lv_color_hex(0xefd068)
 #define LEGACY_RGB_F2A33B lv_color_hex(0xf2a33b)
-#define LEGACY_RGB_F2C56B lv_color_hex(0xf2c56b)
 #define LEGACY_RGB_FF5678 lv_color_hex(0xff5678)
 #define LEGACY_RGB_FF648A lv_color_hex(0xff648a)
 
