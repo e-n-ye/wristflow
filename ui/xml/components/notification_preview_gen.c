@@ -69,7 +69,7 @@ lv_obj_t * notification_preview_create(lv_obj_t * parent)
         lv_obj_set_style_bg_color(preview_open, BG_SURFACE, 0);
         lv_obj_set_style_bg_opa(preview_open, (255 * 100 / 100), 0);
         lv_obj_set_style_border_width(preview_open, 0, 0);
-        lv_obj_set_style_radius(preview_open, 28, 0);
+        lv_obj_set_style_radius(preview_open, 12, 0);
         lv_obj_set_style_pad_all(preview_open, 0, 0);
         lv_obj_set_style_shadow_width(preview_open, 0, 0);
         lv_obj_set_style_text_color(preview_open, FG_PRIMARY, 0);
@@ -82,7 +82,7 @@ lv_obj_t * notification_preview_create(lv_obj_t * parent)
         lv_obj_set_height(message_source, 34);
         lv_label_set_long_mode(message_source, LV_LABEL_LONG_MODE_DOTS);
         lv_label_set_text(message_source, "QQ");
-        lv_obj_set_style_text_color(message_source, ACCENT_BLUE, 0);
+        lv_obj_set_style_text_color(message_source, ACCENT_SYSTEM, 0);
 
         lv_obj_t * message_title = lv_label_create(preview_open);
         lv_obj_set_name(message_title, "message_title");

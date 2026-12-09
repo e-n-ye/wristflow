@@ -70,8 +70,6 @@ static void render(wristflow_alarm_view_t *view)
     for (unsigned i = 0; i < 5; ++i)
         lv_obj_set_flag(named(view, panels[i]), LV_OBJ_FLAG_HIDDEN, i != (unsigned)view->page);
     lv_label_set_text(named(view, "alarm_title"), titles[view->page]);
-    lv_obj_set_flag(named(view, "alarm_back_icon"), LV_OBJ_FLAG_HIDDEN, view->page == ALARM_LIST);
-    lv_obj_set_x(named(view, "alarm_title"), view->page == ALARM_LIST ? 6 : 24);
     clock_text(view);
     bool empty = view->alarms.count == 0;
     bool full = view->alarms.count == WRISTFLOW_ALARM_CAPACITY;
@@ -88,7 +86,7 @@ static void render(wristflow_alarm_view_t *view)
     const char *const status_names[] = {"alarm_list_status", "alarm_status"};
     for (unsigned i = 0; i < 2; ++i) {
         lv_label_set_text(named(view, status_names[i]), status_text);
-        lv_obj_set_style_text_color(named(view, status_names[i]), lv_color_hex(error ? 0xef4770 : 0xb0b3b8), 0);
+        lv_obj_set_style_text_color(named(view, status_names[i]), error ? FG_DANGER : FG_SECONDARY, 0);
     }
     lv_obj_set_state(named(view, "alarm_add"), LV_STATE_DISABLED, full || view->request);
     lv_obj_set_state(named(view, "app_back"), LV_STATE_DISABLED, view->request != 0);
@@ -282,6 +280,7 @@ static void action(lv_event_t *event)
         lv_obj_remove_flag(view->confirmation, LV_OBJ_FLAG_EVENT_BUBBLE | LV_OBJ_FLAG_GESTURE_BUBBLE);
         lv_obj_set_name(view->confirmation, "alarm_delete_confirmation");
         lv_label_set_text(lv_obj_find_by_name(view->confirmation, "confirm_text"), "是否删除当前闹钟？");
+        lv_obj_add_state(lv_obj_find_by_name(view->confirmation, "confirm_accept"), WRISTFLOW_CONFIRM_DANGER);
         lv_obj_add_event_cb(lv_obj_find_by_name(view->confirmation, "confirm_cancel"), confirm, LV_EVENT_SHORT_CLICKED, view);
         lv_obj_add_event_cb(lv_obj_find_by_name(view->confirmation, "confirm_accept"), confirm, LV_EVENT_SHORT_CLICKED, view);
     } else {

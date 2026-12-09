@@ -167,7 +167,7 @@ int main(int argc, char **argv)
     track_view(&stopwatch_lifetime);
     assert(strcmp(lv_label_get_text(named("stopwatch_time")), "00:00") == 0);
     assert(lv_obj_has_flag(named("stopwatch_reset"), LV_OBJ_FLAG_HIDDEN));
-    assert(lv_color_eq(lv_obj_get_style_bg_color(named("stopwatch_toggle"), 0), lv_color_hex(0x252525)));
+    assert(lv_color_eq(lv_obj_get_style_bg_color(named("stopwatch_toggle"), 0), lv_color_hex(0x25292e)));
     snapshot("stopwatch_initial");
     click("stopwatch_toggle");
     advance(1200);

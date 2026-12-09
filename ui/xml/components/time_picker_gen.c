@@ -76,7 +76,7 @@ lv_obj_t * time_picker_create(lv_obj_t * parent)
         lv_obj_set_style_border_width(time_hours, 0, 0);
         lv_obj_set_style_radius(time_hours, 0, 0);
         lv_obj_set_style_text_font(time_hours, value_36, 0);
-        lv_obj_set_style_text_color(time_hours, LEGACY_RGB_737980, 0);
+        lv_obj_set_style_text_color(time_hours, FG_MUTED, 0);
         lv_obj_set_style_text_line_space(time_hours, 22, 0);
         lv_obj_set_style_text_align(time_hours, LV_TEXT_ALIGN_CENTER, 0);
         lv_roller_set_visible_row_count(time_hours, 3);
@@ -92,7 +92,7 @@ lv_obj_t * time_picker_create(lv_obj_t * parent)
         lv_obj_set_style_border_width(time_minutes, 0, 0);
         lv_obj_set_style_radius(time_minutes, 0, 0);
         lv_obj_set_style_text_font(time_minutes, value_36, 0);
-        lv_obj_set_style_text_color(time_minutes, LEGACY_RGB_737980, 0);
+        lv_obj_set_style_text_color(time_minutes, FG_MUTED, 0);
         lv_obj_set_style_text_line_space(time_minutes, 22, 0);
         lv_obj_set_style_text_align(time_minutes, LV_TEXT_ALIGN_CENTER, 0);
         lv_roller_set_visible_row_count(time_minutes, 3);

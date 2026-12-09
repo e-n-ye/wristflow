@@ -141,6 +141,10 @@ int main(int argc, char **argv)
     click("alarm_edit_repeat"); click("alarm_repeat_1"); back(shell); text(named("alarm_draft_rule"),"周一、三、日");
     click("alarm_delete"); snapshot("alarm_delete_confirm");
     assert(!lv_obj_has_flag(named("alarm_delete_confirmation"),LV_OBJ_FLAG_GESTURE_BUBBLE));
+    { lv_obj_t *accept=lv_obj_find_by_name(named("alarm_delete_confirmation"),"confirm_accept");
+      assert(lv_obj_has_state(accept,WRISTFLOW_CONFIRM_DANGER));
+      assert(lv_color_eq(lv_obj_get_style_bg_color(accept,LV_PART_MAIN),lv_color_hex(0x262626)));
+      assert(lv_color_eq(lv_obj_get_style_text_color(lv_obj_get_child(accept,0),LV_PART_MAIN),lv_color_hex(0xff4d4f))); }
     lv_obj_send_event(named("alarm_save"),LV_EVENT_SHORT_CLICKED,NULL); visible("alarm_delete_confirmation",true);
     swipe(15,90,260,90); visible("alarm_delete_confirmation",true);
     click("confirm_cancel"); visible("alarm_settings_panel",true); assert(!lv_obj_find_by_name(lv_screen_active(),"alarm_delete_confirmation"));

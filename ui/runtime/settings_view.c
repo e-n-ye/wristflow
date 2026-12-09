@@ -250,6 +250,7 @@ static void confirm_shutdown(lv_event_t *event)
     lv_obj_t *body = named(dialog, "confirm_text");
     lv_label_set_text(body, "保存记录并关机？关机期间闹钟和倒计时不会提醒。长按侧键约 2 秒或重新插入充电线可开机。");
     lv_obj_set_style_text_font(body, notification_22, 0);
+    lv_obj_add_state(named(dialog, "confirm_accept"), WRISTFLOW_CONFIRM_DANGER);
     lv_obj_remove_flag(dialog, LV_OBJ_FLAG_EVENT_BUBBLE | LV_OBJ_FLAG_GESTURE_BUBBLE);
     lv_obj_add_event_cb(named(dialog, "confirm_cancel"), cancel, LV_EVENT_SHORT_CLICKED, NULL);
     lv_obj_add_event_cb(named(dialog, "confirm_accept"), accept_shutdown, LV_EVENT_SHORT_CLICKED,

@@ -168,12 +168,14 @@ int main(int argc,char **argv)
     wristflow_ui_shell_bind_firmware(shell,2026111802,request_firmware);
     wristflow_ui_shell_bind_shutdown(shell, request_shutdown);
     press("settings_system");press("system_update");snapshot("update_confirm");
+    assert(!lv_obj_has_state(named(lv_screen_active(),"confirm_accept"),WRISTFLOW_CONFIRM_DANGER));
     press("confirm_cancel");assert(!firmware_requests);
     press("system_update");press("confirm_accept");assert(firmware_requests==1);
     wristflow_ui_shell_firmware_failed(shell);
     assert(!strcmp(lv_label_get_text(named(named(lv_screen_active(),"system_update"),"row_detail")),"未进入，可重试"));
     press("system_shutdown");
     snapshot("shutdown_confirm");
+    assert(lv_obj_has_state(named(lv_screen_active(),"confirm_accept"),WRISTFLOW_CONFIRM_DANGER));
     lv_area_t body, cancel_button;
     lv_obj_get_coords(named(lv_screen_active(), "confirm_text"), &body);
     lv_obj_get_coords(named(lv_screen_active(), "confirm_cancel"), &cancel_button);
