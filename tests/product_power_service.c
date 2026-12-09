@@ -8,6 +8,7 @@
 static rt_tick_t ticks;
 static unsigned irq, idle, adc_calls, input_calls, deleted, detached;
 static unsigned power_events;
+bool wf_product_awake_active(void) { return false; }
 void wristflow_product_event_send(rt_uint32_t events)
 { assert(events == WF_EVENT_POWER && !irq); ++power_events; }
 static bool fail_event, fail_create, fail_start, off_in_adc, off_in_input, cycle_in_input;

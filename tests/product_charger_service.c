@@ -21,13 +21,16 @@ static bool edge_during_wait;
 static bool rail_leased, fail_rail_prepare, fail_rail_release;
 static unsigned stop_prepare_at;
 static unsigned ui_events;
+static bool awake_active;
+static unsigned charger_reports;
+bool wf_product_awake_active(void) { return awake_active; }
 void wristflow_product_event_send(rt_uint32_t bits)
 { assert(!irq && bits == WF_EVENT_CHARGER); ++ui_events; }
 bool wristflow_product_charger_bus_prepare_locked(void)
 {
     assert(bus.lock.held && pm);
     rail_leased = true;
-    if (stop_prepare_at && locks == stop_prepare_at) assert(request_stop());
+    if (stop_prepare_at && locks == stop_prepare_at) assert(request_stop(false));
     return !fail_rail_prepare;
 }
 bool wristflow_product_charger_bus_release(void)
@@ -52,7 +55,10 @@ rt_base_t rt_hw_interrupt_disable(void) { return irq++; }
 void rt_hw_interrupt_enable(rt_base_t previous) { assert(irq); irq = (unsigned)previous; }
 rt_tick_t rt_tick_get(void) { return ticks; }
 rt_tick_t rt_tick_from_millisecond(unsigned ms) { return ms; }
-void rt_kprintf(const char *format, ...) { (void)format; }
+void rt_kprintf(const char *format, ...)
+{
+    if (!strncmp(format, "[charger] state=", 16)) ++charger_reports;
+}
 void rt_pm_request(unsigned mode) { assert(mode == PM_SLEEP_MODE_IDLE && !irq && !pm); ++pm; }
 void rt_pm_release(unsigned mode) { assert(mode == PM_SLEEP_MODE_IDLE && !irq && pm); --pm; }
 int rt_mutex_init(struct rt_mutex *m, const char *name, unsigned flags)
@@ -64,7 +70,7 @@ int rt_mutex_take(struct rt_mutex *m, int wait)
         assert(wait == 50); if (fail_lock) return -1;
         ++locks;
         if (locks == expire_lock_at) ticks = session.deadline_ms;
-        if (locks == cancel_lock_at) assert(request_stop());
+        if (locks == cancel_lock_at) assert(request_stop(false));
         if (locks == edge_lock_at) input_changed();
     }
     else assert(wait == RT_WAITING_FOREVER);
@@ -89,7 +95,7 @@ static size_t mem(bool write, struct rt_i2c_bus_device *b, unsigned addr,
     }
     if (stop_during_io) {
         stop_during_io = false;
-        assert(request_stop()); /* Foreground command does not touch hardware. */
+        assert(request_stop(false)); /* Foreground command does not touch hardware. */
     }
     rt_mutex_release(&bus.lock);
     return fail_io ? 0 : 1;
@@ -205,9 +211,17 @@ int main(void)
     assert(command("start","1")==RT_EOK); background();
     assert(cached.state==WF_CHARGE_ENABLED && pm==1 && enables==1);
     assert(command("start","60")!=RT_EOK); /* no extending the session */
+    unsigned reports = charger_reports;
+    awake_active = true;
     ticks=cached.deadline_ms;
     background(); /* independent RTOS worker, no UI/LVGL callback */
     assert(cached.reason==WF_CHARGE_TIMEOUT && cached.state==WF_CHARGE_STOPPED && !pm);
+    assert(charger_reports == reports);
+    assert(command("stop",NULL)==RT_EOK); background();
+    assert(charger_reports == reports + 1);
+    awake_active = false;
+    background();
+    assert(charger_reports == reports + 2);
     assert(command("start","1")==RT_EOK); stop_during_io=true; background();
     assert(cached.reason==WF_CHARGE_MANUAL && cached.state==WF_CHARGE_STOPPED && !pm && enables==1);
     assert(command("start","2")==RT_EOK); background(); assert(pm);
