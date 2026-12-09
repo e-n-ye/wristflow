@@ -30,6 +30,7 @@ typedef struct {
     bool daily_gesture;
     bool hourly_settling;
     bool daily_settling;
+    bool compact_aqi;
     wristflow_weather_state_t state;
     wristflow_weather_theme_t theme;
     lv_color_t background;
@@ -38,12 +39,15 @@ typedef struct {
 
 static lv_color_t weather_background(wristflow_weather_theme_t theme)
 {
-    return theme == WRISTFLOW_WEATHER_THEME_SUNNY ? WEATHER_BLUE : WEATHER_CLOUDY;
+    /* Weather A keeps every page on the shared black canvas; theme only drives icons. */
+    (void)theme;
+    return BG_BLACK;
 }
 
 static lv_color_t weather_dot_dim(wristflow_weather_theme_t theme)
 {
-    return lv_color_mix(FG_PRIMARY, weather_background(theme), 48);
+    (void)theme;
+    return FG_MUTED;
 }
 
 static lv_obj_t *named(lv_obj_t *root, const char *name)
@@ -100,13 +104,44 @@ static unsigned horizontal_page_for_gesture(unsigned start, unsigned max_page, l
     return start;
 }
 
-static const char *weather_icon(const char *condition)
+typedef struct {
+    const char *kind;
+    const void *const *large;
+    const void *const *small;
+} weather_icon_entry_t;
+
+static const weather_icon_entry_t weather_icons[] = {
+    {"sun", &weather_icon_sun_48, &weather_icon_sun_32},
+    {"part", &weather_icon_part_48, &weather_icon_part_32},
+    {"cloud", &weather_icon_cloud_48, &weather_icon_cloud_32},
+    {"rain", &weather_icon_rain_48, &weather_icon_rain_32},
+    {"storm", &weather_icon_storm_48, &weather_icon_storm_32},
+    {"snow", &weather_icon_snow_48, &weather_icon_snow_32},
+    {"fog", &weather_icon_fog_48, &weather_icon_fog_32},
+};
+
+static void set_weather_icon(lv_obj_t *root, const char *name, const char *kind, bool large)
 {
-    if (!condition[0]) return "";
-    if (strcmp(condition, "sun") == 0) return "\xef\x86\x85";
-    /* The generated icon font contains tint (F043), but not the newer cloud-rain glyph. */
-    if (strcmp(condition, "rain") == 0) return "\xef\x81\x83";
-    return "\xef\x83\x82";
+    lv_obj_t *image = root ? lv_obj_find_by_name(root, name) : NULL;
+    if (!image) return;
+    const void *src = NULL;
+    for (size_t i = 0; kind && i < sizeof weather_icons / sizeof weather_icons[0]; ++i) {
+        if (strcmp(kind, weather_icons[i].kind) == 0) {
+            src = large ? *weather_icons[i].large : *weather_icons[i].small;
+            break;
+        }
+    }
+    if (src) lv_image_set_src(image, src);
+    lv_obj_set_flag(image, LV_OBJ_FLAG_HIDDEN, src == NULL);
+}
+
+/* value_36 only carries ASCII digits; Chinese wind levels fall back to the CJK font. */
+static bool short_ascii(const char *value)
+{
+    size_t length = strlen(value);
+    for (size_t i = 0; i < length; ++i)
+        if ((unsigned char)value[i] > 0x7e) return false;
+    return length > 0 && length <= 4;
 }
 
 static void render_ready(weather_view_t *view)
@@ -122,12 +157,28 @@ static void render_ready(weather_view_t *view)
             view->data.request_state == WRISTFLOW_WEATHER_REQUEST_TIMEOUT ? "已过期 · 同步超时" : view->data.updated;
     }
     set_text(view->root, "weather_update", updated);
+    lv_obj_t *update = lv_obj_find_by_name(view->root, "weather_update");
+    if (update) lv_obj_set_style_text_color(update, view->data.expired ? STATUS_WARNING : FG_SECONDARY, 0);
+    set_weather_icon(view->root, "weather_icon", view->data.icon, true);
     set_text(view->root, "weather_temp", text);
     set_text(view->root, "weather_condition", view->data.condition[0] ? view->data.condition : "--");
     if (view->data.range_valid) snprintf(text, sizeof text, "%d°/%d°", view->data.high, view->data.low);
     else snprintf(text, sizeof text, "--/--");
     set_text(view->root, "weather_range", text);
-    set_text(view->root, "weather_aqi", view->data.aqi[0] ? view->data.aqi : "--");
+    /* With the retry capsule on the current page, the AQI collapses into one caption line. */
+    const char *aqi_value = view->data.aqi[0] ? view->data.aqi : "--";
+    lv_obj_t *aqi = lv_obj_find_by_name(view->root, "weather_aqi");
+    lv_obj_t *aqi_caption = lv_obj_find_by_name(view->root, "weather_aqi_caption");
+    if (aqi_caption) lv_obj_set_flag(aqi_caption, LV_OBJ_FLAG_HIDDEN, view->compact_aqi);
+    if (view->compact_aqi) snprintf(text, sizeof text, "空气质量 %s", aqi_value);
+    else snprintf(text, sizeof text, "%s", aqi_value);
+    set_text(view->root, "weather_aqi", text);
+    if (aqi) {
+        lv_obj_set_y(aqi, view->compact_aqi ? 398 : 380);
+        lv_obj_set_height(aqi, view->compact_aqi ? 30 : 44);
+        lv_obj_set_style_text_font(aqi, !view->compact_aqi && short_ascii(aqi_value) ? value_36 : notification_22, 0);
+        lv_obj_set_style_text_color(aqi, view->compact_aqi ? FG_SECONDARY : FG_PRIMARY, 0);
+    }
     set_text(view->root, "weather_sunrise", view->data.sunrise[0] ? view->data.sunrise : "--:--");
     set_text(view->root, "weather_sunset", view->data.sunset[0] ? view->data.sunset : "--:--");
     lv_obj_set_flag(lv_obj_find_by_name(view->root, "weather_sun_position"), LV_OBJ_FLAG_HIDDEN,
@@ -138,7 +189,7 @@ static void render_ready(weather_view_t *view)
         const char *value = view->data.indices[i].value;
         set_text(view->root, name, value[0] ? value : "--");
         lv_obj_set_style_text_font(lv_obj_find_by_name(view->root, name),
-                                  strlen(value) > 2 ? notification_22 : metric_56, 0);
+                                  short_ascii(value) ? value_36 : notification_22, 0);
         lv_label_set_long_mode(lv_obj_find_by_name(view->root, name), LV_LABEL_LONG_MODE_WRAP);
         snprintf(name, sizeof name, "weather_index_%u_label", i);
         set_text(view->root, name, view->data.indices[i].label);
@@ -152,7 +203,7 @@ static void render_ready(weather_view_t *view)
         else snprintf(text, sizeof text, "--");
         set_text(host, "hour_temp", text);
         set_text(host, "hour_time", hour->valid ? hour->time : "--:--");
-        set_text(host, "hour_icon", hour->valid ? weather_icon(hour->icon) : "");
+        set_weather_icon(host, "hour_icon", hour->valid ? hour->icon : "", true);
         set_text(host, "hour_wind", hour->valid ? hour->wind : "--");
         set_text(host, "hour_air", hour->valid ? hour->air : "--");
     }
@@ -165,7 +216,7 @@ static void render_ready(weather_view_t *view)
         else snprintf(text, sizeof text, "--/--");
         set_text(host, "day_range", text);
         set_text(host, "day_name", day->valid ? day->day : "--");
-        set_text(host, "day_icon", day->valid ? weather_icon(day->icon) : "");
+        set_weather_icon(host, "day_icon", day->valid ? day->icon : "", false);
     }
 }
 
@@ -188,10 +239,12 @@ static void render_state(weather_view_t *view)
     lv_obj_set_flag(view->state_panel, LV_OBJ_FLAG_HIDDEN, ready);
     lv_obj_t *retry_parent = ready ? lv_obj_find_by_name(view->root, "weather_page_current") : view->state_panel;
     if (lv_obj_get_parent(view->state_retry) != retry_parent) lv_obj_set_parent(view->state_retry, retry_parent);
-    lv_obj_set_pos(view->state_retry, 134, ready ? 310 : 276);
-    lv_obj_set_flag(view->state_retry, LV_OBJ_FLAG_HIDDEN,
-        view->state == WRISTFLOW_WEATHER_LOADING || view->data.request_state == WRISTFLOW_WEATHER_REQUEST_PENDING ||
-        (ready && !view->data.expired && view->data.request_state == WRISTFLOW_WEATHER_REQUEST_IDLE));
+    bool retry_hidden = view->state == WRISTFLOW_WEATHER_LOADING ||
+        view->data.request_state == WRISTFLOW_WEATHER_REQUEST_PENDING ||
+        (ready && !view->data.expired && view->data.request_state == WRISTFLOW_WEATHER_REQUEST_IDLE);
+    lv_obj_set_pos(view->state_retry, 121, ready ? 318 : 276);
+    lv_obj_set_flag(view->state_retry, LV_OBJ_FLAG_HIDDEN, retry_hidden);
+    view->compact_aqi = ready && !retry_hidden;
     lv_label_set_text(view->state_label, view->data.message);
     render_ready(view);
 }
@@ -209,6 +262,13 @@ static void retry(lv_event_t *event)
     wristflow_weather_screen_refresh(view->root);
 }
 
+
+static void forward_back(lv_event_t *event)
+{
+    weather_view_t *view = lv_event_get_user_data(event);
+    lv_obj_t *back = view ? lv_obj_find_by_name(view->root, "app_back") : NULL;
+    if (back) lv_obj_send_event(back, LV_EVENT_SHORT_CLICKED, NULL);
+}
 
 static void scroll_begin(lv_event_t *event)
 {
@@ -285,6 +345,10 @@ static void attach_pages(weather_view_t *view)
         lv_obj_set_name(view->contents[i], name);
     }
     wristflow_weather_screen_set_time(view->root, "--:--");
+    /* Each page shows its own back header; the app shell binds only app_back. */
+    static const char *const backs[] = {"weather_back_daily", "weather_back_indices", "weather_back_sun"};
+    for (unsigned i = 0; i < sizeof backs / sizeof backs[0]; ++i)
+        lv_obj_add_event_cb(named(view->root, backs[i]), forward_back, LV_EVENT_SHORT_CLICKED, view);
     view->hourly = named(view->root, "weather_hourly_pager");
     view->daily = named(view->root, "weather_daily_pager");
     /* XML owns repeated geometry; only stable data identities are assigned here. */

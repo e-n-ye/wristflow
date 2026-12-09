@@ -252,8 +252,12 @@ static void local_time(char dest[6], uint32_t utc)
 static const char *forecast_icon(int16_t code)
 {
     if (code == 800) return "sun";
-    if (code >= 801 && code <= 804) return "cloud";
+    if (code == 801 || code == 802) return "part";
+    if (code == 803 || code == 804) return "cloud";
+    if (code >= 200 && code < 300) return "storm";
     if (code >= 300 && code < 600) return "rain";
+    if (code >= 600 && code < 700) return "snow";
+    if (code >= 700 && code < 800) return "fog";
     return "";
 }
 
@@ -303,6 +307,7 @@ bool wristflow_weather_get_current(wristflow_weather_data_t *data, wristflow_wea
         snprintf(data->condition, sizeof data->condition, "--");
     }
     data->theme = wristflow_weather_determine_theme(current.code, data->condition);
+    snprintf(data->icon, sizeof data->icon, "%s", forecast_icon(current.code));
 
     if (expired) snprintf(data->updated, sizeof data->updated, "天气已过期");
     else if (!age_known) snprintf(data->updated, sizeof data->updated, "接收时间未知");

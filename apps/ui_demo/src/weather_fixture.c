@@ -14,13 +14,14 @@ bool wristflow_weather_demo_read(wristflow_weather_theme_t theme, wristflow_weat
     data->low = 24;
     snprintf(data->condition, sizeof data->condition, "%s",
              theme == WRISTFLOW_WEATHER_THEME_SUNNY ? "晴" : "多云");
+    snprintf(data->icon, sizeof data->icon, "%s", theme == WRISTFLOW_WEATHER_THEME_SUNNY ? "sun" : "part");
     snprintf(data->aqi, sizeof data->aqi, "优");
     snprintf(data->sunrise, sizeof data->sunrise, "05:48");
     snprintf(data->sunset, sizeof data->sunset, "17:44");
     static const char *const hour_icons[] = {
-        "cloud", "cloud", "cloud", "sun", "sun", "cloud", "cloud", "rain",
-        "rain", "cloud", "cloud", "cloud", "cloud", "sun", "cloud", "cloud",
-        "cloud", "cloud", "rain", "rain", "cloud", "cloud", "cloud", "cloud"
+        "part", "cloud", "part", "sun", "sun", "part", "cloud", "rain",
+        "storm", "rain", "cloud", "fog", "fog", "sun", "part", "cloud",
+        "cloud", "snow", "rain", "rain", "cloud", "part", "cloud", "cloud"
     };
     for (unsigned i = 0; i < WRISTFLOW_WEATHER_HOURLY_COUNT; ++i) {
         wristflow_weather_hour_t *hour = &data->hourly[i];
@@ -34,7 +35,7 @@ bool wristflow_weather_demo_read(wristflow_weather_theme_t theme, wristflow_weat
     static const char *const days[] = {"今天", "明天", "周五", "周六", "周日", "周一", "周二"};
     static const int8_t highs[] = {31, 27, 26, 27, 27, 24, 24};
     static const int8_t lows[] = {24, 23, 22, 22, 21, 16, 16};
-    static const char *const day_icons[] = {"cloud", "rain", "rain", "cloud", "rain", "cloud", "sun"};
+    static const char *const day_icons[] = {"part", "rain", "storm", "cloud", "snow", "fog", "sun"};
     for (unsigned i = 0; i < WRISTFLOW_WEATHER_DAILY_COUNT; ++i) {
         wristflow_weather_day_t *day = &data->daily[i];
         day->valid = true;

@@ -76,6 +76,7 @@ typedef struct {
     int8_t high;
     int8_t low;
     char condition[16];
+    char icon[8];         /* sun/part/cloud/rain/storm/snow/fog, empty when unknown */
     wristflow_weather_theme_t theme;
     char aqi[12];
     wristflow_weather_hour_t hourly[WRISTFLOW_WEATHER_HOURLY_COUNT];

@@ -104,6 +104,8 @@ int main(void)
     assert(!strcmp(data.updated, "刚刚接收"));
     assert(data.temperature_valid && data.temperature == 0);
     assert(!strcmp(data.aqi, "126") && !strcmp(data.indices[0].value, "126"));
+    /* OWM 800 maps to the sun icon; a forecast slot with no code has no icon. */
+    assert(!strcmp(data.icon, "sun") && !data.hourly[0].icon[0]);
 
     /* UTC corrections have no effect on monotonic age or the original receipt UTC. */
     time_now.utc_seconds = 1791475200U;

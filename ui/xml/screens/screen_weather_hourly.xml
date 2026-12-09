@@ -1,7 +1,11 @@
 <screen>
-    <view width="390" height="450" scrollable="false" style_bg_color="#weather_cloudy" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0">
-        <lv_label name="weather_hourly_title" x="24" y="24" width="220" height="34" text="天气预测" style_text_font="notification_22" style_text_color="#fg_primary" />
-        <lv_label name="weather_hourly_clock" x="296" y="26" width="70" height="30" text="--:--" style_text_font="body_20" style_text_color="#fg_primary" style_text_align="right" />
+    <view width="390" height="450" scrollable="false" style_bg_color="#bg_black" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0">
+        <lv_button name="app_back" x="24" y="18" width="240" height="48" style_bg_opa="0%" style_border_width="0" style_shadow_width="0" style_pad_all="0">
+            <lv_label x="1" align="left_mid" text="&#xf053;" style_text_font="icons_20" style_text_color="#fg_primary" />
+            <lv_label name="weather_hourly_title" x="30" align="left_mid" width="200" text="天气预测" style_text_font="notification_22" style_text_color="#fg_primary" />
+        </lv_button>
+        <!-- Weather A has no header clock; the label stays for the shared time setter. -->
+        <lv_label name="weather_hourly_clock" x="296" y="26" width="70" height="30" hidden="true" text="--:--" style_text_font="body_20" style_text_color="#fg_secondary" style_text_align="right" />
         <lv_obj name="weather_hourly_pager" x="0" y="76" width="390" height="320" scrollable="false" style_bg_opa="0%" style_border_width="0" style_pad_all="0" style_radius="0">
             <weather_hour_page name="forecast_page_0" x="0" y="0" />
             <weather_hour_page name="forecast_page_1" x="390" y="0" />
@@ -12,11 +16,11 @@
         </lv_obj>
         <lv_obj name="weather_hourly_dots" x="147" y="422" width="96" height="6" scrollable="false" style_bg_opa="0%" style_border_width="0" style_pad_all="0" style_radius="0">
             <lv_obj name="weather_hourly_dots_0" x="0" y="0" width="6" height="6" scrollable="false" style_bg_color="#fg_primary" style_bg_opa="100%" style_border_width="0" style_radius="3" />
-            <lv_obj name="weather_hourly_dots_1" x="18" y="0" width="6" height="6" scrollable="false" style_bg_color="#pager_inactive" style_bg_opa="100%" style_border_width="0" style_radius="3" />
-            <lv_obj name="weather_hourly_dots_2" x="36" y="0" width="6" height="6" scrollable="false" style_bg_color="#pager_inactive" style_bg_opa="100%" style_border_width="0" style_radius="3" />
-            <lv_obj name="weather_hourly_dots_3" x="54" y="0" width="6" height="6" scrollable="false" style_bg_color="#pager_inactive" style_bg_opa="100%" style_border_width="0" style_radius="3" />
-            <lv_obj name="weather_hourly_dots_4" x="72" y="0" width="6" height="6" scrollable="false" style_bg_color="#pager_inactive" style_bg_opa="100%" style_border_width="0" style_radius="3" />
-            <lv_obj name="weather_hourly_dots_5" x="90" y="0" width="6" height="6" scrollable="false" style_bg_color="#pager_inactive" style_bg_opa="100%" style_border_width="0" style_radius="3" />
+            <lv_obj name="weather_hourly_dots_1" x="18" y="0" width="6" height="6" scrollable="false" style_bg_color="#fg_muted" style_bg_opa="100%" style_border_width="0" style_radius="3" />
+            <lv_obj name="weather_hourly_dots_2" x="36" y="0" width="6" height="6" scrollable="false" style_bg_color="#fg_muted" style_bg_opa="100%" style_border_width="0" style_radius="3" />
+            <lv_obj name="weather_hourly_dots_3" x="54" y="0" width="6" height="6" scrollable="false" style_bg_color="#fg_muted" style_bg_opa="100%" style_border_width="0" style_radius="3" />
+            <lv_obj name="weather_hourly_dots_4" x="72" y="0" width="6" height="6" scrollable="false" style_bg_color="#fg_muted" style_bg_opa="100%" style_border_width="0" style_radius="3" />
+            <lv_obj name="weather_hourly_dots_5" x="90" y="0" width="6" height="6" scrollable="false" style_bg_color="#fg_muted" style_bg_opa="100%" style_border_width="0" style_radius="3" />
         </lv_obj>
     </view>
 </screen>

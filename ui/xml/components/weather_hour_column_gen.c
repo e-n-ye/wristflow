@@ -58,7 +58,7 @@ lv_obj_t * weather_hour_column_create(lv_obj_t * parent)
         lv_obj_set_height(hour_time, 30);
         lv_label_set_text(hour_time, "--:--");
         lv_obj_set_style_text_font(hour_time, body_20, 0);
-        lv_obj_set_style_text_color(hour_time, FG_PRIMARY, 0);
+        lv_obj_set_style_text_color(hour_time, FG_SECONDARY, 0);
         lv_obj_set_style_text_align(hour_time, LV_TEXT_ALIGN_CENTER, 0);
         lv_label_set_long_mode(hour_time, LV_LABEL_LONG_MODE_CLIP);
 
@@ -74,17 +74,14 @@ lv_obj_t * weather_hour_column_create(lv_obj_t * parent)
         lv_obj_set_style_text_align(hour_temp, LV_TEXT_ALIGN_CENTER, 0);
         lv_label_set_long_mode(hour_temp, LV_LABEL_LONG_MODE_CLIP);
 
-        lv_obj_t * hour_icon = lv_label_create(lv_obj_0);
+        lv_obj_t * hour_icon = lv_image_create(lv_obj_0);
         lv_obj_set_name(hour_icon, "hour_icon");
-        lv_obj_set_x(hour_icon, 0);
+        lv_obj_set_x(hour_icon, 22);
         lv_obj_set_y(hour_icon, 120);
-        lv_obj_set_width(hour_icon, 92);
+        lv_obj_set_width(hour_icon, 48);
         lv_obj_set_height(hour_icon, 48);
-        lv_label_set_text(hour_icon, "");
-        lv_obj_set_style_text_font(hour_icon, icons_44, 0);
-        lv_obj_set_style_text_color(hour_icon, FG_PRIMARY, 0);
-        lv_obj_set_style_text_align(hour_icon, LV_TEXT_ALIGN_CENTER, 0);
-        lv_label_set_long_mode(hour_icon, LV_LABEL_LONG_MODE_CLIP);
+        lv_image_set_src(hour_icon, weather_icon_cloud_48);
+        lv_obj_set_flag(hour_icon, LV_OBJ_FLAG_CLICKABLE, false);
 
         lv_obj_t * hour_wind_icon = lv_label_create(lv_obj_0);
         lv_obj_set_name(hour_wind_icon, "hour_wind_icon");
@@ -94,7 +91,7 @@ lv_obj_t * weather_hour_column_create(lv_obj_t * parent)
         lv_obj_set_height(hour_wind_icon, 34);
         lv_label_set_text(hour_wind_icon, "");
         lv_obj_set_style_text_font(hour_wind_icon, icons_20, 0);
-        lv_obj_set_style_text_color(hour_wind_icon, FG_PRIMARY, 0);
+        lv_obj_set_style_text_color(hour_wind_icon, WEATHER_SKY, 0);
         lv_obj_set_style_text_align(hour_wind_icon, LV_TEXT_ALIGN_CENTER, 0);
         lv_label_set_long_mode(hour_wind_icon, LV_LABEL_LONG_MODE_CLIP);
 
@@ -106,7 +103,7 @@ lv_obj_t * weather_hour_column_create(lv_obj_t * parent)
         lv_obj_set_height(hour_wind, 30);
         lv_label_set_text(hour_wind, "--");
         lv_obj_set_style_text_font(hour_wind, body_20, 0);
-        lv_obj_set_style_text_color(hour_wind, FG_PRIMARY, 0);
+        lv_obj_set_style_text_color(hour_wind, FG_SECONDARY, 0);
         lv_obj_set_style_text_align(hour_wind, LV_TEXT_ALIGN_CENTER, 0);
         lv_label_set_long_mode(hour_wind, LV_LABEL_LONG_MODE_CLIP);
 
@@ -118,7 +115,7 @@ lv_obj_t * weather_hour_column_create(lv_obj_t * parent)
         lv_obj_set_height(hour_air, 30);
         lv_label_set_text(hour_air, "--");
         lv_obj_set_style_text_font(hour_air, notification_22, 0);
-        lv_obj_set_style_text_color(hour_air, FG_PRIMARY, 0);
+        lv_obj_set_style_text_color(hour_air, FG_SECONDARY, 0);
         lv_obj_set_style_text_align(hour_air, LV_TEXT_ALIGN_CENTER, 0);
         lv_label_set_long_mode(hour_air, LV_LABEL_LONG_MODE_CLIP);
 
