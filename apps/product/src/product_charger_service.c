@@ -3,6 +3,7 @@
 #include "product_power.h"
 #include "product_charger_detect.h"
 #include "product_charger_bus.h"
+#include "product_awake.h"
 #include "product_pm.h"
 #include <rtthread.h>
 #include <rthw.h>
@@ -18,6 +19,7 @@ _Static_assert(RT_TICK_PER_SECOND == 1000, "manual charge clock requires millise
 static struct rt_event commands;
 static wristflow_charge_session_t session, cached;
 static bool ready, busy, start_pending, stop_pending, status_pending, idle_held;
+static bool stop_report_pending;
 static unsigned start_seconds;
 static uint32_t accepted_ms;
 static bool detect_pending, input_known, input_good, auto_blocked;
@@ -318,6 +320,7 @@ static void step(void)
 {
     rt_base_t level = rt_hw_interrupt_disable();
     bool stop = stop_pending, start = start_pending, status = status_pending;
+    bool stop_report = stop_report_pending;
     bool pending = detect_pending;
     bool detect = pending && (int32_t)(clock_ms(RT_NULL) - detect_after_ms) >= 0 && (!start || stop);
     bool full_stop = (shutdown_hold && (stop || detect)) ||
@@ -327,6 +330,7 @@ static void step(void)
     unsigned seconds = start_seconds;
     uint32_t accepted = accepted_ms;
     start_pending = status_pending = false;
+    stop_report_pending = false;
     if (stop || start || detect || full_stop || session.state == WF_CHARGE_ENABLED) busy = true;
     /* Stop requests coalesce; no queued start survives a stop. */
     if (stop) stop_pending = false;
@@ -367,7 +371,9 @@ static void step(void)
         raw_snapshot();
     }
     publish();
-    if (stop || start || detect || status || session.state != WF_CHARGE_ENABLED) report();
+    /* Keep explicit shell readbacks, including legacy installer's charger stop. */
+    if (start || status || stop_report ||
+        (!wf_product_awake_active() && (stop || detect || session.state != WF_CHARGE_ENABLED))) report();
 }
 
 static rt_int32_t worker_wait(void)
@@ -414,11 +420,12 @@ static bool request_start(unsigned seconds)
     rt_hw_interrupt_enable(level);
     return false;
 }
-static bool request_stop(void)
+static bool request_stop(bool report_result)
 {
     if (!ready) return false;
     rt_base_t level = rt_hw_interrupt_disable();
     stop_pending = busy = true;
+    stop_report_pending |= report_result;
     start_pending = false;
     rt_hw_interrupt_enable(level);
     return rt_event_send(&commands, 1) == RT_EOK;
@@ -442,7 +449,7 @@ bool wf_product_charger_hold(bool shutdown)
         retry_at = clock_ms(RT_NULL);
     }
     rt_hw_interrupt_enable(level);
-    if (shutdown ? rt_event_send(&commands, 1) == RT_EOK : request_stop()) return true;
+    if (shutdown ? rt_event_send(&commands, 1) == RT_EOK : request_stop(false)) return true;
     wf_product_charger_release();
     return false;
 }
@@ -481,7 +488,7 @@ static int wf_charger(int argc, char **argv)
         rt_hw_interrupt_enable(level);
         return rt_event_send(&commands, 1);
     }
-    if (argc == 2 && !strcmp(argv[1], "stop")) return request_stop() ? RT_EOK : -RT_ERROR;
+    if (argc == 2 && !strcmp(argv[1], "stop")) return request_stop(true) ? RT_EOK : -RT_ERROR;
     if (argc == 3 && !strcmp(argv[1], "start")) {
         unsigned seconds = 0;
         const char *p = argv[2];

@@ -1,5 +1,6 @@
 """Plan or run an attended, signed WristFlow A/B installation over the original board USB."""
 import argparse
+from contextlib import contextmanager
 from datetime import datetime
 import hashlib
 import json
@@ -21,8 +22,9 @@ from ota_first_window import inhibit, owned_endpoint, run_owned
 from ota_preflight import crc32_mpeg2
 from ota_rom_backup import application, recovery
 from ota_rom_device import FileCancel
+from ota_rom_process import ReaderCleanupError
 from ota_rom_transport import BoundedSerial
-from serial_awake import AwakeLease
+from serial_awake import TOKEN, AwakeClient, AwakeLease
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -111,7 +113,9 @@ class InstallAwake:
 
     def start(self, client):
         self.lease = AwakeLease(client, self.identity)
-        self.lease.start(lambda: (self.journal.directory / "waiting-key1").touch())
+        self.lease.start(lambda: (self.journal.directory / "waiting-key1").touch(),
+                         before_request=lambda token: write_json(
+                             self.journal.directory / "awake-intent.json", {"token": token}))
 
     def finish(self):
         if self.phase == "before":
@@ -121,7 +125,9 @@ class InstallAwake:
 
     def close(self):
         if self.lease is not None and not self.keep:
-            self.lease.close()
+            receipt = self.lease.close()
+            if receipt is not None:
+                write_json(self.journal.directory / "awake-release.json", {"receipt": receipt})
 
 
 def snapshot_worker(config_path, expected_sha, phase):
@@ -142,6 +148,78 @@ def snapshot_worker(config_path, expected_sha, phase):
     awake = InstallAwake(journal, identity, phase)
     application(phase, transport, journal, SimpleNamespace(cancelled=cancel), identity,
                 cycle=False, before_close=action, awake=awake, retry_power_interleave=phase == "before")
+
+
+def release_worker(config_path, expected_sha, phase):
+    require(digest(config_path) == expected_sha and phase in ("before", "after"), "Unexpected cleanup worker input")
+    config = load(config_path)
+    root = Path(config["root"])
+    app = root / f"app-{phase}"
+    require(phase != "before" or not (root / "media/rom-entry-intent").exists(),
+            "Application cleanup requires a pre-RTS endpoint")
+    token = load(app / "awake-intent.json")["token"]
+    require(re.fullmatch(TOKEN, token) is not None, "Invalid owned display token")
+    journal = Journal(root / f"release-{phase}", binding={"endpoint": config["endpoint"], "token": token},
+                      mode="ota-usb-awake-release")
+    cancel = FileCancel(root / f"cancel-release-{phase}")
+
+    def check():
+        require(not cancel.is_set(), "Display cleanup timed out")
+
+    def identity():
+        require(port_identity(config["port"], config["location"]) == config["endpoint"], "CH340 endpoint changed")
+
+    transport = BoundedSerial(config["port"], phase, journal, check, identity)
+    with (journal.directory / "rx.bin").open("xb") as raw:
+        # The shell can queue stop while Product is still saving or waiting for RTS.
+        client = AwakeClient(transport, raw, journal, cancel, timeout=24)
+        try:
+            transport.open()
+            client.drain()
+            client.synchronize(identity)
+            receipt = client.stop(token)
+            write_json(app / "awake-release.json", {"receipt": receipt})
+        finally:
+            transport.close()
+
+
+@contextmanager
+def owned_awake_cleanup(root, app_config, report):
+    worker_unconfirmed = False
+    try:
+        yield
+    except ReaderCleanupError:
+        worker_unconfirmed = True
+        raise
+    finally:
+        results = report["awake_cleanup"] = {}
+        for phase in ("before", "after"):
+            app = root / f"app-{phase}"
+            receipt = app / "awake-release.json"
+            if not (app / "awake-intent.json").exists():
+                continue
+            if not receipt.exists():
+                if worker_unconfirmed:
+                    results[phase] = {"state": "worker_exit_unconfirmed"}
+                    continue
+                if phase == "before" and (root / "media/rom-entry-intent").exists():
+                    results[phase] = {"state": "rom_entry_attempted"}
+                    continue
+                job = root / f"job-release-{phase}"
+                try:
+                    job.mkdir()
+                    cancel = root / f"cancel-release-{phase}"
+                    observer = SimpleNamespace(cancelled=FileCancel(cancel))
+                    code = run_owned([sys.executable, "-B", str(Path(__file__).resolve()), "_release",
+                                      str(app_config), digest(app_config), phase], job, observer, cancel, 32)
+                    require(code == 0 and receipt.exists(), "Display release unconfirmed. See cleanup worker log.")
+                except ReaderCleanupError as error:
+                    results[phase] = {"state": "worker_exit_unconfirmed", "error": str(error)}
+                    raise
+                except Exception as error:
+                    results[phase] = {"state": "release_unconfirmed", "error": str(error)}
+                    continue
+            results[phase] = load(receipt)
 
 
 def install(args):
@@ -211,7 +289,7 @@ def install(args):
         return load(root / f"app-{phase}/{phase}-snapshot.json")
 
     try:
-        with owned_endpoint(args.port, report):
+        with owned_endpoint(args.port, report), owned_awake_cleanup(root, app_config, report):
             before = load(prior / "app-before/before-snapshot.json") if prior else snapshot("before")
             require(port_identity(args.port, args.location) == endpoint, "CH340 endpoint changed before ROM worker")
             started = time.monotonic()
@@ -269,13 +347,17 @@ def main():
             command.add_argument("--recover-from", type=Path, help="Read back a controlled disconnect window and restart the stable slot")
     status = commands.add_parser("status")
     status.add_argument("--from", dest="directory", type=Path, required=True)
-    worker = commands.add_parser("_snapshot", help=argparse.SUPPRESS)
-    worker.add_argument("config", type=Path)
-    worker.add_argument("sha")
-    worker.add_argument("phase", choices=("before", "after"))
+    for name in ("_snapshot", "_release"):
+        worker = commands.add_parser(name, help=argparse.SUPPRESS)
+        worker.add_argument("config", type=Path)
+        worker.add_argument("sha")
+        worker.add_argument("phase", choices=("before", "after"))
     args = parser.parse_args()
     if args.action == "_snapshot":
         snapshot_worker(args.config, args.sha, args.phase)
+        return 0
+    if args.action == "_release":
+        release_worker(args.config, args.sha, args.phase)
         return 0
     if args.action == "plan":
         _, report = plan(args.package, args.build)

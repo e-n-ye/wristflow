@@ -298,7 +298,7 @@ static wristflow_watch_snapshot_t read_snapshot(bool force_power)
     battery_adc_valid = next.voltage_valid;
     wristflow_battery_estimate_diagnosed(&battery_estimator, &next,
         (uint32_t)((uint64_t)rt_tick_get()*1000U/RT_TICK_PER_SECOND), &battery_diagnostic);
-    if (!wristflow_power_equal(&power, &next))
+    if (!wf_product_awake_active() && !wristflow_power_equal(&power, &next))
         rt_kprintf("[power] %s voltage_valid=%u VBAT=%umV; estimate_valid=%u SOC~%u%%\n",
                    wristflow_power_input_text(&next), next.voltage_valid, next.millivolts,
                    next.estimate_valid, next.estimated_percent);

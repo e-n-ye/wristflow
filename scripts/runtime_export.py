@@ -31,7 +31,7 @@ def request_snapshot(client, nonce, deadline):
     if len(headers) != 1:
         raise ValueError("One snapshot header required")
     fields = dict(re.findall(r"(\w+)=(\d+)", headers[0]))
-    count, saved = int(fields["samples"]), int(fields["saved"])
+    count, saved = int(fields.get("samples", "-1")), int(fields.get("saved", "-1"))
     if not 0 <= count <= 64 or saved not in (0, 1):
         raise ValueError("Snapshot bounds")
     for label in (("current", "saved") if saved else ("current",)):

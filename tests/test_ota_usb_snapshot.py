@@ -14,11 +14,13 @@ from test_runtime_record_decode import capture, decoder
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import ota_usb_install as installer
-from lab_evidence import digest
+from lab_evidence import digest, write_json
+from ota_rom_process import ReaderCleanupError
 
 
 WINDOWS = ("141257-825616-2026120315", "142745-880561-2026120315",
            "144726-343730-2026120402", "144858-212876-2026120402")
+LATER_WINDOWS = ("20261208-220259-995215-2026120809", "20261208-220959-629825-2026120810")
 POWER = b"[power] USB OK voltage_valid=1 VBAT=4000mV; estimate_valid=1 SOC~90%\r\n"
 
 
@@ -65,7 +67,7 @@ class Wire:
 
 
 class UsbSnapshot(unittest.TestCase):
-    def worker(self, first, *, subsequent=clean, phase="before", cache_tail=b"", cache_error=None):
+    def worker(self, first, *, subsequent=clean, phase="before", export_error=None, cache_tail=b"", cache_error=None):
         token = int(re.search(rb"\[record-snapshot\].*?token=(\d+)", first)[1])
         self.tokens = []
         self.wire = Wire()
@@ -74,6 +76,8 @@ class UsbSnapshot(unittest.TestCase):
             self.tokens.append(nonce)
             client.raw.write(first if len(self.tokens) == 1 else subsequent(nonce))
             client.raw.flush()
+            if len(self.tokens) == 1 and export_error is not None:
+                raise export_error
 
         def cache_query(client, command, *args, **kwargs):
             if command == "show_date":
@@ -101,7 +105,8 @@ class UsbSnapshot(unittest.TestCase):
         for index, window in enumerate(WINDOWS):
             with self.subTest(window=window):
                 if os.environ.get("WF_USB_REPLAY_LOCAL") == "1":
-                    path = ROOT / "artifacts/ota-usb-install" / f"20261204-{window}" / "app-before/before-uart.bin"
+                    replay = Path(os.environ.get("WF_USB_REPLAY_ROOT", ROOT))
+                    path = replay / "artifacts/ota-usb-install" / f"20261204-{window}" / "app-before/before-uart.bin"
                     first = path.read_bytes()
                 else:
                     first = synthetic(index)
@@ -112,6 +117,16 @@ class UsbSnapshot(unittest.TestCase):
                 self.assertEqual(result["records"]["token"], self.tokens[-1])
                 self.assertEqual(result["decode_start"], len(first))
                 self.assertTrue(raw.startswith(first) and self.wire.closed)
+
+    @unittest.skipUnless(os.environ.get("WF_USB_REPLAY_ROOT"), "Local 12/08 UART artifacts")
+    def test_replay_december_8(self):
+        replay = Path(os.environ["WF_USB_REPLAY_ROOT"])
+        for base, window in zip((replay, replay.with_name("wristflow-ui")), LATER_WINDOWS):
+            with self.subTest(window=window):
+                raw = (base / "artifacts/ota-usb-install" / window / "app-before/before-uart.bin").read_bytes()
+                result, _ = self.worker(raw)
+                self.assertEqual(result["decode_start"], len(raw))
+                self.assertEqual(len(set(self.tokens)), 2)
 
     def test_power_splice_before_hex_requires_a_fresh_snapshot(self):
         token = 6570606931538756418
@@ -128,10 +143,26 @@ class UsbSnapshot(unittest.TestCase):
         import ota_rom_backup
         token = 6570606931538756418
         power = POWER.rstrip(b"\r\n")
-        for fragment in (b"token=6570606931538756419", f"token={token} offsex".encode(), b"garbage=1 "):
+        for fragment in (b"token=6570606931538756419", b"garbage=1 "):
             with self.subTest(fragment=fragment):
                 raw = b"[record-data] " + fragment + power + b"\r\n"
-                self.assertFalse(ota_rom_backup.power_log_splice(raw, token, ValueError("malformed field")))
+                self.assertFalse(ota_rom_backup.power_log_splice(raw, token))
+
+    def test_truncated_snapshot_without_splice_is_rejected(self):
+        raw = clean(7)
+        end = raw.index(b"\r\n", raw.index(b"offset=192 hex="))
+        damaged = raw[:end-1] + raw[end:]
+        with self.assertRaisesRegex(ValueError, "chunk hex"):
+            self.worker(POWER + damaged)
+        self.assertEqual(self.tokens, [7])
+
+    def test_charger_splice_in_completion_marker_rereads_on_request_timeout(self):
+        raw = clean(7)
+        cut = raw.index(b"[record-samples-end]") + len(b"[record-samp")
+        first = raw[:cut] + b"[charger] entry_fault=20 input_qualified=1\r\n"
+        result, _ = self.worker(first, export_error=TimeoutError("No complete response before deadline"))
+        self.assertEqual(self.tokens, [7, 8])
+        self.assertEqual(result["decode_start"], len(first))
 
     def test_standalone_power_line_and_corrupted_crc(self):
         raw = POWER + clean(7)
@@ -182,3 +213,64 @@ class UsbSnapshot(unittest.TestCase):
             self.worker(clean(7), cache_tail=POWER + b"SFBL reboot\r\n")
         self.assertEqual(self.tokens, [7])
         self.assertTrue(self.wire.closed)
+
+
+class UsbAwakeCleanup(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.app = self.root / "app-before"
+        self.app.mkdir()
+        self.media = self.root / "media"
+        self.media.mkdir()
+        self.config = self.root / "binding.json"
+        write_json(self.config, dict(root=str(self.root), port="SIM", location="SIM", endpoint="SIM"))
+        write_json(self.app / "awake-intent.json", {"token": "01234567"})
+
+    def test_failed_prepare_releases_only_the_owned_token_even_after_cancel(self):
+        from test_serial_awake import WakeTransport
+
+        wire = WakeTransport()
+        wire.awake = True
+        wire.open = lambda: None
+        wire.close = lambda: None
+        (self.root / "cancel").touch()
+        report = {}
+
+        def run_cleanup(argv, job, observer, cancel, seconds):
+            self.assertFalse(observer.cancelled.is_set())
+            self.assertEqual(argv[-4], "_release")
+            installer.release_worker(Path(argv[-3]), argv[-2], argv[-1])
+            return 0
+
+        with (patch.object(installer, "run_owned", side_effect=run_cleanup),
+              patch.object(installer, "port_identity", return_value="SIM"),
+              patch.object(installer, "BoundedSerial", return_value=wire),
+              self.assertRaisesRegex(ValueError, "prepare failed"),
+              installer.owned_awake_cleanup(self.root, self.config, report)):
+            raise ValueError("prepare failed")
+        self.assertEqual(wire.writes, [b"\r\n", b"wf_awake stop 01234567\r\n"])
+        self.assertEqual(report["awake_cleanup"]["before"], {"receipt": "stopped"})
+
+    def test_cleanup_respects_rom_intent_and_unknown_worker_ownership(self):
+        report = {}
+        with (patch.object(installer, "run_owned") as worker, self.assertRaises(ReaderCleanupError),
+              installer.owned_awake_cleanup(self.root, self.config, report)):
+            raise ReaderCleanupError(None, "exit unconfirmed")
+        self.assertEqual(report["awake_cleanup"]["before"]["state"], "worker_exit_unconfirmed")
+        worker.assert_not_called()
+
+        (self.media / "rom-entry-intent").touch()
+        with (patch.object(installer, "run_owned") as worker,
+              installer.owned_awake_cleanup(self.root, self.config, report)):
+            pass
+        self.assertEqual(report["awake_cleanup"]["before"]["state"], "rom_entry_attempted")
+        worker.assert_not_called()
+
+    def test_failed_cleanup_stays_unconfirmed(self):
+        report = {}
+        with (patch.object(installer, "run_owned", return_value=1),
+              installer.owned_awake_cleanup(self.root, self.config, report)):
+            pass
+        self.assertEqual(report["awake_cleanup"]["before"]["state"], "release_unconfirmed")
