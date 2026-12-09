@@ -268,10 +268,22 @@ lv_obj_t * screen_alarm_create(void)
         lv_obj_set_style_text_font(alarm_draft_rule, body_20, 0);
         lv_obj_set_style_text_color(alarm_draft_rule, FG_SECONDARY, 0);
 
-        lv_obj_t * alarm_delete = lv_button_create(alarm_settings_panel);
+        lv_obj_t * alarm_actions = lv_obj_create(alarm_settings_panel);
+        lv_obj_set_name(alarm_actions, "alarm_actions");
+        lv_obj_set_x(alarm_actions, 24);
+        lv_obj_set_y(alarm_actions, 279);
+        lv_obj_set_width(alarm_actions, 342);
+        lv_obj_set_height(alarm_actions, 66);
+        lv_obj_set_flag(alarm_actions, LV_OBJ_FLAG_SCROLLABLE, false);
+        lv_obj_set_style_bg_opa(alarm_actions, (255 * 0 / 100), 0);
+        lv_obj_set_style_border_width(alarm_actions, 0, 0);
+        lv_obj_set_style_pad_all(alarm_actions, 0, 0);
+        lv_obj_set_style_layout(alarm_actions, LV_LAYOUT_FLEX, 0);
+        lv_obj_set_style_flex_flow(alarm_actions, LV_FLEX_FLOW_ROW, 0);
+        lv_obj_set_style_flex_main_place(alarm_actions, LV_FLEX_ALIGN_CENTER, 0);
+        lv_obj_set_style_pad_column(alarm_actions, 18, 0);
+        lv_obj_t * alarm_delete = lv_button_create(alarm_actions);
         lv_obj_set_name(alarm_delete, "alarm_delete");
-        lv_obj_set_x(alarm_delete, 42);
-        lv_obj_set_y(alarm_delete, 279);
         lv_obj_set_width(alarm_delete, 144);
         lv_obj_set_height(alarm_delete, 66);
         lv_obj_set_style_bg_color(alarm_delete, BG_SURFACE_SUBTLE, 0);
@@ -284,10 +296,8 @@ lv_obj_t * screen_alarm_create(void)
         lv_label_set_text(lv_label_3, "");
         lv_obj_set_style_text_font(lv_label_3, icons_44, 0);
 
-        lv_obj_t * alarm_save = lv_button_create(alarm_settings_panel);
+        lv_obj_t * alarm_save = lv_button_create(alarm_actions);
         lv_obj_set_name(alarm_save, "alarm_save");
-        lv_obj_set_x(alarm_save, 204);
-        lv_obj_set_y(alarm_save, 279);
         lv_obj_set_width(alarm_save, 144);
         lv_obj_set_height(alarm_save, 66);
         lv_obj_set_style_bg_color(alarm_save, ACCENT_SYSTEM, 0);

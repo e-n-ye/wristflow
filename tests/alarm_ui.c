@@ -124,6 +124,9 @@ int main(int argc, char **argv)
     click("alarm_edit_repeat"); snapshot("alarm_repeat"); click("alarm_repeat_2"); click("alarm_repeat_accept");
     text(named("alarm_draft_rule"),"工作日（周一至五）"); back(shell); visible("alarm_empty",true);
     click("alarm_add"); wheel(23,59); snapshot("alarm_time_max"); click("time_accept");
+    visible("alarm_delete",false); snapshot("alarm_settings_new");
+    { lv_area_t save; lv_obj_update_layout(lv_screen_active()); lv_obj_get_coords(named("alarm_save"),&save);
+      assert(save.x1+save.x2==389); } /* centred when delete is hidden */
     click("alarm_save"); lv_obj_send_event(named("alarm_save"),LV_EVENT_SHORT_CLICKED,NULL);
     visible("alarm_row_1",false); text(row(0,"alarm_time"),"23:59");
     assert(lv_obj_has_state(row(0,"alarm_enabled"),LV_STATE_CHECKED));
