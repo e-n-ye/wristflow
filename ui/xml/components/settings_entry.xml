@@ -4,7 +4,11 @@
         <prop name="icon" type="string" default="&#xf017;" />
         <prop name="tint" type="color" default="#legacy_rgb_388bfa" />
     </api>
-    <view extends="lv_button" width="342" height="92" scrollable="false" style_bg_color="#bg_surface" style_border_width="0" style_radius="22" style_pad_all="0" style_shadow_width="0">
+    <styles>
+        <style name="row_pressed" bg_color="#bg_surface_pressed" />
+    </styles>
+    <view extends="lv_button" width="342" height="92" scrollable="false" style_bg_color="#bg_surface" style_border_width="0" style_radius="12" style_pad_all="0" style_shadow_width="0">
+        <style name="row_pressed" selector="pressed" />
         <lv_obj x="18" align="left_mid" width="48" height="48" clickable="false" scrollable="false" style_bg_color="$tint" style_bg_opa="100%" style_border_width="0" style_radius="24" style_pad_all="0">
             <lv_label align="center" text="$icon" style_text_font="icons_20" style_text_color="#fg_primary" />
         </lv_obj>

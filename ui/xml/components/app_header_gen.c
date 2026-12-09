@@ -62,14 +62,15 @@ lv_obj_t * app_header_create(lv_obj_t * parent, const char * title)
         lv_obj_set_style_shadow_width(app_back, 0, 0);
         lv_obj_set_style_pad_all(app_back, 0, 0);
         lv_obj_t * lv_label_0 = lv_label_create(app_back);
-        lv_obj_set_align(lv_label_0, LV_ALIGN_CENTER);
+        lv_obj_set_x(lv_label_0, 1);
+        lv_obj_set_align(lv_label_0, LV_ALIGN_LEFT_MID);
         lv_label_set_text(lv_label_0, "");
         lv_obj_set_style_text_font(lv_label_0, icons_20, 0);
         lv_obj_set_style_text_color(lv_label_0, FG_PRIMARY, 0);
 
         lv_obj_t * app_title = lv_label_create(lv_obj_0);
         lv_obj_set_name(app_title, "app_title");
-        lv_obj_set_x(app_title, 58);
+        lv_obj_set_x(app_title, 30);
         lv_obj_set_y(app_title, 7);
         lv_obj_set_width(app_title, 280);
         lv_label_set_text(app_title, title);

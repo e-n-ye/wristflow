@@ -34,6 +34,19 @@ lv_obj_t * settings_entry_create(lv_obj_t * parent, const char * title, const ch
 {
     LV_TRACE_OBJ_CREATE("begin");
 
+    static lv_style_t row_pressed;
+
+    static bool style_inited = false;
+
+    if (!style_inited) {
+        /*Init all styles*/
+        lv_style_init(&row_pressed);
+
+        lv_style_set_bg_color(&row_pressed, BG_SURFACE_PRESSED);
+
+        style_inited = true;
+    }
+
 
     lv_obj_t * the_root = NULL;
 
@@ -46,10 +59,11 @@ lv_obj_t * settings_entry_create(lv_obj_t * parent, const char * title, const ch
         lv_obj_set_flag(lv_button_0, LV_OBJ_FLAG_SCROLLABLE, false);
         lv_obj_set_style_bg_color(lv_button_0, BG_SURFACE, 0);
         lv_obj_set_style_border_width(lv_button_0, 0, 0);
-        lv_obj_set_style_radius(lv_button_0, 22, 0);
+        lv_obj_set_style_radius(lv_button_0, 12, 0);
         lv_obj_set_style_pad_all(lv_button_0, 0, 0);
         lv_obj_set_style_shadow_width(lv_button_0, 0, 0);
 
+        lv_obj_add_style(lv_button_0, &row_pressed, LV_STATE_PRESSED);
         lv_obj_t * lv_obj_0 = lv_obj_create(lv_button_0);
         lv_obj_set_x(lv_obj_0, 18);
         lv_obj_set_align(lv_obj_0, LV_ALIGN_LEFT_MID);

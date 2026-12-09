@@ -62,34 +62,34 @@ lv_obj_t * component_confirm_create(lv_obj_t * parent)
 
         lv_obj_t * confirm_cancel = lv_button_create(lv_obj_0);
         lv_obj_set_name(confirm_cancel, "confirm_cancel");
-        lv_obj_set_x(confirm_cancel, 54);
-        lv_obj_set_y(confirm_cancel, 308);
-        lv_obj_set_width(confirm_cancel, 126);
-        lv_obj_set_height(confirm_cancel, 68);
-        lv_obj_set_style_bg_color(confirm_cancel, BG_SURFACE, 0);
-        lv_obj_set_style_radius(confirm_cancel, 34, 0);
+        lv_obj_set_x(confirm_cancel, 41);
+        lv_obj_set_y(confirm_cancel, 358);
+        lv_obj_set_width(confirm_cancel, 148);
+        lv_obj_set_height(confirm_cancel, 64);
+        lv_obj_set_style_bg_color(confirm_cancel, BG_SURFACE_SUBTLE, 0);
+        lv_obj_set_style_radius(confirm_cancel, 32, 0);
         lv_obj_set_style_shadow_width(confirm_cancel, 0, 0);
         lv_obj_set_style_pad_all(confirm_cancel, 0, 0);
         lv_obj_t * lv_label_0 = lv_label_create(confirm_cancel);
         lv_obj_set_align(lv_label_0, LV_ALIGN_CENTER);
         lv_label_set_text(lv_label_0, "");
-        lv_obj_set_style_text_font(lv_label_0, icons_20, 0);
+        lv_obj_set_style_text_font(lv_label_0, icons_34, 0);
         lv_obj_set_style_text_color(lv_label_0, FG_PRIMARY, 0);
 
         lv_obj_t * confirm_accept = lv_button_create(lv_obj_0);
         lv_obj_set_name(confirm_accept, "confirm_accept");
-        lv_obj_set_x(confirm_accept, 210);
-        lv_obj_set_y(confirm_accept, 308);
-        lv_obj_set_width(confirm_accept, 126);
-        lv_obj_set_height(confirm_accept, 68);
-        lv_obj_set_style_bg_color(confirm_accept, ACCENT_BLUE, 0);
-        lv_obj_set_style_radius(confirm_accept, 34, 0);
+        lv_obj_set_x(confirm_accept, 201);
+        lv_obj_set_y(confirm_accept, 358);
+        lv_obj_set_width(confirm_accept, 148);
+        lv_obj_set_height(confirm_accept, 64);
+        lv_obj_set_style_bg_color(confirm_accept, ACCENT_SYSTEM, 0);
+        lv_obj_set_style_radius(confirm_accept, 32, 0);
         lv_obj_set_style_shadow_width(confirm_accept, 0, 0);
         lv_obj_set_style_pad_all(confirm_accept, 0, 0);
         lv_obj_t * lv_label_1 = lv_label_create(confirm_accept);
         lv_obj_set_align(lv_label_1, LV_ALIGN_CENTER);
         lv_label_set_text(lv_label_1, "");
-        lv_obj_set_style_text_font(lv_label_1, icons_20, 0);
+        lv_obj_set_style_text_font(lv_label_1, icons_34, 0);
         lv_obj_set_style_text_color(lv_label_1, FG_PRIMARY, 0);
 
         the_root = lv_obj_0;

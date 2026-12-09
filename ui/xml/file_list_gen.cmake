@@ -71,6 +71,7 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/fonts/compass_32_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/guide_40_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/icons_20_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/fonts/icons_34_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/icons_44_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/metric_56_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/notification_22_data.c

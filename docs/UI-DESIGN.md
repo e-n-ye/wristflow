@@ -7,13 +7,14 @@
 | 用途 | 目标令牌 | 色值 |
 |---|---|---|
 | 屏幕背景 | `bg_black` | `#000000` |
-| 卡片、按钮及面板 | `surface_primary`、`surface_secondary` | `#1A1A1A`、`#262626` |
+| 列表行与卡片、次级面板与中性按钮、按下态 | `bg_surface`、`bg_surface_subtle`、`bg_surface_pressed` | `#191C20`、`#25292E`、`#30353C`（12/09 R6 定稿，取代 `#1A1A1A`／`#262626` 草案） |
+| 柔和危险按钮 | `bg_danger` 底、`fg_danger` 字 | `#262626`、`#FF4D4F` |
 | 主文、次文、辅助、禁用 | `fg_primary`、`fg_secondary_neutral`、`fg_muted_neutral`、`fg_disabled` | `#FFFFFF`、`#A3A3A3`、`#6B6B6B`、`#3F3F3F` |
 | 交互强调、选中、开关 | `accent_system` | `#008CFF` |
 | 成功、警示、危险 | `status_success`、`status_warning`、`status_danger` | `#22D3A6`、`#FF9F1A`、`#FF4D4F` |
 | 2048 游戏内强调 | `game_teal` | 样张采用品牌青，具体明度阶梯随 UI-6 出图 |
 
-纯黑、系统蓝和中性文字方向已确认。表面、文字灰阶与状态色的精确值是实施草案，实际应用前按对应页面审核。UI-0 只在 [globals.xml](../ui/xml/globals.xml) 做等值迁移。共享的既有令牌沿用原值，按色值命名的 `legacy_rgb_*` 只作过渡。
+纯黑、系统蓝和中性文字方向已确认。表面三档与文字灰阶已在 12/09 R6 定稿，并自第 1 批进入 `globals.xml`；状态色的精确值仍是实施草案，实际应用前按对应页面审核。UI-0 只在 [globals.xml](../ui/xml/globals.xml) 做等值迁移。共享的既有令牌沿用原值，按色值命名的 `legacy_rgb_*` 只作过渡。
 
 后续各批按受影响页面逐项改用语义令牌，包括系统强调 `accent_system`、两级表面色、三级文字色、成功／警示／危险色和各指标的数据色。一个旧色值可按使用场景拆成不同语义。每批核对 XML 引用，迁完最后一处引用就删除对应的 `legacy_rgb_*`，再由官方编辑器重新导出。指标状态同步用文字、符号或形状表达。
 
@@ -163,6 +164,28 @@
     6. 倒计时 A 与预设环图片、组件选择器白色符号、长续航表盘与退出页。
     7. 手电筒两页与 2 Hz 闪屏。
     8. 插入充电 C 边框流动，同步修改充电契约并测亮屏耗电。
+- <a id="ui-unify-batch1-20261209"></a>**第 1 批实现（12/09，分支 `codex/ui-unify-batch1-components`）**　由主会话修改 XML。
+  - **令牌**：
+    - `globals.xml` 新增 `bg_surface_pressed`、`bg_danger`、`control_off`（`#3F3F3F`）和 `fg_danger`。
+    - `fg_secondary` 由 `#A7ADB5` 改为 `#A3A3A3`，`fg_muted` 由 `#64748B` 改为 `#6B6B6B`。
+    - 新增只含勾、叉的 `icons_34`，生成 C 共 8,367 B。
+  - **部件**：
+    - `settings_entry`／`settings_row`／`settings_choice` 圆角 22→12，增加按下态 `#30353C`，文字左距 16。
+    - 单选 42→28 px，改用 `accent_system`。
+    - `settings_switch` 改为 64×34、中性灰轨、系统蓝、24 px 圆钮。
+    - `app_header` 箭头靠左，标题移到 x=54。
+    - `component_confirm` 改为 148×64 胶囊，取消 `#25292E`、确认 `#008CFF`，使用 34 px 勾叉。
+    - `choice_confirm` 改为 342×64 次级胶囊。
+  - **留给后续批次**：
+    - 危险按钮样式需要由运行时按对话框选择，留到第 3 批。
+    - 其他 `accent_blue` 引用（通知来源、亮度条、布局勾选等）按页面在第 2、3 批迁移；活力数据色 `#38BDF8` 不改。
+  - **验证**：
+    - 用户在官方 Editor 2.0.1 导出并报告编译成功。生成 C 只在上述 7 个部件、字体清单和 `wristflow_ui_gen.*` 有内容变化，其余为行尾差异。
+    - 主机 CTest 105/105 通过。295 张快照与 `583ee63` 基线比，112 张不变、183 张变化。变化可归为三类：文字灰阶、使用页头的页面标题位移，以及上述部件页面。
+    - `scripts/Build.ps1` 编译 Product（`artifacts/product/20261209-181551-044/`）与 UI Demo（`artifacts/ui_demo/20261209-181816-862/`）均通过，未烧录。
+    - 按下态只经生成代码核对，没有快照覆盖。
+    - 设置列表滑动 `wf_bench` 与真机观感待硬件确认。
+    - 本机证据在 `artifacts/ui-batch1-host/`。
 - **性能口径**　统一过程中凡改动大圆角卡片、运行时弧线或图标绘制的批次，沿用 `wf_bench` 同条件 A/B 口径验收。现有已知最慢处是首页活力半高卡横滑，约 27.8 FPS。
 
 <a id="ui-3-icon-samples-20261203"></a>
