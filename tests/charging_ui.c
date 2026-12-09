@@ -45,12 +45,28 @@ static unsigned cyan_ring_pixels(void)
 {
     unsigned count=0;
     for (unsigned y=20;y<430;++y) for (unsigned x=20;x<370;++x) {
-        if (x>=160&&x<=230&&y<70) continue; /* Fixed lightning is not progress. */
-        if (x>48&&x<342&&y>70&&y<400) continue;
+        if (x>48&&x<342&&y>40&&y<405) continue; /* Bolt and text are not progress. */
         const uint8_t *p=frame+(y*390+x)*3;
-        if (p[2]<30&&p[1]>180&&p[0]>150) ++count;
+        if (p[2]<60&&p[1]>180&&p[0]>140) ++count;
     }
     return count;
+}
+static unsigned lit_segments(void)
+{
+    unsigned lit=0;
+    for (unsigned i=0;i<24;++i) {
+        char name[20]; snprintf(name,sizeof name,"charging_seg_%u",i);
+        lv_color_t c=lv_obj_get_style_bg_color(named(lv_layer_top(),name),0);
+        if (lv_color_eq(c,lv_color_hex(0x22d3a6))) { assert(lit==i); ++lit; } /* Lit run starts at segment 0. */
+        else assert(lv_color_eq(c,lv_color_hex(0x3f3f3f)));
+    }
+    return lit;
+}
+static void segment_at(unsigned index,int x,int y,int w,int h)
+{
+    char name[20]; snprintf(name,sizeof name,"charging_seg_%u",index);
+    lv_area_t a; lv_obj_get_coords(named(lv_layer_top(),name),&a);
+    assert(a.x1==x&&a.y1==y&&lv_area_get_width(&a)==w&&lv_area_get_height(&a)==h);
 }
 int main(int argc,char **argv)
 {
@@ -71,16 +87,19 @@ int main(int argc,char **argv)
     sample(true); /* Insertion while held cannot turn the eventual release into a click. */
     assert(sync()&&visible()); assert(lv_screen_active()==original);
     sample(false); assert(visible());
-    lv_obj_t *ring=named(lv_layer_top(),"charging_ring"); lv_area_t area; lv_obj_get_coords(ring,&area);
-    assert(area.x1==24&&area.y1==24&&area.x2==365&&area.y2==425);
-    assert(lv_color_eq(lv_obj_get_style_border_color(ring,0),lv_color_hex(0x163b38)));
+    /* R5 C: clockwise from the top-left, six segments per edge. */
+    segment_at(0,52,31,38,5); segment_at(5,292,31,38,5); segment_at(6,348,69,5,41); segment_at(11,348,344,5,41);
+    segment_at(12,292,411,38,5); segment_at(17,52,411,38,5); segment_at(18,37,344,5,41); segment_at(23,37,69,5,41);
+    assert(lit_segments()==0);
+    lv_obj_t *bolt=named(lv_layer_top(),"charging_bolt");
+    assert(lv_image_get_src(bolt)==charging_bolt);
+    assert(lv_obj_get_style_text_font(named(lv_layer_top(),"charging_percent"),0)==metric_56);
     assert(!strcmp(lv_label_get_text(named(lv_layer_top(),"charging_clock")),"21:10"));
     lv_font_glyph_dsc_t glyph;
-    assert(lv_font_get_glyph_dsc(icons_44,&glyph,0xf0e7,0));
     const uint32_t words[]={0x5145,0x7535,0x4e2d,0x5df2,0x6ee1,0x5f02,0x5e38,0x672a,0x77e5};
     for (unsigned i=0;i<sizeof words/sizeof *words;++i) assert(lv_font_get_glyph_dsc(notification_22,&glyph,words[i],0));
     capture("unknown_soc"); assert(!strcmp(lv_label_get_text(named(lv_layer_top(),"charging_percent")),"--%"));
-    const unsigned percentages[]={0,1,25,50,59,99}; unsigned previous_pixels=0;
+    const unsigned percentages[]={0,1,25,50,59,99}, segments[]={0,1,6,12,14,24}; unsigned previous_pixels=0;
     state.power.estimate_valid=true;
     for (unsigned i=0;i<sizeof percentages/sizeof *percentages;++i) {
         state.power.estimated_percent=(uint8_t)percentages[i]; assert(!sync());
@@ -88,6 +107,7 @@ int main(int argc,char **argv)
         assert(!strcmp(lv_label_get_text(named(lv_layer_top(),"charging_percent")),expected));
         assert(!strcmp(lv_label_get_text(named(lv_layer_top(),"charging_hint")),"估算电量"));
         char name[24]; snprintf(name,sizeof name,"percent_%u",percentages[i]); capture(name);
+        assert(lit_segments()==segments[i]);
         unsigned pixels=cyan_ring_pixels();
         assert(pixels>=previous_pixels);
         if (percentages[i]>=25) assert(pixels>previous_pixels);
@@ -116,12 +136,12 @@ int main(int argc,char **argv)
     state.power.charge=WF_POWER_CHARGE_FULL; assert(!sync()&&visible());
     state.power.estimate_valid=true; state.power.estimated_percent=100; assert(!sync());
     assert(!strcmp(lv_label_get_text(named(lv_layer_top(),"charging_percent")),"~100%"));
-    assert(lv_color_eq(lv_obj_get_style_border_color(ring,0),lv_color_hex(0x00dfc0)));
+    assert(lit_segments()==24);
     assert(!strcmp(lv_label_get_text(named(lv_layer_top(),"charging_state")),"已充满")); capture("full");
     state.power.estimate_valid=false; state.power.estimated_percent=0; assert(!sync());
     assert(!strcmp(lv_label_get_text(named(lv_layer_top(),"charging_percent")),"--%"));
     assert(!strcmp(lv_label_get_text(named(lv_layer_top(),"charging_state")),"已充满"));
-    assert(lv_color_eq(lv_obj_get_style_border_color(ring,0),lv_color_hex(0x163b38)));
+    assert(lit_segments()==0);
     capture("full_expired"); assert(cyan_ring_pixels()==0);
     jump(11000); assert(wristflow_ui_shell_display_phase(shell)==WRISTFLOW_DISPLAY_OFF&&brightness==0);
     assert(!sync()&&brightness==0); /* FULL must not wake. */
@@ -132,7 +152,7 @@ int main(int argc,char **argv)
     state.power.estimate_valid=false; state.power.estimated_percent=0; assert(!sync());
     state.power.charge=WF_POWER_CHARGE_UNKNOWN; assert(!sync()&&visible());
     state.time_unavailable=true; assert(!sync());
-    assert(!strcmp(lv_label_get_text(named(lv_layer_top(),"charging_clock")),"--:--")); capture("unknown_time");
+    assert(!strcmp(lv_label_get_text(named(lv_layer_top(),"charging_clock")),"")); capture("unknown_time"); /* R5 C leaves it blank. */
     state.power.charge_cycle=0; state.power.charge=WF_POWER_CHARGE_STOPPED; assert(!sync()&&!visible());
     /* New charge cannot cover a reminder; latest authoritative cycle is retried. */
     lv_obj_t *reminder=lv_obj_create(lv_layer_top()); lv_obj_set_size(reminder,390,450);
@@ -144,6 +164,8 @@ int main(int argc,char **argv)
     assert(wristflow_ui_shell_key(shell)&&wristflow_ui_shell_reminder_active(shell));
     wristflow_ui_shell_close_reminder(shell); assert(visible());
     state.power.charge=WF_POWER_CHARGE_FAULT; assert(!sync()&&visible()); capture("fault");
+    assert(lv_image_get_src(bolt)==charging_bolt_fault && lit_segments()==0);
+    assert(lv_color_eq(lv_obj_get_style_text_color(named(lv_layer_top(),"charging_state"),0),lv_color_hex(0xff4d4f)));
     assert(wristflow_ui_shell_key(shell)&&!visible());
     state.power.charge=WF_POWER_CHARGE_FULL; assert(!sync()&&!visible());
     /* A request withdrawn before consumption must never open an old cycle. */

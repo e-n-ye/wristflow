@@ -240,10 +240,8 @@ bool wristflow_ui_check_target(uint32_t target);
 #define ACTIVITY_CARD_TRACK_MINUTES lv_color_hex(0x183f50)
 #define LEGACY_RGB_0065FF lv_color_hex(0x0065ff)
 #define LEGACY_RGB_00CABF lv_color_hex(0x00cabf)
-#define LEGACY_RGB_00DFC0 lv_color_hex(0x00dfc0)
 #define LEGACY_RGB_09272C lv_color_hex(0x09272c)
 #define LEGACY_RGB_143D63 lv_color_hex(0x143d63)
-#define LEGACY_RGB_163B38 lv_color_hex(0x163b38)
 #define LEGACY_RGB_164E80 lv_color_hex(0x164e80)
 #define LEGACY_RGB_16BA82 lv_color_hex(0x16ba82)
 #define LEGACY_RGB_173A69 lv_color_hex(0x173a69)
@@ -391,6 +389,8 @@ extern const void * weather_icon_fog_48;
 extern const void * weather_icon_fog_32;
 extern const void * countdown_dial;
 extern const void * countdown_dial_pressed;
+extern const void * charging_bolt;
+extern const void * charging_bolt_fault;
 extern const void * flashlight_hint_chevron;
 extern const void * card_icon_heart_rate;
 extern const void * card_icon_heart_rate_white;
