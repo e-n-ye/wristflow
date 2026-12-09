@@ -77,6 +77,7 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/fonts/title_24_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/value_36_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/breathing_icon_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/breathing_ripple_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_active_minutes_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_active_minutes_white_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_alarm_data.c

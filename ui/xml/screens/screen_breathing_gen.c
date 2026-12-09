@@ -54,18 +54,24 @@ lv_obj_t * screen_breathing_create(void)
 
         lv_obj_t * app_back = lv_button_create(lv_obj_0);
         lv_obj_set_name(app_back, "app_back");
-        lv_obj_set_x(app_back, 18);
-        lv_obj_set_y(app_back, 14);
-        lv_obj_set_width(app_back, 226);
-        lv_obj_set_height(app_back, 52);
+        lv_obj_set_x(app_back, 24);
+        lv_obj_set_y(app_back, 18);
+        lv_obj_set_width(app_back, 222);
+        lv_obj_set_height(app_back, 48);
         lv_obj_set_style_bg_opa(app_back, (255 * 0 / 100), 0);
         lv_obj_set_style_border_width(app_back, 0, 0);
         lv_obj_set_style_shadow_width(app_back, 0, 0);
         lv_obj_set_style_pad_all(app_back, 0, 0);
+        lv_obj_t * lv_label_0 = lv_label_create(app_back);
+        lv_obj_set_x(lv_label_0, 1);
+        lv_obj_set_align(lv_label_0, LV_ALIGN_LEFT_MID);
+        lv_label_set_text(lv_label_0, "");
+        lv_obj_set_style_text_font(lv_label_0, icons_20, 0);
+
         lv_obj_t * breathing_title = lv_label_create(app_back);
         lv_obj_set_name(breathing_title, "breathing_title");
-        lv_obj_set_x(breathing_title, 6);
-        lv_obj_set_y(breathing_title, 12);
+        lv_obj_set_x(breathing_title, 30);
+        lv_obj_set_align(breathing_title, LV_ALIGN_LEFT_MID);
         lv_label_set_text(breathing_title, "呼吸");
         lv_obj_set_style_text_font(breathing_title, title_24, 0);
 

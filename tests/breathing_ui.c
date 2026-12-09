@@ -73,11 +73,11 @@ static void wheel(unsigned value)
 }
 static int32_t rotation(void)
 {
+    /* UI-4: one W2 ripple image scaled to the ring size and rotated (0.1 deg). */
     lv_obj_t *ring = named("breathing_training_ring");
-    int32_t value = lv_arc_get_rotation(lv_obj_find_by_name(ring, "ring_line"));
-    assert(lv_arc_get_rotation(lv_obj_find_by_name(ring, "ring_glow")) == value);
-    assert(lv_arc_get_rotation(lv_obj_find_by_name(ring, "ring_halo")) == value);
-    return value;
+    int32_t size = lv_obj_get_width(ring);
+    assert(lv_image_get_scale(ring) == (uint32_t)(size * 256 / 220));
+    return lv_image_get_rotation(ring) / 10;
 }
 static unsigned timers(void)
 {
@@ -236,8 +236,8 @@ int main(int argc, char **argv)
     advance(50000); visible("breathing_training_panel", true);
     advance(10000); visible("breathing_result_panel", true);
     assert(strcmp(lv_label_get_text(named("breathing_before")), "--次/分") == 0);
-    assert(strcmp(lv_label_get_text(named("breathing_after")), "--") == 0);
-    assert(strcmp(lv_label_get_text(named("breathing_result_minutes")), "1") == 0);
+    assert(strcmp(lv_label_get_text(named("breathing_after")), "--次/分") == 0);
+    assert(strcmp(lv_label_get_text(named("breathing_result_minutes")), "1分钟") == 0);
     snapshot("breathing_result"); click("breathing_done"); visible("breathing_home_panel", true);
     click("breathing_start");
     uint32_t started = ticks - 400;
