@@ -77,6 +77,28 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/fonts/title_24_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/value_36_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/breathing_icon_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_active_minutes_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_active_minutes_white_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_alarm_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_alarm_white_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_battery_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_battery_white_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_blood_oxygen_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_blood_oxygen_white_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_calories_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_calories_white_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_heart_rate_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_heart_rate_white_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_sleep_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_sleep_white_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_standing_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_standing_white_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_steps_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_steps_white_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_stress_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_stress_white_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_weather_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_weather_white_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/compass_gesture_path_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/compass_icon_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/compass_pointer_data.c

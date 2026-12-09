@@ -50,6 +50,16 @@ lv_obj_t * card_container_create(lv_obj_t * parent, const char * card_title, con
         lv_obj_set_style_text_font(icon_label, icons_44, 0);
         lv_obj_set_style_text_color(icon_label, accent_color, 0);
 
+        lv_obj_t * icon_image = lv_image_create(tile_quarter_0);
+        lv_obj_set_name(icon_image, "icon_image");
+        lv_obj_set_x(icon_image, 14);
+        lv_obj_set_y(icon_image, 14);
+        lv_obj_set_width(icon_image, 56);
+        lv_obj_set_height(icon_image, 56);
+        lv_image_set_src(icon_image, card_icon_heart_rate);
+        lv_obj_set_flag(icon_image, LV_OBJ_FLAG_HIDDEN, true);
+        lv_obj_set_flag(icon_image, LV_OBJ_FLAG_CLICKABLE, false);
+
         lv_obj_t * value_label = lv_label_create(tile_quarter_0);
         lv_obj_set_name(value_label, "value_label");
         lv_obj_set_x(value_label, 20);

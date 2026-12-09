@@ -53,6 +53,16 @@ lv_obj_t * product_metric_full_create(lv_obj_t * parent)
         lv_obj_set_style_text_font(icon_label, icons_44, 0);
         lv_obj_set_style_text_color(icon_label, ACCENT_BLUE, 0);
 
+        lv_obj_t * icon_image = lv_image_create(tile_full_0);
+        lv_obj_set_name(icon_image, "icon_image");
+        lv_obj_set_x(icon_image, 18);
+        lv_obj_set_y(icon_image, 18);
+        lv_obj_set_width(icon_image, 56);
+        lv_obj_set_height(icon_image, 56);
+        lv_image_set_src(icon_image, card_icon_weather);
+        lv_obj_set_flag(icon_image, LV_OBJ_FLAG_HIDDEN, true);
+        lv_obj_set_flag(icon_image, LV_OBJ_FLAG_CLICKABLE, false);
+
         lv_obj_t * caption_label = lv_label_create(tile_full_0);
         lv_obj_set_name(caption_label, "caption_label");
         lv_obj_set_x(caption_label, 24);

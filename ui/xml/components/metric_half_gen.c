@@ -80,6 +80,16 @@ lv_obj_t * metric_half_create(lv_obj_t * parent, const char * title, const char 
         lv_obj_set_style_text_font(icon_label, icons_44, 0);
         lv_obj_set_style_text_color(icon_label, accent_color, 0);
 
+        lv_obj_t * icon_image = lv_image_create(tile_half_0);
+        lv_obj_set_name(icon_image, "icon_image");
+        lv_obj_set_x(icon_image, 266);
+        lv_obj_set_y(icon_image, 58);
+        lv_obj_set_width(icon_image, 56);
+        lv_obj_set_height(icon_image, 56);
+        lv_image_set_src(icon_image, card_icon_weather);
+        lv_obj_set_flag(icon_image, LV_OBJ_FLAG_HIDDEN, true);
+        lv_obj_set_flag(icon_image, LV_OBJ_FLAG_CLICKABLE, false);
+
         the_root = tile_half_0;
     }
     #endif

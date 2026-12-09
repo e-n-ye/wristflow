@@ -167,6 +167,50 @@ const void * countdown_dial = NULL;
 extern const void * countdown_dial_data;
 const void * countdown_dial_pressed = NULL;
 extern const void * countdown_dial_pressed_data;
+const void * card_icon_heart_rate = NULL;
+extern const void * card_icon_heart_rate_data;
+const void * card_icon_heart_rate_white = NULL;
+extern const void * card_icon_heart_rate_white_data;
+const void * card_icon_battery = NULL;
+extern const void * card_icon_battery_data;
+const void * card_icon_battery_white = NULL;
+extern const void * card_icon_battery_white_data;
+const void * card_icon_blood_oxygen = NULL;
+extern const void * card_icon_blood_oxygen_data;
+const void * card_icon_blood_oxygen_white = NULL;
+extern const void * card_icon_blood_oxygen_white_data;
+const void * card_icon_stress = NULL;
+extern const void * card_icon_stress_data;
+const void * card_icon_stress_white = NULL;
+extern const void * card_icon_stress_white_data;
+const void * card_icon_steps = NULL;
+extern const void * card_icon_steps_data;
+const void * card_icon_steps_white = NULL;
+extern const void * card_icon_steps_white_data;
+const void * card_icon_standing = NULL;
+extern const void * card_icon_standing_data;
+const void * card_icon_standing_white = NULL;
+extern const void * card_icon_standing_white_data;
+const void * card_icon_calories = NULL;
+extern const void * card_icon_calories_data;
+const void * card_icon_calories_white = NULL;
+extern const void * card_icon_calories_white_data;
+const void * card_icon_active_minutes = NULL;
+extern const void * card_icon_active_minutes_data;
+const void * card_icon_active_minutes_white = NULL;
+extern const void * card_icon_active_minutes_white_data;
+const void * card_icon_weather = NULL;
+extern const void * card_icon_weather_data;
+const void * card_icon_weather_white = NULL;
+extern const void * card_icon_weather_white_data;
+const void * card_icon_sleep = NULL;
+extern const void * card_icon_sleep_data;
+const void * card_icon_sleep_white = NULL;
+extern const void * card_icon_sleep_white_data;
+const void * card_icon_alarm = NULL;
+extern const void * card_icon_alarm_data;
+const void * card_icon_alarm_white = NULL;
+extern const void * card_icon_alarm_white_data;
 const void * menu_activity_56 = NULL;
 extern const void * menu_activity_56_data;
 const void * menu_activity_56_pressed = NULL;
@@ -626,6 +670,94 @@ void wristflow_ui_init_gen(const char * asset_path)
         if (!countdown_dial_pressed) {
             countdown_dial_pressed = &countdown_dial_pressed_data;
         }
+        /* card_icon_heart_rate */
+        if (!card_icon_heart_rate) {
+            card_icon_heart_rate = &card_icon_heart_rate_data;
+        }
+        /* card_icon_heart_rate_white */
+        if (!card_icon_heart_rate_white) {
+            card_icon_heart_rate_white = &card_icon_heart_rate_white_data;
+        }
+        /* card_icon_battery */
+        if (!card_icon_battery) {
+            card_icon_battery = &card_icon_battery_data;
+        }
+        /* card_icon_battery_white */
+        if (!card_icon_battery_white) {
+            card_icon_battery_white = &card_icon_battery_white_data;
+        }
+        /* card_icon_blood_oxygen */
+        if (!card_icon_blood_oxygen) {
+            card_icon_blood_oxygen = &card_icon_blood_oxygen_data;
+        }
+        /* card_icon_blood_oxygen_white */
+        if (!card_icon_blood_oxygen_white) {
+            card_icon_blood_oxygen_white = &card_icon_blood_oxygen_white_data;
+        }
+        /* card_icon_stress */
+        if (!card_icon_stress) {
+            card_icon_stress = &card_icon_stress_data;
+        }
+        /* card_icon_stress_white */
+        if (!card_icon_stress_white) {
+            card_icon_stress_white = &card_icon_stress_white_data;
+        }
+        /* card_icon_steps */
+        if (!card_icon_steps) {
+            card_icon_steps = &card_icon_steps_data;
+        }
+        /* card_icon_steps_white */
+        if (!card_icon_steps_white) {
+            card_icon_steps_white = &card_icon_steps_white_data;
+        }
+        /* card_icon_standing */
+        if (!card_icon_standing) {
+            card_icon_standing = &card_icon_standing_data;
+        }
+        /* card_icon_standing_white */
+        if (!card_icon_standing_white) {
+            card_icon_standing_white = &card_icon_standing_white_data;
+        }
+        /* card_icon_calories */
+        if (!card_icon_calories) {
+            card_icon_calories = &card_icon_calories_data;
+        }
+        /* card_icon_calories_white */
+        if (!card_icon_calories_white) {
+            card_icon_calories_white = &card_icon_calories_white_data;
+        }
+        /* card_icon_active_minutes */
+        if (!card_icon_active_minutes) {
+            card_icon_active_minutes = &card_icon_active_minutes_data;
+        }
+        /* card_icon_active_minutes_white */
+        if (!card_icon_active_minutes_white) {
+            card_icon_active_minutes_white = &card_icon_active_minutes_white_data;
+        }
+        /* card_icon_weather */
+        if (!card_icon_weather) {
+            card_icon_weather = &card_icon_weather_data;
+        }
+        /* card_icon_weather_white */
+        if (!card_icon_weather_white) {
+            card_icon_weather_white = &card_icon_weather_white_data;
+        }
+        /* card_icon_sleep */
+        if (!card_icon_sleep) {
+            card_icon_sleep = &card_icon_sleep_data;
+        }
+        /* card_icon_sleep_white */
+        if (!card_icon_sleep_white) {
+            card_icon_sleep_white = &card_icon_sleep_white_data;
+        }
+        /* card_icon_alarm */
+        if (!card_icon_alarm) {
+            card_icon_alarm = &card_icon_alarm_data;
+        }
+        /* card_icon_alarm_white */
+        if (!card_icon_alarm_white) {
+            card_icon_alarm_white = &card_icon_alarm_white_data;
+        }
         /* menu_activity_56 */
         if (!menu_activity_56) {
             menu_activity_56 = &menu_activity_56_data;
@@ -1046,6 +1178,28 @@ void wristflow_ui_init_gen(const char * asset_path)
     lv_xml_register_image(NULL, "weather_icon_fog_32", weather_icon_fog_32);
     lv_xml_register_image(NULL, "countdown_dial", countdown_dial);
     lv_xml_register_image(NULL, "countdown_dial_pressed", countdown_dial_pressed);
+    lv_xml_register_image(NULL, "card_icon_heart_rate", card_icon_heart_rate);
+    lv_xml_register_image(NULL, "card_icon_heart_rate_white", card_icon_heart_rate_white);
+    lv_xml_register_image(NULL, "card_icon_battery", card_icon_battery);
+    lv_xml_register_image(NULL, "card_icon_battery_white", card_icon_battery_white);
+    lv_xml_register_image(NULL, "card_icon_blood_oxygen", card_icon_blood_oxygen);
+    lv_xml_register_image(NULL, "card_icon_blood_oxygen_white", card_icon_blood_oxygen_white);
+    lv_xml_register_image(NULL, "card_icon_stress", card_icon_stress);
+    lv_xml_register_image(NULL, "card_icon_stress_white", card_icon_stress_white);
+    lv_xml_register_image(NULL, "card_icon_steps", card_icon_steps);
+    lv_xml_register_image(NULL, "card_icon_steps_white", card_icon_steps_white);
+    lv_xml_register_image(NULL, "card_icon_standing", card_icon_standing);
+    lv_xml_register_image(NULL, "card_icon_standing_white", card_icon_standing_white);
+    lv_xml_register_image(NULL, "card_icon_calories", card_icon_calories);
+    lv_xml_register_image(NULL, "card_icon_calories_white", card_icon_calories_white);
+    lv_xml_register_image(NULL, "card_icon_active_minutes", card_icon_active_minutes);
+    lv_xml_register_image(NULL, "card_icon_active_minutes_white", card_icon_active_minutes_white);
+    lv_xml_register_image(NULL, "card_icon_weather", card_icon_weather);
+    lv_xml_register_image(NULL, "card_icon_weather_white", card_icon_weather_white);
+    lv_xml_register_image(NULL, "card_icon_sleep", card_icon_sleep);
+    lv_xml_register_image(NULL, "card_icon_sleep_white", card_icon_sleep_white);
+    lv_xml_register_image(NULL, "card_icon_alarm", card_icon_alarm);
+    lv_xml_register_image(NULL, "card_icon_alarm_white", card_icon_alarm_white);
     lv_xml_register_image(NULL, "menu_activity_56", menu_activity_56);
     lv_xml_register_image(NULL, "menu_activity_56_pressed", menu_activity_56_pressed);
     lv_xml_register_image(NULL, "menu_activity_88", menu_activity_88);
