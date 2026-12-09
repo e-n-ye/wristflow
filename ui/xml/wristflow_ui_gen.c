@@ -83,8 +83,6 @@ extern lv_font_t icons_34_data;
 /* Targets: any */
 const void * breathing_icon = NULL;
 extern const void * breathing_icon_data;
-const void * compass_pointer = NULL;
-extern const void * compass_pointer_data;
 const void * compass_icon = NULL;
 extern const void * compass_icon_data;
 const void * compass_gesture_path = NULL;
@@ -509,10 +507,6 @@ void wristflow_ui_init_gen(const char * asset_path)
         /* breathing_icon */
         if (!breathing_icon) {
             breathing_icon = &breathing_icon_data;
-        }
-        /* compass_pointer */
-        if (!compass_pointer) {
-            compass_pointer = &compass_pointer_data;
         }
         /* compass_icon */
         if (!compass_icon) {
@@ -1160,7 +1154,6 @@ void wristflow_ui_init_gen(const char * asset_path)
 #if defined(LV_USE_XML) && LV_USE_XML && !defined(LV_EDITOR_PREVIEW)
     /* Register images */
     lv_xml_register_image(NULL, "breathing_icon", breathing_icon);
-    lv_xml_register_image(NULL, "compass_pointer", compass_pointer);
     lv_xml_register_image(NULL, "compass_icon", compass_icon);
     lv_xml_register_image(NULL, "compass_gesture_path", compass_gesture_path);
     lv_xml_register_image(NULL, "control_dnd", control_dnd);
