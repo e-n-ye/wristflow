@@ -406,6 +406,8 @@
   - 官方 Editor 2.0.1、LVGL 9.4.0 导出／预览编译成功。主机 `ctest --test-dir artifacts/ui-8a/host --output-on-failure -j 6` 105/105，核对旧设置迁移、24 小时制、2026-12-08 10:08 日期、未校时、选择器与倒计时提示。主机渲染检查确认两排数字与日期不重叠、不裁切。
   - `scripts/Build.ps1` 构建 Product（`artifacts/product/20261209-231759-599/`）及 UI Demo（`artifacts/ui_demo/20261209-231927-708/`）通过，`main.bin` 分别为 3,301,856／2,942,812 B，比 UI-7 分别增 1,328／1,280 B。未上板。
   - 全页面新旧审阅网页位于主工作树 `artifacts/ui-full-comparison-20261209/index.html`。用 `583ee63`（含 UI-3）与当前候选配对，含独立采集的插入充电覆盖层。共 312 个条目，其中 305 个双侧对照。Chromium 验证分类、搜索、筛选、拖动对比与窄屏布局。
+  - 用户查看总览后确认其它外观，要求控制中心左上电池轮廓恢复旧形状。恢复 6 px 圆角后官方重新导出，`navigation_control_center` 主机快照仅在电池框的 68×28 px 区域变化，框及小端子与 `583ee63` 逐像素一致。完整 CTest 105/105。[控制中心](CONTROL-CENTER.md)
+  - 恢复轮廓后，两目标均用 `scripts/Build.ps1` 重新构建通过。Product 构建记录为 `artifacts/product/20261209-233559-453/result.json`，UI Demo 为 `artifacts/ui_demo/20261209-233719-778/result.json`。Product 候选 `2026120903` 已签名，正文 3,301,856 B，离线安装校验通过（`artifacts/ui-8a/plan-2026120903.json`）。真机安装、触摸和显示验收待现场窗口。
 
 <a id="ui-3-icon-samples-20261203"></a>
 ### UI-3 首批图标样张（12/03，历史）

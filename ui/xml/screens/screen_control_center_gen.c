@@ -87,7 +87,7 @@ lv_obj_t * screen_control_center_create(void)
         lv_obj_set_style_bg_opa(lv_obj_2, (255 * 0 / 100), 0);
         lv_obj_set_style_border_color(lv_obj_2, FG_PRIMARY, 0);
         lv_obj_set_style_border_width(lv_obj_2, 2, 0);
-        lv_obj_set_style_radius(lv_obj_2, 14, 0);
+        lv_obj_set_style_radius(lv_obj_2, 6, 0);
         lv_obj_set_style_pad_all(lv_obj_2, 0, 0);
         lv_obj_t * control_battery_value = lv_label_create(lv_obj_2);
         lv_obj_set_name(control_battery_value, "control_battery_value");
