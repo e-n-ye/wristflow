@@ -33,7 +33,7 @@ extern "C" {
  * GLOBAL PROTOTYPES
  **********************/
 
-lv_obj_t * game_tile_create(lv_obj_t * parent, const char * number, lv_color_t tile_color);
+lv_obj_t * game_tile_create(lv_obj_t * parent, const char * number, lv_color_t tile_color, lv_color_t number_color);
 
 /**********************
  *      MACROS

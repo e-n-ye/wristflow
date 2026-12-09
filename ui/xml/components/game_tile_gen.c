@@ -30,7 +30,7 @@
  *   GLOBAL FUNCTIONS
  **********************/
 
-lv_obj_t * game_tile_create(lv_obj_t * parent, const char * number, lv_color_t tile_color)
+lv_obj_t * game_tile_create(lv_obj_t * parent, const char * number, lv_color_t tile_color, lv_color_t number_color)
 {
     LV_TRACE_OBJ_CREATE("begin");
 
@@ -50,8 +50,8 @@ lv_obj_t * game_tile_create(lv_obj_t * parent, const char * number, lv_color_t t
         lv_obj_set_style_border_width(lv_obj_0, 0, 0);
         lv_obj_set_style_pad_all(lv_obj_0, 0, 0);
         lv_obj_set_style_radius(lv_obj_0, 12, 0);
-        lv_obj_set_style_text_color(lv_obj_0, LEGACY_RGB_40382F, 0);
-        lv_obj_set_style_text_font(lv_obj_0, title_24, 0);
+        lv_obj_set_style_text_color(lv_obj_0, number_color, 0);
+        lv_obj_set_style_text_font(lv_obj_0, value_36, 0);
 
         lv_obj_t * game_number = lv_label_create(lv_obj_0);
         lv_obj_set_name(game_number, "game_number");
