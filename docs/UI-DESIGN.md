@@ -349,6 +349,21 @@
     - `scripts/Build.ps1` 编译 Product（`artifacts/product/20261209-220140-122/`）和 UI Demo（`artifacts/ui_demo/20261209-220259-353/`）均通过，未烧录。`main.bin` 分别为 3,302,592／2,943,620 B（+96,512／+96,520 B），几乎全是未压缩的涟漪图。若需省 Flash，可在上板确认 EZIP 能缩放、旋转后改用 EZIP。未上板。
     - 真机需用 `wf_bench` 测涟漪图片每帧缩放加旋转的帧率。
 
+- <a id="ui-5-compass-20261209"></a>**UI-5 指南针（分支 `codex/ui-5-compass`）**
+  - **页面**：`screen_compass.xml` 改为页头（返回、标题、时间）加 `compass_dial`。`compass_dial` 内依次是：
+    - 342×52 的 `compass_tape`；
+    - 中央红色 `compass_index`（`fg_danger`）；
+    - 56 px 度数和 `title_24` 灰色方位；
+    - 无数据标题 `compass_unavailable`（表盘字体缺「读」，用 `notification_22`）和原因 `compass_status`；
+    - 底部未校准提示。
+    校准面板未改。
+  - **运行时**：`compass_view.c` 在 `compass_tape` 的绘制事件中按航向画线和标签：4 px／度，±42°，每 5° 一个刻度，15° 处为长刻度；30° 的倍数标数字，45° 的倍数标字母。航向存在 tape 的用户数据中（航向加 1，0 表示未知）。新增 `wristflow_compass_clock()`，设备时间无效时隐藏页头时间。
+  - **清理**：删除旧的双弧环、北向弧、两张指针和旋转的 N/E/S/W 标签，以及 `legacy_rgb_b9ddff`、`56595e`、`ff354f`、`71b9ff`。不再引用的 `compass_pointer` 图片、声明和生成脚本中的对应输出也一并删除。[COMPASS](COMPASS.md#ui-5-20261209) 已同步。
+  - **验证**：
+    - 主机 CTest 105/105。`compass_ui` 改为断言：14 个航向下 tape 存储的航向值、中央指示显示、无数据时度数和指示隐藏且显示「暂时无法读取方向」。
+    - 对照页本地文件 `artifacts/ui-5/compare.html`。
+    - `scripts/Build.ps1` 编译 Product（`artifacts/product/20261209-221238-945/`）和 UI Demo（`artifacts/ui_demo/20261209-221417-583/`）均通过，未烧录。`main.bin` 分别为 3,299,240／2,940,252 B，比 UI-4 各少约 3.4 KB。未上板。
+
 <a id="ui-3-icon-samples-20261203"></a>
 ### UI-3 首批图标样张（12/03，历史）
 

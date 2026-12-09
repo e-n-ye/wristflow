@@ -21,9 +21,8 @@ def polygon(draw, points, fill):
     draw.polygon([(round(x * SCALE), round(y * SCALE)) for x, y in points], fill=fill)
 
 
-image, draw = canvas(24, 24)
-polygon(draw, [(2, 4), (22, 4), (12, 22)], "white")
-save(image, "compass_pointer.png")
+# UI-5 (12/09) replaced the ring pointers with a drawn heading tape; the
+# compass_pointer.png output was retired with its XML declaration.
 
 image, draw = canvas(100, 100)
 draw.ellipse((0, 0, 400, 400), fill="#173a69")

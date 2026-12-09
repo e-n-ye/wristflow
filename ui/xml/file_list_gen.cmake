@@ -104,7 +104,6 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/images/charging_bolt_fault_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/compass_gesture_path_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/compass_icon_data.c
-  ${CMAKE_CURRENT_LIST_DIR}/images/compass_pointer_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/control_awake_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/control_battery_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/control_dnd_data.c

@@ -2,6 +2,7 @@
 #define WRISTFLOW_COMPASS_VIEW_H
 #include "lvgl.h"
 #include "compass.h"
+#include "watch_core.h"
 
 typedef enum {
     WRISTFLOW_COMPASS_UNAVAILABLE,
@@ -18,4 +19,6 @@ typedef struct {
 } wristflow_compass_display_t;
 
 void wristflow_compass_render(lv_obj_t *root, const wristflow_compass_display_t *display);
+/* Header clock; hidden while the device time is invalid (UI-DESIGN header rule). */
+void wristflow_compass_clock(lv_obj_t *root, const wristflow_watch_snapshot_t *snapshot);
 #endif

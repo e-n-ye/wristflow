@@ -1,3 +1,4 @@
+#include <stdint.h>
 #include "product_ui.h"
 #include "compass_view.h"
 #include "app_registry.h"
@@ -88,18 +89,20 @@ int main(int argc, char **argv)
     for (unsigned i = 0; i < sizeof degrees / sizeof degrees[0]; ++i) {
         value.heading_degrees = degrees[i]; wristflow_compass_render(root, &value); advance(); glyphs(root);
         text(root, "compass_direction", directions[i]);
-        const char *const marks[] = {"compass_n", "compass_e", "compass_s", "compass_w", "compass_north_pointer", "compass_south_pointer"};
-        for (unsigned j = 0; j < sizeof marks / sizeof marks[0]; ++j) {
-            lv_area_t a; lv_obj_get_coords(named(root, marks[j]), &a);
-            assert(a.x1 >= 20 && a.x2 < 370 && a.y1 >= 66 && a.y2 < 416);
-        }
+        /* UI-5 tape: drawn around the heading, red index fixed at the centre. */
+        assert((uintptr_t)lv_obj_get_user_data(named(root, "compass_tape")) == degrees[i] + 1U);
+        assert(!lv_obj_has_flag(named(root, "compass_index"), LV_OBJ_FLAG_HIDDEN));
+        assert(lv_obj_has_flag(named(root, "compass_unavailable"), LV_OBJ_FLAG_HIDDEN));
         if (degrees[i] == 0) snapshot(argv[1], "compass_north");
         if (degrees[i] == 90) snapshot(argv[1], "compass_east");
         if (degrees[i] == 359) snapshot(argv[1], "compass_359");
     }
     value.heading_degrees = 360; wristflow_compass_render(root, &value); advance();
     text(root, "compass_heading", "--°"); text(root, "compass_direction", "--");
-    assert(lv_obj_has_flag(named(root, "compass_n"), LV_OBJ_FLAG_HIDDEN));
+    assert(!lv_obj_get_user_data(named(root, "compass_tape")));
+    assert(lv_obj_has_flag(named(root, "compass_heading"), LV_OBJ_FLAG_HIDDEN));
+    assert(lv_obj_has_flag(named(root, "compass_index"), LV_OBJ_FLAG_HIDDEN));
+    assert(!lv_obj_has_flag(named(root, "compass_unavailable"), LV_OBJ_FLAG_HIDDEN));
     wristflow_compass_render(root, NULL); snapshot(argv[1], "compass_unknown"); glyphs(root);
     value.state = WRISTFLOW_COMPASS_CALIBRATING; wristflow_compass_render(root, &value); advance(); glyphs(root);
     assert(lv_obj_has_flag(named(root, "compass_dial"), LV_OBJ_FLAG_HIDDEN));

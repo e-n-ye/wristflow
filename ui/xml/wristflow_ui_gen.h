@@ -254,17 +254,14 @@ bool wristflow_ui_check_target(uint32_t target);
 #define LEGACY_RGB_40382F lv_color_hex(0x40382f)
 #define LEGACY_RGB_454A50 lv_color_hex(0x454a50)
 #define LEGACY_RGB_4C2435 lv_color_hex(0x4c2435)
-#define LEGACY_RGB_56595E lv_color_hex(0x56595e)
 #define LEGACY_RGB_616C77 lv_color_hex(0x616c77)
 #define LEGACY_RGB_645333 lv_color_hex(0x645333)
 #define LEGACY_RGB_647783 lv_color_hex(0x647783)
 #define LEGACY_RGB_67E1F7 lv_color_hex(0x67e1f7)
 #define LEGACY_RGB_707070 lv_color_hex(0x707070)
-#define LEGACY_RGB_71B9FF lv_color_hex(0x71b9ff)
 #define LEGACY_RGB_777777 lv_color_hex(0x777777)
 #define LEGACY_RGB_8B71BF lv_color_hex(0x8b71bf)
 #define LEGACY_RGB_B8B8B8 lv_color_hex(0xb8b8b8)
-#define LEGACY_RGB_B9DDFF lv_color_hex(0xb9ddff)
 #define LEGACY_RGB_BC8820 lv_color_hex(0xbc8820)
 #define LEGACY_RGB_C99B2B lv_color_hex(0xc99b2b)
 #define LEGACY_RGB_D8AD3E lv_color_hex(0xd8ad3e)
@@ -279,7 +276,6 @@ bool wristflow_ui_check_target(uint32_t target);
 #define LEGACY_RGB_EFD068 lv_color_hex(0xefd068)
 #define LEGACY_RGB_F2A33B lv_color_hex(0xf2a33b)
 #define LEGACY_RGB_F2C56B lv_color_hex(0xf2c56b)
-#define LEGACY_RGB_FF354F lv_color_hex(0xff354f)
 #define LEGACY_RGB_FF5678 lv_color_hex(0xff5678)
 #define LEGACY_RGB_FF648A lv_color_hex(0xff648a)
 
@@ -337,7 +333,6 @@ extern lv_font_t * icons_34;
 
 /* Targets: any */
 extern const void * breathing_icon;
-extern const void * compass_pointer;
 extern const void * compass_icon;
 extern const void * compass_gesture_path;
 extern const void * control_dnd;

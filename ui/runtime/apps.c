@@ -805,6 +805,7 @@ lv_obj_t *wristflow_apps_screen(wristflow_apps_t *apps, wristflow_surface_t surf
             .heading_degrees = 305, .uncalibrated = apps->product_mode};
         apps->compass_display = display;
         wristflow_compass_render(root, &display);
+        wristflow_compass_clock(root, &apps->snapshot);
     } else {
         lv_label_set_text(named(root, "app_title"), app->title);
         lv_label_set_text(named(root, "placeholder_icon"), app->icon);
@@ -896,6 +897,7 @@ void wristflow_apps_update(wristflow_apps_t *apps, const wristflow_watch_snapsho
     wristflow_breathing_view_clock(apps->breathing, snapshot);
     wristflow_alarm_view_update(apps->alarm, snapshot);
     wristflow_countdown_view_clock(apps->countdown, snapshot);
+    wristflow_compass_clock(apps->screens[WRISTFLOW_SURFACE_COMPASS], snapshot);
     if (apps->active == WRISTFLOW_SURFACE_STOPWATCH) {
         wristflow_stopwatch_update(&apps->stopwatch, lv_tick_get());
         render_stopwatch(apps);
