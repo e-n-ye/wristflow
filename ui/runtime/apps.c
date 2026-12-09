@@ -394,12 +394,9 @@ static void render_power(lv_obj_t *root, const wristflow_watch_snapshot_t *snaps
     lv_label_set_text(named(root, "battery_percent"), battery);
     const wristflow_power_snapshot_t *power = &snapshot->power;
     bool charging = power->charge == WF_POWER_CHARGE_ACTIVE || power->charge == WF_POWER_CHARGE_FULL;
-    lv_color_t color = lv_color_hex(power->charge == WF_POWER_CHARGE_FAULT ? 0xf87171 :
-        charging ? 0x00dfc0 : 0xa7adb5);
-    lv_obj_set_style_border_color(named(root, "battery_badge"), color, 0);
-    lv_obj_t *icon = named(root, "battery_icon");
-    lv_label_set_text(icon, charging ? "\xef\x83\xa7" : "\xef\x89\x80");
-    lv_obj_set_style_text_color(icon, color, 0);
+    /* 12/09 R6 P2: the status color alone carries success, danger or neutral. */
+    lv_color_t color = power->charge == WF_POWER_CHARGE_FAULT ? FG_DANGER :
+        charging ? STATUS_SUCCESS : FG_SECONDARY;
     lv_obj_t *status = named(root, "battery_status");
     lv_label_set_text(status, wristflow_power_charge_text(power));
     lv_obj_set_style_text_color(status, color, 0);
@@ -411,8 +408,8 @@ static void render_power(lv_obj_t *root, const wristflow_watch_snapshot_t *snaps
     } else lv_label_set_text(voltage, "--");
     lv_label_set_text(named(root, "battery_input"), !power->input_valid ? "USB 输入未知" :
         power->input_good ? "USB 输入有效" : "USB 输入无效");
-    lv_label_set_text(named(root, "battery_source"), !product_mode ? "演示数据" :
-        power->estimate_valid ? "电压估算，仅供参考" : "暂无法估算电量");
+    /* R5 removed the estimate notes; only UI Demo still marks its sample data. */
+    lv_obj_set_flag(named(root, "battery_source"), LV_OBJ_FLAG_HIDDEN, product_mode);
     if (snapshot->time_unavailable) lv_label_set_text(named(root, "battery_time"), "--:--");
     else lv_label_set_text_fmt(named(root, "battery_time"), "%02u:%02u", snapshot->hour_24, snapshot->minute);
 }

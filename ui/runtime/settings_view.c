@@ -310,14 +310,33 @@ lv_obj_t *wristflow_settings_screen(wristflow_ui_shell_t *shell, wristflow_surfa
     if (wristflow_aod_settings_surface(surface)) return wristflow_aod_settings_screen(shell, surface);
     if (surface == WRISTFLOW_SURFACE_SETTINGS) {
         lv_obj_t *root = screen_product_settings_create();
-        static const struct { const char *name; wristflow_surface_t surface; } destinations[] = {
-            {"settings_faces", WRISTFLOW_SURFACE_FACE_MANAGEMENT}, {"settings_display", WRISTFLOW_SURFACE_DISPLAY_SETTINGS},
-            {"settings_sound", WRISTFLOW_SURFACE_SOUND_SETTINGS}, {"settings_dnd", WRISTFLOW_SURFACE_DND_SETTINGS},
-            {"settings_notifications", WRISTFLOW_SURFACE_NOTIFICATION_SETTINGS}, {"settings_keys", WRISTFLOW_SURFACE_KEY_SETTINGS},
-            {"settings_layout", WRISTFLOW_SURFACE_MENU_LAYOUT}, {"settings_battery", WRISTFLOW_SURFACE_SYSTEM},
-            {"settings_system", WRISTFLOW_SURFACE_SYSTEM_SETTINGS}, {"settings_about", WRISTFLOW_SURFACE_ABOUT}};
-        for (unsigned i = 0; i < sizeof destinations / sizeof destinations[0]; ++i)
-            route(named(root, destinations[i].name), destinations[i].surface, shell);
+#define SETTINGS_ROW(name, surface, icon) {name, surface, &settings_##icon##_56, &settings_##icon##_56_pressed}
+        static const struct {
+            const char *name;
+            wristflow_surface_t surface;
+            const void *const *icon;
+            const void *const *icon_pressed;
+        } destinations[] = {
+            SETTINGS_ROW("settings_faces", WRISTFLOW_SURFACE_FACE_MANAGEMENT, watchfaces),
+            SETTINGS_ROW("settings_display", WRISTFLOW_SURFACE_DISPLAY_SETTINGS, display),
+            SETTINGS_ROW("settings_sound", WRISTFLOW_SURFACE_SOUND_SETTINGS, sound),
+            SETTINGS_ROW("settings_dnd", WRISTFLOW_SURFACE_DND_SETTINGS, dnd),
+            SETTINGS_ROW("settings_notifications", WRISTFLOW_SURFACE_NOTIFICATION_SETTINGS, notifications),
+            SETTINGS_ROW("settings_keys", WRISTFLOW_SURFACE_KEY_SETTINGS, keys),
+            SETTINGS_ROW("settings_layout", WRISTFLOW_SURFACE_MENU_LAYOUT, layout),
+            SETTINGS_ROW("settings_battery", WRISTFLOW_SURFACE_SYSTEM, battery),
+            SETTINGS_ROW("settings_system", WRISTFLOW_SURFACE_SYSTEM_SETTINGS, system),
+            SETTINGS_ROW("settings_about", WRISTFLOW_SURFACE_ABOUT, about)};
+#undef SETTINGS_ROW
+        for (unsigned i = 0; i < sizeof destinations / sizeof destinations[0]; ++i) {
+            lv_obj_t *row = named(root, destinations[i].name);
+            lv_obj_t *slot = named(row, "settings_icon_slot");
+            /* Baked opaque artwork: the pressed copy carries the pressed row color. */
+            lv_obj_add_flag(row, LV_OBJ_FLAG_STATE_TRICKLE);
+            lv_obj_set_style_bg_image_src(slot, *destinations[i].icon, LV_PART_MAIN);
+            lv_obj_set_style_bg_image_src(slot, *destinations[i].icon_pressed, LV_PART_MAIN | LV_STATE_PRESSED);
+            route(row, destinations[i].surface, shell);
+        }
         lv_obj_remove_flag(named(root, "settings_scroll"), LV_OBJ_FLAG_SCROLL_CHAIN);
         lv_obj_set_scroll_dir(named(root, "settings_scroll"), LV_DIR_VER);
         return root;

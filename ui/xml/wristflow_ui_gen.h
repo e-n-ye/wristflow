@@ -163,6 +163,10 @@ bool wristflow_ui_check_target(uint32_t target);
  */
 #define FG_DANGER lv_color_hex(0xff4d4f)
 /**
+ * Charging and success status
+ */
+#define STATUS_SUCCESS lv_color_hex(0x22d3a6)
+/**
  * Sky blue accent for battery and system
  */
 #define ACCENT_BLUE lv_color_hex(0x38bdf8)
@@ -257,7 +261,6 @@ bool wristflow_ui_check_target(uint32_t target);
 #define LEGACY_RGB_B9DDFF lv_color_hex(0xb9ddff)
 #define LEGACY_RGB_BC8820 lv_color_hex(0xbc8820)
 #define LEGACY_RGB_C99B2B lv_color_hex(0xc99b2b)
-#define LEGACY_RGB_D4B641 lv_color_hex(0xd4b641)
 #define LEGACY_RGB_D8AD3E lv_color_hex(0xd8ad3e)
 #define LEGACY_RGB_DF4C42 lv_color_hex(0xdf4c42)
 #define LEGACY_RGB_E2DB48 lv_color_hex(0xe2db48)
@@ -317,7 +320,6 @@ extern lv_font_t * notification_22;
 extern lv_font_t * body_20;
 extern lv_font_t * title_24;
 extern lv_font_t * metric_56;
-extern lv_font_t * battery_80;
 extern lv_font_t * guide_40;
 extern lv_font_t * clock_80;
 extern lv_font_t * value_36;
@@ -394,6 +396,26 @@ extern const void * menu_heart_rate_56;
 extern const void * menu_heart_rate_56_pressed;
 extern const void * menu_heart_rate_88;
 extern const void * menu_heart_rate_88_pressed;
+extern const void * settings_watchfaces_56;
+extern const void * settings_watchfaces_56_pressed;
+extern const void * settings_display_56;
+extern const void * settings_display_56_pressed;
+extern const void * settings_sound_56;
+extern const void * settings_sound_56_pressed;
+extern const void * settings_dnd_56;
+extern const void * settings_dnd_56_pressed;
+extern const void * settings_notifications_56;
+extern const void * settings_notifications_56_pressed;
+extern const void * settings_keys_56;
+extern const void * settings_keys_56_pressed;
+extern const void * settings_layout_56;
+extern const void * settings_layout_56_pressed;
+extern const void * settings_battery_56;
+extern const void * settings_battery_56_pressed;
+extern const void * settings_system_56;
+extern const void * settings_system_56_pressed;
+extern const void * settings_about_56;
+extern const void * settings_about_56_pressed;
 extern const void * menu_settings_56;
 extern const void * menu_settings_56_pressed;
 extern const void * menu_settings_88;
