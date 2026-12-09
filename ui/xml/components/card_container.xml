@@ -11,6 +11,8 @@
 
 	<view extends="tile_quarter" surface_color="$surface_color">
 		<lv_label name="icon_label" x="20" y="20" text="$icon" style_text_font="icons_44" style_text_color="$accent_color" />
+		<!-- Product cards show a baked UI-3 icon here and hide the glyph; demo templates keep the glyph. -->
+		<lv_image name="icon_image" x="14" y="14" width="56" height="56" src="card_icon_heart_rate" hidden="true" clickable="false" />
 		<lv_label name="value_label" x="20" y="84" width="125" long_mode="dots" text="$metric_val" style_text_font="value_36" style_text_color="$value_color" />
 		<lv_label name="caption_label" x="20" y="136" width="125" long_mode="dots" text="$card_title" style_text_font="body_20" style_text_color="$caption_color" />
 	</view>

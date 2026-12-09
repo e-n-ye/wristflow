@@ -192,6 +192,28 @@
         <data name="weather_icon_fog_32" src_path="images/weather_icon_fog_32.png" color_format="rgb565" />
         <data name="countdown_dial" src_path="images/countdown_dial.png" color_format="rgb565" />
         <data name="countdown_dial_pressed" src_path="images/countdown_dial_pressed.png" color_format="rgb565" />
+        <data name="card_icon_heart_rate" src_path="images/card_icon_heart_rate.png" color_format="rgb565" />
+        <data name="card_icon_heart_rate_white" src_path="images/card_icon_heart_rate_white.png" color_format="rgb565" />
+        <data name="card_icon_battery" src_path="images/card_icon_battery.png" color_format="rgb565" />
+        <data name="card_icon_battery_white" src_path="images/card_icon_battery_white.png" color_format="rgb565" />
+        <data name="card_icon_blood_oxygen" src_path="images/card_icon_blood_oxygen.png" color_format="rgb565" />
+        <data name="card_icon_blood_oxygen_white" src_path="images/card_icon_blood_oxygen_white.png" color_format="rgb565" />
+        <data name="card_icon_stress" src_path="images/card_icon_stress.png" color_format="rgb565" />
+        <data name="card_icon_stress_white" src_path="images/card_icon_stress_white.png" color_format="rgb565" />
+        <data name="card_icon_steps" src_path="images/card_icon_steps.png" color_format="rgb565" />
+        <data name="card_icon_steps_white" src_path="images/card_icon_steps_white.png" color_format="rgb565" />
+        <data name="card_icon_standing" src_path="images/card_icon_standing.png" color_format="rgb565" />
+        <data name="card_icon_standing_white" src_path="images/card_icon_standing_white.png" color_format="rgb565" />
+        <data name="card_icon_calories" src_path="images/card_icon_calories.png" color_format="rgb565" />
+        <data name="card_icon_calories_white" src_path="images/card_icon_calories_white.png" color_format="rgb565" />
+        <data name="card_icon_active_minutes" src_path="images/card_icon_active_minutes.png" color_format="rgb565" />
+        <data name="card_icon_active_minutes_white" src_path="images/card_icon_active_minutes_white.png" color_format="rgb565" />
+        <data name="card_icon_weather" src_path="images/card_icon_weather.png" color_format="rgb565" />
+        <data name="card_icon_weather_white" src_path="images/card_icon_weather_white.png" color_format="rgb565" />
+        <data name="card_icon_sleep" src_path="images/card_icon_sleep.png" color_format="rgb565" />
+        <data name="card_icon_sleep_white" src_path="images/card_icon_sleep_white.png" color_format="rgb565" />
+        <data name="card_icon_alarm" src_path="images/card_icon_alarm.png" color_format="rgb565" />
+        <data name="card_icon_alarm_white" src_path="images/card_icon_alarm_white.png" color_format="rgb565" />
         <data name="menu_activity_56" src_path="images/menu_activity_56.png" color_format="rgb565" />
         <data name="menu_activity_56_pressed" src_path="images/menu_activity_56_pressed.png" color_format="rgb565" />
         <data name="menu_activity_88" src_path="images/menu_activity_88.png" color_format="rgb565" />

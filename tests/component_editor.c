@@ -135,6 +135,8 @@ static void unavailable(lv_obj_t *card, bool detail)
     assert(!strcmp(lv_label_get_text(named(card, "caption_label")), "不可用"));
     assert(!strcmp(lv_label_get_text(named(card, "value_label")), "--"));
     assert(!strcmp(lv_label_get_text(named(card, "icon_label")), ""));
+    lv_obj_t *image = lv_obj_find_by_name(card, "icon_image"); /* Editor thumbnails have no slot. */
+    assert(!image || lv_obj_has_flag(image, LV_OBJ_FLAG_HIDDEN));
     if (detail)
         assert(!strcmp(lv_label_get_text(named(card, "detail_label")), "请选择其他组件"));
 }
@@ -299,6 +301,19 @@ int main(int argc,char **argv)
     swipe(320,140,60,140); surface(WRISTFLOW_SURFACE_COMPONENT_EDITOR);
     assert(wristflow_ui_shell_navigation(shell)->page_index==1);
     press("slot_1"); surface(WRISTFLOW_SURFACE_COMPONENT_PICKER); snapshot("component_quarter_picker");
+    /* R5: neutral cards show the UI-3 icon, colour cards the white plate-less symbol. */
+    for (unsigned variant = 0; variant < 2; ++variant) {
+        lv_obj_t *choice = named(lv_screen_active(), variant ? "choose_heart_rate_1" : "choose_heart_rate_0");
+        lv_obj_t *image = named(choice, "icon_image");
+        assert(!lv_obj_has_flag(image, LV_OBJ_FLAG_HIDDEN));
+        assert(lv_image_get_src(image) == (variant ? card_icon_heart_rate_white : card_icon_heart_rate));
+        assert(lv_obj_has_flag(named(choice, "icon_label"), LV_OBJ_FLAG_HIDDEN));
+    }
+    /* The baked tile corner must equal the card fill after RGB565 export, or a square shows. */
+    const lv_image_dsc_t *neutral_icon = card_icon_heart_rate, *colour_icon = card_icon_heart_rate_white;
+    assert(neutral_icon->header.cf == LV_COLOR_FORMAT_RGB565);
+    assert(((const uint16_t *)neutral_icon->data)[0] == lv_color_to_u16(BG_SURFACE));
+    assert(((const uint16_t *)colour_icon->data)[0] == lv_color_to_u16(lv_color_hex(0xef4770)));
     swipe(10,200,185,200); surface(WRISTFLOW_SURFACE_COMPONENT_EDITOR);
     press("slot_1"); surface(WRISTFLOW_SURFACE_COMPONENT_PICKER);
     select_component("choose_heart_rate_0"); assert(requests==1);

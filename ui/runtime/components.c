@@ -64,6 +64,47 @@ bool wristflow_components_supported(const wristflow_layout_t *layout)
     return true;
 }
 
+/* R5 card icons (UI batch 6b): neutral cards show the finished UI-3 icon,
+   colour cards a white plate-less symbol baked onto the app colour. */
+typedef struct {
+    const char *id;
+    const void *const *neutral;
+    const void *const *white;
+} card_icon_t;
+
+static const card_icon_t card_icons[] = {
+    {"heart_rate", &card_icon_heart_rate, &card_icon_heart_rate_white},
+    {"battery", &card_icon_battery, &card_icon_battery_white},
+    {"blood_oxygen", &card_icon_blood_oxygen, &card_icon_blood_oxygen_white},
+    {"stress", &card_icon_stress, &card_icon_stress_white},
+    {"steps", &card_icon_steps, &card_icon_steps_white},
+    {"standing", &card_icon_standing, &card_icon_standing_white},
+    {"calories", &card_icon_calories, &card_icon_calories_white},
+    {"active_minutes", &card_icon_active_minutes, &card_icon_active_minutes_white},
+    {"weather", &card_icon_weather, &card_icon_weather_white},
+    {"sleep", &card_icon_sleep, &card_icon_sleep_white},
+    {"alarm", &card_icon_alarm, &card_icon_alarm_white},
+};
+
+static const void *card_icon(const char *id, bool colour)
+{
+    for (size_t i = 0; id && i < sizeof card_icons / sizeof card_icons[0]; ++i)
+        if (!strcmp(id, card_icons[i].id)) return colour ? *card_icons[i].white : *card_icons[i].neutral;
+    return NULL;
+}
+
+/* Show the baked icon when the app has one; otherwise keep the font glyph. */
+static void set_card_icon(lv_obj_t *card, const void *src)
+{
+    lv_obj_t *image = lv_obj_find_by_name(card, "icon_image");
+    lv_obj_t *glyph = lv_obj_find_by_name(card, "icon_label");
+    if (image) {
+        if (src) lv_image_set_src(image, src);
+        lv_obj_set_flag(image, LV_OBJ_FLAG_HIDDEN, src == NULL);
+    }
+    if (glyph) lv_obj_set_flag(glyph, LV_OBJ_FLAG_HIDDEN, src != NULL && image != NULL);
+}
+
 static void paint(lv_obj_t *card, const wristflow_component_t *component,
                   const wristflow_watch_snapshot_t *snapshot)
 {
@@ -78,6 +119,7 @@ static void paint(lv_obj_t *card, const wristflow_component_t *component,
         lv_obj_set_style_text_color(named(card, "value_label"), FG_SECONDARY, 0);
         lv_obj_t *icon = lv_obj_find_by_name(card, "icon_label");
         if (icon) lv_label_set_text(icon, "");
+        set_card_icon(card, NULL);
         lv_obj_t *detail = lv_obj_find_by_name(card, "detail_label");
         if (detail) {
             lv_label_set_text(detail, "请选择其他组件");
@@ -93,6 +135,7 @@ static void paint(lv_obj_t *card, const wristflow_component_t *component,
     lv_color_t fg = component->variant ? lv_color_white() : lv_color_hex(app->color);
     lv_obj_t *icon = lv_obj_find_by_name(card, "icon_label");
     if (icon) { lv_label_set_text(icon, app->icon); lv_obj_set_style_text_color(icon, fg, 0); }
+    set_card_icon(card, card_icon(app->id, component->variant != 0));
     lv_obj_set_style_bg_color(card, component->variant ? lv_color_hex(app->color) : BG_SURFACE, 0);
     lv_obj_set_style_text_color(named(card, "caption_label"),
         component->variant ? lv_color_white() : FG_SECONDARY, 0);

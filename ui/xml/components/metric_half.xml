@@ -13,5 +13,6 @@
         <lv_label name="value_label" x="20" y="56" width="230" long_mode="dots" text="$value" style_text_font="metric_56" style_text_color="$text_color" />
         <lv_label name="detail_label" x="20" y="133" width="280" long_mode="dots" text="$detail" style_text_font="body_20" style_text_color="$text_color" />
         <lv_label name="icon_label" x="270" y="64" text="$icon" style_text_font="icons_44" style_text_color="$accent_color" />
+        <lv_image name="icon_image" x="266" y="58" width="56" height="56" src="card_icon_weather" hidden="true" clickable="false" />
     </view>
 </component>

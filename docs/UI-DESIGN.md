@@ -263,6 +263,17 @@
     - 主机 CTest 105/105。`countdown_ui` 新增断言：预设常态与按下态位图、自定义键尺寸、34 px 图标字形，并新增快照 `countdown_picker_pressed`。
     - `scripts/Build.ps1` 编译 Product（`artifacts/product/20261209-205928-735/`）和 UI Demo（`artifacts/ui_demo/20261209-210104-201/`）均通过，未烧录。`main.bin` 分别为 3,171,248／2,816,220 B（各 +5,712 B）。
     - 快照总览在本机 `artifacts/ui-batch6/after.png`。未上板。
+  - PR #363 已合并为 `404528d`。
+- <a id="ui-unify-batch6b-20261209"></a>**第 6b 批实现（12/09，分支 `codex/ui-unify-batch6b-card-icons`）**　组件卡图标按 R5 白色方案实现。本批由主会话修改 XML，用户用官方 Editor 导出。
+  - **图标**：`scripts/generate_card_icons.py` 复用 `scripts/data/menu-icons/` 的 UI-3 原稿，为 11 个可作卡片的应用（心率、电池、血氧、压力、步数、站立、卡路里、中高强度、天气、睡眠、闹钟）各生成两张 56×56 RGB565 位图，共 22 张，设备端走 EZIP。
+    - 深色卡用 UI-3 成品（`#1A1A1A` 圆底加彩色符号），烘焙在卡面 `#191C20` 上。
+    - 彩色卡用白色去底符号，最长边 35 px，烘焙在应用卡色上。卡色与 `app_registry.c` 的 `color` 同步，脚本内注明。
+  - **组件**：`card_container`、`metric_half`、`product_metric_full` 各加 `icon_image` 槽。运行时 `components.c` 按应用和样式选图，有图时隐藏字体图标，没有图的应用和 UI Demo 模板继续用字体图标；不可用卡隐藏图片。选择器和主页卡片共用同一绘制路径。编辑页缩略卡是另一组件，本批未改。
+  - **RGB565 取整**：官方 Editor 导出 RGB565 时按 `floor(v×max/255)` 取整，LVGL 填充卡面时按位截断，`#191C20` 和部分卡色会差一档，烘焙图标外圈出现淡方块。脚本先把每个像素换成导出后与 LVGL 截断结果相同的值，真机上图标底与卡面逐位一致。第 2 批的设置图标也有这一档差（真机已验收），本批未改。
+  - **验证**：
+    - 主机 CTest 105/105。`component_editor` 新增断言：心率深色卡和彩色卡分别使用对应位图且字体图标隐藏；两张位图左上角的 RGB565 值分别等于卡面和卡色；不可用卡没有显示图片。
+    - `scripts/Build.ps1` 编译 Product（`artifacts/product/20261209-211053-928/`）和 UI Demo（`artifacts/ui_demo/20261209-211231-810/`）均通过，未烧录。`main.bin` 分别为 3,188,424／2,833,388 B（各 +17,176 B）。
+    - 快照在本机 `artifacts/ui-batch6b/after.png`。未上板。
 - **性能口径**　统一过程中凡改动大圆角卡片、运行时弧线或图标绘制的批次，沿用 `wf_bench` 同条件 A/B 口径验收。现有已知最慢处是首页活力半高卡横滑，约 27.8 FPS。
 
 <a id="ui-3-icon-samples-20261203"></a>
