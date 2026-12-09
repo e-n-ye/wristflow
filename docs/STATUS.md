@@ -12,7 +12,7 @@
 - 列表滑动时误触选中（滑动被当成点击）。
 - 通知收不到：12/09 第 3 批上板后，手机发消息，红米手表正常收到，WristFlow 未收到。串口只读 `wf_ble status` 显示 `connected=1 subscribed=1`，天气已从手机送达，但本次启动后通知 `added=0 rejected=0`，即手表未收到任何通知帧，优先查手机端转发（通知使用权、应用白名单、监听服务存活）。原始回执在本机 `artifacts/ui-batch3/ble-query-1/`。[总览与发现](UI-DESIGN.md#ui-unify-overview-20261209)
 
-**有线安装器插行（12/09，用户指定交由另一会话修复）**　插 USB 时 `[power]`／`[charger]` 异步日志会打断 shell 回执。12/03、12/04、12/05、12/08 已在安装前后快照多次出现，`7257c8f`、`58c0437` 只按插入位置逐个补识别。12/09 首次插断 Rust 工具等待的 `[ota-usb] ready …` 回执行，该路径无任何容错；失败退出时还遗留 120 秒临时常亮，使后两次重试被拒为 `busy`。建议方向：固件在工具会话期间暂停或延后周期电源日志，主机按完整令牌在行内匹配回执，失败时释放常亮。原始证据见 [第 2 批真机记录](UI-DESIGN.md#ui-unify-batch2-20261209)。12/09 已派给 GPT-6.2-Sol（high），在 `D:/MY_Desk/project/wristflow.worktrees/codex-installer-charge-log-splice` 分支 `codex/installer-charge-log-splice` 上修；UI 会话不改安装器。
+**有线安装器插行（12/09）**　`codex/installer-charge-log-splice` 已实现常亮期间抑制例行电源日志、完整回执行内匹配、受损快照限次重读及 RTS 前同令牌清理。12/09 保存交接回执及 12/04、12/08 原流已离线回放，完整 CTest 105/105、Product 编译及本地候选 `2026120999` 的 `plan` 通过。12/09 由 GPT-6.2-Sol（high）完成，原 PR #359 因 STATUS 冲突改从 main 重开。实机当前为稳定 A `2026120902`（UI 第 3 批候选）。下一步由主会话在获授权的修复候选窗口验证插线时的快照、保存回执和常亮释放，全程不发 RTS。[验证记录与最小补验](OTA-PREPARATION.md#wired-ab-charge-log-splice-20261209)
 
 **12/09 开工交接（UI 选样，已由上条取代）**　原计划先按 [12/08 用户选样](UI-DESIGN.md#ui-review-choices-20261208)细化各页和主页卡片的剩余选择，确认后再准备 LVGL XML 落地。呼吸训练只改画面，保留训练中横滑、结束与重新开始的交互。12/08 本轮止于记录与保存参考截图。
 

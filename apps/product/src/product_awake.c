@@ -1,5 +1,6 @@
 #include "product_awake.h"
 #include "product_pm.h"
+#include "ui_shell.h"
 #include <rthw.h>
 #include <string.h>
 #ifdef RT_USING_FINSH
@@ -18,9 +19,15 @@ typedef struct {
 
 /* The shell only writes this mailbox. The UI thread owns the display lease. */
 static awake_request_t pending;
-static uint32_t owner_token, wake_ack;
+static volatile uint32_t owner_token;
+static uint32_t wake_ack;
 static rt_tick_t owner_started;
 static char owner;
+
+bool wf_product_awake_active(void)
+{
+    return owner_token != 0;
+}
 
 static void reply(uint32_t token, const char *result)
 {

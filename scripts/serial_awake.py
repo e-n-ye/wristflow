@@ -28,12 +28,13 @@ def hold_seconds(text):
 class AwakeClient(RecordedClient):
     can_renew = False
     COMMAND_PATTERN = rf"wf_awake (?:(?:start|renew) {TOKEN} [1-9][0-9]{{0,3}}|stop {TOKEN})"
+    BOOT_MARKERS = (*RecordedClient.BOOT_MARKERS, b"SFBL", b"RT-Thread")
 
     def _action(self, command, token, accepted, *, drain_before=True):
-        response = re.compile(rf"\[wf-awake\] token={re.escape(token)} result=([a-z_]+)")
+        response = re.compile(rf"\[wf-awake\] token={re.escape(token)} result=([a-z_]+)$")
 
         def match(line):
-            return response.fullmatch(line.rsplit("msh />", 1)[-1].strip())
+            return response.search(line.strip())
 
         lines = self.request(command, match, drain_before=drain_before)
         results = [reply[1] for line in lines if (reply := match(line))]
@@ -42,7 +43,7 @@ class AwakeClient(RecordedClient):
         if results[0] not in accepted:
             raise ProtocolError(f"Product rejected the display request: {results[0]}")
         marker = f"[wf-awake] token={token} renew=1"
-        self.can_renew = self.can_renew or any(line.rsplit("msh />", 1)[-1].strip() == marker for line in lines)
+        self.can_renew = self.can_renew or any(line.strip().endswith(marker) for line in lines)
         return results[0]
 
     def start(self, token, seconds, *, drain_before=True):
@@ -55,6 +56,29 @@ class AwakeClient(RecordedClient):
 
     def stop(self, token):
         return self._action(f"wf_awake stop {token}", token, {"stopped", "inactive"})
+
+    def send_line_boundary(self, event):
+        self.journal.event(event, raw_offset=self.raw.tell())
+        # MSH accepts CR and LF independently. Interrupted probes leave no command text.
+        wire = b"\r\n"
+        if self.transport.write(wire) != len(wire):
+            raise ProtocolError("Partial MSH line boundary")
+
+    def synchronize(self, identity):
+        identity()
+        if self.cancel.is_set():
+            raise ProtocolError("Wake synchronization cancelled")
+        start_offset = len(self.buffer)
+        self.send_line_boundary("wake_sync")
+        deadline = time.monotonic() + 1.5
+        while time.monotonic() < deadline:
+            if self.cancel.is_set():
+                raise ProtocolError("Wake synchronization cancelled")
+            if self.read_chunk() and self.buffer.find(b"msh />", start_offset) >= 0:
+                identity()
+                self.journal.event("wake_sync_ready", raw_offset=self.raw.tell())
+                return
+        raise TimeoutError("唤醒后未收到 MSH 提示符")
 
 
 class AwakeLease:
@@ -69,7 +93,7 @@ class AwakeLease:
         self.started = self.deadline = 0
         self.attempted = False
 
-    def start(self, prompt):
+    def start(self, prompt, *, before_request=None):
         self.identity()
         client = self.client
         started = time.monotonic()
@@ -84,41 +108,18 @@ class AwakeLease:
                 prompted = True
             if now >= next_probe:
                 self.identity()
-                self._send_line_boundary("wake_probe")
+                client.send_line_boundary("wake_probe")
                 next_probe = now + .75
             if client.read_chunk():
                 client.journal.event("wake_bytes", prompted=prompted)
-                self._synchronize()
+                client.synchronize(self.identity)
+                if before_request is not None:
+                    before_request(self.token)
                 self.started = time.monotonic()
                 self.attempted = True
                 self._request_window()
                 return
         raise TimeoutError("等待唤醒超时，串口没有回传字节")
-
-    def _send_line_boundary(self, event):
-        client = self.client
-        client.journal.event(event, raw_offset=client.raw.tell())
-        # MSH accepts CR and LF independently. Interrupted probes leave no command text.
-        wire = b"\r\n"
-        if client.transport.write(wire) != len(wire):
-            raise ProtocolError("Partial MSH line boundary")
-
-    def _synchronize(self):
-        client = self.client
-        self.identity()
-        if client.cancel.is_set():
-            raise ProtocolError("Wake synchronization cancelled")
-        start_offset = len(client.buffer)
-        self._send_line_boundary("wake_sync")
-        deadline = time.monotonic() + 1.5
-        while time.monotonic() < deadline:
-            if client.cancel.is_set():
-                raise ProtocolError("Wake synchronization cancelled")
-            if client.read_chunk() and client.buffer.find(b"msh />", start_offset) >= 0:
-                self.identity()
-                client.journal.event("wake_sync_ready", raw_offset=client.raw.tell())
-                return
-        raise TimeoutError("唤醒后未收到 MSH 提示符，未申请常亮")
 
     def _request_window(self):
         sent = time.monotonic()
@@ -147,7 +148,7 @@ class AwakeLease:
             return
         try:
             self.identity()
-            self.client.stop(self.token)
+            return self.client.stop(self.token)
         except Exception as error:
             self.client.journal.event("awake_release_pending_expiry", error=repr(error))
 

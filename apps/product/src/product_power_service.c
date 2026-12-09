@@ -1,4 +1,5 @@
 #include "product_power.h"
+#include "product_awake.h"
 #include "product_pm.h"
 #include <rtthread.h>
 #include <rthw.h>
@@ -69,8 +70,9 @@ static void sample_once(void)
                 ) && epoch == generation;
             rt_hw_interrupt_enable(level);
             if (notify) {
-                rt_kprintf("[power] aod sample sequence=%lu voltage_valid=%u input_valid=%u\n",
-                    (unsigned long)next.voltage_sequence, next.voltage_valid, next.input_valid);
+                if (!wf_product_awake_active())
+                    rt_kprintf("[power] aod sample sequence=%lu voltage_valid=%u input_valid=%u\n",
+                        (unsigned long)next.voltage_sequence, next.voltage_valid, next.input_valid);
                 wristflow_product_event_send(WF_EVENT_POWER);
             }
         }

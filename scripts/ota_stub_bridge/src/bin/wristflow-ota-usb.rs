@@ -74,9 +74,24 @@ trait Nor {
 
 fn le32(bytes: &[u8]) -> u32 { u32::from_le_bytes(bytes.try_into().unwrap()) }
 
+// A diagnostic fragment can precede a complete receipt on the same UART line.
+// Keep the entire suffix so a splice inside the receipt still fails validation.
+fn ota_receipt(line: &str) -> Option<&str> {
+    line.rfind("[ota-usb] ").map(|start| &line[start..])
+}
+
 fn saved_generation(line: &str, token: u32, slot: usize, release: u32) -> Option<u32> {
     let prefix = format!("[ota-usb] ready token={token} slot={} release={release} saved_generation=", char::from(b'A' + slot as u8));
-    line.strip_prefix(&prefix)?.parse().ok()
+    let digits = ota_receipt(line)?.strip_prefix(&prefix)?;
+    if !digits.bytes().all(|byte| byte.is_ascii_digit()) { return None; }
+    digits.parse().ok()
+}
+
+fn stable_slot(line: &str, release: u32) -> Option<usize> {
+    let receipt = ota_receipt(line)?;
+    ['A', 'B'].iter().position(|slot| {
+        receipt == format!("[ota-usb] protocol=1 slot={slot} release={release} trial=0 services=1")
+    })
 }
 
 fn stage(nor: &mut impl Nor, cfg: &Config, header: &[u8], body: &[u8], stable_header: &[u8], running: Option<usize>) -> Result<(usize, u32)> {
@@ -192,6 +207,8 @@ impl Session<'_> {
 
     fn enter(&mut self) -> Result<()> {
         self.check()?;
+        // The parent may send a shell cleanup command only before this boundary.
+        save(&self.cfg.out.join("rom-entry-intent"), b"")?;
         common::pulse(&mut self.tool, &self.trace, "entry")?;
         self.tool.download_stub()?;
         let state = common::snapshot_strict(&mut self.tool)?;
@@ -225,10 +242,9 @@ impl Session<'_> {
             match self.tool.port.read(&mut buffer) {
                 Ok(n) => for &byte in &buffer[..n] {
                     if byte == b'\n' {
-                        if let Ok(text) = std::str::from_utf8(&line) {
-                            let text = text.rsplit("msh />").next().unwrap_or(text).trim();
-                            if done(text) { return Ok(text.to_owned()); }
-                        }
+                        let text = String::from_utf8_lossy(&line);
+                        let text = text.rsplit("msh />").next().unwrap_or(&text).trim();
+                        if done(text) { return Ok(text.to_owned()); }
                         line.clear();
                     } else {
                         require(line.len() < 8192, "UART line exceeds bound")?;
@@ -245,17 +261,16 @@ impl Session<'_> {
     fn prepare(&mut self, release: u32) -> Result<Option<usize>> {
         if self.cfg.legacy || self.cfg.recovery { return Ok(None); }
         self.app_command("wf_ota status")?;
-        let status = self.wait_line(6, |line| line.starts_with("[ota-usb] protocol=1 "))?;
-        let slot = (0..2).find(|&slot| status == format!("[ota-usb] protocol=1 slot={} release={release} trial=0 services=1", char::from(b'A' + slot as u8)))
-            .ok_or("Stable running application differs from binding")?;
+        let status = self.wait_line(6, |line| stable_slot(line, release).is_some())?;
+        let slot = stable_slot(&status, release).unwrap();
         let token = self.cfg.token;
         self.app_command(&format!("wf_ota prepare {token}"))?;
         let refused = format!("[ota-usb] refused token={token}");
         let expired = format!("[ota-usb] expired token={token}");
         let line = self.wait_line(32, |line| saved_generation(line, token, slot, release).is_some()
-            || line == refused || line == expired || line == "SFBL")?;
+            || ota_receipt(line).is_some_and(|receipt| receipt == refused || receipt == expired) || line == "SFBL")?;
         require(saved_generation(&line, token, slot, release).is_some(), "No matching saved handoff")?;
-        self.trace.event(json!({"kind":"app-saved", "receipt":line}))?;
+        self.trace.event(json!({"kind":"app-saved", "receipt":ota_receipt(&line).unwrap()}))?;
         Ok(Some(slot))
     }
 }
@@ -390,12 +405,61 @@ mod tests {
     fn save_receipt_requires_fresh_token_identity_and_generation() {
         let ready = "[ota-usb] ready token=43 slot=B release=20 saved_generation=98";
         assert_eq!(saved_generation(ready, 43, 1, 20), Some(98));
+        assert_eq!(saved_generation(&format!("rger] entry_fault=20 input_qualifie{ready}"), 43, 1, 20), Some(98));
+        assert_eq!(saved_generation(ready.trim_end_matches("98"), 43, 1, 20), None);
+        assert_eq!(saved_generation(&format!("{ready}[power] USB OK"), 43, 1, 20), None);
+        assert_eq!(saved_generation(&format!("{ready}x"), 43, 1, 20), None);
         assert_eq!(saved_generation(ready, 42, 1, 20), None);
         assert_eq!(saved_generation(ready, 43, 0, 20), None);
         assert_eq!(saved_generation(ready, 43, 1, 19), None);
         assert_eq!(saved_generation("[ota-usb] refused token=43", 43, 1, 20), None);
         assert_eq!(saved_generation("[ota-usb] expired token=43", 43, 1, 20), None);
         assert_eq!(saved_generation("", 43, 1, 20), None);
+    }
+
+    #[test]
+    fn status_and_terminal_receipts_need_the_complete_suffix() {
+        let status = "[ota-usb] protocol=1 slot=B release=20 trial=0 services=1";
+        assert_eq!(stable_slot(&format!("[charger] {status}"), 20), Some(1));
+        assert_eq!(stable_slot(status, 21), None);
+        assert_eq!(stable_slot(status.trim_end_matches('1'), 20), None);
+        assert_eq!(stable_slot(&format!("{status}[power] USB OK"), 20), None);
+        for kind in ["refused", "expired"] {
+            let receipt = format!("[ota-usb] {kind} token=43");
+            let line = format!("rger] input_qualifie{receipt}");
+            assert_eq!(ota_receipt(&line), Some(receipt.as_str()));
+            assert_ne!(ota_receipt(line.trim_end_matches('3')), Some(receipt.as_str()));
+            assert_ne!(ota_receipt(&format!("{line}21")), Some(receipt.as_str()));
+        }
+    }
+
+    #[test]
+    fn replay_local_december_9_handoff() {
+        let Some(root) = std::env::var_os("WF_USB_READY_REPLAY_LOCAL") else { return };
+        let root = PathBuf::from(root);
+        for (window, token, generation) in [
+            ("20261209-191829-513299-2026120901", 726177721, 705),
+            ("20261209-192117-943730-2026120901", 882316058, 706),
+        ] {
+            let raw = fs::read(root.join(window).join("media/rx.bin")).unwrap();
+            let mut status = None;
+            let mut ready = None;
+            for line in raw.split_inclusive(|&byte| byte == b'\n') {
+                if line.last() != Some(&b'\n') { continue; }
+                let line = String::from_utf8_lossy(line);
+                let line = line.rsplit("msh />").next().unwrap().trim();
+                status = status.or_else(|| stable_slot(line, 2026120810));
+                if saved_generation(line, token, 0, 2026120810).is_some() {
+                    assert_eq!(saved_generation(line, token + 1, 0, 2026120810), None);
+                    let truncated = line.strip_suffix(&generation.to_string()).unwrap();
+                    assert_eq!(saved_generation(truncated, token, 0, 2026120810), None);
+                    ready = saved_generation(line, token, 0, 2026120810);
+                    break;
+                }
+            }
+            assert_eq!(status, Some(0), "{window}");
+            assert_eq!(ready, Some(generation), "{window}");
+        }
     }
 
     struct FakeNor {

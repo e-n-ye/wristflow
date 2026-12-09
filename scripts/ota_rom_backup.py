@@ -52,54 +52,20 @@ def healthy(records):
         raise ValueError("A running recorder with verified saved state and no storage failure is required")
 
 
-def wire_prefix(fragment, token):
-    """True when fragment is a prefix of `token=<nonce> (offset|index)=<n> hex=<hex>`."""
-    head = b"token=" + token + b" "
-    if len(fragment) <= len(head):
-        return head.startswith(fragment)
-    if not fragment.startswith(head):
-        return False
-    rest = fragment[len(head):]
-    for key in (b"offset=", b"index="):
-        if len(rest) <= len(key):
-            if key.startswith(rest):
-                return True
-            continue
-        if not rest.startswith(key):
-            continue
-        tail = rest[len(key):]
-        digits = re.match(rb"\d*", tail).end()
-        tail = tail[digits:]
-        if not tail:
+def power_log_splice(raw, nonce):
+    """Recognize a charge diagnostic interrupting a recorder line, for reread only."""
+    labels = (b"[record-snapshot]", b"[record-summary]", b"[record-data]", b"[record-summary-end]",
+              b"[record-sample]", b"[record-sample-data]", b"[record-samples-end]")
+    token = f"token={nonce} ".encode("ascii")
+    for match in re.finditer(rb"(\[r[^\[\r\n]*)\[(?:power|charger)\] [^\r\n]+\r?\n", raw):
+        prefix = match[1]
+        if any(label.startswith(prefix) for label in labels):
             return True
-        if not digits:
-            return False
-        if len(tail) <= 5:
-            return b" hex=".startswith(tail)
-        return tail.startswith(b" hex=") and re.fullmatch(rb"[0-9a-f]{0,63}", tail[5:]) is not None
+        label, _, payload = prefix.partition(b" ")
+        expected = b"schema=1 " + token if label == labels[0] else token
+        if label in labels and (expected.startswith(payload) or payload.startswith(expected)):
+            return True
     return False
-
-
-def power_log_splice(raw, nonce, error):
-    """Identify observed complete charge diagnostics inside damaged recorder lines."""
-    if str(error) not in ("malformed field", "sample wire data"):
-        return False
-    power = rb"\[power\] USB OK voltage_valid=[01] VBAT=\d{1,4}mV; estimate_valid=[01] SOC~\d{1,3}%"
-    token = str(nonce).encode("ascii")
-    chunk = rb"\[record-(?:data|sample-data)\] token=" + token + rb" (?:offset|index)=\d+ hex=[0-9a-f]{1,63}"
-    if re.search(rb"(?m)^(?:msh />)*" + chunk + power + rb"\r?$", raw):
-        return True
-    # The message can also land before the chunk reaches its hex payload, for
-    # example inside the token or the offset key (12/08). Accept only a fragment
-    # that is an exact prefix of this nonce's chunk wire form.
-    head = rb"(?m)^(?:msh />)*\[record-(?:data|sample-data)\] ([a-z0-9= ]*)" + power + rb"\r?$"
-    if any(wire_prefix(match.group(1), token) for match in re.finditer(head, raw)):
-        return True
-    # The sample label itself was cut. A whole power message and the next
-    # same-token sample payload prefixed by a second power fragment corroborate it.
-    return str(error) == "sample wire data" and re.search(
-        rb"(?m)^(?:msh />)*\[r" + power + rb"\r?\nower\] USB OK [^\r\n\[]+"
-        rb"\[record-sample-data\] token=" + token + rb" ", raw) is not None
 
 
 def application(phase, transport, journal, console, identity, *, cycle, before_close=None, awake=None,
@@ -124,13 +90,15 @@ def application(phase, transport, journal, console, identity, *, cycle, before_c
             deadline = time.monotonic() + 60
             max_attempts = 3 if retry_power_interleave and phase == "before" else 1
             for attempt in range(1, max_attempts + 1):
-                request_snapshot(client, nonce, deadline)
-                raw_end = raw.tell()
-                snapshot = path.read_bytes()[raw_start:raw_end]
                 try:
-                    records = decode_capture(snapshot, nonce)
-                except ValueError as error:
-                    if max_attempts == 1 or not power_log_splice(snapshot, nonce, error):
+                    request_snapshot(client, nonce, deadline)
+                    raw_end = raw.tell()
+                    records = decode_capture(path.read_bytes()[raw_start:raw_end], nonce)
+                except (ValueError, TimeoutError) as error:
+                    raw_end = raw.tell()
+                    snapshot = path.read_bytes()[raw_start:raw_end]
+                    if (max_attempts == 1 or client.booted or any(marker in snapshot for marker in client.BOOT_MARKERS)
+                            or str(error) == "export session changed" or not power_log_splice(snapshot, nonce)):
                         raise
                     journal.event("application_snapshot_power_interleave", attempt=attempt, nonce=nonce,
                                   raw_start=raw_start, raw_end=raw_end, error=str(error))
