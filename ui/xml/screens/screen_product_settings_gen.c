@@ -84,9 +84,6 @@ lv_obj_t * screen_product_settings_create(void)
         lv_obj_t * settings_notifications = settings_entry_create(settings_scroll, "消息通知");
         lv_obj_set_name(settings_notifications, "settings_notifications");
 
-        lv_obj_t * settings_keys = settings_entry_create(settings_scroll, "按键设置");
-        lv_obj_set_name(settings_keys, "settings_keys");
-
         lv_obj_t * settings_layout = settings_entry_create(settings_scroll, "应用布局");
         lv_obj_set_name(settings_layout, "settings_layout");
 

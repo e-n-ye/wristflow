@@ -406,8 +406,6 @@ extern const void * settings_dnd_56;
 extern const void * settings_dnd_56_pressed;
 extern const void * settings_notifications_56;
 extern const void * settings_notifications_56_pressed;
-extern const void * settings_keys_56;
-extern const void * settings_keys_56_pressed;
 extern const void * settings_layout_56;
 extern const void * settings_layout_56_pressed;
 extern const void * settings_battery_56;

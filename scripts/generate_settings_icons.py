@@ -21,8 +21,8 @@ PALETTE = {
     'watchfaces': '#DBDFE7', 'display': '#F2CB63', 'sound': '#50C7AD',
     'notifications': '#79A5FF', 'layout': '#B58AF4', 'battery': '#46D88D',
     'system': '#A8AFBF', 'about': '#9CB0D4',
-    # Added in UI batch 2: the R6 mockups never showed these two rows.
-    'dnd': '#8077EB', 'keys': '#FF884A',
+    # Added in UI batch 2: the R6 mockups never showed this row.
+    'dnd': '#8077EB',
 }
 FROM_MENU = {'watchfaces', 'battery'}
 
@@ -72,9 +72,6 @@ def draw_symbol(name):
     elif name == 'dnd':
         oval(12, 12, 44, 44, color)
         oval(22, 6, 50, 34, PLATE)
-    elif name == 'keys':
-        draw.ellipse(box(12, 12, 44, 44), outline=color, width=4 * n)
-        oval(21, 21, 35, 35, color)
     elif name == 'about':
         oval(12, 12, 44, 44, color)
         oval(25, 18, 31, 24, PLATE)

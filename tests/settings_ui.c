@@ -150,7 +150,7 @@ int main(int argc,char **argv)
     assert(!previews && !cancellations);
     key(); open(WRISTFLOW_SURFACE_SETTINGS); snapshot("root");
     lv_obj_t *root=lv_screen_active(),*list=named(root,"settings_scroll");
-    assert(lv_obj_get_child_count(list)==10);
+    assert(lv_obj_get_child_count(list)==9);
     press("settings_faces"); snapshot("faces"); surface(WRISTFLOW_SURFACE_FACE_MANAGEMENT);
     press("row_switch"); assert(!settings().face_long_press);
     home(); sample(195,200,true); advance(900); sample(195,200,false); advance(240); surface(WRISTFLOW_SURFACE_HOME);
@@ -163,11 +163,8 @@ int main(int argc,char **argv)
     press("settings_about"); snapshot("about");
     lv_obj_scroll_to_y(named(lv_screen_active(),"settings_scroll"),1000,LV_ANIM_OFF); advance(32); snapshot("about_bottom");
     back(); snapshot("root_bottom");
-    const char *entries[]={"settings_keys","settings_system"};
-    const char *disabled[]={"assistant_disabled","reset_disabled"};
-    for(unsigned i=0;i<2;++i) {
-        press(entries[i]); assert(lv_obj_has_state(named(lv_screen_active(),disabled[i]),LV_STATE_DISABLED)); snapshot(entries[i]); back();
-    }
+    assert(!lv_obj_find_by_name(lv_screen_active(),"settings_keys"));
+    press("settings_system"); assert(lv_obj_has_state(named(lv_screen_active(),"reset_disabled"),LV_STATE_DISABLED)); snapshot("settings_system"); back();
     wristflow_ui_shell_bind_firmware(shell,2026111802,request_firmware);
     wristflow_ui_shell_bind_shutdown(shell, request_shutdown);
     press("settings_system");press("system_update");snapshot("update_confirm");

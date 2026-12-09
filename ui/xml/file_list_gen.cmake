@@ -166,8 +166,6 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/images/settings_display_56_pressed_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/settings_dnd_56_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/settings_dnd_56_pressed_data.c
-  ${CMAKE_CURRENT_LIST_DIR}/images/settings_keys_56_data.c
-  ${CMAKE_CURRENT_LIST_DIR}/images/settings_keys_56_pressed_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/settings_layout_56_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/settings_layout_56_pressed_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/settings_notifications_56_data.c

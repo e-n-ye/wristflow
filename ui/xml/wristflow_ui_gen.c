@@ -227,10 +227,6 @@ const void * settings_notifications_56 = NULL;
 extern const void * settings_notifications_56_data;
 const void * settings_notifications_56_pressed = NULL;
 extern const void * settings_notifications_56_pressed_data;
-const void * settings_keys_56 = NULL;
-extern const void * settings_keys_56_data;
-const void * settings_keys_56_pressed = NULL;
-extern const void * settings_keys_56_pressed_data;
 const void * settings_layout_56 = NULL;
 extern const void * settings_layout_56_data;
 const void * settings_layout_56_pressed = NULL;
@@ -718,14 +714,6 @@ void wristflow_ui_init_gen(const char * asset_path)
         if (!settings_notifications_56_pressed) {
             settings_notifications_56_pressed = &settings_notifications_56_pressed_data;
         }
-        /* settings_keys_56 */
-        if (!settings_keys_56) {
-            settings_keys_56 = &settings_keys_56_data;
-        }
-        /* settings_keys_56_pressed */
-        if (!settings_keys_56_pressed) {
-            settings_keys_56_pressed = &settings_keys_56_pressed_data;
-        }
         /* settings_layout_56 */
         if (!settings_layout_56) {
             settings_layout_56 = &settings_layout_56_data;
@@ -992,8 +980,6 @@ void wristflow_ui_init_gen(const char * asset_path)
     lv_xml_register_image(NULL, "settings_dnd_56_pressed", settings_dnd_56_pressed);
     lv_xml_register_image(NULL, "settings_notifications_56", settings_notifications_56);
     lv_xml_register_image(NULL, "settings_notifications_56_pressed", settings_notifications_56_pressed);
-    lv_xml_register_image(NULL, "settings_keys_56", settings_keys_56);
-    lv_xml_register_image(NULL, "settings_keys_56_pressed", settings_keys_56_pressed);
     lv_xml_register_image(NULL, "settings_layout_56", settings_layout_56);
     lv_xml_register_image(NULL, "settings_layout_56_pressed", settings_layout_56_pressed);
     lv_xml_register_image(NULL, "settings_battery_56", settings_battery_56);
