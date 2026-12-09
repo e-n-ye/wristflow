@@ -34,6 +34,19 @@ lv_obj_t * breathing_home_create(lv_obj_t * parent)
 {
     LV_TRACE_OBJ_CREATE("begin");
 
+    static lv_style_t surface_pressed;
+
+    static bool style_inited = false;
+
+    if (!style_inited) {
+        /*Init all styles*/
+        lv_style_init(&surface_pressed);
+
+        lv_style_set_bg_color(&surface_pressed, BG_SURFACE_PRESSED);
+
+        style_inited = true;
+    }
+
 
     lv_obj_t * the_root = NULL;
 
@@ -55,6 +68,10 @@ lv_obj_t * breathing_home_create(lv_obj_t * parent)
         lv_obj_set_name(breathing_home_ring, "breathing_home_ring");
         lv_obj_set_x(breathing_home_ring, 105);
         lv_obj_set_y(breathing_home_ring, 30);
+        lv_obj_set_width(breathing_home_ring, 180);
+        lv_obj_set_height(breathing_home_ring, 180);
+        lv_image_set_scale_x(breathing_home_ring, 209);
+        lv_image_set_scale_y(breathing_home_ring, 209);
 
         lv_obj_t * breathing_duration = lv_button_create(lv_obj_0);
         lv_obj_set_name(breathing_duration, "breathing_duration");
@@ -80,6 +97,7 @@ lv_obj_t * breathing_home_create(lv_obj_t * parent)
         lv_obj_set_y(lv_label_0, 20);
         lv_label_set_text(lv_label_0, "");
         lv_obj_set_style_text_font(lv_label_0, icons_20, 0);
+        lv_obj_set_style_text_color(lv_label_0, FG_SECONDARY, 0);
 
         lv_obj_t * breathing_start = lv_button_create(lv_obj_0);
         lv_obj_set_name(breathing_start, "breathing_start");
@@ -87,10 +105,11 @@ lv_obj_t * breathing_home_create(lv_obj_t * parent)
         lv_obj_set_y(breathing_start, 289);
         lv_obj_set_width(breathing_start, 330);
         lv_obj_set_height(breathing_start, 66);
-        lv_obj_set_style_bg_color(breathing_start, LEGACY_RGB_252525, 0);
+        lv_obj_set_style_bg_color(breathing_start, BG_SURFACE_SUBTLE, 0);
         lv_obj_set_style_radius(breathing_start, 33, 0);
         lv_obj_set_style_shadow_width(breathing_start, 0, 0);
         lv_obj_set_style_pad_all(breathing_start, 0, 0);
+        lv_obj_add_style(breathing_start, &surface_pressed, LV_STATE_PRESSED);
         lv_obj_t * lv_label_1 = lv_label_create(breathing_start);
         lv_obj_set_align(lv_label_1, LV_ALIGN_CENTER);
         lv_label_set_text(lv_label_1, "开始");

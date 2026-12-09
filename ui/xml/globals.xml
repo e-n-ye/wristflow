@@ -78,18 +78,13 @@
 		<color name="activity_card_track_minutes" value="0x183f50" help="Home activity card minutes track" />
 
 		<!-- Existing RGB values retained during the UI redesign. Migrate usages by semantic role. -->
-		<color name="legacy_rgb_0065ff" value="0x0065ff" />
-		<color name="legacy_rgb_00cabf" value="0x00cabf" />
 		<color name="legacy_rgb_09272c" value="0x09272c" />
-		<color name="legacy_rgb_143d63" value="0x143d63" />
-		<color name="legacy_rgb_164e80" value="0x164e80" />
 		<color name="legacy_rgb_16ba82" value="0x16ba82" />
 		<color name="legacy_rgb_173a69" value="0x173a69" />
 		<color name="legacy_rgb_21a1bd" value="0x21a1bd" />
 		<color name="legacy_rgb_234b54" value="0x234b54" />
 		<color name="legacy_rgb_24111b" value="0x24111b" />
 		<color name="legacy_rgb_24211c" value="0x24211c" />
-		<color name="legacy_rgb_252525" value="0x252525" />
 		<color name="legacy_rgb_262018" value="0x262018" />
 		<color name="legacy_rgb_29251f" value="0x29251f" />
 		<color name="legacy_rgb_32d6a0" value="0x32d6a0" />
@@ -97,12 +92,9 @@
 		<color name="legacy_rgb_388bfa" value="0x388bfa" />
 		<color name="legacy_rgb_3b3831" value="0x3b3831" />
 		<color name="legacy_rgb_40382f" value="0x40382f" />
-		<color name="legacy_rgb_444444" value="0x444444" />
 		<color name="legacy_rgb_454a50" value="0x454a50" />
 		<color name="legacy_rgb_4c2435" value="0x4c2435" />
 		<color name="legacy_rgb_56595e" value="0x56595e" />
-		<color name="legacy_rgb_58e7ff" value="0x58e7ff" />
-		<color name="legacy_rgb_60656c" value="0x60656c" />
 		<color name="legacy_rgb_616c77" value="0x616c77" />
 		<color name="legacy_rgb_645333" value="0x645333" />
 		<color name="legacy_rgb_647783" value="0x647783" />
@@ -127,11 +119,9 @@
 		<color name="legacy_rgb_efd068" value="0xefd068" />
 		<color name="legacy_rgb_f2a33b" value="0xf2a33b" />
 		<color name="legacy_rgb_f2c56b" value="0xf2c56b" />
-		<color name="legacy_rgb_f43f8d" value="0xf43f8d" />
 		<color name="legacy_rgb_ff354f" value="0xff354f" />
 		<color name="legacy_rgb_ff5678" value="0xff5678" />
 		<color name="legacy_rgb_ff648a" value="0xff648a" />
-		<color name="legacy_rgb_ff714d" value="0xff714d" />
 	</consts>
 
 	<styles>
@@ -190,6 +180,7 @@
         <data name="weather_icon_fog_32" src_path="images/weather_icon_fog_32.png" color_format="rgb565" />
         <data name="countdown_dial" src_path="images/countdown_dial.png" color_format="rgb565" />
         <data name="countdown_dial_pressed" src_path="images/countdown_dial_pressed.png" color_format="rgb565" />
+        <data name="breathing_ripple" src_path="images/breathing_ripple.png" color_format="rgb565" />
         <data name="charging_bolt" src_path="images/charging_bolt.png" color_format="rgb565" />
         <data name="charging_bolt_fault" src_path="images/charging_bolt_fault.png" color_format="rgb565" />
         <data name="flashlight_hint_chevron" src_path="images/flashlight_hint_chevron.png" color_format="rgb565" />

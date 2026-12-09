@@ -71,7 +71,7 @@ static void render(wristflow_breathing_view_t *v)
     lv_label_set_text(named(v, "breathing_duration_text"), text);
     snprintf(text, sizeof text, "呼吸%u次", v->draft * 7);
     lv_label_set_text(named(v, "breathing_cycles"), text);
-    snprintf(text, sizeof text, "%u", v->session.minutes);
+    snprintf(text, sizeof text, "%u分钟", v->session.minutes);
     lv_label_set_text(named(v, "breathing_result_minutes"), text);
     lv_label_set_text(named(v, "breathing_guide"), wristflow_breathing_inhaling(&v->session) ? "吸气" : "呼气");
     unsigned p = wristflow_breathing_expansion(&v->session);
@@ -81,10 +81,10 @@ static void render(wristflow_breathing_view_t *v)
     lv_obj_t *ring = named(v, "breathing_training_ring");
     lv_obj_set_size(ring, size, size);
     lv_obj_set_pos(ring, v->ring_center.x - size / 2, v->ring_center.y - size / 2);
-    /* Positive arc angles turn clockwise; expansion reverses during exhale. */
-    const char *const layers[] = {"ring_glow", "ring_halo", "ring_line"};
-    for (unsigned i = 0; i < sizeof layers / sizeof layers[0]; ++i)
-        lv_arc_set_rotation(lv_obj_find_by_name(ring, layers[i]), (int32_t)(360U * eased / 1000U));
+    /* UI-4 W2: the baked 220 px ripple scales with the ring and keeps the 10-12
+     * rotation decision (inhale clockwise, exhale counterclockwise). */
+    lv_image_set_scale(ring, (uint32_t)(size * 256 / 220));
+    lv_image_set_rotation(ring, (int32_t)(3600U * eased / 1000U));
     if (v->session.phase == WRISTFLOW_BREATHING_RUNNING) lv_timer_resume(v->timer);
     else lv_timer_pause(v->timer);
 }

@@ -57,6 +57,8 @@ lv_obj_t * breathing_training_create(lv_obj_t * parent)
         lv_obj_set_y(breathing_training_ring, 74);
         lv_obj_set_width(breathing_training_ring, 140);
         lv_obj_set_height(breathing_training_ring, 140);
+        lv_image_set_scale_x(breathing_training_ring, 162);
+        lv_image_set_scale_y(breathing_training_ring, 162);
 
         lv_obj_t * breathing_guide = lv_label_create(lv_obj_0);
         lv_obj_set_name(breathing_guide, "breathing_guide");
@@ -73,7 +75,7 @@ lv_obj_t * breathing_training_create(lv_obj_t * parent)
         lv_obj_set_width(lv_obj_1, 8);
         lv_obj_set_height(lv_obj_1, 8);
         lv_obj_set_flag(lv_obj_1, LV_OBJ_FLAG_SCROLLABLE, false);
-        lv_obj_set_style_bg_color(lv_obj_1, FG_PRIMARY, 0);
+        lv_obj_set_style_bg_color(lv_obj_1, PAGER_ACTIVE, 0);
         lv_obj_set_style_bg_opa(lv_obj_1, (255 * 100 / 100), 0);
         lv_obj_set_style_border_width(lv_obj_1, 0, 0);
         lv_obj_set_style_radius(lv_obj_1, 4, 0);
@@ -84,7 +86,7 @@ lv_obj_t * breathing_training_create(lv_obj_t * parent)
         lv_obj_set_width(lv_obj_2, 8);
         lv_obj_set_height(lv_obj_2, 8);
         lv_obj_set_flag(lv_obj_2, LV_OBJ_FLAG_SCROLLABLE, false);
-        lv_obj_set_style_bg_color(lv_obj_2, LEGACY_RGB_164E80, 0);
+        lv_obj_set_style_bg_color(lv_obj_2, FG_MUTED, 0);
         lv_obj_set_style_bg_opa(lv_obj_2, (255 * 100 / 100), 0);
         lv_obj_set_style_border_width(lv_obj_2, 0, 0);
         lv_obj_set_style_radius(lv_obj_2, 4, 0);

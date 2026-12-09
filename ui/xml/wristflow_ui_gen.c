@@ -167,6 +167,8 @@ const void * countdown_dial = NULL;
 extern const void * countdown_dial_data;
 const void * countdown_dial_pressed = NULL;
 extern const void * countdown_dial_pressed_data;
+const void * breathing_ripple = NULL;
+extern const void * breathing_ripple_data;
 const void * charging_bolt = NULL;
 extern const void * charging_bolt_data;
 const void * charging_bolt_fault = NULL;
@@ -675,6 +677,10 @@ void wristflow_ui_init_gen(const char * asset_path)
         /* countdown_dial_pressed */
         if (!countdown_dial_pressed) {
             countdown_dial_pressed = &countdown_dial_pressed_data;
+        }
+        /* breathing_ripple */
+        if (!breathing_ripple) {
+            breathing_ripple = &breathing_ripple_data;
         }
         /* charging_bolt */
         if (!charging_bolt) {
@@ -1196,6 +1202,7 @@ void wristflow_ui_init_gen(const char * asset_path)
     lv_xml_register_image(NULL, "weather_icon_fog_32", weather_icon_fog_32);
     lv_xml_register_image(NULL, "countdown_dial", countdown_dial);
     lv_xml_register_image(NULL, "countdown_dial_pressed", countdown_dial_pressed);
+    lv_xml_register_image(NULL, "breathing_ripple", breathing_ripple);
     lv_xml_register_image(NULL, "charging_bolt", charging_bolt);
     lv_xml_register_image(NULL, "charging_bolt_fault", charging_bolt_fault);
     lv_xml_register_image(NULL, "flashlight_hint_chevron", flashlight_hint_chevron);

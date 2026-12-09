@@ -238,18 +238,13 @@ bool wristflow_ui_check_target(uint32_t target);
  * Home activity card minutes track
  */
 #define ACTIVITY_CARD_TRACK_MINUTES lv_color_hex(0x183f50)
-#define LEGACY_RGB_0065FF lv_color_hex(0x0065ff)
-#define LEGACY_RGB_00CABF lv_color_hex(0x00cabf)
 #define LEGACY_RGB_09272C lv_color_hex(0x09272c)
-#define LEGACY_RGB_143D63 lv_color_hex(0x143d63)
-#define LEGACY_RGB_164E80 lv_color_hex(0x164e80)
 #define LEGACY_RGB_16BA82 lv_color_hex(0x16ba82)
 #define LEGACY_RGB_173A69 lv_color_hex(0x173a69)
 #define LEGACY_RGB_21A1BD lv_color_hex(0x21a1bd)
 #define LEGACY_RGB_234B54 lv_color_hex(0x234b54)
 #define LEGACY_RGB_24111B lv_color_hex(0x24111b)
 #define LEGACY_RGB_24211C lv_color_hex(0x24211c)
-#define LEGACY_RGB_252525 lv_color_hex(0x252525)
 #define LEGACY_RGB_262018 lv_color_hex(0x262018)
 #define LEGACY_RGB_29251F lv_color_hex(0x29251f)
 #define LEGACY_RGB_32D6A0 lv_color_hex(0x32d6a0)
@@ -257,12 +252,9 @@ bool wristflow_ui_check_target(uint32_t target);
 #define LEGACY_RGB_388BFA lv_color_hex(0x388bfa)
 #define LEGACY_RGB_3B3831 lv_color_hex(0x3b3831)
 #define LEGACY_RGB_40382F lv_color_hex(0x40382f)
-#define LEGACY_RGB_444444 lv_color_hex(0x444444)
 #define LEGACY_RGB_454A50 lv_color_hex(0x454a50)
 #define LEGACY_RGB_4C2435 lv_color_hex(0x4c2435)
 #define LEGACY_RGB_56595E lv_color_hex(0x56595e)
-#define LEGACY_RGB_58E7FF lv_color_hex(0x58e7ff)
-#define LEGACY_RGB_60656C lv_color_hex(0x60656c)
 #define LEGACY_RGB_616C77 lv_color_hex(0x616c77)
 #define LEGACY_RGB_645333 lv_color_hex(0x645333)
 #define LEGACY_RGB_647783 lv_color_hex(0x647783)
@@ -287,11 +279,9 @@ bool wristflow_ui_check_target(uint32_t target);
 #define LEGACY_RGB_EFD068 lv_color_hex(0xefd068)
 #define LEGACY_RGB_F2A33B lv_color_hex(0xf2a33b)
 #define LEGACY_RGB_F2C56B lv_color_hex(0xf2c56b)
-#define LEGACY_RGB_F43F8D lv_color_hex(0xf43f8d)
 #define LEGACY_RGB_FF354F lv_color_hex(0xff354f)
 #define LEGACY_RGB_FF5678 lv_color_hex(0xff5678)
 #define LEGACY_RGB_FF648A lv_color_hex(0xff648a)
-#define LEGACY_RGB_FF714D lv_color_hex(0xff714d)
 
 
 #ifndef LV_XML_EVAL_STRING_BUF_SIZE
@@ -389,6 +379,7 @@ extern const void * weather_icon_fog_48;
 extern const void * weather_icon_fog_32;
 extern const void * countdown_dial;
 extern const void * countdown_dial_pressed;
+extern const void * breathing_ripple;
 extern const void * charging_bolt;
 extern const void * charging_bolt_fault;
 extern const void * flashlight_hint_chevron;
