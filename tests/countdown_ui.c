@@ -104,7 +104,7 @@ int main(int argc, char **argv)
     const uint32_t icons[] = {0xf04d, 0xf04c, 0xf04b, 0xf00c, 0xf00d, 0xf2f9};
     for (unsigned i = 0; i < 6; ++i) {
         lv_font_glyph_dsc_t glyph;
-        assert(lv_font_get_glyph_dsc(icons_44, &glyph, icons[i], 0) && !glyph.is_placeholder);
+        assert(lv_font_get_glyph_dsc(icons_34, &glyph, icons[i], 0) && !glyph.is_placeholder);
     }
     lv_indev_t *input = lv_indev_create();
     lv_indev_set_type(input, LV_INDEV_TYPE_POINTER); lv_indev_set_display(input, display);
@@ -116,6 +116,14 @@ int main(int argc, char **argv)
     assert(lv_obj_find_by_name(lv_screen_active(), "launch_countdown"));
     open(shell); visible("countdown_picker", true); snapshot("countdown_picker");
     assert(strcmp(lv_label_get_text(named("countdown_clock")), "13:40") == 0);
+    /* Batch 6: preset rings are baked tiles; pressing swaps in the blue-tick tile. */
+    lv_obj_t *dial = named("countdown_preset_5");
+    assert(lv_obj_get_style_bg_image_src(dial, LV_PART_MAIN) == countdown_dial);
+    lv_obj_add_state(dial, LV_STATE_PRESSED);
+    assert(lv_obj_get_style_bg_image_src(dial, LV_PART_MAIN) == countdown_dial_pressed);
+    snapshot("countdown_picker_pressed");
+    lv_obj_remove_state(dial, LV_STATE_PRESSED);
+    assert(lv_obj_get_width(named("countdown_custom")) == 342 && lv_obj_get_height(named("countdown_custom")) == 64);
     const char *const presets[] = {"countdown_preset_1", "countdown_preset_2", "countdown_preset_3",
         "countdown_preset_5", "countdown_preset_10", "countdown_preset_30"};
     const char *const values[] = {"00:01:00", "00:02:00", "00:03:00", "00:05:00", "00:10:00", "00:30:00"};

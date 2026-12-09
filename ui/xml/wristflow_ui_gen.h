@@ -247,7 +247,6 @@ bool wristflow_ui_check_target(uint32_t target);
 #define LEGACY_RGB_164E80 lv_color_hex(0x164e80)
 #define LEGACY_RGB_16BA82 lv_color_hex(0x16ba82)
 #define LEGACY_RGB_173A69 lv_color_hex(0x173a69)
-#define LEGACY_RGB_202124 lv_color_hex(0x202124)
 #define LEGACY_RGB_21A1BD lv_color_hex(0x21a1bd)
 #define LEGACY_RGB_234B54 lv_color_hex(0x234b54)
 #define LEGACY_RGB_24111B lv_color_hex(0x24111b)
@@ -255,7 +254,6 @@ bool wristflow_ui_check_target(uint32_t target);
 #define LEGACY_RGB_252525 lv_color_hex(0x252525)
 #define LEGACY_RGB_262018 lv_color_hex(0x262018)
 #define LEGACY_RGB_29251F lv_color_hex(0x29251f)
-#define LEGACY_RGB_303030 lv_color_hex(0x303030)
 #define LEGACY_RGB_32D6A0 lv_color_hex(0x32d6a0)
 #define LEGACY_RGB_333333 lv_color_hex(0x333333)
 #define LEGACY_RGB_388BFA lv_color_hex(0x388bfa)
@@ -273,9 +271,7 @@ bool wristflow_ui_check_target(uint32_t target);
 #define LEGACY_RGB_67E1F7 lv_color_hex(0x67e1f7)
 #define LEGACY_RGB_707070 lv_color_hex(0x707070)
 #define LEGACY_RGB_71B9FF lv_color_hex(0x71b9ff)
-#define LEGACY_RGB_737980 lv_color_hex(0x737980)
 #define LEGACY_RGB_777777 lv_color_hex(0x777777)
-#define LEGACY_RGB_7895B3 lv_color_hex(0x7895b3)
 #define LEGACY_RGB_8B71BF lv_color_hex(0x8b71bf)
 #define LEGACY_RGB_B8B8B8 lv_color_hex(0xb8b8b8)
 #define LEGACY_RGB_B9DDFF lv_color_hex(0xb9ddff)
@@ -393,6 +389,8 @@ extern const void * weather_icon_snow_48;
 extern const void * weather_icon_snow_32;
 extern const void * weather_icon_fog_48;
 extern const void * weather_icon_fog_32;
+extern const void * countdown_dial;
+extern const void * countdown_dial_pressed;
 extern const void * menu_activity_56;
 extern const void * menu_activity_56_pressed;
 extern const void * menu_activity_88;

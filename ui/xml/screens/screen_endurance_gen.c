@@ -74,6 +74,7 @@ lv_obj_t * screen_endurance_create(void)
         lv_obj_set_width(endurance_date, 342);
         lv_label_set_text(endurance_date, "10/22 周四");
         lv_obj_set_style_text_align(endurance_date, LV_TEXT_ALIGN_CENTER, 0);
+        lv_obj_set_style_text_color(endurance_date, FG_SECONDARY, 0);
 
         lv_obj_t * endurance_time = lv_label_create(endurance_page);
         lv_obj_set_name(endurance_time, "endurance_time");
@@ -91,6 +92,7 @@ lv_obj_t * screen_endurance_create(void)
         lv_obj_set_width(endurance_battery, 342);
         lv_label_set_text(endurance_battery, "~83%");
         lv_obj_set_style_text_align(endurance_battery, LV_TEXT_ALIGN_CENTER, 0);
+        lv_obj_set_style_text_color(endurance_battery, FG_SECONDARY, 0);
 
         lv_obj_t * endurance_steps = lv_label_create(endurance_page);
         lv_obj_set_name(endurance_steps, "endurance_steps");
@@ -99,6 +101,7 @@ lv_obj_t * screen_endurance_create(void)
         lv_obj_set_width(endurance_steps, 342);
         lv_label_set_text(endurance_steps, "步数 0");
         lv_obj_set_style_text_align(endurance_steps, LV_TEXT_ALIGN_CENTER, 0);
+        lv_obj_set_style_text_color(endurance_steps, FG_SECONDARY, 0);
 
         lv_obj_t * endurance_status = lv_label_create(endurance_page);
         lv_obj_set_name(endurance_status, "endurance_status");
@@ -141,7 +144,7 @@ lv_obj_t * screen_endurance_create(void)
         lv_arc_set_bg_start_angle(endurance_ring, 0);
         lv_arc_set_bg_end_angle(endurance_ring, 360);
         lv_arc_set_rotation(endurance_ring, 270);
-        lv_obj_set_style_arc_color(endurance_ring, LEGACY_RGB_303030, 0);
+        lv_obj_set_style_arc_color(endurance_ring, CONTROL_OFF, 0);
         lv_obj_set_style_arc_width(endurance_ring, 10, 0);
         lv_obj_add_style(endurance_ring, &hidden_knob, LV_PART_KNOB);
 

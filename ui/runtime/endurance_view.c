@@ -52,6 +52,6 @@ void wristflow_endurance_progress(lv_obj_t *root, unsigned progress, bool showin
     lv_obj_set_flag(lv_obj_find_by_name(root, "endurance_exit"), LV_OBJ_FLAG_HIDDEN, !showing);
     lv_obj_t *arc = lv_obj_find_by_name(root, "endurance_ring");
     lv_obj_remove_style(arc, NULL, LV_PART_KNOB);
-    lv_obj_set_style_arc_color(arc, lv_color_hex(0x008cff), LV_PART_INDICATOR);
+    lv_obj_set_style_arc_color(arc, ACCENT_SYSTEM, LV_PART_INDICATOR);
     lv_arc_set_value(arc, (int32_t)(progress / 10));
 }

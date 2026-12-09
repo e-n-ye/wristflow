@@ -163,6 +163,10 @@ const void * weather_icon_fog_48 = NULL;
 extern const void * weather_icon_fog_48_data;
 const void * weather_icon_fog_32 = NULL;
 extern const void * weather_icon_fog_32_data;
+const void * countdown_dial = NULL;
+extern const void * countdown_dial_data;
+const void * countdown_dial_pressed = NULL;
+extern const void * countdown_dial_pressed_data;
 const void * menu_activity_56 = NULL;
 extern const void * menu_activity_56_data;
 const void * menu_activity_56_pressed = NULL;
@@ -614,6 +618,14 @@ void wristflow_ui_init_gen(const char * asset_path)
         if (!weather_icon_fog_32) {
             weather_icon_fog_32 = &weather_icon_fog_32_data;
         }
+        /* countdown_dial */
+        if (!countdown_dial) {
+            countdown_dial = &countdown_dial_data;
+        }
+        /* countdown_dial_pressed */
+        if (!countdown_dial_pressed) {
+            countdown_dial_pressed = &countdown_dial_pressed_data;
+        }
         /* menu_activity_56 */
         if (!menu_activity_56) {
             menu_activity_56 = &menu_activity_56_data;
@@ -1032,6 +1044,8 @@ void wristflow_ui_init_gen(const char * asset_path)
     lv_xml_register_image(NULL, "weather_icon_snow_32", weather_icon_snow_32);
     lv_xml_register_image(NULL, "weather_icon_fog_48", weather_icon_fog_48);
     lv_xml_register_image(NULL, "weather_icon_fog_32", weather_icon_fog_32);
+    lv_xml_register_image(NULL, "countdown_dial", countdown_dial);
+    lv_xml_register_image(NULL, "countdown_dial_pressed", countdown_dial_pressed);
     lv_xml_register_image(NULL, "menu_activity_56", menu_activity_56);
     lv_xml_register_image(NULL, "menu_activity_56_pressed", menu_activity_56_pressed);
     lv_xml_register_image(NULL, "menu_activity_88", menu_activity_88);
