@@ -120,7 +120,7 @@ static void theme(lv_obj_t *screen, lv_color_t background)
         snprintf(name, sizeof name, "weather_content_%s", pages[i]);
         assert(lv_color_eq(lv_obj_get_style_bg_color(named(screen, name), 0), background));
     }
-    lv_color_t dim = lv_color_mix(FG_PRIMARY, background, 48);
+    lv_color_t dim = FG_MUTED;
     assert(lv_color_eq(lv_obj_get_style_bg_color(named(screen, "weather_hourly_dots_1"), 0), dim));
     assert(lv_color_eq(lv_obj_get_style_bg_color(named(screen, "weather_daily_dots_1"), 0), dim));
 }
@@ -130,6 +130,21 @@ static void glyph(const lv_font_t *font, const char *string)
     uint32_t codepoint = ((bytes[0] & 15U) << 12) | ((bytes[1] & 63U) << 6) | (bytes[2] & 63U);
     lv_font_glyph_dsc_t descriptor;
     assert(lv_font_get_glyph_dsc(font, &descriptor, codepoint, 0) && !descriptor.is_placeholder);
+}
+static unsigned back_count;
+static void count_back(lv_event_t *event)
+{
+    (void)event;
+    ++back_count;
+}
+static void icon_hidden(lv_obj_t *host, const char *name)
+{
+    assert(lv_obj_has_flag(named(host, name), LV_OBJ_FLAG_HIDDEN));
+}
+static void icon_src(lv_obj_t *host, const char *name, const void *src)
+{
+    lv_obj_t *image = named(host, name);
+    assert(!lv_obj_has_flag(image, LV_OBJ_FLAG_HIDDEN) && lv_image_get_src(image) == src);
 }
 static void codepoint_glyph(const lv_font_t *font, uint32_t codepoint)
 {
@@ -145,7 +160,7 @@ static void missing_forecasts(lv_obj_t *screen)
         lv_obj_t *host = named(screen, name);
         text(host, "hour_time", "--:--");
         text(host, "hour_temp", "--");
-        text(host, "hour_icon", "");
+        icon_hidden(host, "hour_icon");
         text(host, "hour_wind", "--");
         text(host, "hour_air", "--");
     }
@@ -155,7 +170,7 @@ static void missing_forecasts(lv_obj_t *screen)
         lv_obj_t *host = named(screen, name);
         text(host, "day_name", "--");
         text(host, "day_range", "--/--");
-        text(host, "day_icon", "");
+        icon_hidden(host, "day_icon");
     }
 }
 
@@ -275,22 +290,41 @@ int main(int argc, char **argv)
     text(screen, "weather_index_1_value", "0");
     text(screen, "weather_index_2_value", "12 km/h");
     text(screen, "weather_index_3_value", "--");
-    assert(lv_color_eq(lv_obj_get_style_bg_color(named(screen, "weather_page_sun"), 0), WEATHER_BLUE));
-    theme(screen, WEATHER_BLUE);
-    current.code = 802;
+    /* Weather A: every condition shares the black page; only the image icon changes. */
+    theme(screen, BG_BLACK);
+    icon_src(screen, "weather_icon", weather_icon_sun_48);
+    static const struct { int16_t code; const void *const *icon; } icon_codes[] = {
+        {801, &weather_icon_part_48}, {804, &weather_icon_cloud_48}, {211, &weather_icon_storm_48},
+        {501, &weather_icon_rain_48}, {601, &weather_icon_snow_48}, {741, &weather_icon_fog_48},
+    };
+    for (unsigned i = 0; i < sizeof icon_codes / sizeof icon_codes[0]; ++i) {
+        current.code = icon_codes[i].code;
+        wristflow_weather_update(&current, 0);
+        wristflow_weather_screen_refresh(screen);
+        theme(screen, BG_BLACK);
+        icon_src(screen, "weather_icon", *icon_codes[i].icon);
+    }
+    current.code = 900;
     wristflow_weather_update(&current, 0);
     wristflow_weather_screen_refresh(screen);
-    theme(screen, WEATHER_CLOUDY);
+    icon_hidden(screen, "weather_icon");
     current.code = 800;
     wristflow_weather_update(&current, 0);
     wristflow_weather_screen_refresh(screen);
-    theme(screen, WEATHER_BLUE);
+    theme(screen, BG_BLACK);
+    icon_src(screen, "weather_icon", weather_icon_sun_48);
+    assert(lv_obj_has_flag(named(screen, "weather_retry"), LV_OBJ_FLAG_HIDDEN));
+    assert(!lv_obj_has_flag(named(screen, "weather_aqi_caption"), LV_OBJ_FLAG_HIDDEN));
+    assert(lv_obj_get_style_text_font(named(screen, "weather_aqi"), 0) == value_36);
     snapshot(argv[1], "weather_product_current");
     text(screen, "weather_update", "刚刚接收");
     ticks += WRISTFLOW_WEATHER_EXPIRY_MS;
     wristflow_weather_screen_refresh(screen);
     text(screen, "weather_update", "天气已过期");
-    text(screen, "weather_aqi", "--");
+    assert(lv_color_eq(lv_obj_get_style_text_color(named(screen, "weather_update"), 0), STATUS_WARNING));
+    /* The retry capsule takes the AQI block; AQI collapses into a single caption line. */
+    text(screen, "weather_aqi", "空气质量 --");
+    assert(lv_obj_has_flag(named(screen, "weather_aqi_caption"), LV_OBJ_FLAG_HIDDEN));
     text(screen, "weather_index_0_value", "--");
     text(screen, "weather_temp", "0°");
     assert(!lv_obj_has_flag(named(screen, "weather_pager"), LV_OBJ_FLAG_HIDDEN));
@@ -301,7 +335,7 @@ int main(int argc, char **argv)
     lv_area_t range_area, retry_area, aqi_area;
     lv_obj_get_coords(named(screen, "weather_range"), &range_area);
     lv_obj_get_coords(named(screen, "weather_retry"), &retry_area);
-    lv_obj_get_coords(named(screen, "weather_aqi_caption"), &aqi_area);
+    lv_obj_get_coords(named(screen, "weather_aqi"), &aqi_area);
     assert(range_area.y2 < retry_area.y1 && retry_area.y2 < aqi_area.y1);
     click(named(screen, "weather_retry"));
     text(screen, "weather_update", "已过期 · 同步中");
@@ -367,7 +401,7 @@ int main(int argc, char **argv)
     text(named(screen, "weather_hour_1"), "hour_time", "00:00");
     text(named(screen, "weather_hour_2"), "hour_temp", "0°");
     text(named(screen, "weather_hour_2"), "hour_wind", "--");
-    text(named(screen, "weather_hour_3"), "hour_icon", "");
+    icon_hidden(named(screen, "weather_hour_3"), "hour_icon");
     text(named(screen, "weather_hour_4"), "hour_temp", "--");
     text(named(screen, "weather_day_0"), "day_name", "第1天");
     text(named(screen, "weather_day_0"), "day_range", "26°/18°");
@@ -409,11 +443,16 @@ int main(int argc, char **argv)
     text(screen, "weather_city", "乐清市");
     text(screen, "weather_temp", "30°");
     text(screen, "weather_condition", "多云");
-    assert(lv_color_eq(lv_obj_get_style_bg_color(screen, 0), lv_color_hex(0x687f91)));
-    assert(lv_color_eq(lv_obj_get_style_bg_color(named(screen, "weather_page_sun"), 0),
-                       lv_color_hex(0x687f91)));
     assert(lv_color_eq(lv_obj_get_style_text_color(named(screen, "weather_temp"), 0), FG_PRIMARY));
-    theme(screen, WEATHER_CLOUDY);
+    theme(screen, BG_BLACK);
+    icon_src(screen, "weather_icon", weather_icon_part_48);
+    /* Chinese AQI levels fall back from the ASCII-only value font. */
+    text(screen, "weather_aqi", "优");
+    assert(lv_obj_get_style_text_font(named(screen, "weather_aqi"), 0) == notification_22);
+    icon_src(named(screen, "weather_hour_0"), "hour_icon", weather_icon_part_48);
+    icon_src(named(screen, "weather_hour_8"), "hour_icon", weather_icon_storm_48);
+    icon_src(named(screen, "weather_day_4"), "day_icon", weather_icon_snow_32);
+    icon_src(named(screen, "weather_day_6"), "day_icon", weather_icon_sun_32);
     lv_obj_t *last_hour = named(screen, "weather_hour_23");
     assert(lv_obj_get_parent(last_hour) == named(named(screen, "weather_hourly_pager"), "forecast_page_5"));
     text(last_hour, "hour_time", "14:00");
@@ -437,6 +476,13 @@ int main(int argc, char **argv)
     assert(!wristflow_weather_screen_edge_back_allowed(screen, (lv_point_t){10, 220}));
     assert(wristflow_weather_screen_edge_back_allowed(screen, (lv_point_t){10, 40}));
     text(screen, "weather_hourly_title", "天气预测");
+    /* Every detail page carries a back header; only the hourly one is the shell's app_back. */
+    lv_obj_add_event_cb(named(screen, "app_back"), count_back, LV_EVENT_SHORT_CLICKED, NULL);
+    lv_obj_send_event(named(screen, "weather_back_daily"), LV_EVENT_SHORT_CLICKED, NULL);
+    lv_obj_send_event(named(screen, "weather_back_indices"), LV_EVENT_SHORT_CLICKED, NULL);
+    lv_obj_send_event(named(screen, "weather_back_sun"), LV_EVENT_SHORT_CLICKED, NULL);
+    assert(back_count == 3);
+    assert(lv_obj_has_flag(named(screen, "weather_hourly_clock"), LV_OBJ_FLAG_HIDDEN));
     snapshot(argv[1], "weather_hourly");
     lv_obj_t *hourly = named(screen, "weather_hourly_pager");
     /* A single horizontal gesture advances one forecast page, even when it is fast. */
@@ -514,14 +560,15 @@ int main(int argc, char **argv)
     assert(track_dsc->header.w == 336 && track_dsc->header.h == 128);
     assert(track_dsc->header.stride == 336 * 4);
     const lv_color32_t *track_px = (const lv_color32_t *)track_dsc->data;
-    /* White daytime arc: apex (168,3) is high and opaque. */
-    assert(track_px[3 * 336 + 168].red > 200 && track_px[3 * 336 + 168].alpha > 150);
-    /* The dashed horizon crosses the arc endpoints at y=83. */
-    assert(track_px[83 * 336 + 5].red > 200 && track_px[83 * 336 + 5].alpha > 100);
-    assert(track_px[83 * 336 + 10].alpha == 0);
-    /* Below-horizon extensions are dark translucent pixels, not white arc pixels. */
-    assert(track_px[110 * 336 + 20].red < 100 && track_px[110 * 336 + 20].alpha > 0);
-    assert(track_px[110 * 336 + 320].red < 100 && track_px[110 * 336 + 320].alpha > 0);
+    /* Sky-blue daytime arc: apex (168,3) is high and opaque. */
+    lv_color32_t apex = track_px[3 * 336 + 168];
+    assert(apex.blue > 200 && apex.red < 140 && apex.alpha > 150);
+    /* A solid grey horizon spans sunrise..sunset at y=83 and stops at the crossings. */
+    lv_color32_t horizon = track_px[83 * 336 + 168];
+    assert(horizon.alpha > 200 && horizon.red > 40 && horizon.red < 90 && horizon.red == horizon.blue);
+    assert(track_px[83 * 336 + 10].alpha == 0 && track_px[83 * 336 + 326].alpha == 0);
+    /* Weather A drops the below-horizon extensions. */
+    assert(track_px[110 * 336 + 20].alpha == 0 && track_px[110 * 336 + 320].alpha == 0);
     int sun_center_x = lv_obj_get_x(sun_position) + lv_obj_get_width(sun_position) / 2;
     int sun_center_y = lv_obj_get_y(sun_position) + lv_obj_get_height(sun_position) / 2;
     /* Track image global position is x=27..363, y=157..285. The point is
@@ -548,10 +595,8 @@ int main(int argc, char **argv)
     lv_screen_load(sunny);
     advance_ms(480);
     text(sunny, "weather_condition", "晴");
-    assert(lv_color_eq(lv_obj_get_style_bg_color(sunny, 0), lv_color_hex(0x0bb9f2)));
-    assert(!lv_color_eq(lv_obj_get_style_bg_color(sunny, 0), lv_color_hex(0x687f91)));
-    assert(lv_color_eq(lv_obj_get_style_bg_color(named(sunny, "weather_page_indices"), 0),
-                       lv_color_hex(0x0bb9f2)));
+    theme(sunny, BG_BLACK);
+    icon_src(sunny, "weather_icon", weather_icon_sun_48);
     assert(lv_color_eq(lv_obj_get_style_text_color(named(sunny, "weather_condition"), 0), FG_PRIMARY));
     snapshot(argv[1], "weather_current_sunny");
     lv_obj_delete(sunny);

@@ -44,7 +44,7 @@ lv_obj_t * screen_weather_host_create(void)
         lv_obj_set_width(lv_obj_0, 390);
         lv_obj_set_height(lv_obj_0, 450);
         lv_obj_set_flag(lv_obj_0, LV_OBJ_FLAG_SCROLLABLE, false);
-        lv_obj_set_style_bg_color(lv_obj_0, WEATHER_CLOUDY, 0);
+        lv_obj_set_style_bg_color(lv_obj_0, BG_BLACK, 0);
         lv_obj_set_style_bg_opa(lv_obj_0, (255 * 100 / 100), 0);
         lv_obj_set_style_border_width(lv_obj_0, 0, 0);
         lv_obj_set_style_pad_all(lv_obj_0, 0, 0);
@@ -149,7 +149,7 @@ lv_obj_t * screen_weather_host_create(void)
         lv_obj_set_height(weather_state_icon, 50);
         lv_label_set_text(weather_state_icon, "");
         lv_obj_set_style_text_font(weather_state_icon, icons_44, 0);
-        lv_obj_set_style_text_color(weather_state_icon, FG_PRIMARY, 0);
+        lv_obj_set_style_text_color(weather_state_icon, WEATHER_SKY, 0);
         lv_obj_set_style_text_align(weather_state_icon, LV_TEXT_ALIGN_CENTER, 0);
         lv_label_set_long_mode(weather_state_icon, LV_LABEL_LONG_MODE_CLIP);
 
@@ -161,34 +161,29 @@ lv_obj_t * screen_weather_host_create(void)
         lv_obj_set_height(weather_state_label, 30);
         lv_label_set_text(weather_state_label, "正在同步天气");
         lv_obj_set_style_text_font(weather_state_label, notification_22, 0);
-        lv_obj_set_style_text_color(weather_state_label, FG_PRIMARY, 0);
+        lv_obj_set_style_text_color(weather_state_label, FG_SECONDARY, 0);
         lv_obj_set_style_text_align(weather_state_label, LV_TEXT_ALIGN_CENTER, 0);
         lv_label_set_long_mode(weather_state_label, LV_LABEL_LONG_MODE_CLIP);
 
         lv_obj_t * weather_retry = lv_button_create(weather_state_panel);
         lv_obj_set_name(weather_retry, "weather_retry");
-        lv_obj_set_x(weather_retry, 134);
+        lv_obj_set_x(weather_retry, 121);
         lv_obj_set_y(weather_retry, 276);
-        lv_obj_set_width(weather_retry, 122);
-        lv_obj_set_height(weather_retry, 42);
+        lv_obj_set_width(weather_retry, 148);
+        lv_obj_set_height(weather_retry, 64);
         lv_obj_set_flag(weather_retry, LV_OBJ_FLAG_SCROLLABLE, false);
-        lv_obj_set_style_bg_opa(weather_retry, (255 * 0 / 100), 0);
-        lv_obj_set_style_border_color(weather_retry, FG_PRIMARY, 0);
-        lv_obj_set_style_border_width(weather_retry, 1, 0);
-        lv_obj_set_style_radius(weather_retry, 0, 0);
+        lv_obj_set_style_bg_color(weather_retry, ACCENT_SYSTEM, 0);
+        lv_obj_set_style_bg_opa(weather_retry, (255 * 100 / 100), 0);
+        lv_obj_set_style_border_width(weather_retry, 0, 0);
+        lv_obj_set_style_radius(weather_retry, 32, 0);
         lv_obj_set_style_shadow_width(weather_retry, 0, 0);
         lv_obj_set_style_pad_all(weather_retry, 0, 0);
         lv_obj_t * weather_retry_label = lv_label_create(weather_retry);
         lv_obj_set_name(weather_retry_label, "weather_retry_label");
-        lv_obj_set_x(weather_retry_label, 0);
-        lv_obj_set_y(weather_retry_label, 8);
-        lv_obj_set_width(weather_retry_label, 122);
-        lv_obj_set_height(weather_retry_label, 26);
+        lv_obj_set_align(weather_retry_label, LV_ALIGN_CENTER);
         lv_label_set_text(weather_retry_label, "重试");
         lv_obj_set_style_text_font(weather_retry_label, notification_22, 0);
         lv_obj_set_style_text_color(weather_retry_label, FG_PRIMARY, 0);
-        lv_obj_set_style_text_align(weather_retry_label, LV_TEXT_ALIGN_CENTER, 0);
-        lv_label_set_long_mode(weather_retry_label, LV_LABEL_LONG_MODE_CLIP);
 
         the_root = lv_obj_0;
     }

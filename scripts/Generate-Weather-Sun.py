@@ -26,13 +26,11 @@ def stroke(first, last, color):
     draw.line(points, fill=color, width=4 * SCALE, joint="curve")
 
 
-# Black with alpha darkens either weather background, without baking in blue.
-stroke(3, RISE_X, (0, 0, 0, 42))
-stroke(SET_X, WIDTH - 3, (0, 0, 0, 42))
-stroke(RISE_X, SET_X, (255, 255, 255, 220))
-for x in range(3, WIDTH - 3, 12):
-    draw.line([(x * SCALE, HORIZON * SCALE), ((x + 4) * SCALE, HORIZON * SCALE)],
-              fill=(255, 255, 255, 180), width=2 * SCALE)
+# Weather A (UI batch 4, 12/09): black page, sky-blue day arc, solid grey horizon
+# between sunrise and sunset; no below-horizon extension.
+draw.line([(RISE_X * SCALE, HORIZON * SCALE), (SET_X * SCALE, HORIZON * SCALE)],
+          fill=(0x3f, 0x3f, 0x3f, 255), width=2 * SCALE)
+stroke(RISE_X, SET_X, (0x59, 0xb8, 0xff, 255))
 
 canvas.resize((WIDTH, HEIGHT), Image.Resampling.LANCZOS).save(OUTPUT)
 print(f"{OUTPUT.relative_to(ROOT)}: {OUTPUT.stat().st_size} bytes, RGBA {WIDTH}x{HEIGHT}")

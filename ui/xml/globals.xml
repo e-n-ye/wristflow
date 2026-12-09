@@ -54,6 +54,7 @@
 		<color name="fg_muted" value="0x6b6b6b" help="Darker muted text for inactive elements" />
 		<color name="fg_danger" value="0xff4d4f" help="Danger text and symbols" />
 		<color name="status_success" value="0x22d3a6" help="Charging and success status" />
+		<color name="status_warning" value="0xff9f1a" help="Stale or warning status" />
 
 		<!-- Accent Colors -->
 		<color name="accent_blue" value="0x38bdf8" help="Sky blue accent for battery and system" />
@@ -64,9 +65,8 @@
 		<!-- Pager Indicator Colors -->
 		<color name="pager_active" value="0xffffff" help="Active page dot highlight" />
 		<color name="pager_inactive" value="0x334155" help="Inactive page dot" />
-			<color name="weather_blue" value="0x0bb9f2" help="Weather full-screen sky blue" />
-			<color name="weather_cloudy" value="0x687f91" help="Cloudy weather gray-blue preview background" />
-			<color name="weather_dot_dim" value="0x76d7f5" help="Weather inactive pager dot" />
+		<color name="weather_sky" value="0x59b8ff" help="Weather sky-blue symbols and sun arc" />
+		<color name="weather_sun" value="0xf5b048" help="Weather sun symbols" />
 		<color name="accent_system" value="0x008cff" help="WristFlow system interaction accent" />
 
 		<!-- Existing RGB values retained during the UI redesign. Migrate usages by semantic role. -->
@@ -182,6 +182,20 @@
 		<data name="hour_11" src_path="images/hour_11.png" color_format="rgb565" />
 		<data name="hour_12" src_path="images/hour_12.png" color_format="rgb565" />
 		<data name="weather_sun_track" src_path="images/weather_sun_track.png" color_format="argb8888" />
+        <data name="weather_icon_sun_48" src_path="images/weather_icon_sun_48.png" color_format="rgb565" />
+        <data name="weather_icon_sun_32" src_path="images/weather_icon_sun_32.png" color_format="rgb565" />
+        <data name="weather_icon_part_48" src_path="images/weather_icon_part_48.png" color_format="rgb565" />
+        <data name="weather_icon_part_32" src_path="images/weather_icon_part_32.png" color_format="rgb565" />
+        <data name="weather_icon_cloud_48" src_path="images/weather_icon_cloud_48.png" color_format="rgb565" />
+        <data name="weather_icon_cloud_32" src_path="images/weather_icon_cloud_32.png" color_format="rgb565" />
+        <data name="weather_icon_rain_48" src_path="images/weather_icon_rain_48.png" color_format="rgb565" />
+        <data name="weather_icon_rain_32" src_path="images/weather_icon_rain_32.png" color_format="rgb565" />
+        <data name="weather_icon_storm_48" src_path="images/weather_icon_storm_48.png" color_format="rgb565" />
+        <data name="weather_icon_storm_32" src_path="images/weather_icon_storm_32.png" color_format="rgb565" />
+        <data name="weather_icon_snow_48" src_path="images/weather_icon_snow_48.png" color_format="rgb565" />
+        <data name="weather_icon_snow_32" src_path="images/weather_icon_snow_32.png" color_format="rgb565" />
+        <data name="weather_icon_fog_48" src_path="images/weather_icon_fog_48.png" color_format="rgb565" />
+        <data name="weather_icon_fog_32" src_path="images/weather_icon_fog_32.png" color_format="rgb565" />
         <data name="menu_activity_56" src_path="images/menu_activity_56.png" color_format="rgb565" />
         <data name="menu_activity_56_pressed" src_path="images/menu_activity_56_pressed.png" color_format="rgb565" />
         <data name="menu_activity_88" src_path="images/menu_activity_88.png" color_format="rgb565" />

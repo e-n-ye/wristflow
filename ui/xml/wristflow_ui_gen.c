@@ -135,6 +135,34 @@ const void * hour_12 = NULL;
 extern const void * hour_12_data;
 const void * weather_sun_track = NULL;
 extern const void * weather_sun_track_data;
+const void * weather_icon_sun_48 = NULL;
+extern const void * weather_icon_sun_48_data;
+const void * weather_icon_sun_32 = NULL;
+extern const void * weather_icon_sun_32_data;
+const void * weather_icon_part_48 = NULL;
+extern const void * weather_icon_part_48_data;
+const void * weather_icon_part_32 = NULL;
+extern const void * weather_icon_part_32_data;
+const void * weather_icon_cloud_48 = NULL;
+extern const void * weather_icon_cloud_48_data;
+const void * weather_icon_cloud_32 = NULL;
+extern const void * weather_icon_cloud_32_data;
+const void * weather_icon_rain_48 = NULL;
+extern const void * weather_icon_rain_48_data;
+const void * weather_icon_rain_32 = NULL;
+extern const void * weather_icon_rain_32_data;
+const void * weather_icon_storm_48 = NULL;
+extern const void * weather_icon_storm_48_data;
+const void * weather_icon_storm_32 = NULL;
+extern const void * weather_icon_storm_32_data;
+const void * weather_icon_snow_48 = NULL;
+extern const void * weather_icon_snow_48_data;
+const void * weather_icon_snow_32 = NULL;
+extern const void * weather_icon_snow_32_data;
+const void * weather_icon_fog_48 = NULL;
+extern const void * weather_icon_fog_48_data;
+const void * weather_icon_fog_32 = NULL;
+extern const void * weather_icon_fog_32_data;
 const void * menu_activity_56 = NULL;
 extern const void * menu_activity_56_data;
 const void * menu_activity_56_pressed = NULL;
@@ -529,6 +557,62 @@ void wristflow_ui_init_gen(const char * asset_path)
         /* weather_sun_track */
         if (!weather_sun_track) {
             weather_sun_track = &weather_sun_track_data;
+        }
+        /* weather_icon_sun_48 */
+        if (!weather_icon_sun_48) {
+            weather_icon_sun_48 = &weather_icon_sun_48_data;
+        }
+        /* weather_icon_sun_32 */
+        if (!weather_icon_sun_32) {
+            weather_icon_sun_32 = &weather_icon_sun_32_data;
+        }
+        /* weather_icon_part_48 */
+        if (!weather_icon_part_48) {
+            weather_icon_part_48 = &weather_icon_part_48_data;
+        }
+        /* weather_icon_part_32 */
+        if (!weather_icon_part_32) {
+            weather_icon_part_32 = &weather_icon_part_32_data;
+        }
+        /* weather_icon_cloud_48 */
+        if (!weather_icon_cloud_48) {
+            weather_icon_cloud_48 = &weather_icon_cloud_48_data;
+        }
+        /* weather_icon_cloud_32 */
+        if (!weather_icon_cloud_32) {
+            weather_icon_cloud_32 = &weather_icon_cloud_32_data;
+        }
+        /* weather_icon_rain_48 */
+        if (!weather_icon_rain_48) {
+            weather_icon_rain_48 = &weather_icon_rain_48_data;
+        }
+        /* weather_icon_rain_32 */
+        if (!weather_icon_rain_32) {
+            weather_icon_rain_32 = &weather_icon_rain_32_data;
+        }
+        /* weather_icon_storm_48 */
+        if (!weather_icon_storm_48) {
+            weather_icon_storm_48 = &weather_icon_storm_48_data;
+        }
+        /* weather_icon_storm_32 */
+        if (!weather_icon_storm_32) {
+            weather_icon_storm_32 = &weather_icon_storm_32_data;
+        }
+        /* weather_icon_snow_48 */
+        if (!weather_icon_snow_48) {
+            weather_icon_snow_48 = &weather_icon_snow_48_data;
+        }
+        /* weather_icon_snow_32 */
+        if (!weather_icon_snow_32) {
+            weather_icon_snow_32 = &weather_icon_snow_32_data;
+        }
+        /* weather_icon_fog_48 */
+        if (!weather_icon_fog_48) {
+            weather_icon_fog_48 = &weather_icon_fog_48_data;
+        }
+        /* weather_icon_fog_32 */
+        if (!weather_icon_fog_32) {
+            weather_icon_fog_32 = &weather_icon_fog_32_data;
         }
         /* menu_activity_56 */
         if (!menu_activity_56) {
@@ -934,6 +1018,20 @@ void wristflow_ui_init_gen(const char * asset_path)
     lv_xml_register_image(NULL, "hour_11", hour_11);
     lv_xml_register_image(NULL, "hour_12", hour_12);
     lv_xml_register_image(NULL, "weather_sun_track", weather_sun_track);
+    lv_xml_register_image(NULL, "weather_icon_sun_48", weather_icon_sun_48);
+    lv_xml_register_image(NULL, "weather_icon_sun_32", weather_icon_sun_32);
+    lv_xml_register_image(NULL, "weather_icon_part_48", weather_icon_part_48);
+    lv_xml_register_image(NULL, "weather_icon_part_32", weather_icon_part_32);
+    lv_xml_register_image(NULL, "weather_icon_cloud_48", weather_icon_cloud_48);
+    lv_xml_register_image(NULL, "weather_icon_cloud_32", weather_icon_cloud_32);
+    lv_xml_register_image(NULL, "weather_icon_rain_48", weather_icon_rain_48);
+    lv_xml_register_image(NULL, "weather_icon_rain_32", weather_icon_rain_32);
+    lv_xml_register_image(NULL, "weather_icon_storm_48", weather_icon_storm_48);
+    lv_xml_register_image(NULL, "weather_icon_storm_32", weather_icon_storm_32);
+    lv_xml_register_image(NULL, "weather_icon_snow_48", weather_icon_snow_48);
+    lv_xml_register_image(NULL, "weather_icon_snow_32", weather_icon_snow_32);
+    lv_xml_register_image(NULL, "weather_icon_fog_48", weather_icon_fog_48);
+    lv_xml_register_image(NULL, "weather_icon_fog_32", weather_icon_fog_32);
     lv_xml_register_image(NULL, "menu_activity_56", menu_activity_56);
     lv_xml_register_image(NULL, "menu_activity_56_pressed", menu_activity_56_pressed);
     lv_xml_register_image(NULL, "menu_activity_88", menu_activity_88);

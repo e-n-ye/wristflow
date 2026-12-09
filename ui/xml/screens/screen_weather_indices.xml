@@ -1,18 +1,30 @@
 <screen>
-    <view width="390" height="450" scrollable="false" style_bg_color="#weather_cloudy" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0">
-        <lv_label name="weather_indices_title" x="24" y="24" width="220" height="34" text="天气指数" style_text_font="notification_22" style_text_color="#fg_primary" />
-        <lv_label name="weather_indices_clock" x="296" y="26" width="70" height="30" text="--:--" style_text_font="body_20" style_text_color="#fg_primary" style_text_align="right" />
-        <lv_label name="weather_index_0_value" x="30" y="78" width="88" height="58" text="--" style_text_font="metric_56" style_text_color="#fg_primary" />
-        <lv_label name="weather_index_0_icon" x="138" y="90" width="36" height="36" text="&#xf0c2;" style_text_font="icons_20" style_text_color="#fg_primary" style_text_align="center" />
-        <lv_label name="weather_index_0_label" x="184" y="94" width="170" height="30" text="空气质量" style_text_font="notification_22" style_text_color="#fg_primary" />
-        <lv_label name="weather_index_1_value" x="30" y="162" width="88" height="58" text="--" style_text_font="metric_56" style_text_color="#fg_primary" />
-        <lv_label name="weather_index_1_icon" x="138" y="174" width="36" height="36" text="&#xf043;" style_text_font="icons_20" style_text_color="#fg_primary" style_text_align="center" />
-        <lv_label name="weather_index_1_label" x="184" y="178" width="170" height="30" text="相对湿度(%)" style_text_font="notification_22" style_text_color="#fg_primary" />
-        <lv_label name="weather_index_2_value" x="30" y="246" width="88" height="58" text="--" style_text_font="metric_56" style_text_color="#fg_primary" />
-        <lv_label name="weather_index_2_icon" x="138" y="258" width="36" height="36" text="&#xf1d8;" style_text_font="icons_20" style_text_color="#fg_primary" style_text_align="center" />
-        <lv_label name="weather_index_2_label" x="184" y="262" width="170" height="30" text="风力" style_text_font="notification_22" style_text_color="#fg_primary" />
-        <lv_label name="weather_index_3_value" x="30" y="330" width="88" height="58" text="--" style_text_font="metric_56" style_text_color="#fg_primary" />
-        <lv_label name="weather_index_3_icon" x="138" y="342" width="36" height="36" text="&#xf185;" style_text_font="icons_20" style_text_color="#fg_primary" style_text_align="center" />
-        <lv_label name="weather_index_3_label" x="184" y="346" width="170" height="30" text="紫外线指数" style_text_font="notification_22" style_text_color="#fg_primary" />
+    <view width="390" height="450" scrollable="false" style_bg_color="#bg_black" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0">
+        <lv_button name="weather_back_indices" x="24" y="18" width="240" height="48" style_bg_opa="0%" style_border_width="0" style_shadow_width="0" style_pad_all="0">
+            <lv_label x="1" align="left_mid" text="&#xf053;" style_text_font="icons_20" style_text_color="#fg_primary" />
+            <lv_label name="weather_indices_title" x="30" align="left_mid" width="200" text="天气指数" style_text_font="notification_22" style_text_color="#fg_primary" />
+        </lv_button>
+        <!-- Weather A has no header clock; the label stays for the shared time setter. -->
+        <lv_label name="weather_indices_clock" x="296" y="26" width="70" height="30" hidden="true" text="--:--" style_text_font="body_20" style_text_color="#fg_secondary" style_text_align="right" />
+        <lv_obj name="weather_index_0" x="24" y="82" width="342" height="68" scrollable="false" clickable="false" style_bg_color="#bg_surface" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="12">
+            <lv_label name="weather_index_0_icon" x="12" align="left_mid" width="32" text="&#xf0c2;" style_text_font="icons_20" style_text_color="#weather_sky" style_text_align="center" />
+            <lv_label name="weather_index_0_label" x="52" align="left_mid" width="170" text="空气质量" style_text_font="notification_22" style_text_color="#fg_primary" />
+            <lv_label name="weather_index_0_value" x="-16" align="right_mid" width="110" text="--" style_text_font="value_36" style_text_color="#fg_primary" style_text_align="right" />
+        </lv_obj>
+        <lv_obj name="weather_index_1" x="24" y="162" width="342" height="68" scrollable="false" clickable="false" style_bg_color="#bg_surface" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="12">
+            <lv_label name="weather_index_1_icon" x="12" align="left_mid" width="32" text="&#xf043;" style_text_font="icons_20" style_text_color="#weather_sky" style_text_align="center" />
+            <lv_label name="weather_index_1_label" x="52" align="left_mid" width="170" text="相对湿度(%)" style_text_font="notification_22" style_text_color="#fg_primary" />
+            <lv_label name="weather_index_1_value" x="-16" align="right_mid" width="110" text="--" style_text_font="value_36" style_text_color="#fg_primary" style_text_align="right" />
+        </lv_obj>
+        <lv_obj name="weather_index_2" x="24" y="242" width="342" height="68" scrollable="false" clickable="false" style_bg_color="#bg_surface" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="12">
+            <lv_label name="weather_index_2_icon" x="12" align="left_mid" width="32" text="&#xf1d8;" style_text_font="icons_20" style_text_color="#weather_sky" style_text_align="center" />
+            <lv_label name="weather_index_2_label" x="52" align="left_mid" width="170" text="风力" style_text_font="notification_22" style_text_color="#fg_primary" />
+            <lv_label name="weather_index_2_value" x="-16" align="right_mid" width="110" text="--" style_text_font="value_36" style_text_color="#fg_primary" style_text_align="right" />
+        </lv_obj>
+        <lv_obj name="weather_index_3" x="24" y="322" width="342" height="68" scrollable="false" clickable="false" style_bg_color="#bg_surface" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="12">
+            <lv_label name="weather_index_3_icon" x="12" align="left_mid" width="32" text="&#xf185;" style_text_font="icons_20" style_text_color="#weather_sun" style_text_align="center" />
+            <lv_label name="weather_index_3_label" x="52" align="left_mid" width="170" text="紫外线指数" style_text_font="notification_22" style_text_color="#fg_primary" />
+            <lv_label name="weather_index_3_value" x="-16" align="right_mid" width="110" text="--" style_text_font="value_36" style_text_color="#fg_primary" style_text_align="right" />
+        </lv_obj>
     </view>
 </screen>

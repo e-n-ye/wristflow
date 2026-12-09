@@ -176,6 +176,20 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/images/settings_system_56_pressed_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/settings_watchfaces_56_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/settings_watchfaces_56_pressed_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/weather_icon_cloud_32_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/weather_icon_cloud_48_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/weather_icon_fog_32_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/weather_icon_fog_48_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/weather_icon_part_32_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/weather_icon_part_48_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/weather_icon_rain_32_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/weather_icon_rain_48_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/weather_icon_snow_32_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/weather_icon_snow_48_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/weather_icon_storm_32_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/weather_icon_storm_48_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/weather_icon_sun_32_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/weather_icon_sun_48_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/weather_sun_track_data.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/screen_activity_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/screen_activity_info_gen.c

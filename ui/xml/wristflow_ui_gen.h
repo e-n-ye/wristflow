@@ -167,6 +167,10 @@ bool wristflow_ui_check_target(uint32_t target);
  */
 #define STATUS_SUCCESS lv_color_hex(0x22d3a6)
 /**
+ * Stale or warning status
+ */
+#define STATUS_WARNING lv_color_hex(0xff9f1a)
+/**
  * Sky blue accent for battery and system
  */
 #define ACCENT_BLUE lv_color_hex(0x38bdf8)
@@ -191,17 +195,13 @@ bool wristflow_ui_check_target(uint32_t target);
  */
 #define PAGER_INACTIVE lv_color_hex(0x334155)
 /**
- * Weather full-screen sky blue
+ * Weather sky-blue symbols and sun arc
  */
-#define WEATHER_BLUE lv_color_hex(0x0bb9f2)
+#define WEATHER_SKY lv_color_hex(0x59b8ff)
 /**
- * Cloudy weather gray-blue preview background
+ * Weather sun symbols
  */
-#define WEATHER_CLOUDY lv_color_hex(0x687f91)
-/**
- * Weather inactive pager dot
- */
-#define WEATHER_DOT_DIM lv_color_hex(0x76d7f5)
+#define WEATHER_SUN lv_color_hex(0xf5b048)
 /**
  * WristFlow system interaction accent
  */
@@ -357,6 +357,20 @@ extern const void * hour_10;
 extern const void * hour_11;
 extern const void * hour_12;
 extern const void * weather_sun_track;
+extern const void * weather_icon_sun_48;
+extern const void * weather_icon_sun_32;
+extern const void * weather_icon_part_48;
+extern const void * weather_icon_part_32;
+extern const void * weather_icon_cloud_48;
+extern const void * weather_icon_cloud_32;
+extern const void * weather_icon_rain_48;
+extern const void * weather_icon_rain_32;
+extern const void * weather_icon_storm_48;
+extern const void * weather_icon_storm_32;
+extern const void * weather_icon_snow_48;
+extern const void * weather_icon_snow_32;
+extern const void * weather_icon_fog_48;
+extern const void * weather_icon_fog_32;
 extern const void * menu_activity_56;
 extern const void * menu_activity_56_pressed;
 extern const void * menu_activity_88;

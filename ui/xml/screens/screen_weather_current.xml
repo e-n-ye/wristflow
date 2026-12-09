@@ -1,11 +1,12 @@
 <screen>
-    <view width="390" height="450" scrollable="false" style_bg_color="#weather_cloudy" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0">
-        <lv_label name="weather_city" x="0" y="42" width="390" height="34" text="--" style_text_font="notification_22" style_text_color="#fg_primary" style_text_align="center" long_mode="clip" />
-        <lv_label name="weather_update" x="0" y="80" width="390" height="30" text="" style_text_font="notification_22" style_text_color="#fg_primary" style_text_align="center" long_mode="clip" />
-        <lv_label name="weather_temp" x="0" y="132" width="390" height="72" text="--" style_text_font="metric_56" style_text_color="#fg_primary" style_text_align="center" long_mode="clip" />
-        <lv_label name="weather_condition" x="0" y="232" width="390" height="34" text="--" style_text_font="notification_22" style_text_color="#fg_primary" style_text_align="center" long_mode="clip" />
-        <lv_label name="weather_range" x="0" y="270" width="390" height="30" text="--/--" style_text_font="notification_22" style_text_color="#fg_primary" style_text_align="center" long_mode="clip" />
-        <lv_label name="weather_aqi_caption" x="0" y="360" width="390" height="28" text="空气质量" style_text_font="notification_22" style_text_color="#fg_primary" style_text_align="center" />
-        <lv_label name="weather_aqi" x="0" y="392" width="390" height="34" text="--" style_text_font="notification_22" style_text_color="#fg_primary" style_text_align="center" long_mode="clip" />
+    <view width="390" height="450" scrollable="false" style_bg_color="#bg_black" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0">
+        <lv_label name="weather_city" x="0" y="38" width="390" height="34" text="--" style_text_font="notification_22" style_text_color="#fg_primary" style_text_align="center" long_mode="clip" />
+        <lv_label name="weather_update" x="0" y="74" width="390" height="30" text="" style_text_font="notification_22" style_text_color="#fg_secondary" style_text_align="center" long_mode="clip" />
+        <lv_label name="weather_temp" x="0" y="112" width="390" height="72" text="--" style_text_font="metric_56" style_text_color="#fg_primary" style_text_align="center" long_mode="clip" />
+        <lv_image name="weather_icon" x="171" y="190" width="48" height="48" src="weather_icon_sun_48" clickable="false" />
+        <lv_label name="weather_condition" x="0" y="244" width="390" height="34" text="--" style_text_font="notification_22" style_text_color="#fg_primary" style_text_align="center" long_mode="clip" />
+        <lv_label name="weather_range" x="0" y="278" width="390" height="30" text="--/--" style_text_font="notification_22" style_text_color="#fg_secondary" style_text_align="center" long_mode="clip" />
+        <lv_label name="weather_aqi_caption" x="0" y="350" width="390" height="28" text="空气质量" style_text_font="notification_22" style_text_color="#fg_secondary" style_text_align="center" />
+        <lv_label name="weather_aqi" x="0" y="380" width="390" height="44" text="--" style_text_font="value_36" style_text_color="#fg_primary" style_text_align="center" long_mode="clip" />
     </view>
 </screen>
