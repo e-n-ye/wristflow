@@ -135,17 +135,33 @@ bool wristflow_ui_check_target(uint32_t target);
  */
 #define BG_SURFACE_SUBTLE lv_color_hex(0x25292e)
 /**
+ * Pressed list row or card
+ */
+#define BG_SURFACE_PRESSED lv_color_hex(0x30353c)
+/**
+ * Soft danger button background
+ */
+#define BG_DANGER lv_color_hex(0x262626)
+/**
+ * Switch track when off
+ */
+#define CONTROL_OFF lv_color_hex(0x3f3f3f)
+/**
  * High contrast white text
  */
 #define FG_PRIMARY lv_color_hex(0xffffff)
 /**
  * Secondary text
  */
-#define FG_SECONDARY lv_color_hex(0xa7adb5)
+#define FG_SECONDARY lv_color_hex(0xa3a3a3)
 /**
  * Darker muted text for inactive elements
  */
-#define FG_MUTED lv_color_hex(0x64748b)
+#define FG_MUTED lv_color_hex(0x6b6b6b)
+/**
+ * Danger text and symbols
+ */
+#define FG_DANGER lv_color_hex(0xff4d4f)
 /**
  * Sky blue accent for battery and system
  */
@@ -307,6 +323,7 @@ extern lv_font_t * clock_80;
 extern lv_font_t * value_36;
 extern lv_font_t * icons_44;
 extern lv_font_t * icons_20;
+extern lv_font_t * icons_34;
 
 
 /*----------------

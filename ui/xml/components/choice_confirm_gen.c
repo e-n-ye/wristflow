@@ -55,14 +55,15 @@ lv_obj_t * choice_confirm_create(lv_obj_t * parent)
         lv_obj_t * choice_back = lv_button_create(lv_obj_0);
         lv_obj_set_name(choice_back, "choice_back");
         lv_obj_set_x(choice_back, 24);
-        lv_obj_set_y(choice_back, 22);
+        lv_obj_set_y(choice_back, 18);
         lv_obj_set_width(choice_back, 48);
-        lv_obj_set_height(choice_back, 44);
+        lv_obj_set_height(choice_back, 48);
         lv_obj_set_style_bg_opa(choice_back, (255 * 0 / 100), 0);
         lv_obj_set_style_shadow_width(choice_back, 0, 0);
         lv_obj_set_style_pad_all(choice_back, 0, 0);
         lv_obj_t * lv_label_0 = lv_label_create(choice_back);
-        lv_obj_set_align(lv_label_0, LV_ALIGN_CENTER);
+        lv_obj_set_x(lv_label_0, 1);
+        lv_obj_set_align(lv_label_0, LV_ALIGN_LEFT_MID);
         lv_label_set_text(lv_label_0, "");
         lv_obj_set_style_text_font(lv_label_0, icons_20, 0);
 
@@ -76,12 +77,12 @@ lv_obj_t * choice_confirm_create(lv_obj_t * parent)
 
         lv_obj_t * choice_first = lv_button_create(lv_obj_0);
         lv_obj_set_name(choice_first, "choice_first");
-        lv_obj_set_x(choice_first, 36);
-        lv_obj_set_y(choice_first, 274);
-        lv_obj_set_width(choice_first, 318);
-        lv_obj_set_height(choice_first, 66);
-        lv_obj_set_style_bg_color(choice_first, BG_SURFACE, 0);
-        lv_obj_set_style_radius(choice_first, 33, 0);
+        lv_obj_set_x(choice_first, 24);
+        lv_obj_set_y(choice_first, 278);
+        lv_obj_set_width(choice_first, 342);
+        lv_obj_set_height(choice_first, 64);
+        lv_obj_set_style_bg_color(choice_first, BG_SURFACE_SUBTLE, 0);
+        lv_obj_set_style_radius(choice_first, 32, 0);
         lv_obj_set_style_shadow_width(choice_first, 0, 0);
         lv_obj_set_style_pad_all(choice_first, 0, 0);
         lv_obj_t * choice_first_text = lv_label_create(choice_first);
@@ -91,12 +92,12 @@ lv_obj_t * choice_confirm_create(lv_obj_t * parent)
 
         lv_obj_t * choice_second = lv_button_create(lv_obj_0);
         lv_obj_set_name(choice_second, "choice_second");
-        lv_obj_set_x(choice_second, 36);
-        lv_obj_set_y(choice_second, 352);
-        lv_obj_set_width(choice_second, 318);
-        lv_obj_set_height(choice_second, 66);
-        lv_obj_set_style_bg_color(choice_second, BG_SURFACE, 0);
-        lv_obj_set_style_radius(choice_second, 33, 0);
+        lv_obj_set_x(choice_second, 24);
+        lv_obj_set_y(choice_second, 354);
+        lv_obj_set_width(choice_second, 342);
+        lv_obj_set_height(choice_second, 64);
+        lv_obj_set_style_bg_color(choice_second, BG_SURFACE_SUBTLE, 0);
+        lv_obj_set_style_radius(choice_second, 32, 0);
         lv_obj_set_style_shadow_width(choice_second, 0, 0);
         lv_obj_set_style_pad_all(choice_second, 0, 0);
         lv_obj_t * choice_second_text = lv_label_create(choice_second);

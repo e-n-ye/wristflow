@@ -1,11 +1,13 @@
 <component>
     <styles>
-        <style name="switch_track" bg_color="#fg_muted" bg_opa="100%" radius="18" border_width="0" pad_all="4" />
-        <style name="switch_on" bg_color="#accent_blue" bg_opa="100%" radius="18" />
-        <style name="switch_knob" bg_color="#fg_primary" bg_opa="100%" radius="14" pad_all="0" />
+        <style name="switch_track" bg_color="#control_off" bg_opa="100%" radius="17" border_width="0" pad_all="0" />
+        <style name="switch_indicator" bg_opa="0%" radius="17" />
+        <style name="switch_on" bg_color="#accent_system" bg_opa="100%" radius="17" />
+        <style name="switch_knob" bg_color="#fg_primary" bg_opa="100%" radius="12" pad_all="-5" />
     </styles>
-    <view extends="lv_switch" x="-20" align="right_mid" width="64" height="36">
+    <view extends="lv_switch" x="-16" align="right_mid" width="64" height="34">
         <style name="switch_track" />
+        <style name="switch_indicator" selector="indicator" />
         <style name="switch_on" selector="indicator|checked" />
         <style name="switch_knob" selector="knob" />
     </view>

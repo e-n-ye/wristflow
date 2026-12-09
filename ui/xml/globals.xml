@@ -43,11 +43,16 @@
 		<color name="bg_black" value="0x000000" help="AMOLED pitch black background" />
 		<color name="bg_surface" value="0x191c20" help="Neutral card background" />
 		<color name="bg_surface_subtle" value="0x25292e" help="Secondary surface background" />
+		<!-- 12/09 R6: list rows and cards use bg_surface; neutral buttons use bg_surface_subtle. -->
+		<color name="bg_surface_pressed" value="0x30353c" help="Pressed list row or card" />
+		<color name="bg_danger" value="0x262626" help="Soft danger button background" />
+		<color name="control_off" value="0x3f3f3f" help="Switch track when off" />
 
 		<!-- Typography Colors -->
 		<color name="fg_primary" value="0xffffff" help="High contrast white text" />
-		<color name="fg_secondary" value="0xa7adb5" help="Secondary text" />
-		<color name="fg_muted" value="0x64748b" help="Darker muted text for inactive elements" />
+		<color name="fg_secondary" value="0xa3a3a3" help="Secondary text" />
+		<color name="fg_muted" value="0x6b6b6b" help="Darker muted text for inactive elements" />
+		<color name="fg_danger" value="0xff4d4f" help="Danger text and symbols" />
 
 		<!-- Accent Colors -->
 		<color name="accent_blue" value="0x38bdf8" help="Sky blue accent for battery and system" />
@@ -253,5 +258,7 @@
 		<bin name="value_36" src_path="fonts/WristFlowSans-Regular.ttf" size="36" bpp="4" as_file="false" range="0x20-0x7e" symbols="°已连接计时结束呼吸气分钟重新开始完成" />
         <bin name="icons_44" src_path="fonts/WristFlowIcons.ttf" size="44" bpp="4" as_file="false" range="0xf004-0xf70c" symbols="&#xf1d8; &#xf185; &#xf186;" />
         <bin name="icons_20" src_path="fonts/WristFlowIcons.ttf" size="20" bpp="4" as_file="false" range="0xf004-0xf70c" symbols="&#xf1d8; &#xf185; &#xf186;" />
+        <!-- 12/09 R6 confirm/cancel buttons: 34 px check and xmark only. -->
+        <bin name="icons_34" src_path="fonts/WristFlowIcons.ttf" size="34" bpp="4" as_file="false" range="0xf00c-0xf00d" />
 	</fonts>
 </globals>
