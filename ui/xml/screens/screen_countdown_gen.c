@@ -35,16 +35,19 @@ lv_obj_t * screen_countdown_create(void)
     LV_TRACE_OBJ_CREATE("begin");
 
     static lv_style_t wheel_selected;
+    static lv_style_t surface_pressed;
 
     static bool style_inited = false;
 
     if (!style_inited) {
         /*Init all styles*/
         lv_style_init(&wheel_selected);
+        lv_style_init(&surface_pressed);
 
         lv_style_set_bg_opa(&wheel_selected, (255 * 0 / 100));
         lv_style_set_text_color(&wheel_selected, FG_PRIMARY);
         lv_style_set_text_font(&wheel_selected, value_36);
+        lv_style_set_bg_color(&surface_pressed, BG_SURFACE_PRESSED);
 
         style_inited = true;
     }
@@ -93,10 +96,11 @@ lv_obj_t * screen_countdown_create(void)
         lv_obj_t * countdown_clock = lv_label_create(lv_obj_0);
         lv_obj_set_name(countdown_clock, "countdown_clock");
         lv_obj_set_x(countdown_clock, 270);
-        lv_obj_set_y(countdown_clock, 26);
+        lv_obj_set_y(countdown_clock, 30);
         lv_obj_set_width(countdown_clock, 96);
         lv_label_set_text(countdown_clock, "13:40");
-        lv_obj_set_style_text_font(countdown_clock, title_24, 0);
+        lv_obj_set_style_text_font(countdown_clock, body_20, 0);
+        lv_obj_set_style_text_color(countdown_clock, FG_SECONDARY, 0);
         lv_obj_set_style_text_align(countdown_clock, LV_TEXT_ALIGN_RIGHT, 0);
 
         lv_obj_t * countdown_picker = lv_obj_create(lv_obj_0);
@@ -141,14 +145,15 @@ lv_obj_t * screen_countdown_create(void)
 
         lv_obj_t * countdown_custom = lv_button_create(countdown_picker);
         lv_obj_set_name(countdown_custom, "countdown_custom");
-        lv_obj_set_x(countdown_custom, 30);
-        lv_obj_set_y(countdown_custom, 279);
-        lv_obj_set_width(countdown_custom, 330);
-        lv_obj_set_height(countdown_custom, 66);
-        lv_obj_set_style_radius(countdown_custom, 33, 0);
-        lv_obj_set_style_bg_color(countdown_custom, LEGACY_RGB_202124, 0);
+        lv_obj_set_x(countdown_custom, 24);
+        lv_obj_set_y(countdown_custom, 280);
+        lv_obj_set_width(countdown_custom, 342);
+        lv_obj_set_height(countdown_custom, 64);
+        lv_obj_set_style_radius(countdown_custom, 32, 0);
+        lv_obj_set_style_bg_color(countdown_custom, BG_SURFACE_SUBTLE, 0);
         lv_obj_set_style_shadow_width(countdown_custom, 0, 0);
         lv_obj_set_style_pad_all(countdown_custom, 0, 0);
+        lv_obj_add_style(countdown_custom, &surface_pressed, LV_STATE_PRESSED);
         lv_obj_t * lv_label_1 = lv_label_create(countdown_custom);
         lv_obj_set_align(lv_label_1, LV_ALIGN_CENTER);
         lv_label_set_text(lv_label_1, "自定义");
@@ -176,7 +181,7 @@ lv_obj_t * screen_countdown_create(void)
         lv_obj_set_style_border_width(countdown_hours, 0, 0);
         lv_obj_set_style_radius(countdown_hours, 0, 0);
         lv_obj_set_style_text_font(countdown_hours, value_36, 0);
-        lv_obj_set_style_text_color(countdown_hours, LEGACY_RGB_7895B3, 0);
+        lv_obj_set_style_text_color(countdown_hours, FG_MUTED, 0);
         lv_obj_set_style_text_line_space(countdown_hours, 20, 0);
         lv_obj_set_style_text_align(countdown_hours, LV_TEXT_ALIGN_CENTER, 0);
         lv_roller_set_visible_row_count(countdown_hours, 3);
@@ -193,7 +198,7 @@ lv_obj_t * screen_countdown_create(void)
         lv_obj_set_style_border_width(countdown_minutes, 0, 0);
         lv_obj_set_style_radius(countdown_minutes, 0, 0);
         lv_obj_set_style_text_font(countdown_minutes, value_36, 0);
-        lv_obj_set_style_text_color(countdown_minutes, LEGACY_RGB_7895B3, 0);
+        lv_obj_set_style_text_color(countdown_minutes, FG_MUTED, 0);
         lv_obj_set_style_text_line_space(countdown_minutes, 20, 0);
         lv_obj_set_style_text_align(countdown_minutes, LV_TEXT_ALIGN_CENTER, 0);
         lv_roller_set_visible_row_count(countdown_minutes, 3);
@@ -209,7 +214,7 @@ lv_obj_t * screen_countdown_create(void)
         lv_obj_set_style_border_width(countdown_seconds, 0, 0);
         lv_obj_set_style_radius(countdown_seconds, 0, 0);
         lv_obj_set_style_text_font(countdown_seconds, value_36, 0);
-        lv_obj_set_style_text_color(countdown_seconds, LEGACY_RGB_7895B3, 0);
+        lv_obj_set_style_text_color(countdown_seconds, FG_MUTED, 0);
         lv_obj_set_style_text_line_space(countdown_seconds, 20, 0);
         lv_obj_set_style_text_align(countdown_seconds, LV_TEXT_ALIGN_CENTER, 0);
         lv_roller_set_visible_row_count(countdown_seconds, 3);
@@ -235,18 +240,18 @@ lv_obj_t * screen_countdown_create(void)
 
         lv_obj_t * countdown_start = lv_button_create(countdown_custom_panel);
         lv_obj_set_name(countdown_start, "countdown_start");
-        lv_obj_set_x(countdown_start, 120);
-        lv_obj_set_y(countdown_start, 279);
-        lv_obj_set_width(countdown_start, 150);
-        lv_obj_set_height(countdown_start, 66);
+        lv_obj_set_x(countdown_start, 121);
+        lv_obj_set_y(countdown_start, 280);
+        lv_obj_set_width(countdown_start, 148);
+        lv_obj_set_height(countdown_start, 64);
         lv_obj_set_style_bg_color(countdown_start, ACCENT_SYSTEM, 0);
-        lv_obj_set_style_radius(countdown_start, 33, 0);
+        lv_obj_set_style_radius(countdown_start, 32, 0);
         lv_obj_set_style_shadow_width(countdown_start, 0, 0);
         lv_obj_set_style_pad_all(countdown_start, 0, 0);
         lv_obj_t * lv_label_2 = lv_label_create(countdown_start);
         lv_obj_set_align(lv_label_2, LV_ALIGN_CENTER);
         lv_label_set_text(lv_label_2, "");
-        lv_obj_set_style_text_font(lv_label_2, icons_44, 0);
+        lv_obj_set_style_text_font(lv_label_2, icons_34, 0);
 
         lv_obj_t * countdown_active_panel = lv_obj_create(lv_obj_0);
         lv_obj_set_name(countdown_active_panel, "countdown_active_panel");
@@ -280,26 +285,27 @@ lv_obj_t * screen_countdown_create(void)
 
         lv_obj_t * countdown_cancel = lv_button_create(countdown_active_panel);
         lv_obj_set_name(countdown_cancel, "countdown_cancel");
-        lv_obj_set_x(countdown_cancel, 42);
-        lv_obj_set_y(countdown_cancel, 279);
-        lv_obj_set_width(countdown_cancel, 144);
-        lv_obj_set_height(countdown_cancel, 66);
-        lv_obj_set_style_radius(countdown_cancel, 33, 0);
-        lv_obj_set_style_bg_color(countdown_cancel, LEGACY_RGB_252525, 0);
+        lv_obj_set_x(countdown_cancel, 38);
+        lv_obj_set_y(countdown_cancel, 280);
+        lv_obj_set_width(countdown_cancel, 148);
+        lv_obj_set_height(countdown_cancel, 64);
+        lv_obj_set_style_radius(countdown_cancel, 32, 0);
+        lv_obj_set_style_bg_color(countdown_cancel, BG_SURFACE_SUBTLE, 0);
         lv_obj_set_style_shadow_width(countdown_cancel, 0, 0);
         lv_obj_set_style_pad_all(countdown_cancel, 0, 0);
+        lv_obj_add_style(countdown_cancel, &surface_pressed, LV_STATE_PRESSED);
         lv_obj_t * lv_label_3 = lv_label_create(countdown_cancel);
         lv_obj_set_align(lv_label_3, LV_ALIGN_CENTER);
         lv_label_set_text(lv_label_3, "");
-        lv_obj_set_style_text_font(lv_label_3, icons_44, 0);
+        lv_obj_set_style_text_font(lv_label_3, icons_34, 0);
 
         lv_obj_t * countdown_toggle = lv_button_create(countdown_active_panel);
         lv_obj_set_name(countdown_toggle, "countdown_toggle");
         lv_obj_set_x(countdown_toggle, 204);
-        lv_obj_set_y(countdown_toggle, 279);
-        lv_obj_set_width(countdown_toggle, 144);
-        lv_obj_set_height(countdown_toggle, 66);
-        lv_obj_set_style_radius(countdown_toggle, 33, 0);
+        lv_obj_set_y(countdown_toggle, 280);
+        lv_obj_set_width(countdown_toggle, 148);
+        lv_obj_set_height(countdown_toggle, 64);
+        lv_obj_set_style_radius(countdown_toggle, 32, 0);
         lv_obj_set_style_bg_color(countdown_toggle, ACCENT_SYSTEM, 0);
         lv_obj_set_style_shadow_width(countdown_toggle, 0, 0);
         lv_obj_set_style_pad_all(countdown_toggle, 0, 0);
@@ -307,7 +313,7 @@ lv_obj_t * screen_countdown_create(void)
         lv_obj_set_name(countdown_toggle_icon, "countdown_toggle_icon");
         lv_obj_set_align(countdown_toggle_icon, LV_ALIGN_CENTER);
         lv_label_set_text(countdown_toggle_icon, "");
-        lv_obj_set_style_text_font(countdown_toggle_icon, icons_44, 0);
+        lv_obj_set_style_text_font(countdown_toggle_icon, icons_34, 0);
 
         lv_obj_t * countdown_alert_panel = lv_obj_create(lv_obj_0);
         lv_obj_set_name(countdown_alert_panel, "countdown_alert_panel");
@@ -335,37 +341,39 @@ lv_obj_t * screen_countdown_create(void)
         lv_obj_set_width(countdown_original, 342);
         lv_label_set_text(countdown_original, "00:01:00");
         lv_obj_set_style_text_font(countdown_original, title_24, 0);
+        lv_obj_set_style_text_color(countdown_original, FG_SECONDARY, 0);
         lv_obj_set_style_text_align(countdown_original, LV_TEXT_ALIGN_CENTER, 0);
 
         lv_obj_t * countdown_close = lv_button_create(countdown_alert_panel);
         lv_obj_set_name(countdown_close, "countdown_close");
-        lv_obj_set_x(countdown_close, 42);
-        lv_obj_set_y(countdown_close, 279);
-        lv_obj_set_width(countdown_close, 144);
-        lv_obj_set_height(countdown_close, 66);
-        lv_obj_set_style_radius(countdown_close, 33, 0);
-        lv_obj_set_style_bg_color(countdown_close, LEGACY_RGB_252525, 0);
+        lv_obj_set_x(countdown_close, 38);
+        lv_obj_set_y(countdown_close, 280);
+        lv_obj_set_width(countdown_close, 148);
+        lv_obj_set_height(countdown_close, 64);
+        lv_obj_set_style_radius(countdown_close, 32, 0);
+        lv_obj_set_style_bg_color(countdown_close, BG_SURFACE_SUBTLE, 0);
         lv_obj_set_style_shadow_width(countdown_close, 0, 0);
         lv_obj_set_style_pad_all(countdown_close, 0, 0);
+        lv_obj_add_style(countdown_close, &surface_pressed, LV_STATE_PRESSED);
         lv_obj_t * lv_label_5 = lv_label_create(countdown_close);
         lv_obj_set_align(lv_label_5, LV_ALIGN_CENTER);
         lv_label_set_text(lv_label_5, "");
-        lv_obj_set_style_text_font(lv_label_5, icons_44, 0);
+        lv_obj_set_style_text_font(lv_label_5, icons_34, 0);
 
         lv_obj_t * countdown_repeat = lv_button_create(countdown_alert_panel);
         lv_obj_set_name(countdown_repeat, "countdown_repeat");
         lv_obj_set_x(countdown_repeat, 204);
-        lv_obj_set_y(countdown_repeat, 279);
-        lv_obj_set_width(countdown_repeat, 144);
-        lv_obj_set_height(countdown_repeat, 66);
-        lv_obj_set_style_radius(countdown_repeat, 33, 0);
+        lv_obj_set_y(countdown_repeat, 280);
+        lv_obj_set_width(countdown_repeat, 148);
+        lv_obj_set_height(countdown_repeat, 64);
+        lv_obj_set_style_radius(countdown_repeat, 32, 0);
         lv_obj_set_style_bg_color(countdown_repeat, ACCENT_SYSTEM, 0);
         lv_obj_set_style_shadow_width(countdown_repeat, 0, 0);
         lv_obj_set_style_pad_all(countdown_repeat, 0, 0);
         lv_obj_t * lv_label_6 = lv_label_create(countdown_repeat);
         lv_obj_set_align(lv_label_6, LV_ALIGN_CENTER);
         lv_label_set_text(lv_label_6, "");
-        lv_obj_set_style_text_font(lv_label_6, icons_44, 0);
+        lv_obj_set_style_text_font(lv_label_6, icons_34, 0);
 
         the_root = lv_obj_0;
     }

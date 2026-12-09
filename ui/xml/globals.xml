@@ -87,7 +87,6 @@
 		<color name="legacy_rgb_164e80" value="0x164e80" />
 		<color name="legacy_rgb_16ba82" value="0x16ba82" />
 		<color name="legacy_rgb_173a69" value="0x173a69" />
-		<color name="legacy_rgb_202124" value="0x202124" />
 		<color name="legacy_rgb_21a1bd" value="0x21a1bd" />
 		<color name="legacy_rgb_234b54" value="0x234b54" />
 		<color name="legacy_rgb_24111b" value="0x24111b" />
@@ -95,7 +94,6 @@
 		<color name="legacy_rgb_252525" value="0x252525" />
 		<color name="legacy_rgb_262018" value="0x262018" />
 		<color name="legacy_rgb_29251f" value="0x29251f" />
-		<color name="legacy_rgb_303030" value="0x303030" />
 		<color name="legacy_rgb_32d6a0" value="0x32d6a0" />
 		<color name="legacy_rgb_333333" value="0x333333" />
 		<color name="legacy_rgb_388bfa" value="0x388bfa" />
@@ -113,9 +111,7 @@
 		<color name="legacy_rgb_67e1f7" value="0x67e1f7" />
 		<color name="legacy_rgb_707070" value="0x707070" />
 		<color name="legacy_rgb_71b9ff" value="0x71b9ff" />
-		<color name="legacy_rgb_737980" value="0x737980" />
 		<color name="legacy_rgb_777777" value="0x777777" />
-		<color name="legacy_rgb_7895b3" value="0x7895b3" />
 		<color name="legacy_rgb_8b71bf" value="0x8b71bf" />
 		<color name="legacy_rgb_b8b8b8" value="0xb8b8b8" />
 		<color name="legacy_rgb_b9ddff" value="0xb9ddff" />
@@ -194,6 +190,8 @@
         <data name="weather_icon_snow_32" src_path="images/weather_icon_snow_32.png" color_format="rgb565" />
         <data name="weather_icon_fog_48" src_path="images/weather_icon_fog_48.png" color_format="rgb565" />
         <data name="weather_icon_fog_32" src_path="images/weather_icon_fog_32.png" color_format="rgb565" />
+        <data name="countdown_dial" src_path="images/countdown_dial.png" color_format="rgb565" />
+        <data name="countdown_dial_pressed" src_path="images/countdown_dial_pressed.png" color_format="rgb565" />
         <data name="menu_activity_56" src_path="images/menu_activity_56.png" color_format="rgb565" />
         <data name="menu_activity_56_pressed" src_path="images/menu_activity_56_pressed.png" color_format="rgb565" />
         <data name="menu_activity_88" src_path="images/menu_activity_88.png" color_format="rgb565" />
@@ -286,6 +284,6 @@
         <bin name="icons_44" src_path="fonts/WristFlowIcons.ttf" size="44" bpp="4" as_file="false" range="0xf004-0xf70c" symbols="&#xf1d8; &#xf185; &#xf186;" />
         <bin name="icons_20" src_path="fonts/WristFlowIcons.ttf" size="20" bpp="4" as_file="false" range="0xf004-0xf70c" symbols="&#xf1d8; &#xf185; &#xf186;" />
         <!-- 12/09 R6 confirm/cancel buttons: 34 px check and xmark only. -->
-        <bin name="icons_34" src_path="fonts/WristFlowIcons.ttf" size="34" bpp="4" as_file="false" range="0xf00c-0xf00d" symbols="&#xf06d;&#xf70c;&#xf017;&#xf183;" />
+        <bin name="icons_34" src_path="fonts/WristFlowIcons.ttf" size="34" bpp="4" as_file="false" range="0xf00c-0xf00d" symbols="&#xf06d;&#xf70c;&#xf017;&#xf183;&#xf04b;&#xf04c;&#xf04d;&#xf2f9;" />
 	</fonts>
 </globals>

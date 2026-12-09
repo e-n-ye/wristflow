@@ -253,6 +253,16 @@
     - `scripts/Build.ps1` 编译 Product（`artifacts/product/20261209-204641-589/`）和 UI Demo（`artifacts/ui_demo/20261209-204815-120/`）均通过，未烧录。`main.bin` 分别为 3,165,536／2,810,508 B（各 +2,784 B）。
     - 快照总览在本机 `artifacts/ui-batch5/after.png`。
     - **帧率待真机**：本批卡片圆角变小，活力半卡的三道弧没有改动，预计首页横滑不会变慢。按计划需用 `wf_bench` 与约 27.8 FPS 的基线对比，待上板时一起测。
+  - PR #362 已合并为 `7da651e`。
+- <a id="ui-unify-batch6a-20261209"></a>**第 6a 批实现（12/09，分支 `codex/ui-unify-batch6-countdown`）**　第 6 批拆成两个 PR：6a 为倒计时 A 与长续航；6b 为组件卡图标，即深色卡用 UI-3 成品图标、彩色卡用白色去底符号，同时影响选择器和主页卡片，且步数、卡路里、电池、蓝牙、站立、中高强度需新画 UI-3 图标。本批由主会话修改 XML，用户用官方 Editor 导出。
+  - **预设圆盘**：保留虚线圆环（R5 决定），由运行时 `lv_scale` 改为两张预烘焙的 104×104 RGB565 位图，设备端走 EZIP。`scripts/generate_countdown_dials.py` 生成：常态为 `#191C20` 底、灰刻度；按下态为 `#30353C` 底、蓝刻度，通过按钮 `pressed` 态的 `bg_image_src` 切换。数字为系统蓝，`min` 改为灰字。
+  - **倒计时各页**：页头时钟改为 20 px 灰字。「自定义」改为 342×64 的 `#25292E` 胶囊，加按下态。操作键统一为 148×64 胶囊，图标由 44 px 改为 34 px（`icons_34` 补播放、暂停、停止、重复 4 个字形）。次级键改为 `#25292E` 并加按下态。滚轮未选中项改为 `fg_muted`，结束页原时长改为灰字。
+  - **长续航**：表盘的日期、电量、状态、步数改为灰字，时间保持白字。退出圆环暗轨改为 `#3F3F3F`（`control_off`），进度色改用 `ACCENT_SYSTEM` 令牌。R4 表盘稿的时间为 Noto Sans SC Bold 700，但 UI-1 用户决定粗体只用于 UI-8 新表盘，故继续用 Regular `clock_80`。
+  - 删除 `legacy_rgb_7895b3`、`legacy_rgb_202124`、`legacy_rgb_737980`、`legacy_rgb_303030`。`legacy_rgb_252525` 仍被呼吸页使用，保留。
+  - **验证**：
+    - 主机 CTest 105/105。`countdown_ui` 新增断言：预设常态与按下态位图、自定义键尺寸、34 px 图标字形，并新增快照 `countdown_picker_pressed`。
+    - `scripts/Build.ps1` 编译 Product（`artifacts/product/20261209-205928-735/`）和 UI Demo（`artifacts/ui_demo/20261209-210104-201/`）均通过，未烧录。`main.bin` 分别为 3,171,248／2,816,220 B（各 +5,712 B）。
+    - 快照总览在本机 `artifacts/ui-batch6/after.png`。未上板。
 - **性能口径**　统一过程中凡改动大圆角卡片、运行时弧线或图标绘制的批次，沿用 `wf_bench` 同条件 A/B 口径验收。现有已知最慢处是首页活力半高卡横滑，约 27.8 FPS。
 
 <a id="ui-3-icon-samples-20261203"></a>

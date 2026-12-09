@@ -18,6 +18,7 @@ ezip_names = {name + '_data.c' for name in hour_art}
 ezip_names.update(source.name for source in Glob('images/menu_*_data.c'))
 ezip_names.update(source.name for source in Glob('images/settings_*_data.c'))
 ezip_names.update(source.name for source in Glob('images/weather_icon_*_data.c'))
+ezip_names.update(source.name for source in Glob('images/countdown_dial*_data.c'))
 if not GetDepend('LV_USE_EZIP'):
     raise RuntimeError('WristFlow images require the SDK EZIP decoder')
 
