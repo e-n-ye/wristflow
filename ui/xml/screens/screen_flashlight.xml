@@ -1,3 +1,14 @@
 <screen>
-    <view width="390" height="450" clickable="true" scrollable="false" style_bg_color="#fg_primary" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0" />
+    <!-- UI batch 7 (R5): illumination page is full white; the strobe page reuses
+         this root and flips it white/black.  Two 6 px page dots sit on the left
+         edge (x=24, centres y=218/232).  The entry hint capsule starts hidden;
+         page switching, the 250 ms strobe and first-entry hint are runtime. -->
+    <view width="390" height="450" clickable="true" scrollable="false" style_bg_color="#fg_primary" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0">
+        <lv_obj name="flashlight_dot_light" x="24" y="215" width="6" height="6" clickable="false" scrollable="false" style_bg_color="0x1a1a1a" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="3" />
+        <lv_obj name="flashlight_dot_strobe" x="24" y="229" width="6" height="6" clickable="false" scrollable="false" style_bg_color="#fg_muted" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="3" />
+        <lv_obj name="flashlight_hint" x="109" y="361" width="172" height="50" hidden="true" clickable="false" scrollable="false" style_bg_color="0x262626" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="25">
+            <lv_image src="flashlight_hint_chevron" align="left_mid" x="20" width="20" height="12" />
+            <lv_label text="上滑到闪屏" align="left_mid" x="51" style_text_color="#fg_primary" style_text_font="notification_22" />
+        </lv_obj>
+    </view>
 </screen>

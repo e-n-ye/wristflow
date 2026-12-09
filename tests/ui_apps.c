@@ -83,7 +83,7 @@ static void swipe(int x1, int y1, int x2, int y2)
     sample(x2, y2, false);
     advance(800);
 }
-static void snapshot(const char *name)
+static void snapshot_min(const char *name, unsigned minimum)
 {
     lv_draw_buf_t *buffer = lv_snapshot_take(lv_screen_active(), LV_COLOR_FORMAT_RGB888);
     assert(buffer && buffer->header.w == 390 && buffer->header.h == 450);
@@ -101,10 +101,11 @@ static void snapshot(const char *name)
             assert(fwrite(rgb, 1, 3, file) == 3);
         }
     }
-    assert(nonblack > 1000);
+    assert(nonblack > minimum);
     assert(fclose(file) == 0);
     lv_draw_buf_destroy(buffer);
 }
+static void snapshot(const char *name) { snapshot_min(name, 1000); }
 static void surface(wristflow_ui_shell_t *shell, wristflow_surface_t expected)
 { assert(wristflow_ui_shell_navigation(shell)->surface == expected); }
 
@@ -330,6 +331,34 @@ int main(int argc, char **argv)
     assert(brightness == 100);
     assert(lv_color_eq(lv_obj_get_style_bg_color(lv_screen_active(), 0), lv_color_white()));
     snapshot("apps_flashlight");
+    {
+        /* UI batch 7 appearance states. Page switching, the 250 ms strobe and the
+         * first-entry hint are runtime follow-up; set the XML parts directly. */
+        lv_obj_t *root = lv_screen_active(), *hint = named("flashlight_hint");
+        lv_obj_t *dot_light = named("flashlight_dot_light"), *dot_strobe = named("flashlight_dot_strobe");
+        assert(lv_obj_has_flag(hint, LV_OBJ_FLAG_HIDDEN));
+        lv_area_t area;
+        lv_obj_get_coords(dot_light, &area);
+        assert(area.x1 == 24 && area.y1 == 215 && lv_area_get_width(&area) == 6);
+        lv_obj_get_coords(dot_strobe, &area);
+        assert(area.x1 == 24 && area.y1 == 229 && lv_area_get_height(&area) == 6);
+        assert(lv_color_eq(lv_obj_get_style_bg_color(dot_light, 0), lv_color_hex(0x1a1a1a)));
+        assert(lv_color_eq(lv_obj_get_style_bg_color(dot_strobe, 0), lv_color_hex(0x6b6b6b)));
+        lv_obj_remove_flag(hint, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_get_coords(hint, &area);
+        assert(area.x1 == 109 && area.y1 == 361 && lv_area_get_width(&area) == 172 && lv_area_get_height(&area) == 50);
+        snapshot("apps_flashlight_entry");
+        lv_obj_add_flag(hint, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_set_style_bg_color(dot_light, lv_color_hex(0x6b6b6b), 0);
+        lv_obj_set_style_bg_color(dot_strobe, lv_color_hex(0x1a1a1a), 0);
+        snapshot("apps_flashlight_strobe_white");
+        lv_obj_set_style_bg_color(root, lv_color_black(), 0);
+        lv_obj_set_style_bg_color(dot_strobe, lv_color_white(), 0);
+        snapshot_min("apps_flashlight_strobe_black", 20); /* only the two page dots */
+        lv_obj_set_style_bg_color(root, lv_color_white(), 0);
+        lv_obj_set_style_bg_color(dot_light, lv_color_hex(0x1a1a1a), 0);
+        lv_obj_set_style_bg_color(dot_strobe, lv_color_hex(0x6b6b6b), 0);
+    }
     sample(195, 220, true);
     sample(195, 220, false);
     advance(400);

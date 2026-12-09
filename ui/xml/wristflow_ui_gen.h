@@ -391,6 +391,7 @@ extern const void * weather_icon_fog_48;
 extern const void * weather_icon_fog_32;
 extern const void * countdown_dial;
 extern const void * countdown_dial_pressed;
+extern const void * flashlight_hint_chevron;
 extern const void * card_icon_heart_rate;
 extern const void * card_icon_heart_rate_white;
 extern const void * card_icon_battery;

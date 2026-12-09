@@ -192,6 +192,7 @@
         <data name="weather_icon_fog_32" src_path="images/weather_icon_fog_32.png" color_format="rgb565" />
         <data name="countdown_dial" src_path="images/countdown_dial.png" color_format="rgb565" />
         <data name="countdown_dial_pressed" src_path="images/countdown_dial_pressed.png" color_format="rgb565" />
+        <data name="flashlight_hint_chevron" src_path="images/flashlight_hint_chevron.png" color_format="rgb565" />
         <data name="card_icon_heart_rate" src_path="images/card_icon_heart_rate.png" color_format="rgb565" />
         <data name="card_icon_heart_rate_white" src_path="images/card_icon_heart_rate_white.png" color_format="rgb565" />
         <data name="card_icon_battery" src_path="images/card_icon_battery.png" color_format="rgb565" />

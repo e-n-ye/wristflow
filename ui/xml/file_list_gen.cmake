@@ -113,6 +113,7 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/images/control_wrist_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/countdown_dial_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/countdown_dial_pressed_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/flashlight_hint_chevron_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/hour_1_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/hour_2_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/hour_3_data.c
