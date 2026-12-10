@@ -149,3 +149,15 @@ D:/MY_Desk/project/wristflow/.tools/sifli/tools/sftool/0.2.5/sftool.exe -p COM5 
 30–60 分钟运行、十轮导航、十轮熄屏唤醒与五次断开/连接继续作为后置联合验收线；P1 五轮不能替代新固件联合验收。尚未取得 B1 完整交互证据，不宣称通知 UI、休眠电流或续航全部通过。
 
 提交检查：变更的中文文件均为有效 UTF-8、八个 XML 格式良好、文档相对链接存在。暂存后 `git diff --cached --check` 仅报告官方新增的五个 `*_gen.c` 末尾空行；保留原始导出内容，非生成文件按默认规则检查通过，生成文件使用单次 `git -c core.whitespace=-blank-at-eof diff --cached --check` 检查通过，未修改仓库配置或 SDK。此格式例外不作为新的功能测试结果。
+
+<a id="phone-forwarding-ui-round-20261210"></a>
+## 12/10 整轮 UI：手机转发排查
+
+12/09 UI 第 3 批候选 `2026120902` 的原回执保留在主工作树的 `artifacts/ui-batch3/ble-query-1/report.json`、`uart.bin`。`connected=1 subscribed=1 generation=1 messages=0`，通知 `added=0 updated=0 removed=0 rejected=0 unknown=0`，队列 `dropped=0 gaps=0 stale=0`，有已知接收时间的天气和 AQI 56。它证明查询时连接/订阅和某次天气接收有效，未见进入通知计数的帧；不是当时的 BLE 抓包，不能反证未入解析路径的字节。红米手表收到，不证明 WristFlow 所用的 Gadgetbridge 实例获得或转发了同一条通知。该段 UI 差异没有修改通知解析器、传送队列或手机扩展。仓库的 [Gadgetbridge 补丁](../integrations/gadgetbridge/README.md)只在原发送位置添加元数据，不拥有 Android 通知权限、应用过滤或监听服务；尚无证据支持修改固件解析或手机补丁。
+
+由操作者在手机上按顺序进行，不需重装、清数据或解除配对：
+
+1. 打开**实际连接 WristFlow 的** Gadgetbridge（可能是独立包「WristFlow 测试版」，不是原版或红米 App），设备页确认已连 `Bangle.js WristFlow`。查看 Android「通知使用权／设备与应用通知」中此应用已获准读取通知；这不是允许该 App 自己发通知的普通开关。若显示已开但监听没回调，经操作者同意后只对这个包关闭再开启通知使用权，重新打开应用并确认已连。
+2. 在该实例的通知设置检查应用名单实际是允许还是排除模式；把一个普通测试 App 和故障来源 App 放行。排除来源 App 对对应会话静音、弹出受抑制、设备端转发禁用或手机免打扰等变量；先让测试消息产生一条可在 Android 通知栏亲眼看到的**新**通知，不重用旧通知或仅在聊天界面查看。
+3. 前台已连时先发一条；然后锁手机、让应用进入后台再发第二条。若只前台通过，查 Android 后台限制／电池优化及厂商自启动限制，仅调整该实例并复测。记录 Android、Gadgetbridge 版本和测试结果，不收集消息正文。
+4. 获授权后由主会话在相同连接代次取两份 `wf_ble status`（发送前后）；必要时按上文短时启用 `wf_ble trace on`，随后 `dump`、`off`。若仍为零，在手机本地日志对照监听收到与真正 `onNotification` TX（测试版 `WF_META notify` 仅证明执行到扩展，不证明 GATT 已发出）。只保存时间、类型、ID 和计数，勿提交原始手机日志。无监听回调优先查权限／服务；有回调无 TX 查过滤和目标设备；有 TX 表端仍全零，补同窗 GATT 写入结果／队列后再查 BLE 或分帧；`rejected` 增量转向帧解析，`added` 增量但没提示转向表端勿扰／显示，不能混作同一故障。
