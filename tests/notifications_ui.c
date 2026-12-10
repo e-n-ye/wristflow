@@ -19,7 +19,11 @@ static void flush(lv_display_t *d, const lv_area_t *a, uint8_t *p)
     lv_display_flush_ready(d);
 }
 static void read_pointer(lv_indev_t *i, lv_indev_data_t *d)
-{ (void)i; *d=pointer; if(!wristflow_ui_shell_filter_touch(shell,d->state==LV_INDEV_STATE_PRESSED)) d->state=LV_INDEV_STATE_RELEASED; }
+{
+    *d=pointer;
+    if(!wristflow_ui_shell_filter_touch(shell,d->state==LV_INDEV_STATE_PRESSED)) d->state=LV_INDEV_STATE_RELEASED;
+    wristflow_ui_shell_track_pointer(shell,i,d);
+}
 static void set_brightness(uint8_t b, void *c) { (void)c; brightness=b; }
 static void advance(unsigned ms)
 { for(unsigned i=0;i<ms;i+=16) { ticks+=16; lv_timer_handler(); } lv_obj_update_layout(lv_screen_active()); }
@@ -42,12 +46,13 @@ static void swipe(int x1,int y1,int x2,int y2)
     for(int i=1;i<=12;++i) sample(x1+(x2-x1)*i/12,y1+(y2-y1)*i/12,true);
     sample(x2,y2,false); advance(480);
 }
-static void surface(wristflow_surface_t s)
+static void check_surface(wristflow_surface_t s,int line)
 {
     wristflow_surface_t actual=wristflow_ui_shell_navigation(shell)->surface;
-    if(actual!=s) fprintf(stderr,"surface at %u ms: expected %u, got %u\n",ticks,(unsigned)s,(unsigned)actual);
+    if(actual!=s) fprintf(stderr,"surface at line %d (%u ms): expected %u, got %u\n",line,ticks,(unsigned)s,(unsigned)actual);
     assert(actual==s);
 }
+#define surface(s) check_surface((s),__LINE__)
 static void home(void) { assert(wristflow_ui_shell_home(shell)); advance(240); }
 static void key(void) { assert(wristflow_ui_shell_key(shell)); advance(240); }
 static void open(wristflow_surface_t s) { assert(wristflow_ui_shell_open(shell,s)); advance(240); }
@@ -177,7 +182,13 @@ int main(int argc,char **argv)
     assert(!receive(1,"中文测试456","明天下午一起去图书馆，记得带上笔记本。"));
     assert(brightness==60); jump(2900); assert(visible("notification_banner")&&brightness==60);
     jump(120); assert(!visible("notification_banner"));
-    swipe(195,100,195,310); surface(WRISTFLOW_SURFACE_NOTIFICATIONS); capture("list");
+    swipe(195,100,195,310); surface(WRISTFLOW_SURFACE_HOME);
+    swipe(195,40,195,310); surface(WRISTFLOW_SURFACE_HOME);
+    swipe(195,39,195,310); surface(WRISTFLOW_SURFACE_NOTIFICATIONS); capture("list");
+    swipe(195,260,195,100); surface(WRISTFLOW_SURFACE_NOTIFICATIONS);
+    swipe(195,429,195,190); surface(WRISTFLOW_SURFACE_NOTIFICATIONS);
+    swipe(195,430,195,190); surface(WRISTFLOW_SURFACE_HOME);
+    swipe(195,0,195,310); surface(WRISTFLOW_SURFACE_NOTIFICATIONS);
     press("notification_0"); surface(WRISTFLOW_SURFACE_NOTIFICATION_DETAIL); capture("detail");
     assert(!strcmp(lv_label_get_text(named(lv_screen_active(),"message_title")),"中文测试456"));
     /* Same-ID update changes the open view; phone removal cannot leave stale text. */
@@ -305,6 +316,34 @@ int main(int argc,char **argv)
     swipe(320,155,100,155); tap(300,155);
     assert(phone.count==1&&phone.messages[0].id==102); capture("group_deleted");
     press("notification_clear"); assert(!phone.count);
+
+    /* At y=429 the list owns scrolling whether the third item is a row or Clear All. */
+    receive(111,"第一组","边缘手势"); receive(112,"第二组","边缘手势"); receive(113,"第三组","边缘手势");
+    unsigned edge_deletes=deletes;
+    for(unsigned groups=3;groups>=2;--groups) {
+        home(); swipe(195,39,195,310); surface(WRISTFLOW_SURFACE_NOTIFICATIONS);
+        lv_obj_t *list=named(lv_screen_active(),"notification_list");
+        lv_obj_scroll_to_y(list,0,LV_ANIM_OFF); advance(32);
+        assert(lv_obj_get_scroll_y(list)==0&&phone.count==groups);
+        swipe(195,429,195,190); surface(WRISTFLOW_SURFACE_NOTIFICATIONS);
+        assert(lv_obj_get_scroll_y(list)>0&&deletes==edge_deletes);
+        swipe(195,430,195,190); surface(WRISTFLOW_SURFACE_NOTIFICATIONS);
+        assert(lv_obj_get_scroll_y(list)>0&&deletes==edge_deletes);
+        lv_obj_scroll_to_y(list,0,LV_ANIM_OFF); advance(32);
+        swipe(195,430,195,190); surface(WRISTFLOW_SURFACE_HOME);
+        swipe(195,39,195,310); surface(WRISTFLOW_SURFACE_NOTIFICATIONS);
+        if(groups==3) {
+            lv_obj_t *third_row=named(lv_screen_active(),"notification_2");
+            swipe(320,420,100,420); surface(WRISTFLOW_SURFACE_NOTIFICATIONS);
+            assert(lv_obj_get_scroll_x(third_row)>100&&deletes==edge_deletes);
+            press_in(third_row,"notification_row_delete"); ++edge_deletes;
+            assert(phone.count==2&&deletes==edge_deletes);
+        }
+    }
+    key(); surface(WRISTFLOW_SURFACE_HOME);
+    swipe(195,39,195,310); surface(WRISTFLOW_SURFACE_NOTIFICATIONS);
+    press("notification_clear"); assert(!phone.count&&deletes==edge_deletes+1);
+
     /* Every incoming wake uses fresh wall time: crossing a scheduled boundary
      * while OFF must suppress/allow the very first new alert without a UI timer. */
     home(); wristflow_ui_shell_get_settings(shell,&settings);
