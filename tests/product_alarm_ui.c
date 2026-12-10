@@ -50,6 +50,7 @@ static uint32_t request(void*c,const wristflow_alarm_command_t*cmd) { (void)c;as
 static wristflow_save_state_t status(void*c,uint32_t id) { (void)c;assert(id==request_id);return status_value; }
 static void read_alarm(void*c,wristflow_alarm_snapshot_t*s) { (void)c;memset(s,0,sizeof *s);
     s->alarms=alarms.data.alarms;memcpy(s->pending,alarms.pending,sizeof s->pending);s->time_valid=alarms.time_valid;
+    s->next_utc = wristflow_alarm_schedule_next(&alarms);
     for(unsigned i=0;i<5;++i)if(s->pending[i].alarm.id==held_alarm)s->pending[i].active=false;
 }
 static bool ack(void*c,uint32_t id,uint32_t seq) { (void)c;return wristflow_alarm_schedule_ack(&alarms,id,seq); }
@@ -277,5 +278,39 @@ int main(int argc,char**argv) {
     wristflow_ui_shell_destroy(shell);shell=NULL;lv_indev_delete(input);assert(timers()==initial);
     assert(vibration_cancels==14); /* Destruction cancels the currently owned request once. */
     assert(tone_starts==16&&tone_cancels==16);
+    /* A save/removal must refresh the mounted Stack face without waiting for a
+     * new clock snapshot. A once alarm retains its original date after rollback. */
+    wristflow_alarm_schedule_init(&alarms);
+    wristflow_countdown_init(&countdown);
+    clock_value = (wristflow_alarm_clock_t){.utc = 1791673140, .valid = true};
+    s = wristflow_product_snapshot(true, clock_value.utc);
+    strcpy(settings.face_id, "stack");
+    shell = wristflow_product_ui_create_with_timers(&s, &settings, bright, NULL,
+        NULL, NULL, NULL, NULL, &countdown_port, &alarm_port);
+    assert(shell);
+    lv_obj_t *stack = lv_screen_active();
+    text(stack, "stack_alarm_time", "--:--");
+    wristflow_alarm_command_t add = {.operation = WF_ALARM_ADD,
+        .draft = {.hour = 6, .minute = 30, .enabled = true}};
+    assert(wristflow_alarm_schedule_command(&alarms, &add, clock_value));
+    wristflow_ui_shell_reminder_event(shell);
+    text(stack, "stack_alarm_time", "06:30");
+    uint32_t once = wristflow_alarm_schedule_next(&alarms);
+    assert(wristflow_alarm_local_day(once) > wristflow_alarm_local_day(clock_value.utc));
+    clock_value.utc -= 3 * 3600;
+    ++clock_value.revision;
+    wristflow_alarm_schedule_update(&alarms, clock_value);
+    s = wristflow_product_snapshot(true, clock_value.utc);
+    assert(wristflow_ui_shell_update(shell, &s));
+    add.draft.hour = 7;
+    assert(wristflow_alarm_schedule_command(&alarms, &add, clock_value));
+    wristflow_ui_shell_reminder_event(shell);
+    text(stack, "stack_alarm_time", "07:30");
+    wristflow_alarm_command_t remove = {.operation = WF_ALARM_REMOVE,
+        .id = alarms.data.alarms.entries[1].id};
+    assert(wristflow_alarm_schedule_command(&alarms, &remove, clock_value));
+    wristflow_ui_shell_reminder_event(shell);
+    text(stack, "stack_alarm_time", "06:30");
+    wristflow_ui_shell_destroy(shell);
     lv_display_delete(d);lv_deinit();puts("Product alarm UI: save/failure/delete/six-source queue/coalesce/context passed");return 0;
 }

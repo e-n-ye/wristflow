@@ -36,6 +36,16 @@ void wristflow_alarm_schedule_init(wristflow_alarm_schedule_t *state)
     wristflow_alarms_init(&state->data.alarms);
 }
 
+uint32_t wristflow_alarm_schedule_next(const wristflow_alarm_schedule_t *state)
+{
+    uint32_t next = 0;
+    for (unsigned i = 0; i < state->data.alarms.count; ++i) {
+        uint32_t candidate = state->next_utc[i];
+        if (candidate && (!next || candidate < next)) next = candidate;
+    }
+    return next;
+}
+
 static uint32_t next_time(const wristflow_alarm_t *alarm, uint32_t last_day, uint32_t utc)
 {
     uint32_t day = wristflow_alarm_local_day(utc);
