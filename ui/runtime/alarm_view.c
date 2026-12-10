@@ -102,6 +102,15 @@ static void render(wristflow_alarm_view_t *view)
         lv_obj_set_state(lv_obj_find_by_name(row, "alarm_enabled"), LV_STATE_CHECKED, alarm->enabled);
         lv_obj_set_state(lv_obj_find_by_name(row, "alarm_enabled"), LV_STATE_DISABLED, view->request != 0);
     }
+    if (view->page == ALARM_LIST) {
+        lv_obj_t *list = named(view, "alarm_list");
+        lv_obj_update_layout(list);
+        int32_t offset = lv_obj_get_scroll_y(list);
+        int32_t bottom = LV_MAX(0, offset + lv_obj_get_scroll_bottom(list));
+        lv_obj_set_flag(list, LV_OBJ_FLAG_SCROLL_ELASTIC, bottom > 0);
+        if (offset < 0 || offset > bottom)
+            lv_obj_scroll_to_y(list, LV_CLAMP(0, offset, bottom), LV_ANIM_OFF);
+    }
     lv_label_set_text_fmt(named(view, "alarm_draft_time"), "%02u:%02u", view->draft.hour, view->draft.minute);
     char summary[96]; rule(summary, sizeof summary, view->draft.weekdays);
     lv_label_set_text(named(view, "alarm_draft_rule"), summary);

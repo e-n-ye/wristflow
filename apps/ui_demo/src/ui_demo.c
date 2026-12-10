@@ -6,6 +6,14 @@
 static wristflow_ui_shell_t *shell;
 static wristflow_brightness_cb_t brightness_cb;
 static void *platform_context;
+static lv_indev_t *pointer;
+static lv_indev_read_cb_t original_pointer_read;
+
+static void read_pointer(lv_indev_t *input, lv_indev_data_t *data)
+{
+    original_pointer_read(input, data);
+    wristflow_ui_shell_track_pointer(shell, input, data);
+}
 
 void wristflow_demo_set_platform(wristflow_brightness_cb_t brightness, void *context)
 {
@@ -64,11 +72,20 @@ void wristflow_demo_start(void)
     lv_obj_t *initial = lv_screen_active();
     shell = wristflow_ui_shell_create(&config);
     LV_ASSERT(shell);
+    pointer = lv_indev_get_next(NULL);
+    while (pointer && lv_indev_get_type(pointer) != LV_INDEV_TYPE_POINTER) pointer = lv_indev_get_next(pointer);
+    if (pointer) {
+        original_pointer_read = lv_indev_get_read_cb(pointer);
+        if (original_pointer_read) lv_indev_set_read_cb(pointer, read_pointer);
+    }
     lv_obj_delete(initial);
 }
 
 void wristflow_demo_stop(void)
 {
+    if (pointer && original_pointer_read) lv_indev_set_read_cb(pointer, original_pointer_read);
+    pointer = NULL;
+    original_pointer_read = NULL;
     wristflow_ui_shell_destroy(shell);
     shell = NULL;
 }
