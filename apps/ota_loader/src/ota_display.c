@@ -27,6 +27,7 @@ static const struct {
 };
 static uint32_t display_state = WF_OTA_WAITING;
 static int exit_progress = -1;
+static bool reset_requested, reset_dimmed;
 #define PHASE_MASK 0xffu
 #define VALUE_SHIFT 8u
 #define VALUE_MASK (UINT32_MAX >> VALUE_SHIFT)
@@ -61,15 +62,36 @@ static uint32_t tick_ms(void)
     return (uint32_t)rt_tick_get_millisecond();
 }
 
+static bool lcd_drained(rt_device_t lcd, uint32_t limit_ms)
+{
+    uint32_t start = tick_ms();
+    do {
+        bool busy = true;
+        if (rt_device_control(lcd, RTGRAPHIC_CTRL_GET_BUSY, &busy) != RT_EOK) return false;
+        if (!busy) return true;
+        rt_thread_mdelay(5);
+    } while (tick_ms() - start < limit_ms);
+    return false;
+}
+
+void wf_ota_display_before_reset(void)
+{
+    __atomic_store_n(&reset_requested, true, __ATOMIC_RELEASE);
+    uint32_t start = tick_ms();
+    while (!__atomic_load_n(&reset_dimmed, __ATOMIC_ACQUIRE) && tick_ms() - start < 150)
+        rt_thread_mdelay(5);
+}
+
 static void show(void *context)
 {
     (void)context;
     rt_device_t lcd = rt_device_find("lcd");
     if (!lcd) return;
     lv_tick_set_cb(tick_ms);
+    uint32_t opened = tick_ms();
     lv_lcd_init("lcd");
     rt_device_control(lcd, SF_GRAPHIC_CTRL_ASSERT_IF_DRAWTIMEOUT, (void *)2);
-    uint8_t brightness = 80;
+    uint8_t brightness = 0;
     rt_device_control(lcd, RTGRAPHIC_CTRL_SET_BRIGHTNESS, &brightness);
     wristflow_ota_ui_init(NULL);
     lv_obj_t *screen = screen_ota_receiver_create();
@@ -85,6 +107,7 @@ static void show(void *context)
 
     uint32_t shown = UINT32_MAX;
     int shown_exit = -2;
+    bool first_frame = true, lit = false;
     lv_screen_load(screen);
     for (;;) {
         uint32_t state = __atomic_load_n(&display_state, __ATOMIC_RELAXED);
@@ -119,7 +142,29 @@ static void show(void *context)
             shown = current;
             shown_exit = exit;
         }
-        lv_timer_handler();
+        if (first_frame) {
+            lv_refr_now(NULL);
+            bool drained = lcd_drained(lcd, 250);
+            brightness = 80;
+            if (!__atomic_load_n(&reset_requested, __ATOMIC_ACQUIRE))
+                lit = rt_device_control(lcd, RTGRAPHIC_CTRL_SET_BRIGHTNESS, &brightness) == RT_EOK;
+            first_frame = false;
+            rt_kprintf("[ota-display] first_frame tick=%lu init_to_frame_ms=%lu drained=%u\n",
+                (unsigned long)tick_ms(), (unsigned long)(tick_ms() - opened), drained);
+        } else lv_timer_handler();
+        if (__atomic_load_n(&reset_requested, __ATOMIC_ACQUIRE) &&
+            !__atomic_load_n(&reset_dimmed, __ATOMIC_RELAXED)) {
+            if (lit) {
+                brightness = 24;
+                rt_device_control(lcd, RTGRAPHIC_CTRL_SET_BRIGHTNESS, &brightness);
+                rt_thread_mdelay(25);
+            }
+            brightness = 0;
+            rt_device_control(lcd, RTGRAPHIC_CTRL_SET_BRIGHTNESS, &brightness);
+            bool drained = lcd_drained(lcd, 35);
+            rt_kprintf("[ota-display] before_reset tick=%lu drained=%u\n", (unsigned long)tick_ms(), drained);
+            __atomic_store_n(&reset_dimmed, true, __ATOMIC_RELEASE);
+        }
         rt_thread_mdelay(80);
     }
 }
