@@ -65,6 +65,7 @@ static void advance(unsigned ms)
     lv_obj_update_layout(lv_screen_active()); lv_obj_update_layout(lv_layer_top());
 }
 static void jump(unsigned ms) { ticks += ms; lv_timer_handler(); advance(64); }
+static void ignored_expiry(void *owner) { (void)owner; }
 static lv_obj_t *named(lv_obj_t *root, const char *name)
 { lv_obj_t *obj = lv_obj_find_by_name(root, name); assert(obj); return obj; }
 static bool visible(const char *name) { return lv_obj_is_visible(named(lv_screen_active(), name)); }
@@ -184,6 +185,15 @@ int main(int argc, char **argv)
         assert(wristflow_ui_shell_key(shell)); advance(64); press("breathing_done");
     }
     choose(1, true);
+    unsigned serial_owner = 0;
+    assert(wristflow_ui_shell_acquire_awake(shell, &serial_owner, "serial test", 10000, ignored_expiry));
+    press("breathing_start");
+    assert(visible("breathing_training_panel"));
+    assert(wristflow_ui_shell_renew_awake(shell, &serial_owner, 10000));
+    wristflow_ui_shell_release_awake(shell, &serial_owner);
+    advance(64); jump(6000);
+    assert(visible("breathing_training_panel") && brightness == 27);
+    jump(55000); assert(visible("breathing_result_panel")); press("breathing_done");
     assert(wristflow_ui_shell_keep_awake(shell, 10)); press("breathing_start"); jump(61000);
     assert(visible("breathing_result_panel") && wristflow_ui_shell_keep_minutes(shell) == 10 && brightness == 27);
     press("breathing_done"); assert(wristflow_ui_shell_keep_awake(shell, 0));
