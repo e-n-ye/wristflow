@@ -55,6 +55,10 @@ struct wristflow_apps {
     unsigned int picker_slot;
     bool picker_dragged;
     bool picker_settling;
+    lv_timer_t *flashlight_timer;
+    bool flashlight_hint_seen;
+    bool flashlight_strobe;
+    bool flashlight_black;
 };
 
 /* 12/10 UI-8c picker order: 大字, 栈, 简洁. Slots 0 and FACE_COUNT + 1 are wrap clones. */
@@ -72,6 +76,62 @@ static lv_obj_t *named(lv_obj_t *root, const char *name)
     lv_obj_t *obj = lv_obj_find_by_name(root, name);
     LV_ASSERT(obj);
     return obj;
+}
+
+static void flashlight_render(wristflow_apps_t *apps)
+{
+    lv_obj_t *root = apps->screens[WRISTFLOW_SURFACE_FLASHLIGHT];
+    lv_color_t selected = apps->flashlight_black ? FG_PRIMARY : lv_color_hex(0x1a1a1a);
+    lv_obj_set_style_bg_color(root, apps->flashlight_black ? lv_color_black() : lv_color_white(), 0);
+    lv_obj_set_style_bg_color(named(root, "flashlight_dot_light"), apps->flashlight_strobe ? FG_MUTED : selected, 0);
+    lv_obj_set_style_bg_color(named(root, "flashlight_dot_strobe"), apps->flashlight_strobe ? selected : FG_MUTED, 0);
+}
+
+static void flashlight_tick(lv_timer_t *timer)
+{
+    wristflow_apps_t *apps = lv_timer_get_user_data(timer);
+    if (apps->flashlight_strobe) {
+        apps->flashlight_black = !apps->flashlight_black;
+        flashlight_render(apps);
+    } else {
+        lv_obj_add_flag(named(apps->screens[WRISTFLOW_SURFACE_FLASHLIGHT], "flashlight_hint"), LV_OBJ_FLAG_HIDDEN);
+        lv_timer_pause(timer);
+    }
+}
+
+static void flashlight_schedule(wristflow_apps_t *apps, unsigned period)
+{
+    if (!apps->flashlight_timer) apps->flashlight_timer = lv_timer_create(flashlight_tick, period, apps);
+    else {
+        lv_timer_set_period(apps->flashlight_timer, period);
+        lv_timer_reset(apps->flashlight_timer);
+        lv_timer_resume(apps->flashlight_timer);
+    }
+}
+
+void wristflow_apps_flashlight_stop(wristflow_apps_t *apps)
+{
+    if (!apps || apps->active != WRISTFLOW_SURFACE_FLASHLIGHT || !apps->flashlight_timer ||
+        lv_timer_get_paused(apps->flashlight_timer)) return;
+    lv_timer_pause(apps->flashlight_timer);
+    lv_obj_add_flag(named(apps->screens[WRISTFLOW_SURFACE_FLASHLIGHT], "flashlight_hint"), LV_OBJ_FLAG_HIDDEN);
+    if (!apps->flashlight_strobe) return;
+    apps->flashlight_strobe = apps->flashlight_black = false;
+    flashlight_render(apps);
+}
+
+bool wristflow_apps_flashlight_gesture(wristflow_apps_t *apps, lv_dir_t direction)
+{
+    if (!apps || apps->active != WRISTFLOW_SURFACE_FLASHLIGHT ||
+        (direction != LV_DIR_TOP && direction != LV_DIR_BOTTOM)) return false;
+    if (direction == LV_DIR_BOTTOM) wristflow_apps_flashlight_stop(apps);
+    else if (!apps->flashlight_strobe) {
+        lv_obj_add_flag(named(apps->screens[WRISTFLOW_SURFACE_FLASHLIGHT], "flashlight_hint"), LV_OBJ_FLAG_HIDDEN);
+        apps->flashlight_strobe = true;
+        flashlight_render(apps);
+        flashlight_schedule(apps, 250);
+    }
+    return true;
 }
 
 static void back(lv_event_t *event)
@@ -847,10 +907,17 @@ void wristflow_apps_activate(wristflow_apps_t *apps, wristflow_surface_t surface
     if (!apps || apps->active == surface) return;
     if (surface != WRISTFLOW_SURFACE_CONTROLS) wristflow_control_center_leave(apps->control_center);
     if (apps->active == WRISTFLOW_SURFACE_BREATHING) wristflow_breathing_view_leave(apps->breathing);
+    wristflow_apps_flashlight_stop(apps);
     stop_view_effects(apps, apps->active);
     if (apps->brightness_cb && (surface == WRISTFLOW_SURFACE_FLASHLIGHT || apps->active == WRISTFLOW_SURFACE_FLASHLIGHT))
         apps->brightness_cb(surface == WRISTFLOW_SURFACE_FLASHLIGHT ? 100 : apps->brightness, apps->context);
     apps->active = surface;
+    if (surface == WRISTFLOW_SURFACE_FLASHLIGHT && !apps->flashlight_hint_seen &&
+        wristflow_ui_shell_display_phase(apps->shell) != WRISTFLOW_DISPLAY_OFF) {
+        apps->flashlight_hint_seen = true;
+        lv_obj_remove_flag(named(apps->screens[surface], "flashlight_hint"), LV_OBJ_FLAG_HIDDEN);
+        flashlight_schedule(apps, 1800);
+    }
     lv_timer_set_period(apps->timer, surface == WRISTFLOW_SURFACE_STOPWATCH ? 40 : 1000);
     wristflow_stopwatch_update(&apps->stopwatch, lv_tick_get());
     if (surface == WRISTFLOW_SURFACE_STOPWATCH) {
@@ -956,6 +1023,7 @@ void wristflow_apps_destroy(wristflow_apps_t *apps)
     if (!apps) return;
     if (apps->active == WRISTFLOW_SURFACE_FLASHLIGHT && apps->brightness_cb)
         apps->brightness_cb(apps->brightness, apps->context);
+    if (apps->flashlight_timer) lv_timer_delete(apps->flashlight_timer);
     lv_timer_delete(apps->timer);
     wristflow_control_center_destroy(apps->control_center);
     for (unsigned i = 0; i < WRISTFLOW_SURFACE_COUNT; ++i)

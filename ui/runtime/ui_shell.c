@@ -119,8 +119,10 @@ bool wristflow_ui_shell_charging_active(const wristflow_ui_shell_t *shell)
 
 static void cover_charging(wristflow_ui_shell_t *shell)
 {
-    wristflow_charging_view_cover(shell->charging, wristflow_ui_shell_reminder_active(shell) ||
-        wristflow_notification_view_alert(shell->notifications) != WF_ALERT_NONE);
+    bool covered = wristflow_ui_shell_reminder_active(shell) ||
+        wristflow_notification_view_alert(shell->notifications) != WF_ALERT_NONE;
+    wristflow_charging_view_cover(shell->charging, covered);
+    if (covered || wristflow_ui_shell_charging_active(shell)) wristflow_apps_flashlight_stop(shell->apps);
 }
 
 static void charging_closed(wristflow_ui_shell_t *shell)
@@ -159,6 +161,7 @@ static void cancel_reminder_tone(wristflow_ui_shell_t *shell)
 
 static void apply_brightness(wristflow_ui_shell_t *shell, uint8_t value)
 {
+    if (!value) wristflow_apps_flashlight_stop(shell->apps);
     if (shell->applied_brightness == value) return;
     shell->applied_brightness = value;
     if (shell->brightness_cb) shell->brightness_cb(value, shell->platform_context);
@@ -692,6 +695,8 @@ static void gesture(lv_event_t *event)
     if (wristflow_apps_game_gesture(shell->apps, direction, shell->edge_press, shell->edge_origin))
         handled = true;
     else if (wristflow_apps_breathing_gesture(shell->apps, direction, shell->edge_press))
+        handled = true;
+    else if (!shell->flashlight_guard && wristflow_apps_flashlight_gesture(shell->apps, direction))
         handled = true;
     else if (shell->navigation.surface == WRISTFLOW_SURFACE_NOTIFICATIONS && direction == LV_DIR_TOP &&
         lv_obj_get_scroll_y(lv_obj_find_by_name(lv_screen_active(), "notification_list")) == 0)
@@ -1402,6 +1407,7 @@ void wristflow_ui_shell_display_force_off(wristflow_ui_shell_t *shell)
 {
     shell->display.phase = WRISTFLOW_DISPLAY_OFF;
     shell->display.off_at = lv_tick_get();
+    wristflow_apps_flashlight_stop(shell->apps);
 }
 
 void wristflow_ui_shell_rebuild_components(wristflow_ui_shell_t *shell, unsigned selected)

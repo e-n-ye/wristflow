@@ -350,13 +350,10 @@ int main(int argc, char **argv)
     surface(shell, WRISTFLOW_SURFACE_FLASHLIGHT);
     assert(brightness == 100);
     assert(lv_color_eq(lv_obj_get_style_bg_color(lv_screen_active(), 0), lv_color_white()));
-    snapshot("apps_flashlight");
     {
-        /* UI batch 7 appearance states. Page switching, the 250 ms strobe and the
-         * first-entry hint are runtime follow-up; set the XML parts directly. */
         lv_obj_t *root = lv_screen_active(), *hint = named("flashlight_hint");
         lv_obj_t *dot_light = named("flashlight_dot_light"), *dot_strobe = named("flashlight_dot_strobe");
-        assert(lv_obj_has_flag(hint, LV_OBJ_FLAG_HIDDEN));
+        assert(!lv_obj_has_flag(hint, LV_OBJ_FLAG_HIDDEN));
         lv_area_t area;
         lv_obj_get_coords(dot_light, &area);
         assert(area.x1 == 24 && area.y1 == 215 && lv_area_get_width(&area) == 6);
@@ -364,20 +361,29 @@ int main(int argc, char **argv)
         assert(area.x1 == 24 && area.y1 == 229 && lv_area_get_height(&area) == 6);
         assert(lv_color_eq(lv_obj_get_style_bg_color(dot_light, 0), lv_color_hex(0x1a1a1a)));
         assert(lv_color_eq(lv_obj_get_style_bg_color(dot_strobe, 0), lv_color_hex(0x6b6b6b)));
-        lv_obj_remove_flag(hint, LV_OBJ_FLAG_HIDDEN);
         lv_obj_get_coords(hint, &area);
         assert(area.x1 == 109 && area.y1 == 361 && lv_area_get_width(&area) == 172 && lv_area_get_height(&area) == 50);
         snapshot("apps_flashlight_entry");
-        lv_obj_add_flag(hint, LV_OBJ_FLAG_HIDDEN);
-        lv_obj_set_style_bg_color(dot_light, lv_color_hex(0x6b6b6b), 0);
-        lv_obj_set_style_bg_color(dot_strobe, lv_color_hex(0x1a1a1a), 0);
+        advance(1800);
+        assert(lv_obj_has_flag(hint, LV_OBJ_FLAG_HIDDEN));
+        snapshot("apps_flashlight");
+        sample(195, 350, true);
+        sample(195, 260, true);
+        sample(195, 170, true);
+        sample(195, 170, false);
+        surface(shell, WRISTFLOW_SURFACE_FLASHLIGHT);
+        assert(lv_color_eq(lv_obj_get_style_bg_color(dot_light, 0), FG_MUTED));
+        assert(lv_color_eq(lv_obj_get_style_bg_color(dot_strobe, 0), lv_color_hex(0x1a1a1a)));
+        assert(lv_color_eq(lv_obj_get_style_bg_color(root, 0), lv_color_white()));
         snapshot("apps_flashlight_strobe_white");
-        lv_obj_set_style_bg_color(root, lv_color_black(), 0);
-        lv_obj_set_style_bg_color(dot_strobe, lv_color_white(), 0);
-        snapshot_min("apps_flashlight_strobe_black", 20); /* only the two page dots */
-        lv_obj_set_style_bg_color(root, lv_color_white(), 0);
-        lv_obj_set_style_bg_color(dot_light, lv_color_hex(0x1a1a1a), 0);
-        lv_obj_set_style_bg_color(dot_strobe, lv_color_hex(0x6b6b6b), 0);
+        advance(256);
+        assert(lv_color_eq(lv_obj_get_style_bg_color(root, 0), lv_color_black()));
+        assert(lv_color_eq(lv_obj_get_style_bg_color(dot_strobe, 0), FG_PRIMARY));
+        snapshot_min("apps_flashlight_strobe_black", 20);
+        swipe(195, 160, 195, 355);
+        assert(lv_color_eq(lv_obj_get_style_bg_color(root, 0), lv_color_white()));
+        assert(lv_color_eq(lv_obj_get_style_bg_color(dot_strobe, 0), FG_MUTED));
+        assert(brightness == 100);
     }
     sample(195, 220, true);
     sample(195, 220, false);
@@ -385,6 +391,7 @@ int main(int argc, char **argv)
     surface(shell, WRISTFLOW_SURFACE_CONTROLS);
     assert(brightness == chosen);
     click("flashlight_button");
+    assert(lv_obj_has_flag(named("flashlight_hint"), LV_OBJ_FLAG_HIDDEN));
     assert(wristflow_ui_shell_key(shell));
     advance(400);
     assert(brightness == chosen);
