@@ -88,6 +88,25 @@ static bool queue_request(enum ota_request kind, uint32_t token)
 
 static bool request(void) { return queue_request(OTA_RECEIVER, 0); }
 
+bool wf_product_ota_boot_transition(void)
+{
+    uint32_t word = HAL_Get_backup(RTC_BAKCUP_OTA_FORCE_MODE);
+    uint32_t receipt = HAL_Get_backup(RTC_BACKUP_NAND_OTA_DES) & WF_OTA_TRIAL_KIND;
+    return (word & WF_OTA_TRIAL_KIND) == WF_OTA_TRIAL_PENDING ||
+        receipt == WF_OTA_RESULT_SUCCESS || receipt == WF_OTA_RESULT_ROLLBACK;
+}
+
+static lv_obj_t *ota_notice(const char *text)
+{
+    lv_obj_t *notice = layout_save_status_create(lv_layer_top());
+    if (notice) {
+        lv_obj_set_style_text_font(notice, notification_22, 0);
+        lv_label_set_text_static(notice, text);
+        lv_obj_remove_flag(notice, LV_OBJ_FLAG_HIDDEN | LV_OBJ_FLAG_CLICKABLE);
+    }
+    return notice;
+}
+
 void wf_product_ota_start(wristflow_ui_shell_t *shell, bool services_started)
 {
     if (!inspect()) return;
@@ -112,6 +131,7 @@ void wf_product_ota_start(wristflow_ui_shell_t *shell, bool services_started)
         return;
 #endif
         display = rt_device_find("lcd");
+        ota_notice("正在完成更新");
         lv_refr_now(NULL);
         first_frame = rt_tick_get();
     }
@@ -119,15 +139,36 @@ void wf_product_ota_start(wristflow_ui_shell_t *shell, bool services_started)
 bool wf_product_ota_trial_pending(void) { return trial != 0; }
 bool wf_product_ota_exit_busy(void) { return trial || requested; }
 
+typedef struct {
+    uint32_t word;
+    rt_device_t lcd;
+    uint8_t original;
+    bool dimmed;
+} reboot_handoff_t;
+
+static bool prepare_reboot_display(void *context)
+{
+    reboot_handoff_t *handoff = context;
+    if (!handoff->lcd || handoff->dimmed ||
+        rt_device_control(handoff->lcd, RTGRAPHIC_CTRL_GET_BRIGHTNESS, &handoff->original) != RT_EOK) return true;
+    handoff->dimmed = true;
+    uint8_t level = handoff->original / 3U;
+    (void)rt_device_control(handoff->lcd, RTGRAPHIC_CTRL_SET_BRIGHTNESS, &level);
+    rt_thread_mdelay(30);
+    level = 0;
+    (void)rt_device_control(handoff->lcd, RTGRAPHIC_CTRL_SET_BRIGHTNESS, &level);
+    return true; /* The display never controls eligibility for reset. */
+}
+
 static void trace_reboot(void *context, uint32_t generation)
 {
-    uint32_t word = *(const uint32_t *)context;
+    uint32_t word = ((reboot_handoff_t *)context)->word;
     rt_kprintf("[ota-product] handoff_intent=%s saved_generation=%u\n",
         word == WF_OTA_ENTER_RECEIVER ? "receiver" : "healthy", generation);
 }
 static bool reboot(void *context)
 {
-    uint32_t word = *(const uint32_t *)context;
+    uint32_t word = ((reboot_handoff_t *)context)->word;
     if (HAL_Get_backup(RTC_BAKCUP_OTA_FORCE_MODE) != trial) return false;
     HAL_Set_backup(RTC_BAKCUP_OTA_FORCE_MODE, word);
     if (HAL_Get_backup(RTC_BAKCUP_OTA_FORCE_MODE) == word) HAL_PMU_Reboot();
@@ -186,8 +227,15 @@ void wf_product_ota_poll(wristflow_ui_shell_t *shell, bool display_active)
         if (!trial && display_active) lv_refr_now(NULL);
         if (kind == OTA_USB)
             wf_product_exit(false, radio.enabled, NULL, usb_ready, usb_expired, &handoff);
-        else
-            wf_product_exit(false, radio.enabled, NULL, trace_reboot, reboot, &word);
+        else {
+            lv_obj_t *entry = !trial ? ota_notice("正在准备更新") : NULL;
+            if (entry) lv_refr_now(NULL);
+            reboot_handoff_t reboot_ui = {.word = word, .lcd = rt_device_find("lcd")};
+            wf_product_exit(false, radio.enabled, prepare_reboot_display, trace_reboot, reboot, &reboot_ui);
+            if (reboot_ui.dimmed)
+                (void)rt_device_control(reboot_ui.lcd, RTGRAPHIC_CTRL_SET_BRIGHTNESS, &reboot_ui.original);
+            if (entry) lv_obj_delete(entry);
+        }
     }
     level = rt_hw_interrupt_disable();
     requested = OTA_IDLE;
