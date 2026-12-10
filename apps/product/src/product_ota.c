@@ -12,6 +12,7 @@
 #include "product_exit.h"
 #include "product_pm.h"
 #include "product_ota.h"
+#include "product_ota_view.h"
 #include "product_runtime_record.h"
 #include "product_services.h"
 #include "product_settings_store.h"
@@ -96,17 +97,6 @@ bool wf_product_ota_boot_transition(void)
         receipt == WF_OTA_RESULT_SUCCESS || receipt == WF_OTA_RESULT_ROLLBACK;
 }
 
-static lv_obj_t *ota_notice(const char *text)
-{
-    lv_obj_t *notice = layout_save_status_create(lv_layer_top());
-    if (notice) {
-        lv_obj_set_style_text_font(notice, notification_22, 0);
-        lv_label_set_text_static(notice, text);
-        lv_obj_remove_flag(notice, LV_OBJ_FLAG_HIDDEN | LV_OBJ_FLAG_CLICKABLE);
-    }
-    return notice;
-}
-
 void wf_product_ota_start(wristflow_ui_shell_t *shell, bool services_started)
 {
     if (!inspect()) return;
@@ -115,14 +105,9 @@ void wf_product_ota_start(wristflow_ui_shell_t *shell, bool services_started)
     services_ready = true;
     wristflow_ui_shell_bind_firmware(shell, version, trial ? NULL : request);
     if (outcome) {
-        lv_obj_t *notice = layout_save_status_create(lv_layer_top());
-        if (notice) {
-            lv_obj_set_style_text_font(notice, notification_22, 0);
-            lv_label_set_text_fmt(notice, outcome == WF_OTA_RESULT_SUCCESS ?
-                                  "更新成功，版本 %u" : "已回退到版本 %u", (unsigned)version);
-            lv_obj_remove_flag(notice, LV_OBJ_FLAG_HIDDEN | LV_OBJ_FLAG_CLICKABLE);
-            lv_obj_delete_delayed(notice, 6500);
-        }
+        wf_ota_notice_t kind = outcome == WF_OTA_RESULT_SUCCESS ? WF_OTA_NOTICE_SUCCESS : WF_OTA_NOTICE_ROLLBACK;
+        lv_obj_t *notice = wf_product_ota_notice_create(lv_layer_top(), kind, version);
+        if (notice) lv_obj_delete_delayed(notice, 6500);
     }
     if (trial) {
 #ifdef WF_OTA_ROLLBACK_TEST
@@ -131,7 +116,7 @@ void wf_product_ota_start(wristflow_ui_shell_t *shell, bool services_started)
         return;
 #endif
         display = rt_device_find("lcd");
-        ota_notice("正在完成更新");
+        wf_product_ota_notice_create(lv_layer_top(), WF_OTA_NOTICE_FINISHING, 0);
         lv_refr_now(NULL);
         first_frame = rt_tick_get();
     }
@@ -228,7 +213,7 @@ void wf_product_ota_poll(wristflow_ui_shell_t *shell, bool display_active)
         if (kind == OTA_USB)
             wf_product_exit(false, radio.enabled, NULL, usb_ready, usb_expired, &handoff);
         else {
-            lv_obj_t *entry = !trial ? ota_notice("正在准备更新") : NULL;
+            lv_obj_t *entry = !trial ? wf_product_ota_notice_create(lv_layer_top(), WF_OTA_NOTICE_PREPARING, 0) : NULL;
             if (entry) lv_refr_now(NULL);
             reboot_handoff_t reboot_ui = {.word = word, .lcd = rt_device_find("lcd")};
             wf_product_exit(false, radio.enabled, prepare_reboot_display, trace_reboot, reboot, &reboot_ui);
