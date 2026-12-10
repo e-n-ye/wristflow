@@ -20,7 +20,7 @@
 | 电脑端实验脚本复用、前后快照／启动检查、简单状态查询／被动采集、模拟／历史UART回放及接续进度 | [本地工具选择与职责](docs/HARDWARE-TEST-WORKFLOW.md#local-experiment-tools) → [工程地图](docs/ENGINEERING-MAP.md)；先选已有入口／参数，协议与清理差异才新增适配；历史artifacts只作证据／快照，不作新工具代码依赖 |
 | 实验前核现有构建／传输记录、显式证据哈希或改动文档 | [公共检查与重验条件](docs/HARDWARE-TEST-WORKFLOW.md#公共检查与重验条件)；lab_check的build／files／docs，先看--help；只读本地输入，设备连续性仍由适配与现场确认 |
 | UI / XML / 字体资源 | [UI-DEMO](docs/UI-DEMO.md)、[UI 交互契约](docs/UI-INTERACTION.md)；先由地图确认源与输出，再定位对应专题，如 [控制中心／共用选时](docs/CONTROL-CENTER.md)、[充电画面](docs/CHARGING-UI.md)、[呼吸训练](docs/BREATHING.md)、[闹钟](docs/ALARM.md)、[倒计时](docs/COUNTDOWN.md)、[2048](docs/GAME-2048.md)、[活力指标](docs/ACTIVITY.md)、[指南针](docs/COMPASS.md) |
-| UI 改版、色板和效果图 | [UI 设计规范](docs/UI-DESIGN.md)，执行批次回 [STATUS](docs/STATUS.md#current) |
+| UI 改版、色板、效果图与整轮验收 | [UI 设计规范](docs/UI-DESIGN.md) · [整轮真机验收清单](docs/UI-ROUND-ACCEPTANCE.md)，执行批次回 [STATUS](docs/STATUS.md#current) |
 | BLE、PM 或产品集成 | [产品入口](docs/PRODUCT-RUNTIME.md)、[BLE](docs/BLE-FIRST-LINK.md)、[PM](docs/PM-EVENT-WAKE.md)、[AOD面板与显示](docs/AOD.md)，仅选相关域；倒计时后台边界见 [COUNTDOWN 第二轮](docs/COUNTDOWN.md#round2) |
 | OTA路线、容量、升级与恢复 | [OTA前置与阶段契约](docs/OTA-PREPARATION.md)：真实包容量、实际boot路由、保存退出、完整性／认证、loader供电及重传／救援；活动项和实质取舍回STATUS |
 | 架构、裁剪或风险核查 | [ARCHITECTURE](docs/ARCHITECTURE.md) 相关契约与 [审查债务 §3](docs/ARCHITECTURE-REVIEW.md#3-债务清单全部未关闭)，先核对证据提交 |
