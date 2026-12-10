@@ -289,6 +289,8 @@ target_include_directories(product_audio PRIVATE "${CMAKE_CURRENT_LIST_DIR}/supp
 target_compile_definitions(product_audio PRIVATE AUDIO_USING_MANAGER AUDIO_SPEAKER_USING_CODEC)
 add_test(NAME product_audio COMMAND product_audio)
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
+add_test(NAME render_bench_protocol COMMAND "${Python3_EXECUTABLE}" -B
+    "${CMAKE_CURRENT_LIST_DIR}/test_render_bench.py")
 add_test(NAME speaker_preview_wire COMMAND "${Python3_EXECUTABLE}" -B
     "${CMAKE_CURRENT_LIST_DIR}/speaker_preview_wire.py" "$<TARGET_FILE:product_audio>")
 set_tests_properties(speaker_preview_wire PROPERTIES TIMEOUT 20)

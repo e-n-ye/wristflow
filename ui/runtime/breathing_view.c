@@ -3,6 +3,7 @@
 #include "breathing.h"
 #include "wristflow_ui.h"
 #include <stdio.h>
+#include <string.h>
 
 enum { HOME, DURATION, TRAINING, CONTROLS, RESULT };
 struct wristflow_breathing_view {
@@ -48,6 +49,12 @@ static lv_obj_t *named(wristflow_breathing_view_t *v, const char *name)
     return obj;
 }
 
+static void update_label(lv_obj_t *label, const char *text)
+{
+    /* LVGL invalidates the label even when the new text is identical. */
+    if (strcmp(lv_label_get_text(label), text) != 0) lv_label_set_text(label, text);
+}
+
 static void render(wristflow_breathing_view_t *v)
 {
     if (v->session.phase != WRISTFLOW_BREATHING_RUNNING) release_awake(v);
@@ -67,16 +74,14 @@ static void render(wristflow_breathing_view_t *v)
         lv_obj_set_flag(named(v, panels[i]), LV_OBJ_FLAG_HIDDEN, i != v->page);
     const char *title = v->page == HOME ? "呼吸" : v->page == DURATION ? "时长" :
         v->page == RESULT ? "训练结果" : "呼吸训练";
-    lv_label_set_text(named(v, "breathing_title"), title);
+    update_label(named(v, "breathing_title"), title);
     char text[32];
-    wristflow_header_clock(named(v, "breathing_clock"), &v->clock);
     snprintf(text, sizeof text, "%u分钟", v->session.minutes);
-    lv_label_set_text(named(v, "breathing_duration_text"), text);
+    update_label(named(v, "breathing_duration_text"), text);
+    update_label(named(v, "breathing_result_minutes"), text);
     snprintf(text, sizeof text, "呼吸%u次", v->draft * 7);
-    lv_label_set_text(named(v, "breathing_cycles"), text);
-    snprintf(text, sizeof text, "%u分钟", v->session.minutes);
-    lv_label_set_text(named(v, "breathing_result_minutes"), text);
-    lv_label_set_text(named(v, "breathing_guide"), wristflow_breathing_inhaling(&v->session) ? "吸气" : "呼气");
+    update_label(named(v, "breathing_cycles"), text);
+    update_label(named(v, "breathing_guide"), wristflow_breathing_inhaling(&v->session) ? "吸气" : "呼气");
     unsigned p = wristflow_breathing_expansion(&v->session);
     /* Smoothstep changes radius continuously, while the model owns phase timing. */
     unsigned eased = p * p / 1000U * (3000U - 2U * p) / 1000U;
@@ -159,6 +164,7 @@ lv_obj_t *wristflow_breathing_view_screen(wristflow_breathing_view_t *v)
     for (unsigned i = 0; i < sizeof buttons / sizeof buttons[0]; ++i)
         lv_obj_add_event_cb(named(v, buttons[i]), action, LV_EVENT_SHORT_CLICKED, v);
     lv_obj_add_event_cb(named(v, "breathing_minutes"), wheel_changed, LV_EVENT_VALUE_CHANGED, v);
+    wristflow_header_clock(named(v, "breathing_clock"), &v->clock);
     render(v);
     return v->root;
 }
@@ -166,6 +172,9 @@ lv_obj_t *wristflow_breathing_view_screen(wristflow_breathing_view_t *v)
 void wristflow_breathing_view_clock(wristflow_breathing_view_t *v, const wristflow_watch_snapshot_t *clock)
 {
     if (!v) return;
+    if (v->root && (clock->time_unavailable != v->clock.time_unavailable ||
+        (!clock->time_unavailable && (clock->hour_24 != v->clock.hour_24 || clock->minute != v->clock.minute))))
+        wristflow_header_clock(named(v, "breathing_clock"), clock);
     v->clock = *clock;
     wristflow_settings_t settings;
     if (v->session.phase == WRISTFLOW_BREATHING_IDLE && wristflow_ui_shell_get_settings(v->shell, &settings))
