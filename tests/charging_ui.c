@@ -100,6 +100,7 @@ int main(int argc,char **argv)
     for (unsigned i=0;i<sizeof words/sizeof *words;++i) assert(lv_font_get_glyph_dsc(notification_22,&glyph,words[i],0));
     capture("unknown_soc"); assert(!strcmp(lv_label_get_text(named(lv_layer_top(),"charging_percent")),"--%"));
     const unsigned percentages[]={0,1,25,50,59,99}, segments[]={0,1,6,12,14,24}; unsigned previous_pixels=0;
+    state.power.charge=WF_POWER_CHARGE_IDLE;
     state.power.estimate_valid=true;
     for (unsigned i=0;i<sizeof percentages/sizeof *percentages;++i) {
         state.power.estimated_percent=(uint8_t)percentages[i]; assert(!sync());
@@ -113,6 +114,18 @@ int main(int argc,char **argv)
         if (percentages[i]>=25) assert(pixels>previous_pixels);
         previous_pixels=pixels;
     }
+    state.power.charge=WF_POWER_CHARGE_ACTIVE; state.power.estimated_percent=25;
+    assert(!sync()&&lit_segments()==0);
+    jump(80); assert(lit_segments()==1);
+    for (unsigned i=2;i<=6;++i) { jump(80); assert(lit_segments()==i); }
+    jump(2900); assert(lit_segments()==6);
+    jump(100); assert(lit_segments()==0);
+    jump(80); assert(lit_segments()==1);
+    jump(11000);
+    assert(brightness==0&&lit_segments()==6);
+    jump(500); assert(lit_segments()==6);
+    wristflow_ui_shell_display_retry(shell);
+    assert(brightness==60&&lit_segments()==0);
     state.power.estimate_valid=false; state.power.estimated_percent=0; assert(!sync());
     assert(!strcmp(lv_label_get_text(named(lv_layer_top(),"charging_percent")),"--%"));
     assert(!strcmp(lv_label_get_text(named(lv_layer_top(),"charging_hint")),"电量未知"));

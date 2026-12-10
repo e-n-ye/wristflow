@@ -2,10 +2,17 @@
 #include "wristflow_ui.h"
 #include <stdio.h>
 
+#define CHARGING_SEGMENTS 24U
+#define FLOW_STEP_MS 80U
+#define FLOW_REST_MS 3000U
+
 struct wristflow_charging_view {
     lv_obj_t *root;
+    lv_obj_t *segments[CHARGING_SEGMENTS];
+    lv_timer_t *flow_timer;
+    unsigned lit, target;
     uint32_t seen_cycle, cycle;
-    bool active;
+    bool active, covered, screen_on, flowing;
     bool time_unavailable;
     uint8_t hour, minute;
     wristflow_charge_display_t charge;
@@ -13,10 +20,7 @@ struct wristflow_charging_view {
     uint8_t percent;
 };
 
-#define CHARGING_SEGMENTS 24U
-
-/* UI batch 8 (R5 C): segments run clockwise from the top-left corner. The
- * edge flow while charging is a follow-up; this paints the resting state. */
+/* UI batch 8 (R5 C): segments run clockwise from the top-left corner. */
 unsigned wristflow_charging_view_lit_segments(bool percent_valid, uint8_t percent,
     wristflow_charge_display_t charge)
 {
@@ -27,12 +31,40 @@ unsigned wristflow_charging_view_lit_segments(bool percent_valid, uint8_t percen
     return value && !lit ? 1U : lit;
 }
 
-static void paint_segments(lv_obj_t *root, unsigned lit)
+static void paint_segments(wristflow_charging_view_t *view, unsigned lit)
 {
-    for (unsigned i = 0; i < CHARGING_SEGMENTS; ++i) {
-        char name[20]; snprintf(name, sizeof name, "charging_seg_%u", i);
-        lv_obj_set_style_bg_color(lv_obj_find_by_name(root, name),
+    unsigned end = LV_MAX(view->lit, lit);
+    for (unsigned i = LV_MIN(view->lit, lit); i < end; ++i)
+        lv_obj_set_style_bg_color(view->segments[i],
             i < lit ? STATUS_SUCCESS : CONTROL_OFF, 0);
+    view->lit = lit;
+}
+
+static void flow_tick(lv_timer_t *timer)
+{
+    wristflow_charging_view_t *view = lv_timer_get_user_data(timer);
+    paint_segments(view, view->lit >= view->target ? 0 : view->lit + 1);
+    lv_timer_set_period(timer, view->lit == view->target ? FLOW_REST_MS : FLOW_STEP_MS);
+}
+
+static void sync_flow(wristflow_charging_view_t *view)
+{
+    if (!view->root) return;
+    bool run = view->active && !view->covered && view->screen_on &&
+        view->charge == WF_POWER_CHARGE_ACTIVE && view->target != 0;
+    if (run == view->flowing) {
+        if (view->active && (!run || view->lit > view->target)) paint_segments(view, view->target);
+        return;
+    }
+    view->flowing = run;
+    if (run) {
+        paint_segments(view, 0);
+        lv_timer_set_period(view->flow_timer, FLOW_STEP_MS);
+        lv_timer_reset(view->flow_timer);
+        lv_timer_resume(view->flow_timer);
+    } else {
+        lv_timer_pause(view->flow_timer);
+        if (view->active) paint_segments(view, view->target);
     }
 }
 
@@ -40,6 +72,7 @@ wristflow_charging_view_t *wristflow_charging_view_create(void)
 {
     wristflow_charging_view_t *view = lv_malloc_zeroed(sizeof *view);
     LV_ASSERT_MALLOC(view);
+    view->screen_on = true;
     return view;
 }
 
@@ -55,6 +88,12 @@ bool wristflow_charging_view_update(wristflow_charging_view_t *view,
         if (!view->root) {
             view->root = charging_panel_create(lv_layer_top());
             lv_obj_remove_flag(view->root, LV_OBJ_FLAG_EVENT_BUBBLE | LV_OBJ_FLAG_GESTURE_BUBBLE);
+            for (unsigned i = 0; i < CHARGING_SEGMENTS; ++i) {
+                char name[20]; snprintf(name, sizeof name, "charging_seg_%u", i);
+                view->segments[i] = lv_obj_find_by_name(view->root, name);
+            }
+            view->flow_timer = lv_timer_create(flow_tick, FLOW_STEP_MS, view);
+            lv_timer_pause(view->flow_timer);
         }
         view->seen_cycle = view->cycle = cycle;
         view->active = opened = true;
@@ -82,8 +121,13 @@ bool wristflow_charging_view_update(wristflow_charging_view_t *view,
         else lv_label_set_text(percent,"--%");
         lv_label_set_text(lv_obj_find_by_name(view->root,"charging_hint"),
             view->percent_valid ? "估算电量" : "电量未知");
-        paint_segments(view->root, wristflow_charging_view_lit_segments(
-            view->percent_valid, view->percent, view->charge));
+        unsigned target = wristflow_charging_view_lit_segments(view->percent_valid, view->percent, view->charge);
+        if (view->flowing && target > view->target && view->lit == view->target) {
+            lv_timer_set_period(view->flow_timer, FLOW_STEP_MS);
+            lv_timer_reset(view->flow_timer);
+        }
+        view->target = target;
+        sync_flow(view);
     }
     return opened;
 }
@@ -91,8 +135,17 @@ bool wristflow_charging_view_update(wristflow_charging_view_t *view,
 void wristflow_charging_view_cover(wristflow_charging_view_t *view, bool covered)
 {
     if (!view || !view->root) return;
+    view->covered = covered;
     lv_obj_set_flag(view->root, LV_OBJ_FLAG_HIDDEN, !view->active || covered);
     if (view->active && !covered) lv_obj_move_foreground(view->root);
+    sync_flow(view);
+}
+
+void wristflow_charging_view_screen(wristflow_charging_view_t *view, bool on)
+{
+    if (!view || view->screen_on == on) return;
+    view->screen_on = on;
+    sync_flow(view);
 }
 
 void wristflow_charging_view_dismiss(wristflow_charging_view_t *view)
@@ -100,12 +153,14 @@ void wristflow_charging_view_dismiss(wristflow_charging_view_t *view)
     if (!view) return;
     view->active = false;
     if (view->root) lv_obj_add_flag(view->root, LV_OBJ_FLAG_HIDDEN);
+    sync_flow(view);
 }
 bool wristflow_charging_view_active(const wristflow_charging_view_t *view)
 { return view && view->active; }
 void wristflow_charging_view_destroy(wristflow_charging_view_t *view)
 {
     if (!view) return;
+    if (view->flow_timer) lv_timer_delete(view->flow_timer);
     if (view->root) lv_obj_delete(view->root);
     lv_free(view);
 }
