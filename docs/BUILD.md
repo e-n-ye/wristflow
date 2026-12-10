@@ -956,9 +956,9 @@ Product 的 `development` 和 `power_baseline` 默认在右上角启用锁定 LV
 两份诊断镜像均通过签名及有线安装 `plan`。main 诊断版为 **2026120302**。#293 以 `847674d` 为基线，在本机 `D:/MY_Desk/project/wristflow-fps-293` 用相同叠层源和同一份锁定 SDK 编译，构建记录 `20261203-144956-087`，诊断版为 **2026120303**。两份反汇编均确认 LVGL 监视器按 `LV_ALIGN_TOP_RIGHT` 对齐。本机 `artifacts/dev-fps-overlay/plan-{main,293}.json` 保存包、构建和正文指纹。两份随后均已上板，结果见[帧率对照记录](STATUS.md#current)。旧诊断工作树已移除，构建和设备原始记录保存在本机 `artifacts/speaker-pr-a/fps-fix/worktree-archives/wristflow-fps-293.zip`。
 
 <a id="dev-render-bench"></a>
-### Product 开发版滚动测量
+### Product 开发版渲染测量
 
-普通开发构建带帧率叠层和 `wf_bench`，发布构建默认同时裁剪命令、采集代码和 RAM 缓冲。命令从亮屏静止表盘开始，经 UI 线程导航和程序化滚动，走实际的 LVGL 布局、无效区、渲染和提交路径，绕过触摸驱动。表盘和卡片使用现有 LVGL 吸附，分别输出拖动和吸附。动画准备和结束后的页面恢复位于采样窗口外。
+普通开发构建带帧率叠层和 `wf_bench`，发布构建默认同时裁剪命令、采集代码和 RAM 缓冲。命令从亮屏静止表盘开始，经 UI 线程导航和程序化滚动或开始训练，走实际的 LVGL 布局、无效区、渲染和提交路径，绕过触摸驱动。表盘和卡片使用现有 LVGL 吸附，分别输出拖动和吸附。场景准备和结束后的页面恢复位于采样窗口外。
 
 | FinSH 场景 | 路径 |
 | --- | --- |
@@ -966,12 +966,15 @@ Product 的 `development` 和 `power_baseline` 默认在右上角启用锁定 LV
 | `wf_bench watch` | 表盘与右侧首个组件页之间往返 |
 | `wf_bench cards` | 在当前布局定位半卡 `activity_summary`，测相邻页与该卡所在页的横滑。原照片中纵向动作的入口待现场复现 |
 | `wf_bench activity-overview` / `activity-metrics` | 活力应用纵滚 0 ↔ 450 px 或 450 ↔ 876 px，分别覆盖总览至首卡和指标卡之间 |
+| `wf_bench breathing` | 表盘 → 启动器 → 呼吸首页，触发「开始」的短点击事件。只输出 `start` 阶段，从切入训练首帧采约 6 秒，跨过首次吸气到呼气的切换。采完结束本次训练并回表盘。 |
 
-每组四段交替方向，线性段各 1,200 ms。横滑线性段走 ¾ 页，然后交给原生吸附。保持设备、供电、亮度、表盘、布局、分钟与活力数据条件一致。用 [serial_awake.py](../scripts/serial_awake.py) 申请有期常亮，采完以本次令牌释放。采集脚本使用同一个串口租约，检查稳定版和服务状态，保存原始 UART 和逐组报告。每组前后会读取 `sysinfo` 和 `pm_dump`，时钟或档位读数不同的组单列。
+滚动场景每组四段交替方向，线性段各 1,200 ms。横滑线性段走 ¾ 页，然后交给原生吸附。保持设备、供电、亮度、表盘、布局、分钟与活力数据条件一致，呼吸训练时长也应相同。用 [serial_awake.py](../scripts/serial_awake.py) 申请有期常亮，采完以本次令牌释放。采集脚本使用同一个串口租约，检查稳定版和服务状态，保存原始 UART 和逐组报告。每组前后会读取 `sysinfo` 和 `pm_dump`，时钟或档位读数不同的组单列。
 
 ```text
 python -B scripts/render_bench.py --port COM5 --location 1-1.1 --release <开发版发布号> --out <新目录> --scene menu --scene watch --scene cards --scene activity-overview --scene activity-metrics --repeat 3
 ```
+
+呼吸渲染的基线须包含相同的 `breathing` 采样代码。构建配对、完整采样命令和判定见[呼吸开始动画帧率](BREATHING.md#start-render-bench-20261210)。
 
 每帧记录刷新起点、扣除提交回调及等待的 render 时长、flush 回调时长、等待、提交块数和累加像素。提交回调和等待度量的是 LVGL 侧耗时。LVGL 定时器忙碌百分比取同窗口内 `lv_timer_handler` 的墙钟占比，包括其等待。时基 1 ms，帧间隔统计跳过跨段边界，P95 使用 nearest-rank。A/B 两侧使用相同的测量工具和场景。严格的 `e209124` 主线构建用于产物核对，采样 A 在这份主线上叠加同一测量工具。按三组中至少两组改善比较，并检查其余场景和最终人工画面。
 
