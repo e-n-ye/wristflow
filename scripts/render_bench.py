@@ -1,4 +1,4 @@
-"""Capture fixed-scroll development diagnostics from the verified USB board."""
+"""Capture fixed rendering scenarios from the verified USB board."""
 
 import argparse
 import json
@@ -14,7 +14,7 @@ from lab_serial import ProtocolError, RecordedClient, RecordedSession, SerialTra
 from serial_awake import AwakeLease, MAX_SECONDS
 
 
-SCENES = ("menu", "menu-images", "watch", "cards", "activity-overview", "activity-metrics")
+SCENES = ("menu", "menu-images", "watch", "cards", "activity-overview", "activity-metrics", "breathing")
 STATUS = re.compile(r"\[ota-usb\] protocol=1 slot=([AB]) release=(\d+) trial=(\d+) services=(\d+)")
 END = re.compile(r"\[bench\] end error=(\w+)")
 FRAME = re.compile(r"\[bench\] \d+(?:,\d+){7}")
@@ -46,7 +46,10 @@ def parse_run(lines, scene):
     count = re.search(r" frames=(\d+)$", result)
     frames = [line for line in clean_lines[after:] if FRAME.fullmatch(line)]
     phases = [line for line in clean_lines[after:] if line.startswith("[bench] phase=")]
-    expected_phases = ("drag", "snap") if scene in ("watch", "cards") else ("drag",)
+    if scene == "breathing":
+        expected_phases = ("start",)
+    else:
+        expected_phases = ("drag", "snap") if scene in ("watch", "cards") else ("drag",)
     if (not count or not 1 < len(frames) == int(count[1]) <= 512 or
             tuple(line.split()[1].split("=")[1] for line in phases) != expected_phases):
         raise ProtocolError("Missing or inconsistent frame export")
