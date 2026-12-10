@@ -3,7 +3,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-bool wf_product_hibernate_boot(bool *key);
+bool wf_product_hibernate_boot(bool *key, bool *usb);
 void wf_product_hibernate_trace(void *context, uint32_t generation);
 /* Called with interrupts masked and with the board peripherals quiesced. */
 bool wf_product_hibernate_enter(void *context);

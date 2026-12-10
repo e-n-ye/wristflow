@@ -31,12 +31,13 @@ void __wrap_BSP_TP_PowerDown(void)
 bool wf_product_touch_off(void) { return touch_off; }
 void wf_product_touch_off_begin(void) { touch_off = false; }
 
-bool wf_product_hibernate_boot(bool *key)
+bool wf_product_hibernate_boot(bool *key, bool *usb)
 {
     unsigned mode = SystemPowerOnModeGet();
     uint32_t source = pm_get_pwron_wakeup_src();
     rt_kprintf("[shutdown] boot mode=%u PMUC wake=%08lx\n", mode, (unsigned long)source);
     *key = mode == PM_HIBERNATE_BOOT && (source & WF_BOARD_SIDE_KEY_HIB_WSR) != 0;
+    *usb = mode == PM_HIBERNATE_BOOT && (source & WF_BOARD_CHARGE_PRESENT_HIB_WSR) != 0;
     return mode == PM_HIBERNATE_BOOT;
 }
 

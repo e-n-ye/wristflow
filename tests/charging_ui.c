@@ -220,6 +220,15 @@ int main(int argc,char **argv)
     assert(wristflow_ui_shell_key(shell)&&!visible()&&lv_screen_active()==breathing);
     assert(!lv_obj_has_flag(dialog,LV_OBJ_FLAG_HIDDEN));
     lv_obj_send_event(named(breathing,"confirm_cancel"),LV_EVENT_SHORT_CLICKED,NULL); advance(32);
+    state.power.charge_cycle = WF_CHARGE_CYCLE_USB_WAKE;
+    state.power.charge = WF_POWER_CHARGE_FULL;
+    state.power.input_observation.valid = false;
+    assert(!sync() && !visible());
+    state.power.input_observation = (wristflow_input_observation_t){.valid = true, .good = true};
+    assert(sync() && visible());
+    assert(!strcmp(lv_label_get_text(named(lv_layer_top(), "charging_state")), "已充满"));
+    assert(wristflow_ui_shell_key(shell) && !visible());
+    assert(!sync() && !visible());
     wristflow_ui_shell_destroy(shell); lv_deinit();
     puts("charging presentation, pointer consumption, cycle, sleep and reminder checks passed");
     return 0;

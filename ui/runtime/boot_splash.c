@@ -46,7 +46,7 @@ static void step(void *splash, int32_t elapsed_ms)
     wristflow_boot_splash_seek(splash, (uint32_t)elapsed_ms);
 }
 
-lv_obj_t *wristflow_boot_splash_create(lv_obj_t *parent, uint32_t version)
+static lv_obj_t *create(lv_obj_t *parent, uint32_t version, uint32_t initial_ms)
 {
     lv_obj_t *splash = boot_splash_create(parent);
     if (!splash) return NULL;
@@ -56,14 +56,25 @@ lv_obj_t *wristflow_boot_splash_create(lv_obj_t *parent, uint32_t version)
         snprintf(text, sizeof text, "%lu", (unsigned long)version);
         lv_label_set_text(label, text);
     } else if (label) lv_obj_add_flag(label, LV_OBJ_FLAG_HIDDEN);
-    wristflow_boot_splash_seek(splash, 0);
+    wristflow_boot_splash_seek(splash, initial_ms);
 
     lv_anim_t anim;
     lv_anim_init(&anim);
     lv_anim_set_var(&anim, splash);
     lv_anim_set_exec_cb(&anim, step);
-    lv_anim_set_values(&anim, 0, WRISTFLOW_BOOT_SPLASH_MS);
+    lv_anim_set_values(&anim, initial_ms, WRISTFLOW_BOOT_SPLASH_MS);
     lv_anim_set_duration(&anim, WRISTFLOW_BOOT_SPLASH_MS);
     lv_anim_start(&anim);
     return splash;
+}
+
+lv_obj_t *wristflow_boot_splash_create(lv_obj_t *parent, uint32_t version)
+{
+    return create(parent, version, 0);
+}
+
+lv_obj_t *wristflow_boot_splash_create_visible(lv_obj_t *parent, uint32_t version)
+{
+    /* A visible mark on the first flush cues KEY1 release before sound or haptics. */
+    return create(parent, version, 60);
 }

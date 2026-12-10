@@ -11,6 +11,8 @@
  * line grows over 900 ms. Version 0 hides the version line. The caller deletes
  * the object after WRISTFLOW_BOOT_SPLASH_MS; deleting it stops the animation. */
 lv_obj_t *wristflow_boot_splash_create(lv_obj_t *parent, uint32_t version);
+/* Start at a visible fade-in frame and still play for WRISTFLOW_BOOT_SPLASH_MS. */
+lv_obj_t *wristflow_boot_splash_create_visible(lv_obj_t *parent, uint32_t version);
 
 /* Shows the frame at elapsed_ms, clamped to the splash duration. */
 void wristflow_boot_splash_seek(lv_obj_t *splash, uint32_t elapsed_ms);

@@ -173,17 +173,44 @@ static void input_observation_tests(void)
     wristflow_product_charger_display(&off);
     assert(off.charge==WF_POWER_CHARGE_FULL && !off.charge_cycle && off.input_observation.insertions==2);
     assert(wristflow_endurance_usb(&mode,&off.input_observation));
+
+    /* Hibernate USB wake is a presentation request, independent of the
+     * runtime insertion counter and of whether automatic charging starts. */
+    input_insertions = 0;
+    usb_wake_pending = true;
+    input_changed(); background();
+    wristflow_product_charger_display(&off);
+    assert(off.charge == WF_POWER_CHARGE_FULL && off.charge_cycle == WF_CHARGE_CYCLE_USB_WAKE);
+    assert(off.input_observation.good && !off.input_observation.insertions);
+    input_changed(); background();
+    wristflow_product_charger_display(&off);
+    assert(off.charge_cycle == WF_CHARGE_CYCLE_USB_WAKE);
+    regs[8] = 0x40; input_changed(); background();
+    wristflow_product_charger_display(&off);
+    assert(!off.charge_cycle);
+    regs[8] = 0x52; input_changed(); background();
+    wristflow_product_charger_display(&off);
+    assert(off.charge == WF_POWER_CHARGE_ACTIVE && off.charge_cycle == 1);
+
+    /* An input already removed by the time the worker samples PG must not
+     * leave a boot presentation pending for a later runtime insertion. */
+    usb_wake_pending = true;
+    regs[8] = 0x40; input_changed(); background();
+    assert(!usb_wake_pending);
+    regs[8] = 0x5a; input_changed(); background();
+    wristflow_product_charger_display(&off);
+    assert(off.charge == WF_POWER_CHARGE_FULL && !off.charge_cycle);
 }
 int main(void)
 {
     assert(command("start","1") != RT_EOK && !transfers);
-    fail_adc_init=true; assert(!wristflow_product_charger_service_start()); fail_adc_init=false;
-    fail_event=true; assert(!wristflow_product_charger_service_start()); fail_event=false;
-    fail_create=true; assert(!wristflow_product_charger_service_start() && detached==1); fail_create=false;
-    fail_thread=true; assert(!wristflow_product_charger_service_start() && deleted==1 && detached==2); fail_thread=false;
+    fail_adc_init=true; assert(!wristflow_product_charger_service_start(false)); fail_adc_init=false;
+    fail_event=true; assert(!wristflow_product_charger_service_start(false)); fail_event=false;
+    fail_create=true; assert(!wristflow_product_charger_service_start(false) && detached==1); fail_create=false;
+    fail_thread=true; assert(!wristflow_product_charger_service_start(false) && deleted==1 && detached==2); fail_thread=false;
     assert(detect_stops == 1);
-    fail_detect=true; assert(!wristflow_product_charger_service_start()); fail_detect=false;
-    assert(wristflow_product_charger_service_start() && !transfers && !pm);
+    fail_detect=true; assert(!wristflow_product_charger_service_start(false)); fail_detect=false;
+    assert(wristflow_product_charger_service_start(false) && !transfers && !pm);
     assert(worker_wait()==150);
     step(); assert(!transfers && pm && detect_pending && worker_wait()==150);
     ticks+=50; input_changed(); assert(worker_wait()==100); /* No sliding window. */
