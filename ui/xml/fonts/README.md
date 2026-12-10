@@ -17,7 +17,9 @@ variable font pinned in [UI-1](../../../docs/UI-DESIGN.md#ui-1-bold-samples-r2).
 It uses the family name `WristFlow Display` under the same OFL. Reproduce the
 time-only subset with `scripts/generate_display_font.py <source.ttf>`. The
 script checks the source SHA-256 before subsetting. In UI-8a the official
-Editor exports digits and hyphen at 216 px into `display_216_data.c`.
+Editor exports digits and hyphen at 216 px into `display_216_data.c`. UI-8c
+adds the 104 px 「栈」 time from the same file as `display_104_data.c`
+(digits, colon and hyphen).
 
 `WristFlowDisplay-Outline.ttf` and `WristFlowDisplay-OutlineThumb.ttf` (UI-8b)
 are derived from `WristFlowDisplay-Bold.ttf`: every contour is stroked with

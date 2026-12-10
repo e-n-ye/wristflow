@@ -157,7 +157,7 @@ int main(int argc,char **argv)
     key(); open(WRISTFLOW_SURFACE_SETTINGS); press("settings_faces"); press("face_change"); surface(WRISTFLOW_SURFACE_FACE_PICKER);
     back(); surface(WRISTFLOW_SURFACE_FACE_MANAGEMENT);
     press("face_change"); swipe(310,210,70,210); tap(195,210); surface(WRISTFLOW_SURFACE_HOME);
-    assert(!strcmp(settings().face_id,"simple"));
+    assert(!strcmp(settings().face_id,"stack")); /* 12/10 UI-8c: 栈 follows 大字. */
     key(); open(WRISTFLOW_SURFACE_SETTINGS); root=lv_screen_active(); list=named(root,"settings_scroll");
     swipe(195,355,195,140); assert(lv_obj_get_scroll_y(list)>0); snapshot("root_middle");
     press("settings_about"); snapshot("about");

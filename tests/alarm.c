@@ -63,6 +63,24 @@ int main(void)
     assert(!wristflow_alarm_add(&bank, &draft, NULL)); same(&bank, &before);
     assert(!wristflow_alarm_add(NULL, &draft, NULL));
     assert(!wristflow_alarm_valid(NULL));
+    /* 12/10 UI-8c next alarm for the 「栈」 face. Day 20801 (2026-12-14) is a Monday. */
+    wristflow_alarms_t week; wristflow_alarms_init(&week);
+    wristflow_alarm_t found;
+    assert(!wristflow_alarm_next(&week, 20801, 600, &found));
+    wristflow_alarm_t workday = {.hour = 7, .minute = 0, .weekdays = WRISTFLOW_ALARM_WORKDAYS, .enabled = true};
+    wristflow_alarm_t weekend = {.hour = 9, .minute = 30, .weekdays = WRISTFLOW_ALARM_WEEKEND, .enabled = true};
+    wristflow_alarm_t once = {.hour = 22, .minute = 15, .weekdays = 0, .enabled = false};
+    assert(wristflow_alarm_add(&week, &workday, NULL) && wristflow_alarm_add(&week, &weekend, NULL) &&
+        wristflow_alarm_add(&week, &once, NULL));
+    assert(wristflow_alarm_enable(&week, week.entries[2].id, false)); /* add always enables */
+    assert(wristflow_alarm_next(&week, 20801, 6 * 60, &found) && found.hour == 7);   /* Mon 06:00 */
+    assert(wristflow_alarm_next(&week, 20801, 7 * 60, &found) && found.hour == 7);   /* Mon 07:00 -> Tue */
+    assert(wristflow_alarm_next(&week, 20805, 8 * 60, &found) && found.hour == 9);   /* Fri 08:00 -> Sat */
+    assert(wristflow_alarm_next(&week, 20807, 10 * 60, &found) && found.hour == 7);  /* Sun 10:00 -> Mon */
+    assert(wristflow_alarm_enable(&week, week.entries[2].id, true));
+    assert(wristflow_alarm_next(&week, 20801, 12 * 60, &found) && found.hour == 22); /* once, today */
+    assert(wristflow_alarm_next(&week, 20801, 23 * 60, &found) && found.hour == 7);  /* once tomorrow 22:15 loses */
+    assert(!wristflow_alarm_next(&week, 20801, 1440, &found) && !wristflow_alarm_next(NULL, 0, 0, &found));
     puts("alarm model: capacity, boundaries, masks, stable IDs and enabled-state preservation passed");
     return 0;
 }

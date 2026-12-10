@@ -2,11 +2,13 @@
     <view width="390" height="450" scrollable="false" style_bg_color="#bg_black" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0" style_text_font="body_20" style_text_color="#fg_primary">
         <lv_label name="face_name" x="24" y="28" width="342" text="大字" style_text_font="notification_22" style_text_align="center" />
         <lv_obj name="face_carousel" x="0" y="80" width="390" height="304" scrollbar_mode="off" style_bg_opa="0%" style_border_width="0" style_pad_all="0" style_radius="0">
+            <!-- 12/10 UI-8c: 大字, 栈, 简洁 with wrap clones at both ends; runtime shows each slot's face. -->
             <face_thumbnail name="face_slot_0" x="78" simple="true" />
             <face_thumbnail name="face_slot_1" x="344" />
             <face_thumbnail name="face_slot_2" x="610" simple="true" />
-            <face_thumbnail name="face_slot_3" x="876" />
-            <lv_obj x="1110" y="0" width="78" height="1" clickable="false" scrollable="false" style_bg_opa="0%" style_border_width="0" />
+            <face_thumbnail name="face_slot_3" x="876" simple="true" />
+            <face_thumbnail name="face_slot_4" x="1142" />
+            <lv_obj x="1376" y="0" width="78" height="1" clickable="false" scrollable="false" style_bg_opa="0%" style_border_width="0" />
         </lv_obj>
         <lv_label name="face_selected" x="24" y="407" width="342" text="已选" style_text_color="#fg_secondary" style_text_align="center" />
     </view>

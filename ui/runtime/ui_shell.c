@@ -97,6 +97,8 @@ struct wristflow_ui_shell {
     wristflow_notification_delete_cb_t delete_notification;
     void *notification_context;
     uint32_t notification_revision, alert_sequence, preview_off_at;
+    unsigned notification_count;
+    const wristflow_alarm_port_t *alarm_port;
     bool phone_connected, notification_initialized;
     bool notification_detail;
     int32_t notification_id;
@@ -711,6 +713,32 @@ static void gesture(lv_event_t *event)
     if (handled) lv_indev_wait_release(input);
 }
 
+static void face_status(const wristflow_ui_shell_t *shell, wristflow_face_status_t *status)
+{
+    *status = (wristflow_face_status_t){.phone_connected = shell->phone_connected,
+        .notifications = shell->notification_count};
+    const wristflow_alarm_port_t *port = shell->alarm_port;
+    if (!port || !port->read || shell->snapshot.time_unavailable) return;
+    wristflow_alarm_snapshot_t alarms;
+    port->read(port->context, &alarms);
+    uint32_t day = (uint32_t)(((uint64_t)shell->snapshot.utc_seconds + 28800U) / 86400U);
+    wristflow_alarm_t next;
+    if (!wristflow_alarm_next(&alarms.alarms, day, shell->snapshot.hour_24 * 60U + shell->snapshot.minute, &next))
+        return;
+    status->alarm_valid = true;
+    status->alarm_hour = next.hour;
+    status->alarm_minute = next.minute;
+}
+
+static void refresh_face_status(wristflow_ui_shell_t *shell)
+{
+    if (!shell->watchface || !shell->watchface->status) return;
+    wristflow_face_status_t status;
+    face_status(shell, &status);
+    for (unsigned int i = 0; i < slot_count(shell); ++i)
+        if (shell->slots[i].face) shell->watchface->status(shell->slots[i].face, &status);
+}
+
 static void destroy_face(const wristflow_watchface_t *watchface, lv_obj_t *root)
 {
     if (watchface->destroy)
@@ -757,6 +785,7 @@ bool wristflow_ui_shell_set_watchface(wristflow_ui_shell_t *shell,
         slot->pending_face = NULL;
     }
     shell->watchface = watchface;
+    refresh_face_status(shell);
     sync_visibility(shell);
     return true;
 }
@@ -782,6 +811,7 @@ bool wristflow_ui_shell_update(wristflow_ui_shell_t *shell,
             else shell->update_card(shell->slots[i].panel, index - 1, &shell->snapshot);
         }
     }
+    refresh_face_status(shell);
     return true;
 }
 
@@ -920,6 +950,7 @@ wristflow_ui_shell_t *wristflow_ui_shell_create(const wristflow_ui_shell_config_
     LV_ASSERT_MALLOC(shell);
     wristflow_navigation_init(&shell->navigation, (unsigned int)config->card_count + 1);
     shell->snapshot = config->initial_snapshot;
+    shell->alarm_port = config->alarm;
     shell->preferences = config->initial_settings ? *config->initial_settings : wristflow_settings_default();
     shell->brightness_cb = config->set_brightness;
     shell->platform_context = config->platform_context;
@@ -1443,6 +1474,8 @@ bool wristflow_ui_shell_notifications(wristflow_ui_shell_t *shell, const wristfl
     shell->notification_revision = snapshot->revision;
     shell->alert_sequence = snapshot->alert_sequence;
     shell->phone_connected = connected;
+    shell->notification_count = snapshot->count;
+    refresh_face_status(shell);
     wristflow_notification_view_update(shell->notifications, snapshot);
     wristflow_apps_update(shell->apps, &shell->snapshot);
     if (!alert || shell->endurance.enabled || wristflow_ui_shell_reminder_active(shell) || wristflow_apps_breathing_active(shell->apps) ||

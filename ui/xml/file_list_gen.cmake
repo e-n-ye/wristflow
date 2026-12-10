@@ -68,6 +68,7 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/fonts/body_20_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/clock_80_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/compass_32_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/fonts/display_104_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/display_216_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/display_outline_80_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/display_outline_216_data.c
@@ -254,6 +255,7 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/screens/screen_tile_system_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/screen_watchface_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/screen_watchface_simple_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/screens/screen_watchface_stack_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/screen_weather_current_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/screen_weather_daily_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/screen_weather_host_gen.c

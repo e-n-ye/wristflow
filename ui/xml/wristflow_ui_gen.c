@@ -77,6 +77,8 @@ lv_font_t * icons_34;
 extern lv_font_t icons_34_data;
 lv_font_t * display_216;
 extern lv_font_t display_216_data;
+lv_font_t * display_104;
+extern lv_font_t display_104_data;
 lv_font_t * display_outline_216;
 extern lv_font_t display_outline_216_data;
 lv_font_t * display_outline_80;
@@ -478,6 +480,12 @@ void wristflow_ui_init_gen(const char * asset_path)
             /* display_216 */
             /* get font 'display_216' from a C array */
             display_216 = &display_216_data;
+
+        }
+        if (!display_104) {
+            /* display_104 */
+            /* get font 'display_104' from a C array */
+            display_104 = &display_104_data;
 
         }
         if (!display_outline_216) {
@@ -1074,6 +1082,7 @@ void wristflow_ui_init_gen(const char * asset_path)
     check_font(&icons_20, "icons_20");
     check_font(&icons_34, "icons_34");
     check_font(&display_216, "display_216");
+    check_font(&display_104, "display_104");
     check_font(&display_outline_216, "display_outline_216");
     check_font(&display_outline_80, "display_outline_80");
 
@@ -1093,6 +1102,7 @@ void wristflow_ui_init_gen(const char * asset_path)
     lv_xml_register_font(NULL, "icons_20", icons_20);
     lv_xml_register_font(NULL, "icons_34", icons_34);
     lv_xml_register_font(NULL, "display_216", display_216);
+    lv_xml_register_font(NULL, "display_104", display_104);
     lv_xml_register_font(NULL, "display_outline_216", display_outline_216);
     lv_xml_register_font(NULL, "display_outline_80", display_outline_80);
 

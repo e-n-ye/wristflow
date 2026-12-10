@@ -207,6 +207,10 @@ bool wristflow_ui_check_target(uint32_t target);
  */
 #define ACCENT_SYSTEM lv_color_hex(0x008cff)
 /**
+ * Stack watch face teal accent (UI-8c)
+ */
+#define FACE_STACK_ACCENT lv_color_hex(0x22d3a6)
+/**
  * Activity steps accent
  */
 #define ACTIVITY_STEPS lv_color_hex(0xe2db48)
@@ -430,6 +434,7 @@ extern lv_font_t * icons_44;
 extern lv_font_t * icons_20;
 extern lv_font_t * icons_34;
 extern lv_font_t * display_216;
+extern lv_font_t * display_104;
 extern lv_font_t * display_outline_216;
 extern lv_font_t * display_outline_80;
 
@@ -703,6 +708,7 @@ void wristflow_ui_init_gen(const char * asset_path);
 #include "screens/screen_tile_system_gen.h"
 #include "screens/screen_watchface_gen.h"
 #include "screens/screen_watchface_simple_gen.h"
+#include "screens/screen_watchface_stack_gen.h"
 #include "screens/screen_weather_current_gen.h"
 #include "screens/screen_weather_daily_gen.h"
 #include "screens/screen_weather_host_gen.h"

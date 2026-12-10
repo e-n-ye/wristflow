@@ -8,6 +8,27 @@ void wristflow_alarms_init(wristflow_alarms_t *alarms)
     alarms->next_id = 1;
 }
 
+bool wristflow_alarm_next(const wristflow_alarms_t *alarms, uint32_t day, unsigned minute_of_day,
+    wristflow_alarm_t *next)
+{
+    if (!alarms || !next || minute_of_day >= 1440U) return false;
+    unsigned best = UINT32_MAX;
+    for (unsigned i = 0; i < alarms->count && i < WRISTFLOW_ALARM_CAPACITY; ++i) {
+        const wristflow_alarm_t *alarm = &alarms->entries[i];
+        if (!alarm->enabled || !wristflow_alarm_valid(alarm)) continue;
+        unsigned at = alarm->hour * 60U + alarm->minute;
+        for (unsigned offset = 0; offset < 8U; ++offset) {
+            /* Day 0 (1970-01-01) was a Thursday; bit 0 is Monday. */
+            if (alarm->weekdays && !(alarm->weekdays & (1U << ((day + offset + 3U) % 7U)))) continue;
+            if (offset == 0 && at <= minute_of_day) continue;
+            unsigned distance = offset * 1440U + at - minute_of_day;
+            if (distance < best) { best = distance; *next = *alarm; }
+            break;
+        }
+    }
+    return best != UINT32_MAX;
+}
+
 bool wristflow_alarm_valid(const wristflow_alarm_t *alarm)
 {
     return alarm && alarm->hour < 24 && alarm->minute < 60 &&
