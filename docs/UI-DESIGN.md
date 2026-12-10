@@ -433,6 +433,11 @@
   - **日升日落**：用户要求地平线改虚线，弧线两端穿到地平线下。`scripts/Generate-Weather-Sun.py` 改为整幅 `#6B6B6B` 虚线（6 px 实、6 px 空）及两端 30 px 的 `#4A4A4A` 下延段，日间蓝弧和太阳点位置不变。
   - **验证**：官方 Editor 2.0.1 导出成功。主机 `ctest --test-dir artifacts/ui-round-fixes/host --output-on-failure -j 6` 105/105。`component_editor` 新增编辑卡 28 px 图断言，`weather_ui` 的贴图像素断言改为虚线与下延段。`scripts/Build.ps1` 构建 Product（`artifacts/product/20261210-152832-976/`）和 UI Demo（`artifacts/ui_demo/20261210-153126-716/`）通过，`main.bin` 分别为 3,464,800／3,104,132 B，比 UI-8d 各增约 10.5 KB，主要是 22 张小图标。未烧录，未上板。用户 12/10 验收通过。
   - **另行登记**：OTA 页面不在本轮统一范围内（由 `apps/ota_loader` 单独绘制），进出升级的衔接不顺；长按开机要松手才开机，用户希望按到时长即亮屏，然后播放开机动画，并配振动或语音反馈。机制交 GPT 后端收尾，OTA 页外观和开机动画画面由主会话设计。
+- <a id="boot-splash-20261210"></a>**开机动画画面（12/10，分支 `codex/boot-splash-ui`）**　用户在三个样张（本机 `artifacts/boot-animation-samples-20261210/index.html`，Pillow 用 WristFlowSans 模拟）中选定 **B**：白色 WristFlow 字样（`metric_56`）、下方 2 px 系统蓝细线、灰色固件版本（`body_20`／`fg_muted`）。主会话写 XML，用户用官方 Editor 导出。
+  - **画面**：`ui/xml/components/boot_splash.xml` 为停留帧。主机实渲后字样与细线间距偏大（约 35 px），字样下移 10 px、细线和版本上移 10 px 后重新导出（字样 y 176、细线 y 240 居中 120 px、版本 y 256）。
+  - **动画**：`ui/runtime/boot_splash.c/h` 共 1.5 s：文字淡入 350 ms（三次缓出）、停留、最后 350 ms 线性淡出；细线 900 ms 内从中间展开到 120 px。只改两段文字透明度和细线宽度／透明度，黑底不透明，避免全屏透明图层。`version` 为 0 时隐藏版本行；删除对象即停止动画。
+  - **验证**：官方 Editor 2.0.1 两次导出均生成 `boot_splash_gen.c/h`，其余生成文件只有换行差异，已还原；输出区的「Failed to get object area … timed out」是预览取坐标超时，不影响导出。新增主机测试 `boot_splash_ui`（首帧全暗、400 ms 时文字全显而细线 100 px 居中、900 ms 时 120 px、结束全透明、版本 0 隐藏、删除后计时器安全），主机 CTest 107/107。Product（`artifacts/product/20261210-213620-262/`，`main.bin` 3,468,608 B，较 `2026121004` 构建多 16 B，尚未调用）与 UI Demo（`artifacts/ui_demo/20261210-213906-700/`，3,105,780 B）编译通过。未上板。
+  - **接入另做**：各开机路径接入、USB 插入唤醒后一次充电页、OTA 成功提示排在动画之后及 PWRKEY 门限，按用户分工交 GPT-6.2-Sol（high）后续 PR；接入点为 Product `wf_product_key_boot_overlay`。
 
 <a id="ui-3-icon-samples-20261203"></a>
 ### UI-3 首批图标样张（12/03，历史）
