@@ -174,6 +174,8 @@ bool wristflow_ui_shell_acquire_awake(wristflow_ui_shell_t *shell, void *owner,
 bool wristflow_ui_shell_renew_awake(wristflow_ui_shell_t *shell, void *owner, uint32_t duration_ms);
 void wristflow_ui_shell_release_awake(wristflow_ui_shell_t *shell, void *owner);
 bool wristflow_ui_shell_set_breathing_minutes(wristflow_ui_shell_t *shell, unsigned minutes);
+void wristflow_ui_shell_bind_breathing_completion(wristflow_ui_shell_t *, void (*complete)(unsigned minutes));
+void wristflow_ui_shell_breathing_complete(wristflow_ui_shell_t *, unsigned minutes);
 void wristflow_ui_shell_display_retry(wristflow_ui_shell_t *shell);
 void wristflow_ui_shell_display_force_off(wristflow_ui_shell_t *shell);
 /* UI-thread only. The caller supplies a synchronized, bounded copy. Returns

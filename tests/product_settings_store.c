@@ -65,8 +65,23 @@ static bool layout_write(unsigned key, const uint8_t *record, void *context)
     memcpy(layout_records[key],record,WRISTFLOW_LAYOUT_BYTES);
     return !fail_layout_write;
 }
+static uint8_t breathing_record[WRISTFLOW_BREATHING_SUMMARY_BYTES];
+static bool read_breathing(void *context, uint8_t *record)
+{
+    (void)context;
+    assert(pm && !lock.held);
+    memcpy(record, breathing_record, sizeof breathing_record);
+    return true;
+}
+static bool write_breathing(void *context, const uint8_t *record)
+{
+    (void)context;
+    assert(pm && !lock.held);
+    memcpy(breathing_record, record, sizeof breathing_record);
+    return true;
+}
 static void background(void)
-{ changed.bits=0; process_layout(); process_settings(); assert(!pm && !lock.held); }
+{ changed.bits=0; process_layout(); process_settings(); process_breathing(); assert(!pm && !lock.held); }
 static wristflow_save_state_t state(uint32_t id) { return wristflow_product_settings_status(id,NULL); }
 static wristflow_save_state_t lstate(uint32_t id) { return wristflow_product_layout_status(id,NULL); }
 static uint32_t submit(unsigned brightness)
@@ -77,7 +92,9 @@ int main(void)
 {
     wristflow_settings_t boot=wristflow_settings_default();
     wristflow_layout_store_t publication={.active=-1};
-    const wristflow_settings_store_io_t backend={NULL,pref_read,pref_write,layout_read,layout_write};
+    const wristflow_settings_store_io_t backend={.read_settings=pref_read,.write_settings=pref_write,
+        .read_layout=layout_read,.write_layout=layout_write,.read_breathing=read_breathing,.write_breathing=write_breathing,
+        .breathing_boot={.local_day=20801,.count=2,.last_minutes=1}};
     assert(!submit(30));
     fail_mutex=true; assert(!wristflow_product_settings_store_start(&boot,true,&publication,&backend)); fail_mutex=false;
     fail_event=true; assert(!wristflow_product_settings_store_start(&boot,true,&publication,&backend) && mutex_detached==1); fail_event=false;
@@ -87,6 +104,19 @@ int main(void)
     assert(wristflow_product_settings_store_start(&boot,true,&publication,&backend));
     assert(wait_ticks()==RT_WAITING_FOREVER && !pref_writes && !layout_writes);
     background(); ticks+=3600000; background(); assert(!pref_writes && wait_ticks()==-1);
+    wristflow_breathing_summary_t summary;
+    assert(wristflow_product_breathing_complete(20801, 3) && wait_ticks()==0);
+    assert(wristflow_product_settings_hold() && wristflow_product_settings_drain()==WRISTFLOW_SAVE_PENDING);
+    background(); assert(wristflow_product_settings_drain()==WRISTFLOW_SAVE_DONE);
+    wristflow_product_settings_resume();
+    assert(wristflow_breathing_summary_decode(&summary, breathing_record));
+    assert(summary.local_day==20801 && summary.count==3 && summary.last_minutes==3);
+    assert(wristflow_product_breathing_complete(0, 5)); background();
+    assert(wristflow_breathing_summary_decode(&summary, breathing_record));
+    assert(summary.local_day==20801 && summary.count==3 && summary.last_minutes==5);
+    assert(wristflow_product_breathing_complete(20802, 2)); background();
+    assert(wristflow_product_breathing_summary(&summary));
+    assert(summary.local_day==20802 && summary.count==1 && summary.last_minutes==2);
     uint32_t id=submit(30); assert(id && state(id)==WRISTFLOW_SAVE_PENDING && wait_ticks()==1500);
     ticks+=1000; uint32_t newer=submit(40); assert(newer!=id && state(id)==WRISTFLOW_SAVE_FAILED);
     assert(submit(40)==newer && wait_ticks()==1500); /* Duplicate polling cannot extend debounce. */

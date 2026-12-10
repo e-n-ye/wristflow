@@ -10,6 +10,7 @@ void wristflow_product_services_start(wristflow_settings_t *settings, wristflow_
 wristflow_watch_snapshot_t wristflow_product_services_snapshot(void);
 int wristflow_product_services_set_time(uint32_t utc_seconds);
 wristflow_alarm_clock_t wristflow_product_services_time(void);
+void wristflow_product_services_breathing_complete(unsigned minutes);
 /* Latest existing RTC observation, copied without reading hardware. */
 wristflow_alarm_clock_t wristflow_product_services_clock_cache(void);
 uint64_t wristflow_product_services_monotonic(void);

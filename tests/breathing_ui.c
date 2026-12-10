@@ -12,6 +12,13 @@ static uint32_t tick(void) { return ticks; }
 static void read_pointer(lv_indev_t *input, lv_indev_data_t *data) { (void)input; *data = pointer; }
 static void flush(lv_display_t *display, const lv_area_t *area, uint8_t *data)
 { (void)area; (void)data; lv_display_flush_ready(display); }
+static unsigned completed;
+static void count_completion(unsigned minutes)
+{
+    assert(minutes == 1);
+    ++completed;
+}
+
 static void advance(unsigned ms)
 {
     for (unsigned i = 0; i < ms; i += 16) { ticks += 16; lv_timer_handler(); }
@@ -228,6 +235,7 @@ int main(int argc, char **argv)
     advance(61000); visible("breathing_training_panel", true); /* Retains five-minute duration. */
     swipe(290, 300, 90, 300); click("breathing_end");
     visible("breathing_home_panel", true); visible("breathing_result_panel", false);
+    wristflow_ui_shell_bind_breathing_completion(shell, count_completion);
     click("breathing_duration"); wheel(1); snapshot("breathing_duration_1"); click("breathing_duration_confirm");
     click("breathing_start"); advance(2500);
     assert(wristflow_ui_shell_key(shell)); advance(400); visible("breathing_exit_confirm", true);
@@ -238,7 +246,9 @@ int main(int argc, char **argv)
     assert(strcmp(lv_label_get_text(named("breathing_before")), "--次/分") == 0);
     assert(strcmp(lv_label_get_text(named("breathing_after")), "--次/分") == 0);
     assert(strcmp(lv_label_get_text(named("breathing_result_minutes")), "1分钟") == 0);
+    assert(completed == 1);
     snapshot("breathing_result"); click("breathing_done"); visible("breathing_home_panel", true);
+    assert(completed == 1);
     click("breathing_start");
     uint32_t started = ticks - 400;
     advance(20000); swipe(290, 300, 90, 300); advance(20000);
@@ -247,6 +257,7 @@ int main(int argc, char **argv)
     /* Absolute start time, not time since the last page switch, owns completion. */
     ticks = started + 60064; lv_timer_handler(); advance(32);
     visible("breathing_result_panel", true); click("breathing_done");
+    assert(completed == 2);
     for (unsigned action = 0; action < 3; ++action) {
         click("breathing_start");
         ticks += 60000; /* No timer sampling before the user requests navigation. */
@@ -259,6 +270,7 @@ int main(int argc, char **argv)
     click("breathing_start"); assert(wristflow_ui_shell_home(shell)); advance(400);
     visible("breathing_exit_confirm", true); click("confirm_cancel");
     click("app_back"); visible("breathing_exit_confirm", true); click("confirm_accept");
+    assert(completed == 5); /* Three additional completed trips; cancellation does not add one. */
     assert(wristflow_ui_shell_navigation(shell)->surface == WRISTFLOW_SURFACE_LAUNCHER);
     open(shell); click("breathing_start");
     assert(wristflow_ui_shell_open(shell, WRISTFLOW_SURFACE_SETTINGS)); advance(400);

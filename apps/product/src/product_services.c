@@ -237,6 +237,29 @@ static bool write_settings(void *context, const uint8_t record[WRISTFLOW_SETTING
     return set_record("preferences",record,WRISTFLOW_SETTINGS_BYTES);
 }
 
+static bool read_breathing(void *context, uint8_t record[WRISTFLOW_BREATHING_SUMMARY_BYTES])
+{
+    (void)context;
+    struct fdb_blob blob;
+    size_t size = fdb_kv_get_blob(&settings_db, "breathing_summary",
+        fdb_blob_make(&blob, record, WRISTFLOW_BREATHING_SUMMARY_BYTES));
+    return size == WRISTFLOW_BREATHING_SUMMARY_BYTES && blob.saved.len == size;
+}
+
+static bool write_breathing(void *context, const uint8_t record[WRISTFLOW_BREATHING_SUMMARY_BYTES])
+{
+    (void)context;
+    return set_record("breathing_summary", record, WRISTFLOW_BREATHING_SUMMARY_BYTES);
+}
+
+void wristflow_product_services_breathing_complete(unsigned minutes)
+{
+    wristflow_alarm_clock_t clock = wristflow_product_services_time();
+    uint32_t day = clock.valid ? wristflow_alarm_local_day(clock.utc) : 0;
+    if (!wristflow_product_breathing_complete(day, minutes))
+        rt_kprintf("[store] breathing save unavailable\n");
+}
+
 void wristflow_product_services_start(wristflow_settings_t *settings, wristflow_layout_t *layout)
 {
     *settings = wristflow_settings_default();
@@ -268,7 +291,11 @@ void wristflow_product_services_start(wristflow_settings_t *settings, wristflow_
         wristflow_product_services_monotonic(),(uint32_t)SystemPowerOnModeGet(),pm_get_pwron_wakeup_src());
 #endif
     if (storage_ready) {
-        const wristflow_settings_store_io_t backend = {NULL, read_settings, write_settings, read_layout, write_layout,wf_product_runtime_process};
+        wristflow_settings_store_io_t backend = {.read_settings = read_settings, .write_settings = write_settings,
+            .read_layout = read_layout, .write_layout = write_layout, .process_record = wf_product_runtime_process,
+            .read_breathing = read_breathing, .write_breathing = write_breathing};
+        uint8_t record[WRISTFLOW_BREATHING_SUMMARY_BYTES];
+        if (read_breathing(NULL, record)) wristflow_breathing_summary_decode(&backend.breathing_boot, record);
         storage_ready = wristflow_product_settings_store_start(settings, restored, &layout_store, &backend);
     }
     if(!storage_ready)wf_product_runtime_disable_storage();

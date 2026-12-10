@@ -87,6 +87,7 @@ struct wristflow_ui_shell {
     bool auto_brightness_valid, auto_display_mode;
     unsigned stopwatch_exit;
     wristflow_surface_t stopwatch_destination;
+    void (*breathing_complete)(unsigned minutes);
     unsigned breathing_exit;
     wristflow_surface_t breathing_destination;
     wristflow_notification_view_t *notifications;
@@ -1379,6 +1380,12 @@ void wristflow_ui_shell_release_awake(wristflow_ui_shell_t *shell, void *owner)
     if (shell && wristflow_display_release(&shell->display, lv_tick_get(), owner))
         shell->awake_expired = NULL;
 }
+
+void wristflow_ui_shell_bind_breathing_completion(wristflow_ui_shell_t *shell, void (*complete)(unsigned minutes))
+{ if (shell) shell->breathing_complete = complete; }
+
+void wristflow_ui_shell_breathing_complete(wristflow_ui_shell_t *shell, unsigned minutes)
+{ if (shell && shell->breathing_complete) shell->breathing_complete(minutes); }
 
 bool wristflow_ui_shell_set_breathing_minutes(wristflow_ui_shell_t *shell, unsigned minutes)
 {
