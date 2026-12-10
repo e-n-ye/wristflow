@@ -5,6 +5,8 @@
 #include <stdint.h>
 
 bool wf_product_audio_start(void);
+/* One 300 ms startup beep at 50% PCM peak, through the normal audio worker. */
+bool wf_product_audio_boot_tone(void);
 void wf_product_audio_hold_for_exit(void);
 bool wf_product_audio_exit_ready(void);
 void wf_product_audio_release_exit(void);

@@ -1122,6 +1122,34 @@ static void run_shutdown(shutdown_display_t *display, lv_indev_t *pointer)
     }
 }
 
+/* The UI session can supply an officially exported overlay. The first real
+ * face frame remains the fallback until that presentation is available. */
+RT_WEAK lv_obj_t *wf_product_key_boot_overlay(lv_obj_t *parent, uint32_t *duration_ms)
+{
+    (void)parent;
+    (void)duration_ms;
+    return NULL;
+}
+
+static void present_key_boot(rt_device_t lcd, const wristflow_settings_t *settings,
+    bool audio_ready, bool motor_ready)
+{
+    uint32_t duration_ms = 1500;
+    lv_obj_t *overlay = wf_product_key_boot_overlay(lv_layer_top(), &duration_ms);
+    lv_refr_now(NULL);
+    bool frame_sent = panel_drain(lcd);
+    defer_brightness = false;
+    set_brightness(wake_brightness, lcd);
+    if (overlay) lv_obj_delete_delayed(overlay, LV_CLAMP(1U, duration_ms, 3000U));
+
+    bool tone = audio_ready && !settings->silent_mode && wf_product_audio_boot_tone();
+    uint32_t pulse = 0;
+    if (!tone && motor_ready && settings->vibration_mode != WRISTFLOW_VIBRATION_OFF)
+        pulse = wristflow_product_motor_pulse(100);
+    rt_kprintf("[key-boot] tick=%lu key=%d frame_drained=%u tone=%u pulse=%lu\n",
+        (unsigned long)rt_tick_get(), rt_pin_read(WF_BOARD_SIDE_KEY_PIN), frame_sent, tone, (unsigned long)pulse);
+}
+
 int main(void)
 {
     wristflow_product_charger_report();
@@ -1148,6 +1176,11 @@ int main(void)
     rt_device_t lcd = rt_device_find("lcd");
     RT_ASSERT(lcd);
     lcd_on = true;
+    if (key_boot) {
+        uint8_t dark = 0;
+        (void)rt_device_control(lcd, RTGRAPHIC_CTRL_SET_BRIGHTNESS, &dark);
+        defer_brightness = true;
+    }
     lv_obj_t *initial = lv_screen_active();
     wristflow_ui_shell_t *shell = wristflow_product_ui_create_with_timers(&snapshot, &settings, set_brightness, lcd,
         &layout, wristflow_product_services_layout, wristflow_product_services_layout_status, NULL, countdown, alarm);
@@ -1185,6 +1218,7 @@ int main(void)
     const int key_released_level = WF_BOARD_SIDE_KEY_ACTIVE_HIGH ? PIN_LOW : PIN_HIGH;
     bool key_enabled = !key_boot || rt_pin_read(WF_BOARD_SIDE_KEY_PIN) == key_released_level;
     if (key_enabled) RT_ASSERT(button_enable(key_id) == SF_EOK);
+    if (key_boot) present_key_boot(lcd, &settings, audio_ready, motor_ready);
     bool power_started = wristflow_product_power_start();
     bool steps_started = wristflow_product_steps_start();
     if (!power_started) rt_kprintf("[power] service unavailable; display unknown\n");
@@ -1197,7 +1231,7 @@ int main(void)
     sync_wrist_setting();
     sync_endurance_services();
     /* On a Hibernate boot expose the normal first frame before qualifying VIN. */
-    if (hibernate_boot) {
+    if (hibernate_boot && !key_boot) {
         lv_refr_now(NULL);
         rt_tick_t start = rt_tick_get();
         while (!lcd_idle(lcd) && rt_tick_get() - start < rt_tick_from_millisecond(1000))
