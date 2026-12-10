@@ -1,4 +1,5 @@
 #include "aod_view.h"
+#include "face_date.h"
 #include "settings_view.h"
 #include "wristflow_ui.h"
 #include <stdio.h>
@@ -35,6 +36,19 @@ static lv_obj_t *note(lv_obj_t *list, const char *name, const char *message)
     lv_obj_set_style_text_font(obj, notification_22, 0);
     return obj;
 }
+
+static const wristflow_aod_style_t slot_styles[] = {
+    WRISTFLOW_AOD_FOLLOW, WRISTFLOW_AOD_CENTER, WRISTFLOW_AOD_CORNER
+};
+static const char *const slot_names[] = {"跟随表盘", "居中数字", "左上数字"};
+
+unsigned wristflow_aod_style_slot(wristflow_aod_style_t style)
+{
+    for (unsigned i = 0; i < 3; ++i) if (slot_styles[i] == style) return i;
+    return 0;
+}
+wristflow_aod_style_t wristflow_aod_slot_style(unsigned slot)
+{ return slot_styles[slot < 3 ? slot : 0]; }
 
 bool wristflow_aod_settings_surface(wristflow_surface_t surface)
 {
@@ -130,8 +144,14 @@ lv_obj_t *wristflow_aod_settings_screen(wristflow_ui_shell_t *shell, wristflow_s
         /* The apps picker owns dragging and settling, shared with the main
          * watchface. Applying AOD returns to its retained settings parent. */
         lv_obj_remove_flag(carousel, LV_OBJ_FLAG_SCROLLABLE);
+        /* 「跟随表盘」 previews the current face's own AOD; faces without one
+         * fall back to the centred digits. */
+        bool large = strcmp(settings.face_id, "large") == 0;
+        lv_obj_t *follow = named(root, "aod_style_0");
+        lv_obj_set_flag(named(follow, "aod_thumb_center"), LV_OBJ_FLAG_HIDDEN, large);
+        lv_obj_set_flag(named(follow, "aod_thumb_large"), LV_OBJ_FLAG_HIDDEN, !large);
         lv_obj_update_layout(root);
-        lv_obj_scroll_to_x(carousel, settings.aod_style * 266, LV_ANIM_OFF);
+        lv_obj_scroll_to_x(carousel, (int32_t)wristflow_aod_style_slot(settings.aod_style) * 266, LV_ANIM_OFF);
     } else {
         root = screen_settings_list_create();
         lv_obj_t *list = named(root, "settings_scroll");
@@ -197,27 +217,60 @@ void wristflow_aod_settings_refresh(lv_obj_t *root, wristflow_surface_t surface,
             "等待校时，定时息屏显示暂不生效。" : wristflow_settings_aod_active(&settings, wristflow_ui_shell_snapshot(shell)) ?
             "当前在息屏显示时段。" : "当前不在息屏显示时段。");
     } else if (surface == WRISTFLOW_SURFACE_AOD_STYLES) {
-        unsigned current = (unsigned)LV_CLAMP(0, (lv_obj_get_scroll_x(named(root, "aod_carousel")) + 133) / 266, 1);
+        unsigned current = (unsigned)LV_CLAMP(0, (lv_obj_get_scroll_x(named(root, "aod_carousel")) + 133) / 266, 2);
         char value[64];
-        snprintf(value, sizeof value, "%s%s", current ? "左上数字" : "居中数字", current == (unsigned)settings.aod_style ? " · 已选" : " · 点击应用");
+        snprintf(value, sizeof value, "%s%s", slot_names[current],
+            slot_styles[current] == settings.aod_style ? " · 已选" : " · 点击应用");
         text(named(root, "aod_style_name"), value);
     }
 }
 
+const char *wristflow_aod_style_name(wristflow_aod_style_t style)
+{ return slot_names[wristflow_aod_style_slot(style)]; }
+
+static void render_large(lv_obj_t *content, const wristflow_watch_snapshot_t *snapshot)
+{
+    char value[32];
+    if (snapshot->time_unavailable) {
+        text(named(content, "aod_large_hour"), "--");
+        text(named(content, "aod_large_minute"), "--");
+    } else {
+        snprintf(value, sizeof value, "%02u", snapshot->hour_24);
+        text(named(content, "aod_large_hour"), value);
+        snprintf(value, sizeof value, "%02u", snapshot->minute);
+        text(named(content, "aod_large_minute"), value);
+    }
+    lv_obj_t *label = named(content, "aod_large_date");
+    wristflow_face_date_t date;
+    bool available = wristflow_face_date(snapshot, &date);
+    lv_obj_set_flag(label, LV_OBJ_FLAG_HIDDEN, !available);
+    if (available) {
+        snprintf(value, sizeof value, "%u月%u日 %s", date.month, date.day, date.weekday);
+        text(label, value);
+    }
+}
+
 void wristflow_aod_render(lv_obj_t *content, const wristflow_watch_snapshot_t *snapshot,
-    wristflow_aod_style_t style, unsigned displacement)
+    wristflow_aod_layout_t layout, unsigned displacement)
 {
     lv_obj_t *center = named(content, "aod_center"), *corner = named(content, "aod_corner");
-    lv_obj_set_flag(center, LV_OBJ_FLAG_HIDDEN, style != WRISTFLOW_AOD_CENTER);
-    lv_obj_set_flag(corner, LV_OBJ_FLAG_HIDDEN, style != WRISTFLOW_AOD_CORNER);
+    lv_obj_t *large = named(content, "aod_large");
+    lv_obj_set_flag(center, LV_OBJ_FLAG_HIDDEN, layout != WRISTFLOW_AOD_LAYOUT_CENTER);
+    lv_obj_set_flag(corner, LV_OBJ_FLAG_HIDDEN, layout != WRISTFLOW_AOD_LAYOUT_CORNER);
+    lv_obj_set_flag(large, LV_OBJ_FLAG_HIDDEN, layout != WRISTFLOW_AOD_LAYOUT_LARGE);
     static const int8_t shifts[][2] = {{-2,-2}, {2,-2}, {2,2}, {-2,2}};
-    lv_obj_set_pos(style == WRISTFLOW_AOD_CENTER ? center : corner,
+    lv_obj_set_pos(layout == WRISTFLOW_AOD_LAYOUT_CENTER ? center : layout == WRISTFLOW_AOD_LAYOUT_CORNER ? corner : large,
         shifts[displacement % 4][0], shifts[displacement % 4][1]);
+    if (layout == WRISTFLOW_AOD_LAYOUT_LARGE) {
+        render_large(content, snapshot);
+        return;
+    }
+    bool centred = layout == WRISTFLOW_AOD_LAYOUT_CENTER;
     char value[64];
     if (snapshot->time_unavailable) snprintf(value, sizeof value, "--:--");
     else snprintf(value, sizeof value, "%02u:%02u", snapshot->hour_24, snapshot->minute);
-    lv_obj_t *clock = named(content, style == WRISTFLOW_AOD_CENTER ? "aod_center_time" : "aod_corner_time");
-    lv_obj_set_style_text_font(clock, snapshot->time_unavailable || style == WRISTFLOW_AOD_CORNER ? metric_56 : clock_80, 0);
+    lv_obj_t *clock = named(content, centred ? "aod_center_time" : "aod_corner_time");
+    lv_obj_set_style_text_font(clock, snapshot->time_unavailable || !centred ? metric_56 : clock_80, 0);
     text(clock, value);
     snprintf(value, sizeof value, "--/--");
     text(named(content, "aod_corner_weekday"), "");
@@ -236,13 +289,13 @@ void wristflow_aod_render(lv_obj_t *content, const wristflow_watch_snapshot_t *s
             remaining -= length;
         }
         static const char *week[] = {"周四", "周五", "周六", "周日", "周一", "周二", "周三"};
-        if (style == WRISTFLOW_AOD_CENTER)
+        if (centred)
             snprintf(value, sizeof value, "%u月%u日 %s", month, remaining + 1, week[days % 7]);
         else snprintf(value, sizeof value, "%u/%u", month, remaining + 1);
         text(named(content, "aod_corner_weekday"), week[days % 7]);
     }
-    lv_obj_t *date = named(content, style == WRISTFLOW_AOD_CENTER ? "aod_center_date" : "aod_corner_date");
-    lv_obj_set_style_text_font(date, style == WRISTFLOW_AOD_CENTER ? notification_22 : metric_56, 0);
+    lv_obj_t *date = named(content, centred ? "aod_center_date" : "aod_corner_date");
+    lv_obj_set_style_text_font(date, centred ? notification_22 : metric_56, 0);
     if (snapshot->time_unavailable) text(named(content, "aod_corner_weekday"), "");
     text(date, value);
     if (snapshot->battery_unavailable) snprintf(value, sizeof value, "--%%");

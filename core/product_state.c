@@ -9,6 +9,7 @@ wristflow_settings_t wristflow_settings_default(void)
         .screen_timeout = 10, .dnd_mode = WRISTFLOW_DND_OFF, .breathing_minutes = 1,
         .vibration_mode = WRISTFLOW_VIBRATION_STANDARD,
         .dnd_start_minute = 22 * 60, .dnd_end_minute = 8 * 60,
+        .aod_style = WRISTFLOW_AOD_FOLLOW,
         .aod_start_minute = 8 * 60, .aod_end_minute = 22 * 60};
 }
 
@@ -72,6 +73,13 @@ bool wristflow_settings_dnd_active(const wristflow_settings_t *settings,
     return start < end ? minute >= start && minute < end : minute >= start || minute < end;
 }
 
+wristflow_aod_layout_t wristflow_aod_layout(const wristflow_settings_t *settings)
+{
+    if (!settings || settings->aod_style == WRISTFLOW_AOD_CENTER) return WRISTFLOW_AOD_LAYOUT_CENTER;
+    if (settings->aod_style == WRISTFLOW_AOD_CORNER) return WRISTFLOW_AOD_LAYOUT_CORNER;
+    return strcmp(settings->face_id, "large") == 0 ? WRISTFLOW_AOD_LAYOUT_LARGE : WRISTFLOW_AOD_LAYOUT_CENTER;
+}
+
 bool wristflow_settings_aod_active(const wristflow_settings_t *settings,
     const wristflow_watch_snapshot_t *clock)
 {
@@ -94,7 +102,7 @@ bool wristflow_settings_encode(const wristflow_settings_t *settings, uint8_t dat
 {
     if (!data || !wristflow_settings_valid(settings)) return false;
     memset(data, 0, WRISTFLOW_SETTINGS_BYTES);
-    data[0] = 'W'; data[1] = 'F'; data[2] = 12; data[3] = settings->brightness;
+    data[0] = 'W'; data[1] = 'F'; data[2] = 13; data[3] = settings->brightness;
     /* v11 uses an explicit face code (0 large, formerly diffusion; 1 simple), freeing bytes
      * 5..12 for AOD while retaining the 24-byte record/checksum boundary.
      * v5 belongs to the separate wrist-wake draft and is never reinterpreted. */
@@ -103,7 +111,7 @@ bool wristflow_settings_encode(const wristflow_settings_t *settings, uint8_t dat
     data[6] = (uint8_t)(settings->aod_start_minute >> 8);
     data[7] = (uint8_t)settings->aod_end_minute;
     data[8] = (uint8_t)(settings->aod_end_minute >> 8);
-    data[9] = (uint8_t)(settings->aod_mode | settings->aod_style << 1);
+    data[9] = (uint8_t)(settings->aod_mode | settings->aod_style << 1); /* v13: style in bits 1-2. */
     data[10] = settings->auto_brightness; /* v12; older versions require zero. */
     data[13] = (uint8_t)(settings->wrist_wake | settings->silent_mode << 1 |
         settings->face_long_press << 2 | settings->menu_layout << 3 | settings->dnd_mode << 4 |
@@ -122,7 +130,7 @@ bool wristflow_settings_encode(const wristflow_settings_t *settings, uint8_t dat
 bool wristflow_settings_decode(wristflow_settings_t *settings, const uint8_t *data, size_t size)
 {
     if (!settings || !data || size != WRISTFLOW_SETTINGS_BYTES ||
-        data[0] != 'W' || data[1] != 'F' || data[2] < 1 || data[2] > 12 || data[2] == 5) return false;
+        data[0] != 'W' || data[1] != 'F' || data[2] < 1 || data[2] > 13 || data[2] == 5) return false;
     uint32_t hash = checksum(data);
     for (unsigned i = 0; i < 4; ++i)
         if (data[20 + i] != (uint8_t)(hash >> (i * 8))) return false;
@@ -133,13 +141,14 @@ bool wristflow_settings_decode(wristflow_settings_t *settings, const uint8_t *da
         decoded.brightness = data[3];
         memset(decoded.face_id, 0, sizeof decoded.face_id);
         if (data[2] >= 11) {
-            if (data[4] > 1 || (data[9] & ~3U) || data[10] > (data[2] >= 12 ? 1U : 0U) || data[11] || data[12]) return false;
+            if (data[4] > 1 || (data[9] & ~(data[2] >= 13 ? 7U : 3U)) ||
+                data[10] > (data[2] >= 12 ? 1U : 0U) || data[11] || data[12]) return false;
             decoded.auto_brightness = data[2] >= 12 && data[10];
             strcpy(decoded.face_id, data[4] ? "simple" : "large");
             decoded.aod_start_minute = data[5] | (uint16_t)data[6] << 8;
             decoded.aod_end_minute = data[7] | (uint16_t)data[8] << 8;
             decoded.aod_mode = (wristflow_aod_mode_t)(data[9] & 1U);
-            decoded.aod_style = (wristflow_aod_style_t)((data[9] >> 1) & 1U);
+            decoded.aod_style = (wristflow_aod_style_t)((data[9] >> 1) & 3U);
         } else memcpy(decoded.face_id, data + 4, 9);
         decoded.wrist_wake = (data[13] & 1U) != 0;
         decoded.silent_mode = (data[13] & 2U) != 0;

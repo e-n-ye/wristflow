@@ -11,5 +11,11 @@
             <lv_label x="140" y="94" width="58" text="周一" style_text_font="aod_preview_14" />
             <lv_label x="26" y="124" width="175" text="~83%" style_text_font="aod_preview_32" />
         </lv_obj>
+        <!-- 12/10 UI-8b: 「跟随表盘」 preview of the 「大字」 AOD, sized like the face picker thumbnail. -->
+        <lv_obj name="aod_thumb_large" x="2" y="8" width="228" height="264" hidden="true" scrollable="false" clickable="false" style_bg_opa="0%" style_border_width="0" style_pad_all="0" style_radius="0" style_text_color="#fg_secondary">
+            <lv_label x="16" y="14" width="196" text="12月8日 周二" style_text_font="aod_preview_14" />
+            <lv_label x="0" y="46" width="228" text="10" style_text_font="display_outline_80" style_text_align="center" />
+            <lv_label x="0" y="136" width="228" text="08" style_text_font="display_outline_80" style_text_align="center" />
+        </lv_obj>
     </view>
 </component>

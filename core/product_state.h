@@ -28,9 +28,16 @@ typedef enum {
     WRISTFLOW_AOD_OFF, WRISTFLOW_AOD_SCHEDULED, WRISTFLOW_AOD_MODE_COUNT
 } wristflow_aod_mode_t;
 
+/* Stored values keep their v11 codes; FOLLOW (v13, 12/10 UI-8b) uses the
+ * current watch face's own AOD and falls back to CENTER for faces without one. */
 typedef enum {
-    WRISTFLOW_AOD_CENTER, WRISTFLOW_AOD_CORNER, WRISTFLOW_AOD_STYLE_COUNT
+    WRISTFLOW_AOD_CENTER, WRISTFLOW_AOD_CORNER, WRISTFLOW_AOD_FOLLOW, WRISTFLOW_AOD_STYLE_COUNT
 } wristflow_aod_style_t;
+
+/* What the resident AOD actually draws after resolving FOLLOW. */
+typedef enum {
+    WRISTFLOW_AOD_LAYOUT_CENTER, WRISTFLOW_AOD_LAYOUT_CORNER, WRISTFLOW_AOD_LAYOUT_LARGE
+} wristflow_aod_layout_t;
 
 typedef struct {
     uint8_t brightness;
@@ -60,6 +67,7 @@ bool wristflow_settings_equal(const wristflow_settings_t *a, const wristflow_set
  * a schedule. Effective state is derived, never persisted at a clock boundary. */
 bool wristflow_settings_dnd_active(const wristflow_settings_t *settings,
     const wristflow_watch_snapshot_t *clock);
+wristflow_aod_layout_t wristflow_aod_layout(const wristflow_settings_t *settings);
 bool wristflow_settings_aod_active(const wristflow_settings_t *settings,
     const wristflow_watch_snapshot_t *clock);
 bool wristflow_settings_encode(const wristflow_settings_t *settings, uint8_t data[WRISTFLOW_SETTINGS_BYTES]);

@@ -384,7 +384,7 @@ lv_obj_t *wristflow_settings_screen(wristflow_ui_shell_t *shell, wristflow_surfa
         obj = row(list, "display_aod", "息屏显示", "关闭");
         lv_obj_set_style_text_font(named(obj, "row_title"), notification_22, 0);
         route(obj, WRISTFLOW_SURFACE_AOD_SETTINGS, shell);
-        obj = row(list, "display_aod_styles", "默认息屏样式", "居中数字");
+        obj = row(list, "display_aod_styles", "默认息屏样式", "跟随表盘");
         lv_obj_set_style_text_font(named(obj, "row_title"), notification_22, 0);
         lv_obj_set_style_text_font(named(obj, "row_detail"), notification_22, 0);
         route(obj, WRISTFLOW_SURFACE_AOD_STYLES, shell);
@@ -631,7 +631,7 @@ void wristflow_settings_refresh(lv_obj_t *root, wristflow_surface_t surface, wri
     }
     else if (surface == WRISTFLOW_SURFACE_DISPLAY_SETTINGS) {
         label(named(named(root, "display_aod"), "row_detail"), settings.aod_mode == WRISTFLOW_AOD_SCHEDULED ? "定时开启" : "关闭");
-        label(named(named(root, "display_aod_styles"), "row_detail"), settings.aod_style == WRISTFLOW_AOD_CENTER ? "居中数字" : "左上数字");
+        label(named(named(root, "display_aod_styles"), "row_detail"), wristflow_aod_style_name(settings.aod_style));
         label(named(named(root, "display_wrist"), "row_detail"), settings.wrist_wake ? "开启" : "关闭");
         snprintf(value, sizeof value, "%u%%", settings.brightness);
         label(named(named(root, "display_brightness"), "row_detail"), wristflow_ui_shell_auto_brightness(shell) ? "自动亮度" : value);

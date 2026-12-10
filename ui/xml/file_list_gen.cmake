@@ -69,6 +69,8 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/fonts/clock_80_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/compass_32_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/display_216_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/fonts/display_outline_80_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/fonts/display_outline_216_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/guide_40_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/icons_20_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/icons_34_data.c

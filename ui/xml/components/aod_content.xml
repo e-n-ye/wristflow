@@ -11,5 +11,11 @@
             <lv_label name="aod_corner_weekday" x="240" y="160" width="100" text="周一" />
             <lv_label name="aod_corner_battery" x="44" y="212" width="300" text="~83%" style_text_font="metric_56" />
         </lv_obj>
+        <!-- 12/10 UI-8b: 「大字」 own AOD, outlined digits at the main face positions. -->
+        <lv_obj name="aod_large" width="390" height="450" hidden="true" scrollable="false" clickable="false" style_bg_opa="0%" style_border_width="0" style_pad_all="0" style_radius="0" style_text_color="#fg_secondary">
+            <lv_label name="aod_large_date" x="24" y="24" width="342" text="12月8日 周二" style_text_font="body_20" />
+            <lv_label name="aod_large_hour" x="0" y="72" width="390" text="10" style_text_font="display_outline_216" style_text_align="center" />
+            <lv_label name="aod_large_minute" x="0" y="248" width="390" text="08" style_text_font="display_outline_216" style_text_align="center" />
+        </lv_obj>
     </view>
 </component>
