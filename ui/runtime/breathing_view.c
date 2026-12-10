@@ -52,9 +52,10 @@ static void render(wristflow_breathing_view_t *v)
 {
     if (v->session.phase != WRISTFLOW_BREATHING_RUNNING) release_awake(v);
     else if (!v->holding) {
+        /* An existing owner, such as serial-awake, already keeps the screen
+         * on. Keep training and retry the remaining lease on the next frame. */
         v->holding = wristflow_ui_shell_acquire_awake(v->shell, v, "breathing training",
             v->session.minutes * 60000U - v->session.elapsed_ms, expired);
-        if (!v->holding) { wristflow_breathing_end(&v->session); v->page = HOME; }
     }
     if (!v->root) return;
     if (v->dialog) lv_obj_set_flag(v->dialog, LV_OBJ_FLAG_HIDDEN, v->covered);
