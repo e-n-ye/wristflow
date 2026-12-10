@@ -1,7 +1,8 @@
 <component>
-    <view width="342" height="70" scrollable="false" clickable="false" style_bg_color="#bg_surface" style_bg_opa="100%" style_border_width="0" style_radius="12" style_pad_all="0" style_text_color="#fg_primary">
-        <lv_label x="16" align="left_mid" text="&#xf024;" style_text_font="icons_20" style_text_color="#fg_secondary" />
-        <lv_label name="lap_number" x="46" align="left_mid" width="56" text="01" style_text_font="title_24" />
-        <lv_label name="lap_elapsed" x="-16" align="right_mid" width="212" text="00:05.06" style_text_font="title_24" style_text_align="right" />
+    <!-- 12/10 round fix: back to the capsule row with a white flag (user preference), on the unified card surface. -->
+    <view width="342" height="56" scrollable="false" clickable="false" style_bg_color="#bg_surface" style_bg_opa="100%" style_border_width="0" style_radius="28" style_pad_all="0" style_text_color="#fg_primary">
+        <lv_label x="18" align="left_mid" text="&#xf024;" style_text_font="icons_20" />
+        <lv_label name="lap_number" x="48" align="left_mid" width="56" text="01" style_text_font="title_24" />
+        <lv_label name="lap_elapsed" x="-18" align="right_mid" width="212" text="00:05.06" style_text_font="title_24" style_text_align="right" />
     </view>
 </component>

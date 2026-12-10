@@ -563,12 +563,14 @@ int main(int argc, char **argv)
     /* Sky-blue daytime arc: apex (168,3) is high and opaque. */
     lv_color32_t apex = track_px[3 * 336 + 168];
     assert(apex.blue > 200 && apex.red < 140 && apex.alpha > 150);
-    /* A solid grey horizon spans sunrise..sunset at y=83 and stops at the crossings. */
-    lv_color32_t horizon = track_px[83 * 336 + 168];
-    assert(horizon.alpha > 200 && horizon.red > 40 && horizon.red < 90 && horizon.red == horizon.blue);
-    assert(track_px[83 * 336 + 10].alpha == 0 && track_px[83 * 336 + 326].alpha == 0);
-    /* Weather A drops the below-horizon extensions. */
-    assert(track_px[110 * 336 + 20].alpha == 0 && track_px[110 * 336 + 320].alpha == 0);
+    /* 12/10 round fix: a dashed grey horizon (6 px on, 6 px off from x=8) spans the panel. */
+    lv_color32_t horizon = track_px[83 * 336 + 167];
+    assert(horizon.alpha > 200 && horizon.red > 90 && horizon.red < 120 && horizon.red == horizon.blue);
+    assert(track_px[83 * 336 + 173].alpha < 16);
+    assert(track_px[83 * 336 + 11].alpha > 200 && track_px[83 * 336 + 323].alpha > 200);
+    /* The arc dips below the horizon at both ends in muted grey. */
+    lv_color32_t dip = track_px[108 * 336 + 20];
+    assert(dip.alpha > 150 && dip.red < 90 && dip.red == dip.blue && track_px[108 * 336 + 316].alpha > 150);
     int sun_center_x = lv_obj_get_x(sun_position) + lv_obj_get_width(sun_position) / 2;
     int sun_center_y = lv_obj_get_y(sun_position) + lv_obj_get_height(sun_position) / 2;
     /* Track image global position is x=27..363, y=157..285. The point is

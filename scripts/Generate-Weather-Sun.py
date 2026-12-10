@@ -26,10 +26,15 @@ def stroke(first, last, color):
     draw.line(points, fill=color, width=4 * SCALE, joint="curve")
 
 
-# Weather A (UI batch 4, 12/09): black page, sky-blue day arc, solid grey horizon
-# between sunrise and sunset; no below-horizon extension.
-draw.line([(RISE_X * SCALE, HORIZON * SCALE), (SET_X * SCALE, HORIZON * SCALE)],
-          fill=(0x3f, 0x3f, 0x3f, 255), width=2 * SCALE)
+# Weather A (UI batch 4, 12/09): black page, sky-blue day arc.
+# 12/10 round fix (user): dashed horizon across the panel, and the arc dips a
+# little below it at both ends in muted grey, as in the original page.
+DIP = 30
+for x in range(8, WIDTH - 8, 12):
+    draw.line([(x * SCALE, HORIZON * SCALE), ((x + 6) * SCALE, HORIZON * SCALE)],
+              fill=(0x6b, 0x6b, 0x6b, 255), width=2 * SCALE)
+stroke(RISE_X - DIP, RISE_X, (0x4a, 0x4a, 0x4a, 255))
+stroke(SET_X, SET_X + DIP, (0x4a, 0x4a, 0x4a, 255))
 stroke(RISE_X, SET_X, (0x59, 0xb8, 0xff, 255))
 
 canvas.resize((WIDTH, HEIGHT), Image.Resampling.LANCZOS).save(OUTPUT)

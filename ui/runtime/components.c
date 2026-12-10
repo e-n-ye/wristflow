@@ -70,27 +70,38 @@ typedef struct {
     const char *id;
     const void *const *neutral;
     const void *const *white;
+    const void *const *neutral_small, *const *white_small; /* 28 px, component editor (12/10). */
 } card_icon_t;
 
 static const card_icon_t card_icons[] = {
-    {"heart_rate", &card_icon_heart_rate, &card_icon_heart_rate_white},
-    {"battery", &card_icon_battery, &card_icon_battery_white},
-    {"blood_oxygen", &card_icon_blood_oxygen, &card_icon_blood_oxygen_white},
-    {"stress", &card_icon_stress, &card_icon_stress_white},
-    {"steps", &card_icon_steps, &card_icon_steps_white},
-    {"standing", &card_icon_standing, &card_icon_standing_white},
-    {"calories", &card_icon_calories, &card_icon_calories_white},
-    {"active_minutes", &card_icon_active_minutes, &card_icon_active_minutes_white},
-    {"weather", &card_icon_weather, &card_icon_weather_white},
-    {"sleep", &card_icon_sleep, &card_icon_sleep_white},
-    {"alarm", &card_icon_alarm, &card_icon_alarm_white},
+    {"heart_rate", &card_icon_heart_rate, &card_icon_heart_rate_white, &card_icon_heart_rate_28, &card_icon_heart_rate_white_28},
+    {"battery", &card_icon_battery, &card_icon_battery_white, &card_icon_battery_28, &card_icon_battery_white_28},
+    {"blood_oxygen", &card_icon_blood_oxygen, &card_icon_blood_oxygen_white, &card_icon_blood_oxygen_28, &card_icon_blood_oxygen_white_28},
+    {"stress", &card_icon_stress, &card_icon_stress_white, &card_icon_stress_28, &card_icon_stress_white_28},
+    {"steps", &card_icon_steps, &card_icon_steps_white, &card_icon_steps_28, &card_icon_steps_white_28},
+    {"standing", &card_icon_standing, &card_icon_standing_white, &card_icon_standing_28, &card_icon_standing_white_28},
+    {"calories", &card_icon_calories, &card_icon_calories_white, &card_icon_calories_28, &card_icon_calories_white_28},
+    {"active_minutes", &card_icon_active_minutes, &card_icon_active_minutes_white, &card_icon_active_minutes_28, &card_icon_active_minutes_white_28},
+    {"weather", &card_icon_weather, &card_icon_weather_white, &card_icon_weather_28, &card_icon_weather_white_28},
+    {"sleep", &card_icon_sleep, &card_icon_sleep_white, &card_icon_sleep_28, &card_icon_sleep_white_28},
+    {"alarm", &card_icon_alarm, &card_icon_alarm_white, &card_icon_alarm_28, &card_icon_alarm_white_28},
 };
 
-static const void *card_icon(const char *id, bool colour)
+static const void *card_icon(const char *id, bool colour, bool small)
 {
-    for (size_t i = 0; id && i < sizeof card_icons / sizeof card_icons[0]; ++i)
-        if (!strcmp(id, card_icons[i].id)) return colour ? *card_icons[i].white : *card_icons[i].neutral;
+    for (size_t i = 0; id && i < sizeof card_icons / sizeof card_icons[0]; ++i) {
+        if (strcmp(id, card_icons[i].id)) continue;
+        if (small) return colour ? *card_icons[i].white_small : *card_icons[i].neutral_small;
+        return colour ? *card_icons[i].white : *card_icons[i].neutral;
+    }
     return NULL;
+}
+
+/* Editor cards declare a 28 px icon slot; home cards use 56 px. */
+static bool small_icon_slot(lv_obj_t *card)
+{
+    lv_obj_t *image = lv_obj_find_by_name(card, "icon_image");
+    return image && lv_obj_get_style_width(image, LV_PART_MAIN) < 56;
 }
 
 /* Show the baked icon when the app has one; otherwise keep the font glyph. */
@@ -135,7 +146,7 @@ static void paint(lv_obj_t *card, const wristflow_component_t *component,
     lv_color_t fg = component->variant ? lv_color_white() : lv_color_hex(app->color);
     lv_obj_t *icon = lv_obj_find_by_name(card, "icon_label");
     if (icon) { lv_label_set_text(icon, app->icon); lv_obj_set_style_text_color(icon, fg, 0); }
-    set_card_icon(card, card_icon(app->id, component->variant != 0));
+    set_card_icon(card, card_icon(app->id, component->variant != 0, small_icon_slot(card)));
     lv_obj_set_style_bg_color(card, component->variant ? lv_color_hex(app->color) : BG_SURFACE, 0);
     lv_obj_set_style_text_color(named(card, "caption_label"),
         component->variant ? lv_color_white() : FG_SECONDARY, 0);
