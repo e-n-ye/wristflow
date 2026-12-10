@@ -416,7 +416,7 @@
   - 大字息屏两排数字与主表盘同位，日期沿用主表盘位置和 `body_20`。未校时显示两排短横线并隐藏日期。描边和日期用 `fg_secondary`（#A3A3A3），比选样的约 #5A5A5A 亮，原因是息屏只有 8% 亮度。颜色与线宽待用户看图和上板确认。
   - 驻留改按解析后的画面工作，只有左上数字请求电量。串口日志增加 `layout=` 字段。
   - 官方 Editor 导出两次，第二次把缩略图两排数字下移，避开日期。主机 `ctest --test-dir artifacts/ui-8b/host --output-on-failure -j 6` 105/105，覆盖 v13 编解码、旧版本迁移、三槽拖动与应用、跟随缩略图、大字息屏与未校时。与 UI-8a 的 300 张快照逐像素比较，只有选择器首屏 1 张变化，另新增 3 张。
-  - `scripts/Build.ps1` 构建 Product（`artifacts/product/20261210-140338-000/`）和 UI Demo（`artifacts/ui_demo/20261210-140605-013/`）通过。`main.bin` 分别为 3,410,920／3,050,996 B，比 UI-8a 分别增 109,064／108,184 B，主要是 216 px 描边字库。未烧录，未上板。对照页为本机 `artifacts/ui-8b/compare.html`。
+  - `scripts/Build.ps1` 构建 Product（`artifacts/product/20261210-140338-000/`）和 UI Demo（`artifacts/ui_demo/20261210-140605-013/`）通过。`main.bin` 分别为 3,410,920／3,050,996 B，比 UI-8a 分别增 109,064／108,184 B，主要是 216 px 描边字库。未烧录，未上板。对照页为本机 `artifacts/ui-8b/compare.html`，用户 12/10 验收通过，描边保持 #A3A3A3，真机亮度随下次上板查看。
 
 <a id="ui-3-icon-samples-20261203"></a>
 ### UI-3 首批图标样张（12/03，历史）
