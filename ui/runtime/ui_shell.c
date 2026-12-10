@@ -13,6 +13,7 @@
 
 #define PAGE_WIDTH 390
 #define PAGE_HEIGHT 450
+#define GESTURE_EDGE_WIDTH 40
 
 typedef struct {
     wristflow_ui_shell_t *shell;
@@ -414,7 +415,7 @@ static void app_pressed(lv_event_t *event)
     lv_point_t point;
     if (input) {
         lv_indev_get_point(input, &point);
-        shell->edge_press = point.x <= 40;
+        shell->edge_press = point.x <= GESTURE_EDGE_WIDTH;
         shell->edge_origin = point;
     }
 }
@@ -717,10 +718,13 @@ static void gesture(lv_event_t *event)
     } else if (direction == LV_DIR_BOTTOM) {
         if (shell->navigation.surface == WRISTFLOW_SURFACE_HOME && shell->navigation.page_index == 0 && shell->notifications)
             handled = wristflow_ui_shell_open_notification(shell, false, 0);
-        else handled = wristflow_ui_shell_close_controls(shell);
-    }
-    else if (direction == LV_DIR_TOP)
+        else if (shell->click_pointer == input && shell->click_down &&
+                 shell->click_origin.y < GESTURE_EDGE_WIDTH)
+            handled = wristflow_ui_shell_close_controls(shell);
+    } else if (direction == LV_DIR_TOP && shell->click_pointer == input && shell->click_down &&
+               shell->click_origin.y >= PAGE_HEIGHT - GESTURE_EDGE_WIDTH) {
         handled = wristflow_ui_shell_open_controls(shell);
+    }
     if (handled) lv_indev_wait_release(input);
 }
 

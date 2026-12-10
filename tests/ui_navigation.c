@@ -130,13 +130,13 @@ int main(int argc, char **argv)
     lv_display_set_buffers(display, draw_buffer, NULL, sizeof draw_buffer, LV_DISPLAY_RENDER_MODE_PARTIAL);
     lv_display_set_flush_cb(display, flush);
     wristflow_ui_init("");
-    wristflow_demo_start();
-    lv_obj_update_layout(lv_screen_active());
     lv_indev_t *input = lv_indev_create();
     lv_indev_set_type(input, LV_INDEV_TYPE_POINTER);
     lv_indev_set_display(input, display);
     lv_indev_set_read_cb(input, read_pointer);
     lv_timer_set_period(lv_indev_get_read_timer(input), 16);
+    wristflow_demo_start();
+    lv_obj_update_layout(lv_screen_active());
     lv_obj_t *face = lv_screen_active();
     carousel = lv_obj_find_by_name(face, "demo_carousel");
     assert(carousel && page_index() == 0);
@@ -210,7 +210,7 @@ int main(int argc, char **argv)
     assert(page_index() == 1);
     swipe(input, 60, 180, 330, 180);
     swipe(input, 330, 180, 60, 180);
-    swipe(input, 195, 330, 195, 80);
+    swipe(input, 195, 449, 195, 200);
     assert(lv_screen_active() == face && page_index() == 1);
     swipe(input, 60, 180, 330, 180);
     swipe(input, 195, 100, 195, 340);
@@ -219,17 +219,25 @@ int main(int argc, char **argv)
     sample(input, 190, 180, LV_INDEV_STATE_RELEASED);
     assert(lv_screen_active() == face);
 
+    swipe(input, 195, 330, 195, 80);
+    assert(lv_screen_active() == face);
+    swipe(input, 195, 409, 195, 160);
+    assert(lv_screen_active() == face);
+
     for (int cycle = 0; cycle < 3; ++cycle)
     {
-        swipe(input, 195, 330, 195, 80);
+        swipe(input, 195, 410, 195, 160);
         lv_obj_t *control = lv_screen_active();
         assert(control != face && lv_obj_find_by_name(control, "keep_awake_button"));
         if (cycle == 0)
             snapshot("navigation_control_center");
         swipe(input, 100, 383, 330, 383);
         assert(lv_screen_active() == control);
-        /* Start on the button to verify its child gesture reaches the screen. */
         swipe(input, 100, 140, 100, 340);
+        assert(lv_screen_active() == control);
+        swipe(input, 195, 40, 195, 290);
+        assert(lv_screen_active() == control);
+        swipe(input, 195, cycle == 0 ? 17 : 39, 195, 290);
         assert(lv_screen_active() == face);
     }
     lv_indev_t *keypad = lv_indev_create();

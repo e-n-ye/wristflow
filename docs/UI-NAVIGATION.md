@@ -1,5 +1,16 @@
 # 页面栈与视图生命周期
 
+<a id="control-center-edge-gestures"></a>
+## 2026-12-10 控制中心边缘手势
+
+表盘第 0 页停稳时，从底部 40 px（`y=410–449`）向上滑打开控制中心。控制中心从顶部 40 px（`y=0–39`）向下滑收起。两个区域按首次按下的坐标判定，采用现有左边缘返回的约 40 px 尺度，顶部区域覆盖 `y=17` 的抓手。Product 表盘第 0 页下滑进通知，主页卡片横滑轮播，控制中心按钮短按、长按和拖动过滤均沿用原行为。
+
+基线 `11a20ef` 的控制中心进出无起点限制，入口已有表盘第 0 页及轮播停稳的检查。锁定 LVGL 的进场动画向上移动，退场向下移动。表盘中部上滑触发整屏切换可解释操作者所说的「上滑怪怪的」，实际手感待同版上板复验。
+
+主机 Debug 全量 CTest 105/105。`ui_navigation` 用真实 LVGL 指针覆盖边缘内外相邻坐标、抓手下滑、中央滑动和卡片页底边缘上滑。旧源码运行新测试时，表盘中央上滑用例失败。`settings_ui` 按钮回归和 `notifications_ui` 表盘下滑回归通过。测试记录在本机 `artifacts/edge-host/ctest-build.log`。
+
+Product 与 UI Demo 使用 `Build.ps1 -Example product` 和 `Build.ps1 -Example ui_demo` 各加 `-Jobs 8` 编译通过。独立工作树以本机 `artifacts/edge-firmware/` 的构建脚本副本指向主工作树的锁定 SDK，继续调用官方 SCons。清单分别为本机 `artifacts/product/20261210-195451-571/result.json`、`artifacts/ui_demo/20261210-200119-679/result.json`，源码及产物哈希均已回读核对。真机待验证边缘起手、按钮点击和表盘通知入口。
+
 <a id="carousel-scroll-state-20261021"></a>
 ## 2026-10-21 主页环滚动结束补提交与只读取证
 
