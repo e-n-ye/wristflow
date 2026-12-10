@@ -12,7 +12,7 @@
 - 列表滑动时误触选中（滑动被当成点击）。
 - 通知收不到：12/09 第 3 批上板后，手机发消息，红米手表正常收到，WristFlow 未收到。串口只读 `wf_ble status` 显示 `connected=1 subscribed=1`，天气已从手机送达，但本次启动后通知 `added=0 rejected=0`，即手表未收到任何通知帧，优先查手机端转发（通知使用权、应用白名单、监听服务存活）。原始回执在本机 `artifacts/ui-batch3/ble-query-1/`。[总览与发现](UI-DESIGN.md#ui-unify-overview-20261209)
 
-**有线安装器插行（12/09）**　`codex/installer-charge-log-splice` 已实现常亮期间抑制例行电源日志、完整回执行内匹配、受损快照限次重读及 RTS 前同令牌清理。12/09 保存交接回执及 12/04、12/08 原流已离线回放，完整 CTest 105/105、Product 编译及本地候选 `2026120999` 的 `plan` 通过。12/09 由 GPT-6.2-Sol（high）完成，原 PR #359 因 STATUS 冲突改从 main 重开。实机当前为稳定 A `2026120902`（UI 第 3 批候选）。下一步由主会话在获授权的修复候选窗口验证插线时的快照、保存回执和常亮释放，全程不发 RTS。[验证记录与最小补验](OTA-PREPARATION.md#wired-ab-charge-log-splice-20261209)
+**有线安装器插行（12/10 交接）**　源提交 `1045d99` 仍在 `origin/codex/installer-charge-log-splice`，等价实现已由 PR #360 合入主线 `5ade840`。12/10 清理独立工作树时，未迁出的本地回放输出和构建产物已删除；原工作树外的 UART 输入仍可读，已用 `946c94d` 离线补跑 Python 快照 15/15。不重开实现、不阻塞 UI 整轮；待纳入下一次获授权的有线窗口，最小补验为同端点的 `ready`／`expired` 及常亮令牌释放，绝不发 RTS。[证据与补验范围](OTA-PREPARATION.md#wired-ab-charge-log-splice-20261209)
 
 **12/09 开工交接（UI 选样，已由上条取代）**　原计划先按 [12/08 用户选样](UI-DESIGN.md#ui-review-choices-20261208)细化各页和主页卡片的剩余选择，确认后再准备 LVGL XML 落地。呼吸训练只改画面，保留训练中横滑、结束与重新开始的交互。12/08 本轮止于记录与保存参考截图。
 
