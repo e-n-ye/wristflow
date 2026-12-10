@@ -438,6 +438,12 @@
   - **动画**：`ui/runtime/boot_splash.c/h` 共 1.5 s：文字淡入 350 ms（三次缓出）、停留、最后 350 ms 线性淡出；细线 900 ms 内从中间展开到 120 px。只改两段文字透明度和细线宽度／透明度，黑底不透明，避免全屏透明图层。`version` 为 0 时隐藏版本行；删除对象即停止动画。
   - **验证**：官方 Editor 2.0.1 两次导出均生成 `boot_splash_gen.c/h`，其余生成文件只有换行差异，已还原；输出区的「Failed to get object area … timed out」是预览取坐标超时，不影响导出。新增主机测试 `boot_splash_ui`（首帧全暗、400 ms 时文字全显而细线 100 px 居中、900 ms 时 120 px、结束全透明、版本 0 隐藏、删除后计时器安全），主机 CTest 107/107。Product（`artifacts/product/20261210-213620-262/`，`main.bin` 3,468,608 B，较 `2026121004` 构建多 16 B，尚未调用）与 UI Demo（`artifacts/ui_demo/20261210-213906-700/`，3,105,780 B）编译通过。未上板。
   - **接入另做**：各开机路径接入、USB 插入唤醒后一次充电页、OTA 成功提示排在动画之后及 PWRKEY 门限，按用户分工交 GPT-6.2-Sol（high）后续 PR；接入点为 Product `wf_product_key_boot_overlay`。
+- <a id="ui-batch5-cards-20261210"></a>**第 5 批新卡外观（12/10，分支 `codex/ui-batch5-cards`）**　按 [12/08 R3 选样](#ui-review-choices-20261208)与[数据交接](COMPONENT-EDITOR.md#r3-cards-runtime-handoff-20261210)，主会话写 XML，用户官方导出。用户看过 R3 与 LVGL 实渲对照（本机 `artifacts/ui-batch5-cards-20261210/index.html`）后确认：改用批次 1～6b 统一后的卡片排版（56 px UI-3 图标左上、`value_36` 值、`body_20` 说明），R3 图标右侧的标题改为状态行。
+  - **组件**：`card_status_quarter`（倒计时、呼吸 1/4；继承 `card_container`，加 `card_status` 状态行与 `card_track`／`card_progress` 133×3 进度轨，进度色新令牌 `countdown_progress` `#F5B048`）；`weather_quarter_card`（城市名用与天气页相同的 `notification_22`，任意城市名有字形）；`steps_half_card`（`metric_56` 步数、目标行、24 根 8 px 柱 `steps_bar_0..23`，底边对齐卡内 y 150，最高 36 px，`aod_preview_14` 轴标 00／12／24）。
+  - **资源**：`scripts/generate_card_icons.py` 增加倒计时（`#008CFF`）与呼吸（`#0867C6`，由 UI-3 绘制的三道水波生成形状）两组 56／28 px 常态与白色卡图标。`value_36` 增加「次」。字体文件本身没有「万」，步数目标写作「63% / 10000」。
+  - **验证**：官方 Editor 2.0.1 两次导出（第二次改步数目标写法并新增天气卡），其余生成文件只有换行差异，已还原。新增主机测试 `home_cards_ui`（对象名、尺寸、24 柱位置与共同底边，并输出两页实渲），主机 CTest 108/108。Product（`artifacts/product/20261210-222332-065/`，`main.bin` 3,477,624 B）与 UI Demo（`artifacts/ui_demo/20261210-222536-802/`，3,112,908 B）编译通过；新组件尚未被运行时引用。未上板。数据接入、默认三页和编辑器选择另交后端。
+- <a id="charging-samples-20261210"></a>**插入充电页新样张（12/10，用户决定保持 R5 C）**　GPT-6.2-Sol（high）出了 A 中轴横条、B 电量卡片、C 左列侧轨三向 8 状态样张（本机 `artifacts/charging-ui-samples-20261210/`）。用户看图后决定保持现行 R5 C 边框分段，不改充电页。
+
 
 <a id="ui-3-icon-samples-20261203"></a>
 ### UI-3 首批图标样张（12/03，历史）

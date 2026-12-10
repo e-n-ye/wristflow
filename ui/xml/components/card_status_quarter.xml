@@ -1,0 +1,17 @@
+<component>
+	<!-- Batch 5 (12/10): a quarter card with a status line beside the icon and an optional progress track.
+	     Countdown: status 运行中/已暂停/上次, value remaining, track = elapsed share.
+	     Breathing: status 今日, value N次, caption last session; track hidden. -->
+	<api>
+		<prop name="card_title" type="string" default="倒计时" />
+		<prop name="metric_val" type="string" default="04:32" />
+		<prop name="status_text" type="string" default="运行中" />
+	</api>
+
+	<view extends="card_container" card_title="$card_title" metric_val="$metric_val">
+		<lv_label name="card_status" x="80" y="31" width="71" long_mode="dots" text="$status_text" style_text_font="body_20" style_text_color="#fg_secondary" />
+		<lv_obj name="card_track" x="16" y="166" width="133" height="3" scrollable="false" clickable="false" style_bg_color="#control_off" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0">
+			<lv_obj name="card_progress" x="0" y="0" width="12" height="3" scrollable="false" clickable="false" style_bg_color="#countdown_progress" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0" />
+		</lv_obj>
+	</view>
+</component>

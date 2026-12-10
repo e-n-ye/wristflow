@@ -22,6 +22,7 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/components/breathing_ring_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/breathing_training_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/card_container_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/card_status_quarter_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/charging_panel_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/choice_confirm_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/compass_calibration_gen.c
@@ -53,6 +54,7 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/components/settings_row_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/settings_switch_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/status_toast_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/steps_half_card_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/stopwatch_lap_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/tile_full_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/tile_grid_gen.c
@@ -63,6 +65,7 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/components/weather_day_row_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/weather_hour_column_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/weather_hour_page_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/weather_quarter_card_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/aod_preview_14_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/aod_preview_32_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/aod_preview_48_data.c
@@ -99,10 +102,18 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_blood_oxygen_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_blood_oxygen_white_28_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_blood_oxygen_white_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_breathing_28_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_breathing_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_breathing_white_28_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_breathing_white_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_calories_28_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_calories_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_calories_white_28_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_calories_white_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_countdown_28_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_countdown_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_countdown_white_28_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_countdown_white_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_heart_rate_28_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_heart_rate_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_heart_rate_white_28_data.c
