@@ -29,7 +29,8 @@ impl Session<'_> {
         self.tool.debug_command(SifliUartCommand::Enter)?;
         let aliases=[self.tool.debug_read_word32(0x5004206c)?,self.tool.debug_read_word32(0x50042070)?,
                      self.tool.debug_read_word32(0x50042074)?];
-        if self.cfg.action==Action::TraceOriginalA || self.cfg.action == Action::InspectHealthB {
+        if self.cfg.action==Action::TraceOriginalA || self.cfg.action == Action::InspectHealthB ||
+            self.cfg.action.current_display_pair() {
             let prior=self.tool.debug_read_word32(0x500cb044)?;
             self.checkpoint(json!({"ordinary_rtc_word":prior}))?;
             require(prior==0,"Ordinary startup requires a clear OTA word")?;

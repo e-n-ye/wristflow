@@ -110,6 +110,7 @@ def build_host(args):
     src = [crate / p for p in ("Cargo.toml", "Cargo.lock", "src/bin/wristflow-ota-first-install.rs",
            "src/first_media.rs", "src/trace_media.rs", "src/first_wire.rs", "src/first_reads.rs", "src/common.rs", "src/port.rs",
            "src/sector.rs", "src/simulated.rs")]
+    src += [ROOT / name for name in ("scripts/ota_usb_journal.c", "core/ota_ab.c", "core/ota_ab.h")]
     records = [file_record(p, ROOT) for p in src]
     cargo, cc = args.cargo.resolve(), args.cc.resolve()
     target = args.target_dir.resolve()
@@ -117,6 +118,11 @@ def build_host(args):
                RUSTC=str(cargo.with_name("rustc.exe")), CC=str(cc), CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER=str(cc))
     env["PATH"] = os.pathsep.join((str(cc.parent), str(cargo.parent), env.get("PATH", "")))
     args.out.mkdir(parents=True, exist_ok=False)
+    codec = args.out / "ota-usb-journal.exe"
+    with (args.out / "codec.log").open("xb") as log:
+        subprocess.run([str(cc), "-std=c11", "-Wall", "-Wextra", "-Werror", "-O2", "-static", "-Icore",
+                        "scripts/ota_usb_journal.c", "core/ota_ab.c", "-o", str(codec)],
+                       cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, check=True, timeout=60)
     name = "wristflow-ota-first-install"
     for mode in ("test", "build"):
         cmd = [str(cargo), mode, "--locked", "--offline", "--target", "x86_64-pc-windows-gnu",
@@ -129,7 +135,7 @@ def build_host(args):
     exe = args.out / (name + ".exe")
     shutil.copyfile(target / "x86_64-pc-windows-gnu/release" / exe.name, exe)
     result = dict(kind="original-board-first-install", sources=records, executable=file_record(exe, ROOT),
-                  device_actions=False, sdk_lock=file_record(ROOT / "sdk.lock.json", ROOT))
+                  device_actions=False, codec=file_record(codec, ROOT), sdk_lock=file_record(ROOT / "sdk.lock.json", ROOT))
     write_json(args.out / "result.json", result)
     return result
 
