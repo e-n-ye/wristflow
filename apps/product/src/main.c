@@ -426,7 +426,7 @@ typedef struct {
     rt_device_t lcd;
     lv_obj_t *cover;
     wristflow_watch_snapshot_t snapshot;
-    wristflow_aod_style_t style;
+    wristflow_aod_layout_t layout;
 } resident_context_t;
 static bool resident_observe(wf_panel_observation_t *value, void *context)
 { return panel_observe(value, ((resident_context_t *)context)->lcd); }
@@ -445,7 +445,7 @@ static bool resident_draw(void *context)
     if (!resident->cover) resident->cover = aod_content_create(lv_layer_top(), false, true);
     lv_obj_remove_flag(resident->cover, LV_OBJ_FLAG_HIDDEN);
     lv_obj_move_foreground(resident->cover);
-    wristflow_aod_render(resident->cover, &resident->snapshot, resident->style,
+    wristflow_aod_render(resident->cover, &resident->snapshot, resident->layout,
         resident->snapshot.utc_seconds / 60U % 4U);
     lv_refr_now(NULL);
     return panel_drain(resident->lcd);
@@ -620,13 +620,13 @@ static void screen_off(rt_device_t lcd, rt_device_t touch, lv_indev_t *pointer, 
         resident.snapshot.hour_24 = wall.hour_24;
         resident.snapshot.minute = wall.minute;
         resident.snapshot.utc_seconds = wall.utc_seconds;
-        resident.style = settings.aod_style;
+        resident.layout = wristflow_aod_layout(&settings);
         events = 0;
         bool show_aod = !charge_monitor && !aod.failed &&
             wristflow_settings_aod_active(&settings, &resident.snapshot);
         /* Only the corner style consumes battery data. Neither this request
          * nor its POWER completion creates a timer or another request. */
-        bool needs_power = show_aod && settings.aod_style == WRISTFLOW_AOD_CORNER;
+        bool needs_power = show_aod && resident.layout == WRISTFLOW_AOD_LAYOUT_CORNER;
         wristflow_product_power_aod(needs_power);
         uint32_t minute = resident.snapshot.utc_seconds / 60U;
         if (!needs_power) power_minute = UINT32_MAX;
@@ -658,8 +658,8 @@ static void screen_off(rt_device_t lcd, rt_device_t touch, lv_indev_t *pointer, 
                 rendered_battery_unknown = resident.snapshot.battery_unavailable;
                 rendered_battery = resident.snapshot.battery_percent;
                 rendered_estimate = resident.snapshot.power.estimate_valid;
-                rt_kprintf("[aod-display] minute=%lu style=%u brightness=%u battery_valid=%u percent=%u\n",
-                    (unsigned long)minute, settings.aod_style, WF_AOD_BRIGHTNESS,
+                rt_kprintf("[aod-display] minute=%lu style=%u layout=%u brightness=%u battery_valid=%u percent=%u\n",
+                    (unsigned long)minute, settings.aod_style, resident.layout, WF_AOD_BRIGHTNESS,
                     !resident.snapshot.battery_unavailable, resident.snapshot.battery_percent);
             }
             resident_publish(&aod);

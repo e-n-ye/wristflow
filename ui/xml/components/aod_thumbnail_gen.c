@@ -125,6 +125,43 @@ lv_obj_t * aod_thumbnail_create(lv_obj_t * parent, bool center_hidden, bool corn
         lv_label_set_text(lv_label_5, "~83%");
         lv_obj_set_style_text_font(lv_label_5, aod_preview_32, 0);
 
+        lv_obj_t * aod_thumb_large = lv_obj_create(lv_obj_0);
+        lv_obj_set_name(aod_thumb_large, "aod_thumb_large");
+        lv_obj_set_x(aod_thumb_large, 2);
+        lv_obj_set_y(aod_thumb_large, 8);
+        lv_obj_set_width(aod_thumb_large, 228);
+        lv_obj_set_height(aod_thumb_large, 264);
+        lv_obj_set_flag(aod_thumb_large, LV_OBJ_FLAG_HIDDEN, true);
+        lv_obj_set_flag(aod_thumb_large, LV_OBJ_FLAG_SCROLLABLE, false);
+        lv_obj_set_flag(aod_thumb_large, LV_OBJ_FLAG_CLICKABLE, false);
+        lv_obj_set_style_bg_opa(aod_thumb_large, (255 * 0 / 100), 0);
+        lv_obj_set_style_border_width(aod_thumb_large, 0, 0);
+        lv_obj_set_style_pad_all(aod_thumb_large, 0, 0);
+        lv_obj_set_style_radius(aod_thumb_large, 0, 0);
+        lv_obj_set_style_text_color(aod_thumb_large, FG_SECONDARY, 0);
+        lv_obj_t * lv_label_6 = lv_label_create(aod_thumb_large);
+        lv_obj_set_x(lv_label_6, 16);
+        lv_obj_set_y(lv_label_6, 14);
+        lv_obj_set_width(lv_label_6, 196);
+        lv_label_set_text(lv_label_6, "12月8日 周二");
+        lv_obj_set_style_text_font(lv_label_6, aod_preview_14, 0);
+
+        lv_obj_t * lv_label_7 = lv_label_create(aod_thumb_large);
+        lv_obj_set_x(lv_label_7, 0);
+        lv_obj_set_y(lv_label_7, 46);
+        lv_obj_set_width(lv_label_7, 228);
+        lv_label_set_text(lv_label_7, "10");
+        lv_obj_set_style_text_font(lv_label_7, display_outline_80, 0);
+        lv_obj_set_style_text_align(lv_label_7, LV_TEXT_ALIGN_CENTER, 0);
+
+        lv_obj_t * lv_label_8 = lv_label_create(aod_thumb_large);
+        lv_obj_set_x(lv_label_8, 0);
+        lv_obj_set_y(lv_label_8, 136);
+        lv_obj_set_width(lv_label_8, 228);
+        lv_label_set_text(lv_label_8, "08");
+        lv_obj_set_style_text_font(lv_label_8, display_outline_80, 0);
+        lv_obj_set_style_text_align(lv_label_8, LV_TEXT_ALIGN_CENTER, 0);
+
         the_root = lv_obj_0;
     }
     #endif

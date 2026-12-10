@@ -69,13 +69,17 @@ lv_obj_t * screen_aod_styles_create(void)
         lv_obj_set_name(aod_style_0, "aod_style_0");
         lv_obj_set_x(aod_style_0, 78);
 
-        lv_obj_t * aod_style_1 = aod_thumbnail_create(aod_carousel, true, false);
+        lv_obj_t * aod_style_1 = aod_thumbnail_create(aod_carousel, false, true);
         lv_obj_set_name(aod_style_1, "aod_style_1");
         lv_obj_set_x(aod_style_1, 344);
 
+        lv_obj_t * aod_style_2 = aod_thumbnail_create(aod_carousel, true, false);
+        lv_obj_set_name(aod_style_2, "aod_style_2");
+        lv_obj_set_x(aod_style_2, 610);
+
         lv_obj_t * aod_carousel_pad = lv_obj_create(aod_carousel);
         lv_obj_set_name(aod_carousel_pad, "aod_carousel_pad");
-        lv_obj_set_x(aod_carousel_pad, 578);
+        lv_obj_set_x(aod_carousel_pad, 844);
         lv_obj_set_y(aod_carousel_pad, 0);
         lv_obj_set_width(aod_carousel_pad, 78);
         lv_obj_set_height(aod_carousel_pad, 1);
@@ -89,7 +93,7 @@ lv_obj_t * screen_aod_styles_create(void)
         lv_obj_set_x(aod_style_name, 24);
         lv_obj_set_y(aod_style_name, 401);
         lv_obj_set_width(aod_style_name, 342);
-        lv_label_set_text(aod_style_name, "居中数字 · 已选");
+        lv_label_set_text(aod_style_name, "跟随表盘 · 已选");
         lv_obj_set_style_text_align(aod_style_name, LV_TEXT_ALIGN_CENTER, 0);
         lv_obj_set_style_text_color(aod_style_name, FG_SECONDARY, 0);
 

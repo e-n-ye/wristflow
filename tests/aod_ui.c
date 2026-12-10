@@ -110,24 +110,35 @@ int main(int argc,char **argv)
     press("aod_off");prefs=settings();prefs.wrist_wake=true;assert(wristflow_ui_shell_configure(shell,&prefs));advance(32);
     press("aod_scheduled");press("confirm_accept");press("choice_second");
     assert(settings().aod_mode==WRISTFLOW_AOD_SCHEDULED && settings().wrist_wake);
-    back();press("display_aod_styles");snapshot("styles_center");
+    back();assert(!strcmp(lv_label_get_text(named(named(lv_screen_active(),"display_aod_styles"),"row_detail")),"跟随表盘"));
+    press("display_aod_styles");snapshot("styles_follow");
+    /* 12/10 UI-8b: fresh settings follow the face; 「大字」 previews its outline AOD. */
+    assert(settings().aod_style==WRISTFLOW_AOD_FOLLOW);
+    assert(lv_obj_get_scroll_x(named(lv_screen_active(),"aod_carousel"))==0);
+    assert(!lv_obj_has_flag(named(named(lv_screen_active(),"aod_style_0"),"aod_thumb_large"),LV_OBJ_FLAG_HIDDEN));
+    assert(lv_obj_has_flag(named(named(lv_screen_active(),"aod_style_0"),"aod_thumb_center"),LV_OBJ_FLAG_HIDDEN));
+    assert(!strcmp(lv_label_get_text(named(lv_screen_active(),"aod_style_name")),"跟随表盘 · 已选"));
     /* Actual pointer drag must browse without applying the unselected style. */
-    pointer.point=(lv_point_t){300,230};pointer.state=LV_INDEV_STATE_PRESSED;advance(32);
-    for(int x=280;x>=50;x-=20){pointer.point.x=x;advance(32);}
-    pointer.state=LV_INDEV_STATE_RELEASED;advance(480);
-    assert(lv_obj_get_scroll_x(named(lv_screen_active(),"aod_carousel"))==266);
-    lv_area_t card;lv_obj_get_coords(named(lv_screen_active(),"aod_style_1"),&card);
-    assert(card.x1==78 && card.x2==311);
-    assert(settings().aod_style==WRISTFLOW_AOD_CENTER);snapshot("styles_corner");
-    press("aod_style_1");assert(settings().aod_style==WRISTFLOW_AOD_CORNER);
+    lv_area_t card;
+    for(unsigned slot=1;slot<=2;++slot){
+        pointer.point=(lv_point_t){300,230};pointer.state=LV_INDEV_STATE_PRESSED;advance(32);
+        for(int x=280;x>=50;x-=20){pointer.point.x=x;advance(32);}
+        pointer.state=LV_INDEV_STATE_RELEASED;advance(480);
+        assert(lv_obj_get_scroll_x(named(lv_screen_active(),"aod_carousel"))==(int32_t)slot*266);
+        lv_obj_get_coords(named(lv_screen_active(),slot==1?"aod_style_1":"aod_style_2"),&card);
+        assert(card.x1==78 && card.x2==311);
+        assert(settings().aod_style==WRISTFLOW_AOD_FOLLOW);snapshot(slot==1?"styles_center":"styles_corner");
+    }
+    assert(!strcmp(lv_label_get_text(named(lv_screen_active(),"aod_style_name")),"左上数字 · 点击应用"));
+    press("aod_style_2");assert(settings().aod_style==WRISTFLOW_AOD_CORNER);
     assert(submitted.aod_style==WRISTFLOW_AOD_CORNER);
     assert(wristflow_ui_shell_navigation(shell)->surface==WRISTFLOW_SURFACE_DISPLAY_SETTINGS);
     assert(!strcmp(lv_label_get_text(named(named(lv_screen_active(),"display_aod_styles"),"row_detail")),"左上数字"));
-    press("display_aod_styles");assert(lv_obj_get_scroll_x(named(lv_screen_active(),"aod_carousel"))==266);
+    press("display_aod_styles");assert(lv_obj_get_scroll_x(named(lv_screen_active(),"aod_carousel"))==532);
     assert(strstr(lv_label_get_text(named(lv_screen_active(),"aod_style_name")),"已选"));
     /* Re-selecting the current card also leaves. An interrupted snap never
      * turns its release into a selection or outlives its picker screen. */
-    press("aod_style_1");assert(wristflow_ui_shell_navigation(shell)->surface==WRISTFLOW_SURFACE_DISPLAY_SETTINGS);
+    press("aod_style_2");assert(wristflow_ui_shell_navigation(shell)->surface==WRISTFLOW_SURFACE_DISPLAY_SETTINGS);
     press("display_aod_styles");
     pointer.point=(lv_point_t){100,230};pointer.state=LV_INDEV_STATE_PRESSED;advance(32);
     pointer.point.x=270;advance(32);pointer.state=LV_INDEV_STATE_RELEASED;advance(32);
@@ -139,15 +150,26 @@ int main(int argc,char **argv)
     lv_obj_t *root=screen_aod_create();lv_screen_load(root);
     lv_obj_t *content=named(root,"aod_display_content");
     clock.battery_unavailable=false;clock.battery_percent=83;clock.power.estimate_valid=true;
-    wristflow_aod_render(content,&clock,WRISTFLOW_AOD_CENTER,0);advance(32);snapshot("resident_center");
-    wristflow_aod_render(content,&clock,WRISTFLOW_AOD_CORNER,1);advance(32);snapshot("resident_corner");
+    wristflow_aod_render(content,&clock,WRISTFLOW_AOD_LAYOUT_CENTER,0);advance(32);snapshot("resident_center");
+    wristflow_aod_render(content,&clock,WRISTFLOW_AOD_LAYOUT_CORNER,1);advance(32);snapshot("resident_corner");
+    wristflow_aod_render(content,&clock,WRISTFLOW_AOD_LAYOUT_LARGE,0);advance(32);snapshot("resident_large");
+    assert(lv_obj_has_flag(named(content,"aod_center"),LV_OBJ_FLAG_HIDDEN) && lv_obj_has_flag(named(content,"aod_corner"),LV_OBJ_FLAG_HIDDEN));
+    char expected[16];snprintf(expected,sizeof expected,"%02u",clock.hour_24);
+    assert(!strcmp(lv_label_get_text(named(content,"aod_large_hour")),expected));
+    snprintf(expected,sizeof expected,"%02u",clock.minute);
+    assert(!strcmp(lv_label_get_text(named(content,"aod_large_minute")),expected));
+    assert(!lv_obj_has_flag(named(content,"aod_large_date"),LV_OBJ_FLAG_HIDDEN));
     clock=wristflow_product_snapshot(true,WRISTFLOW_TIME_MAX);
-    wristflow_aod_render(content,&clock,WRISTFLOW_AOD_CORNER,2);advance(32);snapshot("resident_2099");
+    wristflow_aod_render(content,&clock,WRISTFLOW_AOD_LAYOUT_CORNER,2);advance(32);snapshot("resident_2099");
     assert(!strcmp(lv_label_get_text(named(content,"aod_corner_date")),"1/1"));
     clock.time_unavailable=true;clock.battery_unavailable=true;
-    wristflow_aod_render(content,&clock,WRISTFLOW_AOD_CENTER,3);advance(32);snapshot("resident_unknown");
+    wristflow_aod_render(content,&clock,WRISTFLOW_AOD_LAYOUT_CENTER,3);advance(32);snapshot("resident_unknown");
     assert(!strcmp(lv_label_get_text(named(content,"aod_center_time")),"--:--"));
-    wristflow_aod_render(content,&clock,WRISTFLOW_AOD_CORNER,0);advance(32);snapshot("corner_unknown");
+    wristflow_aod_render(content,&clock,WRISTFLOW_AOD_LAYOUT_CORNER,0);advance(32);snapshot("corner_unknown");
     assert(!strcmp(lv_label_get_text(named(content,"aod_corner_battery")),"--%"));
+    wristflow_aod_render(content,&clock,WRISTFLOW_AOD_LAYOUT_LARGE,1);advance(32);snapshot("large_unknown");
+    assert(!strcmp(lv_label_get_text(named(content,"aod_large_hour")),"--") &&
+        !strcmp(lv_label_get_text(named(content,"aod_large_minute")),"--") &&
+        lv_obj_has_flag(named(content,"aod_large_date"),LV_OBJ_FLAG_HIDDEN));
     lv_deinit();return 0;
 }

@@ -48,6 +48,12 @@ int main(void)
     chosen.brightness = 37; strcpy(chosen.face_id, "simple"); chosen.menu_layout = WRISTFLOW_MENU_GRID;
     chosen.face_long_press = false; chosen.screen_timeout = 60; chosen.dnd_mode = WRISTFLOW_DND_ALL_DAY;
     chosen.breathing_minutes = 5; chosen.vibration_mode = WRISTFLOW_VIBRATION_ENHANCED; chosen.wrist_wake = true;
+    /* 12/10 UI-8b: fresh settings follow the face's own AOD; the large face has one. */
+    assert(defaults.aod_style == WRISTFLOW_AOD_FOLLOW &&
+        wristflow_aod_layout(&defaults) == WRISTFLOW_AOD_LAYOUT_LARGE &&
+        wristflow_aod_layout(&chosen) == WRISTFLOW_AOD_LAYOUT_CENTER);
+    chosen.aod_style = WRISTFLOW_AOD_CORNER;
+    assert(wristflow_aod_layout(&chosen) == WRISTFLOW_AOD_LAYOUT_CORNER);
     uint8_t record[WRISTFLOW_SETTINGS_BYTES];
     assert(wristflow_settings_encode(&chosen, record));
     wristflow_settings_t restored = defaults;
@@ -55,7 +61,7 @@ int main(void)
     assert(wristflow_settings_equal(&chosen, &restored));
     assert(restored.dnd_mode);
     assert(restored.breathing_minutes == 5);
-    assert(record[2] == 12 && (record[13] & 1U) && (record[14] & 3U) == WRISTFLOW_VIBRATION_ENHANCED);
+    assert(record[2] == 13 && (record[13] & 1U) && (record[14] & 3U) == WRISTFLOW_VIBRATION_ENHANCED);
     /* The deployed explicit-face v11 keeps AOD/other preferences; mode defaults off. */
     record[2]=11; seal(record);
     assert(wristflow_settings_decode(&restored,record,sizeof record) && !restored.auto_brightness &&
@@ -67,7 +73,12 @@ int main(void)
     restored.auto_brightness=false; assert(!wristflow_settings_equal(&chosen,&restored));
     record[10]=2; seal(record); assert(!wristflow_settings_decode(&restored,record,sizeof record));
     record[10]=1; record[2]=11; seal(record); assert(!wristflow_settings_decode(&restored,record,sizeof record));
-    record[10]=0; record[2]=13; seal(record); assert(!wristflow_settings_decode(&restored,record,sizeof record));
+    record[10]=0; record[2]=14; seal(record); assert(!wristflow_settings_decode(&restored,record,sizeof record));
+    /* v13 stores FOLLOW in bit 2 of byte 9; v11/v12 must keep it clear and code 3 is invalid. */
+    assert(wristflow_settings_encode(&defaults,record) && record[9] == (WRISTFLOW_AOD_FOLLOW << 1));
+    assert(wristflow_settings_decode(&restored,record,sizeof record) && wristflow_settings_equal(&restored,&defaults));
+    record[2]=12; seal(record); assert(!wristflow_settings_decode(&restored,record,sizeof record));
+    record[2]=13; record[9]=3U << 1; seal(record); assert(!wristflow_settings_decode(&restored,record,sizeof record));
     chosen.auto_brightness=false;
     wristflow_settings_t deployed=chosen;
     deployed.aod_mode=WRISTFLOW_AOD_SCHEDULED; deployed.aod_style=WRISTFLOW_AOD_CORNER;
@@ -77,10 +88,11 @@ int main(void)
         !restored.auto_brightness && wristflow_settings_equal(&restored,&deployed));
     legacy_record(&chosen, 9, record); /* Deployed v9 acquires mode off. */
     assert(wristflow_settings_decode(&restored, record, sizeof record) && !restored.endurance_mode);
-    legacy_record(&chosen, 10, record);
+    legacy_record(&chosen, 10, record); /* Pre-AOD records never chose a style: new default. */
     assert(wristflow_settings_decode(&restored, record, sizeof record));
+    assert(restored.aod_mode == WRISTFLOW_AOD_OFF && restored.aod_style == WRISTFLOW_AOD_FOLLOW);
+    restored.aod_style = chosen.aod_style;
     assert(wristflow_settings_equal(&restored, &chosen));
-    assert(restored.aod_mode == WRISTFLOW_AOD_OFF && restored.aod_style == WRISTFLOW_AOD_CENTER);
     chosen.endurance_mode = true;
     assert(wristflow_settings_encode(&chosen, record));
     assert(wristflow_settings_decode(&restored, record, sizeof record) && restored.endurance_mode);
@@ -89,7 +101,7 @@ int main(void)
     assert(!wristflow_settings_equal(&chosen, &restored));
     legacy_record(&chosen, 7, record);
     assert(wristflow_settings_decode(&restored, record, sizeof record));
-    wristflow_settings_t v7 = chosen; v7.wrist_wake = false;
+    wristflow_settings_t v7 = chosen; v7.wrist_wake = false; v7.aod_style = WRISTFLOW_AOD_FOLLOW;
     assert(wristflow_settings_equal(&restored, &v7));
     wristflow_settings_t legacy_face = defaults;
     strcpy(legacy_face.face_id, "diffusion");
@@ -116,6 +128,7 @@ int main(void)
     legacy_record(&chosen, 6, record);
     assert(wristflow_settings_decode(&restored, record, sizeof record));
     wristflow_settings_t migrated = chosen; migrated.vibration_mode = WRISTFLOW_VIBRATION_STANDARD; migrated.wrist_wake = false;
+    migrated.aod_style = WRISTFLOW_AOD_FOLLOW;
     assert(wristflow_settings_equal(&restored, &migrated));
     for (unsigned mode = WRISTFLOW_VIBRATION_COUNT; mode <= 255; ++mode) {
         legacy_record(&chosen, 7, record); record[14] = (uint8_t)mode; seal(record);

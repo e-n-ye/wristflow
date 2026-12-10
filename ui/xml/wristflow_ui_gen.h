@@ -430,6 +430,8 @@ extern lv_font_t * icons_44;
 extern lv_font_t * icons_20;
 extern lv_font_t * icons_34;
 extern lv_font_t * display_216;
+extern lv_font_t * display_outline_216;
+extern lv_font_t * display_outline_80;
 
 
 /*----------------

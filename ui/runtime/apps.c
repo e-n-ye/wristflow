@@ -62,6 +62,7 @@ static const wristflow_watchface_t *const faces[] = {
 };
 static const char *const face_names[] = {"大字", "简洁"};
 static const char *const picker_slots[] = {"face_slot_0", "face_slot_1", "face_slot_2", "face_slot_3"};
+static const char *const aod_slots[] = {"aod_style_0", "aod_style_1", "aod_style_2"};
 
 static lv_obj_t *named(lv_obj_t *root, const char *name)
 {
@@ -257,7 +258,7 @@ static void picker_apply(wristflow_apps_t *apps)
     if (apps->active == WRISTFLOW_SURFACE_AOD_STYLES) {
         wristflow_settings_t settings;
         if (wristflow_ui_shell_get_settings(apps->shell, &settings)) {
-            settings.aod_style = (wristflow_aod_style_t)apps->picker_slot;
+            settings.aod_style = wristflow_aod_slot_style(apps->picker_slot);
             if (wristflow_ui_shell_configure(apps->shell, &settings))
                 wristflow_ui_shell_back(apps->shell);
         }
@@ -277,7 +278,7 @@ static lv_obj_t *picker_carousel(wristflow_apps_t *apps)
 }
 
 static const char *picker_card(wristflow_apps_t *apps, unsigned slot)
-{ return apps->active == WRISTFLOW_SURFACE_AOD_STYLES ? (slot ? "aod_style_1" : "aod_style_0") : picker_slots[slot]; }
+{ return apps->active == WRISTFLOW_SURFACE_AOD_STYLES ? aod_slots[slot] : picker_slots[slot]; }
 
 static bool picker_slot_simple(unsigned int slot)
 {
@@ -294,7 +295,7 @@ static void picker_render(wristflow_apps_t *apps, unsigned int slot)
     lv_obj_t *root = apps->screens[apps->active];
     if (!root) return;
     if (apps->active == WRISTFLOW_SURFACE_AOD_STYLES) {
-        apps->picker_slot = slot > 1U ? 1U : slot;
+        apps->picker_slot = slot > 2U ? 2U : slot;
         wristflow_aod_settings_refresh(root, apps->active, apps->shell);
         return;
     }
@@ -343,7 +344,7 @@ static void picker_touch(lv_event_t *event)
     lv_point_t point;
     lv_indev_get_point(input, &point);
     lv_obj_t *carousel = picker_carousel(apps);
-    unsigned max_slot = apps->active == WRISTFLOW_SURFACE_AOD_STYLES ? 1U : 3U;
+    unsigned max_slot = apps->active == WRISTFLOW_SURFACE_AOD_STYLES ? 2U : 3U;
     if (code == LV_EVENT_PRESSED) {
         bool interrupted = apps->picker_settling;
         lv_anim_delete(apps, picker_snap);
@@ -748,8 +749,8 @@ lv_obj_t *wristflow_apps_screen(wristflow_apps_t *apps, wristflow_surface_t surf
         lv_obj_t *carousel = named(root, aod ? "aod_carousel" : "face_carousel");
         lv_obj_remove_flag(carousel, LV_OBJ_FLAG_SCROLLABLE);
         lv_obj_add_flag(carousel, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_PRESS_LOCK);
-        for (unsigned int i = 0; i < (aod ? 2U : 4U); ++i) {
-            lv_obj_t *thumbnail = named(root, aod ? (i ? "aod_style_1" : "aod_style_0") : picker_slots[i]);
+        for (unsigned int i = 0; i < (aod ? 3U : 4U); ++i) {
+            lv_obj_t *thumbnail = named(root, aod ? aod_slots[i] : picker_slots[i]);
             lv_obj_add_flag(thumbnail, LV_OBJ_FLAG_PRESS_LOCK);
             if (!aod) lv_obj_set_flag(named(thumbnail, "thumb_simple"), LV_OBJ_FLAG_HIDDEN,
                                      !picker_slot_simple(i));
@@ -758,7 +759,7 @@ lv_obj_t *wristflow_apps_screen(wristflow_apps_t *apps, wristflow_surface_t surf
         if (aod) {
             wristflow_settings_t settings;
             wristflow_ui_shell_get_settings(apps->shell, &settings);
-            apps->picker_slot = (unsigned)settings.aod_style;
+            apps->picker_slot = wristflow_aod_style_slot(settings.aod_style);
         } else {
             apps->face_index = strcmp(wristflow_ui_shell_watchface_id(apps->shell), "simple") == 0 ? 1 : 0;
             apps->picker_slot = apps->face_index == 1 ? 2 : 1;

@@ -19,6 +19,14 @@ time-only subset with `scripts/generate_display_font.py <source.ttf>`. The
 script checks the source SHA-256 before subsetting. In UI-8a the official
 Editor exports digits and hyphen at 216 px into `display_216_data.c`.
 
+`WristFlowDisplay-Outline.ttf` and `WristFlowDisplay-OutlineThumb.ttf` (UI-8b)
+are derived from `WristFlowDisplay-Bold.ttf`: every contour is stroked with
+skia-pathops so each digit becomes a thin ring for the 「大字」 AOD. LVGL's text
+outline stroke needs vector fonts, so the outline is baked into the TTF. The
+stroke is 10 font units for the 216 px resident font (`display_outline_216`)
+and 18 units for the 80 px picker thumbnail (`display_outline_80`). Rebuild
+both with `scripts/generate_display_outline_font.py`; they keep the OFL.
+
 `WristFlowIcons.ttf` is a renamed subset of the fixed SDK's
 `scripts/built_in_font/FontAwesome5-Solid+Brands+Regular.woff` (Fonticons, Inc.).
 Its OFL and attribution are retained in `ICONS-LICENSE.txt`. It contains only
