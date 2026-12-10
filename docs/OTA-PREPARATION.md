@@ -39,7 +39,7 @@ python -B scripts/ota_usb_install.py status --from <本轮目录>
 <a id="wired-ab-snapshot-interleave-20261208"></a>
 ### 12/08 充电日志截在十六进制之前
 
-12/08 晚 UI-3 对照共装了四次。有两次在 RTS 前的快照中，`[power] USB OK …` 截断了 `[record-data]` 行的头部，而不是落在十六进制中间：一次是 `token=657060693153[power] …`，截在令牌中间；一次是 `token=1192825477713886977 off[power] …`，截在 `offset` 键中间。行尾残余的十六进制被挤到下一行，开头是 `\x00`。12/04 的规则要求令牌和 `offset=… hex=` 都完整，所以没有识别出来，安装器在 RTS 前停止，没有写入。两次都由人工重试通过。原流位于 `artifacts/ota-usb-install/20261208-220259-995215-2026120809/` 和 `wristflow-ui/artifacts/ota-usb-install/20261208-220959-629825-2026120810/`。
+12/08 晚 UI-3 对照共装了四次。有两次在 RTS 前的快照中，`[power] USB OK …` 截断了 `[record-data]` 行的头部，而不是落在十六进制中间：一次是 `token=657060693153[power] …`，截在令牌中间；一次是 `token=1192825477713886977 off[power] …`，截在 `offset` 键中间。行尾残余的十六进制被挤到下一行，开头是 `\x00`。12/04 的规则要求令牌和 `offset=… hex=` 都完整，所以没有识别出来，安装器在 RTS 前停止，没有写入。两次都由人工重试通过。原流位于 `artifacts/ota-usb-install/20261208-220259-995215-2026120809/` 和 `artifacts/wristflow-ui-worktree/ota-usb-install/20261208-220959-629825-2026120810/`。
 
 `ota_rom_backup.power_log_splice` 增加一条识别规则：数据行开头和完整充电日志之间的片段，必须恰好是本次令牌 `token=<nonce> (offset|index)=<n> hex=<hex>` 的前缀，才按交错处理。别的令牌、拼错的键或其他字段都不接受。重读次数、期限、RTS 前限制和其他守卫不变。新增合成用例覆盖：截在令牌中、键中、数字中会触发重读；外来前缀不算交错。两份 12/08 真实原流都能被新规则识别。相关 Python 19 项通过。
 
