@@ -82,27 +82,49 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/fonts/value_36_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/breathing_icon_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/breathing_ripple_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_active_minutes_28_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_active_minutes_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_active_minutes_white_28_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_active_minutes_white_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_alarm_28_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_alarm_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_alarm_white_28_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_alarm_white_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_battery_28_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_battery_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_battery_white_28_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_battery_white_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_blood_oxygen_28_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_blood_oxygen_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_blood_oxygen_white_28_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_blood_oxygen_white_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_calories_28_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_calories_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_calories_white_28_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_calories_white_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_heart_rate_28_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_heart_rate_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_heart_rate_white_28_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_heart_rate_white_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_sleep_28_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_sleep_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_sleep_white_28_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_sleep_white_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_standing_28_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_standing_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_standing_white_28_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_standing_white_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_steps_28_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_steps_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_steps_white_28_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_steps_white_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_stress_28_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_stress_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_stress_white_28_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_stress_white_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_weather_28_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_weather_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_weather_white_28_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/card_icon_weather_white_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/charging_bolt_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/charging_bolt_fault_data.c
