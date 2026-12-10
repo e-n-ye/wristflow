@@ -95,7 +95,8 @@ static void flashlight_tick(lv_timer_t *timer)
         flashlight_render(apps);
     } else {
         lv_obj_add_flag(named(apps->screens[WRISTFLOW_SURFACE_FLASHLIGHT], "flashlight_hint"), LV_OBJ_FLAG_HIDDEN);
-        lv_timer_pause(timer);
+        apps->flashlight_timer = NULL;
+        lv_timer_delete(timer);
     }
 }
 
@@ -111,9 +112,9 @@ static void flashlight_schedule(wristflow_apps_t *apps, unsigned period)
 
 void wristflow_apps_flashlight_stop(wristflow_apps_t *apps)
 {
-    if (!apps || apps->active != WRISTFLOW_SURFACE_FLASHLIGHT || !apps->flashlight_timer ||
-        lv_timer_get_paused(apps->flashlight_timer)) return;
-    lv_timer_pause(apps->flashlight_timer);
+    if (!apps || apps->active != WRISTFLOW_SURFACE_FLASHLIGHT || !apps->flashlight_timer) return;
+    lv_timer_delete(apps->flashlight_timer);
+    apps->flashlight_timer = NULL;
     lv_obj_add_flag(named(apps->screens[WRISTFLOW_SURFACE_FLASHLIGHT], "flashlight_hint"), LV_OBJ_FLAG_HIDDEN);
     if (!apps->flashlight_strobe) return;
     apps->flashlight_strobe = apps->flashlight_black = false;
