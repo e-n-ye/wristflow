@@ -252,5 +252,205 @@
       "capture_base_commit": "b5b74a20fef82803b5603ae6d138fd177d1ee5b1",
       "capture_version_note": "Generated 2026-11-25 17:54 by the B-thin-assembly builder with default parameters (total 16.845 mm) before commit b5b74a2. Nominal FreeCAD geometry; no physical part, tolerance or wearing evidence."
     }
-  ]
+  ],
+  "renders_20261210": {
+    "decided_on": "2026-12-10",
+    "source_commit": "fdbe1db239a9efa965741c7ff7ad971938459b0b",
+    "generator": "scripts/readme_media.py",
+    "pillow": "11.3.0",
+    "note": "README now references only these host renders plus b-r2-thin-section.png; earlier photos and screenshots are kept but no longer referenced.",
+    "files": {
+      "docs/media/watchfaces.png": {
+        "size": [
+          1680,
+          498
+        ],
+        "sources": [
+          {
+            "name": "apps_large.ppm",
+            "sha256": "07ef76892fc0b133ec42a7c06dd2d51481b7429301c5784762f944638e05da54"
+          },
+          {
+            "name": "apps_stack.ppm",
+            "sha256": "526f8472fa17a39c11e959700d2d0b051c7f30f85fa7c3d0b85c17cc97a9b1da"
+          },
+          {
+            "name": "apps_mark.ppm",
+            "sha256": "bcd9105966d8bb2006d9d22d5290642718aa3edb28ef495e2e7a10c6478583fb"
+          },
+          {
+            "name": "apps_simple.ppm",
+            "sha256": "cb882837e8a4366a6a03bcb508f7f852266e03113b8db325390e5689390613ac"
+          }
+        ],
+        "bytes": 36106,
+        "sha256": "ce713a0f35db12bd6059449c753367e11ea1aca50f2190278cbda59adeefc90e"
+      },
+      "docs/media/home-cards.png": {
+        "size": [
+          1266,
+          498
+        ],
+        "sources": [
+          {
+            "name": "home_cards_steps_countdown_breathing.ppm",
+            "sha256": "05c695660f05ee0a655115adf167e94fe65e224379d44956a74feb29d0985b7a"
+          },
+          {
+            "name": "product_cards_1.ppm",
+            "sha256": "439d4a0965fa060986b2280bb8ee93c71f3aa43baa91dcecbff6385201109393"
+          },
+          {
+            "name": "product_cards_3.ppm",
+            "sha256": "4a2db4020155d78b566ee585b0bd9ee2ba3ad2cd53f3e80a20f5bc4376adf691"
+          }
+        ],
+        "bytes": 36790,
+        "sha256": "7338a9953eed847e1e1baf6ad638d20ea40dfad138cd194c4824b2a26aed2ebb"
+      },
+      "docs/media/control-notify.png": {
+        "size": [
+          1266,
+          498
+        ],
+        "sources": [
+          {
+            "name": "navigation_control_center.ppm",
+            "sha256": "2505b3333035e238549044bebe328d135385b2fac51caa52f15a60cc2bd3054e"
+          },
+          {
+            "name": "notify_grouped_list.ppm",
+            "sha256": "7e8d31966785fa7d14e85882c60463f422e27a6909dde416916273b4469a6b93"
+          },
+          {
+            "name": "notify_detail.ppm",
+            "sha256": "685789289a01658de4af4c31727b5721b53f6911c74c825aac179bd4d71bdf8e"
+          }
+        ],
+        "bytes": 40847,
+        "sha256": "26537c68de76087af219d09f0fd45366988a958df3192f5ddace2f562607a3a7"
+      },
+      "docs/media/menus.png": {
+        "size": [
+          1266,
+          498
+        ],
+        "sources": [
+          {
+            "name": "product_grid.ppm",
+            "sha256": "ff95d7eaf001f49b35ed0af1742cc4abba0c1b67feaf678d1e69f2e9e4efdf40"
+          },
+          {
+            "name": "product_list.ppm",
+            "sha256": "b899dc96b76fde14cb2c4a07befbee1d6b0dbfd603174445ead2fe9245cb9164"
+          },
+          {
+            "name": "settings_root.ppm",
+            "sha256": "4aa4e406d75cc9986fda3c9b130522c19c4373268afa8839bd2b5d75ef780ed1"
+          }
+        ],
+        "bytes": 64163,
+        "sha256": "937c8fcc864a54fe8e500a22ba1ebcdb2928cb6194f02ef705def6b0fada6729"
+      },
+      "docs/media/apps.png": {
+        "size": [
+          1680,
+          972
+        ],
+        "sources": [
+          {
+            "name": "weather_current_sunny.ppm",
+            "sha256": "68f5196a78682e408d294dbcdb0686e3be4dcb190bdf63fe69447ca23e9bd2b1"
+          },
+          {
+            "name": "activity-overview.ppm",
+            "sha256": "963932d765e5e42d8e083654629c46ad56e6f1c9bb0f5f7bd057cf727f151e99"
+          },
+          {
+            "name": "breathing_inhale_large.ppm",
+            "sha256": "dc2c49535e54279729b832468e6fb8bbf111e41cb4496d2135bd5f6ce1c39f01"
+          },
+          {
+            "name": "countdown_running.ppm",
+            "sha256": "fa2d18f64f5ab137d6ddad9a4f0941b23724313c634f82ee905881be6db5766b"
+          },
+          {
+            "name": "stopwatch_paused_laps.ppm",
+            "sha256": "e640d4444890d67d813b9748463586bf024d033ed5bb50f0b05b8daed8122c90"
+          },
+          {
+            "name": "alarm_list.ppm",
+            "sha256": "2702e9543c551510297ff4e53feca9eb033855fa3a3489b43ed129ca1235ad67"
+          },
+          {
+            "name": "compass_north.ppm",
+            "sha256": "3577df11db82f633008ebe850d0a2dfb99deb10a2ee01452e6e3c4b76094353c"
+          },
+          {
+            "name": "2048-play.ppm",
+            "sha256": "fb37b8a71e4e9b7029fec9c02332c2d7dea7b4ef126b6164c37c27877bd8be97"
+          }
+        ],
+        "bytes": 104084,
+        "sha256": "440015cd55f72563fbd6136f4ba4d8deb1728cb886b13ac70e5a3ff23f6f3467"
+      },
+      "docs/media/aod.png": {
+        "size": [
+          1266,
+          498
+        ],
+        "sources": [
+          {
+            "name": "aod_resident_large.ppm",
+            "sha256": "a3e677f01f5a7bb4e542c38128e70e6840c7e9c428ea649fd7c046f031c66f49"
+          },
+          {
+            "name": "aod_resident_stack.ppm",
+            "sha256": "48c4d578637eb59fba84ae73b0c94d8842a1c76fd31fc1841ed27332168b6474"
+          },
+          {
+            "name": "aod_resident_mark.ppm",
+            "sha256": "2ebd6698eddb7fc5940b5c05541fd11eb4d039e9ada7af8beb88777cb461391b"
+          }
+        ],
+        "bytes": 36285,
+        "sha256": "7fe639c957dde1c0e93d44b1e2c3e3a6456e767e18721f01dbedb0ca4f6ecb17"
+      },
+      "docs/media/ota.png": {
+        "size": [
+          1266,
+          498
+        ],
+        "sources": [
+          {
+            "name": "wait-i.png",
+            "sha256": "88f4114a4dc02456230348aa91995fae8ab33a07151db819fd3a0a5d995e6113"
+          },
+          {
+            "name": "receive-i.png",
+            "sha256": "0cecb790b97b02d4a7befea14c582cb0197f08c0b439e42af7471faa6bb37dc3"
+          },
+          {
+            "name": "success-i.png",
+            "sha256": "aed46842fd0c4a040e0d6ae882910ad886c46f8005831d07f8ddd3ba8556f7f1"
+          }
+        ],
+        "bytes": 20464,
+        "sha256": "4650e2f2025b51a3e69fbdc4557451760f7676e15de954d0a67c73aeaf385649"
+      },
+      "docs/media/boot-splash.gif": {
+        "size": [
+          390,
+          450
+        ],
+        "frames": 38,
+        "frame_ms": 40,
+        "tail_black_ms": 700,
+        "first": "frame_0000.ppm",
+        "last": "frame_1480.ppm",
+        "bytes": 48601,
+        "sha256": "a2fef2645ae25bcde0ea5e6a04a9f463c70f03ac53cd2bcf503cacd76fcc25bb"
+      }
+    }
+  }
 }
