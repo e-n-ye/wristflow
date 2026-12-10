@@ -15,6 +15,9 @@ typedef enum {
 typedef struct {
     char value[24];
     char reason[32];
+    char city[16];
+    const void *weather_icon;
+    bool weather_expired;
 } wristflow_app_data_t;
 
 typedef struct {

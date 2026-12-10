@@ -235,7 +235,7 @@ int main(int argc, char **argv)
     advance(61000); visible("breathing_training_panel", true); /* Retains five-minute duration. */
     swipe(290, 300, 90, 300); click("breathing_end");
     visible("breathing_home_panel", true); visible("breathing_result_panel", false);
-    wristflow_ui_shell_bind_breathing_completion(shell, count_completion);
+    wristflow_ui_shell_bind_breathing_completion(shell, count_completion, NULL);
     click("breathing_duration"); wheel(1); snapshot("breathing_duration_1"); click("breathing_duration_confirm");
     click("breathing_start"); advance(2500);
     assert(wristflow_ui_shell_key(shell)); advance(400); visible("breathing_exit_confirm", true);

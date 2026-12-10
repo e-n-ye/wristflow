@@ -65,7 +65,7 @@ int main(void)
 {
     wristflow_layout_t layout = wristflow_layout_default(), next, restored;
     assert(wristflow_layout_valid(&layout) && layout.count == 3);
-    assert(wristflow_layout_replace(&layout, 0, 1, "heart_rate", 1));
+    assert(wristflow_layout_replace(&layout, 0, 1, "steps", 1));
     assert(!strcmp(layout.pages[0].slots[0].app_id, layout.pages[0].slots[1].app_id));
     assert(layout.pages[0].slots[0].instance_id != layout.pages[0].slots[1].instance_id);
     for (unsigned t = 0; t < WRISTFLOW_LAYOUT_COUNT; ++t) {

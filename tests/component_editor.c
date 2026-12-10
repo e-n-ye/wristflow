@@ -100,7 +100,7 @@ static void fill(wristflow_template_t type)
         char name[16]; snprintf(name,sizeof name,"slot_%u",s); press(name);
         surface(WRISTFLOW_SURFACE_COMPONENT_PICKER);
         if(wristflow_template_size(type,s)==WRISTFLOW_CARD_QUARTER) {
-            assert(!lv_obj_find_by_name(lv_screen_active(),"choose_weather_0"));
+            assert(lv_obj_find_by_name(lv_screen_active(),"choose_weather_0"));
             select_component("choose_heart_rate_1");
         } else {
             assert(!lv_obj_find_by_name(lv_screen_active(),"choose_heart_rate_0"));
@@ -146,7 +146,7 @@ static void unsupported_layout(const wristflow_watch_snapshot_t *state, const wr
     wristflow_layout_t layout = wristflow_layout_default(), restored;
     assert(wristflow_components_supported(&layout)); /* Explicit defaults match this compiled registry. */
     assert(wristflow_layout_replace(&layout, 0, 0, "missing", 1));
-    assert(wristflow_layout_replace(&layout, 0, 1, "weather", 1)); /* Weather has no quarter card. */
+    assert(wristflow_layout_replace(&layout, 0, 1, "activity", 1)); /* The activity summary has no quarter card. */
     assert(wristflow_layout_replace(&layout, 1, 0, "missing_half", 0));
     wristflow_layout_page_t full = {WRISTFLOW_LAYOUT_FULL, {{"missing_full",0,WRISTFLOW_CARD_FULL,1}}};
     assert(wristflow_layout_insert(&layout, layout.count, &full));
@@ -158,7 +158,7 @@ static void unsupported_layout(const wristflow_watch_snapshot_t *state, const wr
 
     /* Missing, unsupported-size and out-of-range targets never dereference a null app. */
     assert(wristflow_components_target(NULL, 0, 0) == WRISTFLOW_SURFACE_COUNT);
-    wristflow_components_t *components = wristflow_components_create(NULL, &restored, NULL, NULL, NULL);
+    wristflow_components_t *components = wristflow_components_create(NULL, &restored, NULL, NULL, NULL, NULL);
     same_layout(&restored, wristflow_components_layout(components));
     assert(wristflow_components_target(components, 0, 0) == WRISTFLOW_SURFACE_COUNT);
     assert(wristflow_components_target(components, 0, 1) == WRISTFLOW_SURFACE_COUNT);
@@ -193,7 +193,8 @@ static void unsupported_layout(const wristflow_watch_snapshot_t *state, const wr
     snapshot("component_unavailable_editor");
     press("slot_3"); surface(WRISTFLOW_SURFACE_COMPONENT_PICKER);
     assert(!lv_obj_find_by_name(lv_screen_active(), "choose_missing_0"));
-    assert(!lv_obj_find_by_name(lv_screen_active(), "choose_weather_0"));
+    assert(lv_obj_find_by_name(lv_screen_active(), "choose_weather_0"));
+    assert(!lv_obj_find_by_name(lv_screen_active(), "choose_activity_0"));
     select_component("choose_heart_rate_0");
     assert(requests == before + 1);
     wristflow_layout_t expected = restored;
@@ -236,6 +237,32 @@ static void temperature_label(lv_obj_t *card, const char *expected)
     const lv_font_t *font = lv_obj_get_style_text_font(label, 0);
     lv_font_glyph_dsc_t glyph;
     assert(lv_font_get_glyph_dsc(font, &glyph, 0xb0, 0) && !glyph.is_placeholder);
+}
+
+static void new_card_editor(const wristflow_watch_snapshot_t *state, const wristflow_settings_t *settings)
+{
+    wristflow_layout_t layout = wristflow_layout_default();
+    assert(wristflow_layout_replace(&layout, 0, 0, "countdown", 1));
+    assert(wristflow_layout_replace(&layout, 0, 1, "breathing", 0));
+    assert(wristflow_layout_replace(&layout, 0, 2, "weather", 1));
+    shell = wristflow_product_ui_create_with_layout(state, settings, NULL, NULL, &layout, request, status, NULL);
+    assert(shell); advance(480); swipe(320,125,60,125); enter();
+    assert(lv_image_get_src(named(named(lv_screen_active(), "slot_0"), "icon_image")) == card_icon_countdown_white_28);
+    assert(lv_image_get_src(named(named(lv_screen_active(), "slot_1"), "icon_image")) == card_icon_breathing_28);
+    assert(lv_image_get_src(named(named(lv_screen_active(), "slot_2"), "icon_image")) == card_icon_weather_white_28);
+    press("slot_0"); surface(WRISTFLOW_SURFACE_COMPONENT_PICKER);
+    assert(lv_image_get_src(named(named(lv_screen_active(), "choose_countdown_0"), "icon_image")) == card_icon_countdown);
+    assert(lv_image_get_src(named(named(lv_screen_active(), "choose_breathing_1"), "icon_image")) == card_icon_breathing_white);
+    named(named(lv_screen_active(), "choose_weather_0"), "icon_image");
+    select_component("choose_countdown_0"); surface(WRISTFLOW_SURFACE_COMPONENT_EDITOR);
+    assert(lv_image_get_src(named(named(lv_screen_active(), "slot_0"), "icon_image")) == card_icon_countdown_28);
+    assert(wristflow_ui_shell_back(shell)); advance(480);
+    swipe(320,125,60,125); enter();
+    press("slot_0"); surface(WRISTFLOW_SURFACE_COMPONENT_PICKER);
+    named(named(lv_screen_active(), "choose_steps_1"), "steps_bar_23");
+    select_component("choose_steps_1"); surface(WRISTFLOW_SURFACE_COMPONENT_EDITOR);
+    assert(lv_image_get_src(named(named(lv_screen_active(), "slot_0"), "icon_image")) == card_icon_steps_white_28);
+    wristflow_ui_shell_destroy(shell);
 }
 
 static void weather_editor(const wristflow_watch_snapshot_t *state, const wristflow_settings_t *settings)
@@ -290,7 +317,23 @@ int main(int argc,char **argv)
     wristflow_ui_init("");
     wristflow_settings_t settings=wristflow_settings_default();
     wristflow_watch_snapshot_t state=wristflow_product_snapshot(false,0);
-    shell=wristflow_product_ui_create_with_layout(&state,&settings,NULL,NULL,NULL,request,status,NULL); advance(480);
+    /* Pre-batch-5 layouts must retain their original slots, including quarter steps. */
+    const wristflow_layout_t legacy = {3, {
+        {WRISTFLOW_LAYOUT_QUARTERS, {{"heart_rate",1,1,1}, {"blood_oxygen",2,1,0},
+            {"battery",3,1,0}, {"stress",4,1,1}}},
+        {WRISTFLOW_LAYOUT_TOP_HALF, {{"activity",5,2,0}, {"steps",6,1,0}, {"standing",7,1,0}}},
+        {WRISTFLOW_LAYOUT_TOP_HALF, {{"weather",8,2,0}, {"sleep",9,1,1}, {"alarm",10,1,0}}}
+    }};
+    uint8_t legacy_record[WRISTFLOW_LAYOUT_BYTES];
+    wristflow_layout_t legacy_restored;
+    assert(wristflow_layout_encode(&legacy, 9, legacy_record));
+    uint32_t legacy_generation;
+    assert(wristflow_layout_decode(&legacy_restored, &legacy_generation, legacy_record, sizeof legacy_record));
+    assert(legacy_generation == 9);
+    shell=wristflow_product_ui_create_with_layout(&state,&settings,NULL,NULL,&legacy_restored,request,status,NULL);
+    advance(480);
+    same_layout(&legacy, wristflow_ui_shell_layout(shell));
+    assert(requests == 0);
     swipe(320,125,60,125);
     /* Blank long press and movement beyond 10 px do not enter the editor. */
     sample(195,405,true); advance(800); sample(195,405,false); advance(480); surface(WRISTFLOW_SURFACE_HOME);
@@ -400,5 +443,6 @@ int main(int argc,char **argv)
     wristflow_ui_shell_destroy(shell);
     unsupported_layout(&state, &settings);
     weather_editor(&state, &settings);
+    new_card_editor(&state, &settings);
     lv_deinit(); return 0;
 }

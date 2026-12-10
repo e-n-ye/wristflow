@@ -13,6 +13,7 @@ bool wristflow_countdown_start(wristflow_countdown_t *task, uint32_t seconds, ui
         return false;
     task->phase = WRISTFLOW_COUNTDOWN_RUNNING;
     task->duration_ms = task->remaining_ms = seconds * 1000U;
+    task->last_duration_ms = task->duration_ms;
     task->anchor_ms = now;
     task->expiry_pending = false;
     ++task->generation;
@@ -62,8 +63,10 @@ void wristflow_countdown_cancel(wristflow_countdown_t *task)
 {
     if (!task) return;
     uint32_t generation = task->generation + 1;
+    uint32_t last_duration_ms = task->last_duration_ms;
     wristflow_countdown_init(task);
     task->generation = generation;
+    task->last_duration_ms = last_duration_ms;
 }
 
 bool wristflow_countdown_repeat(wristflow_countdown_t *task, uint32_t now)

@@ -24,6 +24,7 @@ typedef struct {
     uint32_t generation;
     uint32_t expired_at_ms;
     bool expiry_pending;
+    uint32_t last_duration_ms; /* Last actually started duration, retained when idle. */
 } wristflow_countdown_t;
 
 void wristflow_countdown_init(wristflow_countdown_t *task);

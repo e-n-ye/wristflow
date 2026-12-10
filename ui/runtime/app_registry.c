@@ -37,6 +37,9 @@ static void weather(const wristflow_watch_snapshot_t *snapshot, wristflow_app_da
         snprintf(data->reason, sizeof data->reason, "%s", current.message);
         return;
     }
+    snprintf(data->city, sizeof data->city, "%s", current.city);
+    data->weather_icon = wristflow_weather_icon_src(current.icon, true);
+    data->weather_expired = current.expired;
     if (current.temperature_valid)
         snprintf(data->value, sizeof data->value, "%d°", current.temperature);
     snprintf(data->reason, sizeof data->reason, "%s", current.expired ? current.updated : current.condition);
@@ -49,9 +52,9 @@ static void weather(const wristflow_watch_snapshot_t *snapshot, wristflow_app_da
 /* One identity feeds the menu, the card and its destination. XML owns geometry. */
 static const wristflow_app_descriptor_t apps[] = {
     {"breathing", "呼吸训练", "", "launch_breathing", WRISTFLOW_SURFACE_BREATHING,
-        WRISTFLOW_CAPABILITY_READY, 0, 0x0867c6, "", screen_breathing_create, NULL, false, false, MENU_ART(breathing)},
+        WRISTFLOW_CAPABILITY_READY, WRISTFLOW_CARD_QUARTER, 0x0867c6, "", screen_breathing_create, missing, false, false, MENU_ART(breathing)},
     {"countdown", "倒计时", "\xef\x89\x92", "launch_countdown", WRISTFLOW_SURFACE_COUNTDOWN,
-        WRISTFLOW_CAPABILITY_READY, 0, 0x008cff, "", screen_countdown_create, NULL, true, false, MENU_ART(countdown)},
+        WRISTFLOW_CAPABILITY_READY, WRISTFLOW_CARD_QUARTER, 0x008cff, "", screen_countdown_create, missing, true, false, MENU_ART(countdown)},
     {"stopwatch", "秒表", "\xef\x8b\xb2", "launch_stopwatch", WRISTFLOW_SURFACE_STOPWATCH,
         WRISTFLOW_CAPABILITY_READY, 0, 0xf2a33b, "", screen_stopwatch_create, NULL, false, false, MENU_ART(stopwatch)},
     {"activity", "活力指标", "\xef\x88\x81", "launch_activity", WRISTFLOW_SURFACE_ACTIVITY,
@@ -76,7 +79,7 @@ static const wristflow_app_descriptor_t apps[] = {
         WRISTFLOW_CAPABILITY_PLACEHOLDER, WRISTFLOW_CARD_QUARTER, 0x38bdf8,
         "压力功能待接入", screen_app_placeholder_create, missing, false, false, MENU_ART(stress)},
     {"steps", "步数", "\xef\x9c\x8c", "launch_steps", WRISTFLOW_SURFACE_ACTIVITY,
-        WRISTFLOW_CAPABILITY_READY, WRISTFLOW_CARD_QUARTER, 0xe2db48,
+        WRISTFLOW_CAPABILITY_READY, WRISTFLOW_CARD_QUARTER | WRISTFLOW_CARD_HALF, 0xe2db48,
         "", screen_activity_create, steps, false, true},
     {"standing", "站立", "\xef\x86\x83", "launch_standing", WRISTFLOW_SURFACE_ACTIVITY,
         WRISTFLOW_CAPABILITY_READY, WRISTFLOW_CARD_QUARTER, 0x10d6b0,
@@ -88,7 +91,7 @@ static const wristflow_app_descriptor_t apps[] = {
         WRISTFLOW_CAPABILITY_READY, WRISTFLOW_CARD_QUARTER, 0x38bdf8,
         "", screen_activity_create, minutes, false, true},
     {"weather", "天气", "\xef\x83\x82", "launch_weather", WRISTFLOW_SURFACE_WEATHER,
-        WRISTFLOW_CAPABILITY_READY, WRISTFLOW_CARD_HALF | WRISTFLOW_CARD_FULL, 0x38bdf8,
+        WRISTFLOW_CAPABILITY_READY, WRISTFLOW_CARD_QUARTER | WRISTFLOW_CARD_HALF | WRISTFLOW_CARD_FULL, 0x38bdf8,
         "暂无天气数据", screen_weather_create, weather, false, false, MENU_ART(weather)},
     {"sleep", "睡眠", "\xef\x88\xb6", "launch_sleep", WRISTFLOW_SURFACE_SLEEP,
         WRISTFLOW_CAPABILITY_PLACEHOLDER, WRISTFLOW_CARD_QUARTER, 0x388bfa,
@@ -126,17 +129,4 @@ bool wristflow_app_read(const wristflow_app_descriptor_t *app,
     snprintf(data->reason, sizeof data->reason, "%s", app->reason);
     app->read(snapshot, data);
     return true;
-}
-const wristflow_card_page_t *wristflow_product_default_page(unsigned index)
-{
-    /* Retained XML preview factories share the actual persisted default model. */
-    static wristflow_card_page_t pages[WRISTFLOW_PRODUCT_DEFAULT_PAGES];
-    static lv_obj_t *(*const factories[])(void) = {
-        screen_product_health_create, screen_product_activity_create, screen_product_daily_create};
-    if (index >= WRISTFLOW_PRODUCT_DEFAULT_PAGES) return NULL;
-    wristflow_layout_t layout = wristflow_layout_default();
-    pages[index].create = factories[index];
-    pages[index].count = wristflow_template_slots(layout.pages[index].template_id);
-    memcpy(pages[index].slots, layout.pages[index].slots, sizeof pages[index].slots);
-    return &pages[index];
 }

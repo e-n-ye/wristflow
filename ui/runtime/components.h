@@ -4,13 +4,16 @@
 typedef struct wristflow_components wristflow_components_t;
 wristflow_components_t *wristflow_components_create(wristflow_ui_shell_t *shell,
     const wristflow_layout_t *initial, wristflow_layout_request_cb_t request,
-    wristflow_layout_status_cb_t status, void *context);
+    wristflow_layout_status_cb_t status, void *context, const wristflow_countdown_port_t *countdown);
 void wristflow_components_destroy(wristflow_components_t *components);
 const wristflow_layout_t *wristflow_components_layout(const wristflow_components_t *components);
 bool wristflow_components_supported(const wristflow_layout_t *layout);
+void wristflow_component_page_dots(lv_obj_t *indicator, unsigned count, unsigned selected);
 lv_obj_t *wristflow_components_page(wristflow_components_t *components, unsigned index);
 void wristflow_components_update(wristflow_components_t *components, lv_obj_t *root,
     unsigned page, const wristflow_watch_snapshot_t *snapshot);
+bool wristflow_components_have_timers(wristflow_components_t *components, unsigned page);
+void wristflow_components_update_timers(wristflow_components_t *components, lv_obj_t *root, unsigned page);
 wristflow_surface_t wristflow_components_target(wristflow_components_t *components, unsigned page, unsigned slot);
 bool wristflow_components_enter(wristflow_components_t *components, unsigned page);
 lv_obj_t *wristflow_components_screen(wristflow_components_t *components, wristflow_surface_t surface, bool *created);

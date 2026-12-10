@@ -28,7 +28,7 @@ typedef struct {
     lv_obj_t *panel;
     lv_obj_t *face;
     lv_obj_t *pending_face;
-    bool visible;
+    bool visible, card_timers;
     card_link_t links[4];
 } page_slot_t;
 
@@ -40,7 +40,7 @@ struct wristflow_ui_shell {
     lv_timer_t *scroll_settle_timer;
     wristflow_apps_t *apps;
     wristflow_components_t *components;
-    lv_timer_t *card_hold;
+    lv_timer_t *card_hold, *card_timer;
     card_link_t *pressed_card;
     lv_point_t card_press;
     lv_indev_t *card_input;
@@ -94,6 +94,7 @@ struct wristflow_ui_shell {
     unsigned stopwatch_exit;
     wristflow_surface_t stopwatch_destination;
     void (*breathing_complete)(unsigned minutes);
+    bool (*breathing_summary)(wristflow_breathing_summary_t *);
     unsigned breathing_exit;
     wristflow_surface_t breathing_destination;
     wristflow_notification_view_t *notifications;
@@ -105,7 +106,7 @@ struct wristflow_ui_shell {
     void *notification_context;
     uint32_t notification_revision, alert_sequence, preview_off_at;
     unsigned notification_count;
-    const wristflow_alarm_port_t *alarm_port;
+    wristflow_alarm_port_t alarm_port;
     bool phone_connected, notification_initialized;
     bool notification_detail;
     int32_t notification_id;
@@ -172,7 +173,9 @@ static void apply_brightness(wristflow_ui_shell_t *shell, uint8_t value)
     if (!value) wristflow_apps_flashlight_stop(shell->apps);
     wristflow_charging_view_screen(shell->charging, value != 0);
     if (shell->applied_brightness == value) return;
+    bool visibility_changed = (shell->applied_brightness == 0) != (value == 0);
     shell->applied_brightness = value;
+    if (visibility_changed && shell->ready) sync_visibility(shell);
     if (shell->brightness_cb) shell->brightness_cb(value, shell->platform_context);
 }
 static uint8_t normal_brightness(const wristflow_ui_shell_t *shell)
@@ -257,6 +260,23 @@ static void set_visible(wristflow_ui_shell_t *shell, page_slot_t *slot, bool vis
     }
 }
 
+/* Called only for component slots, never a watchface slot. */
+static unsigned card_index(const wristflow_ui_shell_t *shell, unsigned slot)
+{
+    return (slot + shell->navigation.page_count - 1) % shell->navigation.page_count - 1;
+}
+
+static void card_tick(lv_timer_t *timer)
+{
+    wristflow_ui_shell_t *shell = lv_timer_get_user_data(timer);
+    if (shell->display.phase == WRISTFLOW_DISPLAY_OFF) return;
+    for (unsigned i = 0; i < slot_count(shell); ++i) {
+        const page_slot_t *slot = &shell->slots[i];
+        if (slot->visible && slot->card_timers)
+            wristflow_components_update_timers(shell->components, slot->panel, card_index(shell, i));
+    }
+}
+
 static void sync_visibility(wristflow_ui_shell_t *shell)
 {
     int32_t x = lv_obj_get_scroll_x(shell->carousel);
@@ -264,10 +284,27 @@ static void sync_visibility(wristflow_ui_shell_t *shell)
                         !wristflow_ui_shell_charging_active(shell) &&
                         shell->navigation.surface == WRISTFLOW_SURFACE_HOME;
     wristflow_apps_home_visible(shell->apps, home_visible && shell->navigation.page_index == 0 && x == PAGE_WIDTH);
-    for (unsigned int i = 0; i < slot_count(shell); ++i) {
+    bool poll_cards = false;
+    for (unsigned i = 0; i < slot_count(shell); ++i) {
+        page_slot_t *slot = &shell->slots[i];
         int32_t left = (int32_t)i * PAGE_WIDTH - x;
-        set_visible(shell, &shell->slots[i], home_visible && left < PAGE_WIDTH &&
-                                            left + PAGE_WIDTH > 0);
+        bool visible = home_visible && left < PAGE_WIDTH && left + PAGE_WIDTH > 0;
+        if (slot->face) set_visible(shell, slot, visible);
+        else if (shell->components) {
+            visible = visible && shell->display.phase != WRISTFLOW_DISPLAY_OFF &&
+                wristflow_notification_view_alert(shell->notifications) != WF_ALERT_PREVIEW;
+            if (visible && !slot->visible) {
+                unsigned index = card_index(shell, i);
+                wristflow_components_update(shell->components, slot->panel, index, &shell->snapshot);
+                if (slot->card_timers) wristflow_components_update_timers(shell->components, slot->panel, index);
+            }
+            slot->visible = visible;
+            poll_cards |= visible && slot->card_timers;
+        }
+    }
+    if (shell->card_timer) {
+        if (poll_cards) lv_timer_resume(shell->card_timer);
+        else lv_timer_pause(shell->card_timer);
     }
 }
 
@@ -425,7 +462,7 @@ static void app_pressed(lv_event_t *event)
 static void editor_back(lv_event_t *event)
 { wristflow_ui_shell_back(lv_event_get_user_data(event)); }
 
-static bool load_surface(wristflow_ui_shell_t *shell)
+static bool load_surface_with_weather_mode(wristflow_ui_shell_t *shell, bool passive_weather)
 {
     wristflow_surface_t surface = shell->navigation.surface;
     lv_obj_t *screen = surface == WRISTFLOW_SURFACE_HOME ? shell->home :
@@ -436,7 +473,7 @@ static bool load_surface(wristflow_ui_shell_t *shell)
             ? (shell->notifications ? wristflow_notification_view_screen(shell->notifications, surface, &created) : NULL)
             : surface >= WRISTFLOW_SURFACE_COMPONENT_EDITOR && surface <= WRISTFLOW_SURFACE_COMPONENT_TEMPLATES
             ? wristflow_components_screen(shell->components, surface, &created)
-            : wristflow_apps_screen(shell->apps, surface, &created);
+            : wristflow_apps_screen(shell->apps, surface, &created, passive_weather);
         if (!screen) return false;
         if (created) {
             if ((surface >= WRISTFLOW_SURFACE_COMPONENT_EDITOR && surface <= WRISTFLOW_SURFACE_COMPONENT_TEMPLATES) || surface == WRISTFLOW_SURFACE_NOTIFICATIONS ||
@@ -467,6 +504,9 @@ static bool load_surface(wristflow_ui_shell_t *shell)
     }
     return true;
 }
+
+static bool load_surface(wristflow_ui_shell_t *shell)
+{ return load_surface_with_weather_mode(shell, false); }
 
 enum { STOPWATCH_EXIT_BACK = 1, STOPWATCH_EXIT_HOME, STOPWATCH_EXIT_OPEN, STOPWATCH_EXIT_NOTIFICATION };
 
@@ -525,7 +565,7 @@ static bool confirm_breathing_exit(wristflow_ui_shell_t *shell, unsigned action,
     return wristflow_apps_breathing_confirm_leave(shell->apps, breathing_exit_commit, shell);
 }
 
-bool wristflow_ui_shell_open(wristflow_ui_shell_t *shell, wristflow_surface_t surface)
+static bool open_surface(wristflow_ui_shell_t *shell, wristflow_surface_t surface, bool passive_weather)
 {
     if (shell && shell->endurance.enabled) return false;
     /* Retain old API destinations while all activity components share one page. */
@@ -544,10 +584,13 @@ bool wristflow_ui_shell_open(wristflow_ui_shell_t *shell, wristflow_surface_t su
         return false;
     wristflow_navigation_t previous = shell->navigation;
     if (!wristflow_navigation_open(&shell->navigation, surface)) return false;
-    if (load_surface(shell)) return true;
+    if (load_surface_with_weather_mode(shell, passive_weather)) return true;
     shell->navigation = previous;
     return false;
 }
+
+bool wristflow_ui_shell_open(wristflow_ui_shell_t *shell, wristflow_surface_t surface)
+{ return open_surface(shell, surface, false); }
 
 bool wristflow_ui_shell_home(wristflow_ui_shell_t *shell)
 {
@@ -731,16 +774,22 @@ static void gesture(lv_event_t *event)
     if (handled) lv_indev_wait_release(input);
 }
 
+uint32_t wristflow_ui_shell_next_alarm(const wristflow_ui_shell_t *shell)
+{
+    if (!shell) return 0;
+    const wristflow_alarm_port_t *port = &shell->alarm_port;
+    if (!port->read || shell->snapshot.time_unavailable ||
+        shell->snapshot.utc_seconds < WRISTFLOW_TIME_MIN || shell->snapshot.utc_seconds > WRISTFLOW_TIME_MAX) return 0;
+    wristflow_alarm_snapshot_t alarms = {0};
+    port->read(port->context, &alarms);
+    return alarms.time_valid && alarms.next_utc > shell->snapshot.utc_seconds ? alarms.next_utc : 0;
+}
+
 static void face_status(const wristflow_ui_shell_t *shell, wristflow_face_status_t *status)
 {
     *status = (wristflow_face_status_t){.phone_connected = shell->phone_connected,
         .notifications = shell->notification_count};
-    const wristflow_alarm_port_t *port = shell->alarm_port;
-    if (!port || !port->read || shell->snapshot.time_unavailable) return;
-    wristflow_alarm_snapshot_t alarms;
-    port->read(port->context, &alarms);
-    if (!alarms.time_valid || alarms.next_utc <= shell->snapshot.utc_seconds) return;
-    wristflow_watch_snapshot_t next = wristflow_product_snapshot(true, alarms.next_utc);
+    wristflow_watch_snapshot_t next = wristflow_product_snapshot(true, wristflow_ui_shell_next_alarm(shell));
     if (next.time_unavailable) return;
     status->alarm_valid = true;
     status->alarm_hour = next.hour_24;
@@ -867,7 +916,7 @@ static void card_clicked(lv_event_t *event)
     card_link_t *link = lv_event_get_user_data(event);
     if (link->shell->navigation.surface != WRISTFLOW_SURFACE_HOME ||
         link->shell->navigation.page_index != link->page) return;
-    if (wristflow_ui_shell_open(link->shell, link->target)) lv_event_stop_bubbling(event);
+    if (open_surface(link->shell, link->target, true)) lv_event_stop_bubbling(event);
 }
 
 static void card_hold_ready(lv_timer_t *timer)
@@ -914,25 +963,13 @@ static void mount_card(wristflow_ui_shell_t *shell, lv_obj_t *screen,
         else {
             shell->indicators[index] = indicator;
             /* The carousel includes the face; the dots describe only card pages. */
-            unsigned count = shell->navigation.page_count - 1;
-            lv_obj_clean(indicator);
-            int width = (int)(count - 1) * 18 + 6;
-            lv_obj_set_width(indicator, width);
-            lv_obj_set_x(indicator, (PAGE_WIDTH - width) / 2);
-            for (unsigned i = 0; i < count; ++i) {
-                lv_obj_t *dot = page_dot_create(indicator);
-                lv_obj_set_x(dot, (int)i * 18);
-                lv_obj_set_style_bg_color(dot, lv_color_hex(i == index - 1 ? 0xffffff : 0x334155), 0);
-            }
+            wristflow_component_page_dots(indicator, shell->navigation.page_count - 1, index - 1);
             lv_obj_set_parent(indicator, shell->home);
             lv_obj_add_flag(indicator, LV_OBJ_FLAG_HIDDEN);
-            lv_obj_remove_flag(indicator, LV_OBJ_FLAG_CLICKABLE);
-            for (uint32_t i = 0; i < lv_obj_get_child_count(indicator); ++i)
-                lv_obj_remove_flag(lv_obj_get_child(indicator, i), LV_OBJ_FLAG_CLICKABLE);
         }
     }
     wristflow_mount_screen(shell->slots[slot].panel, screen);
-    if (shell->components) wristflow_components_update(shell->components, shell->slots[slot].panel, index - 1, &shell->snapshot);
+    if (shell->components) shell->slots[slot].card_timers = wristflow_components_have_timers(shell->components, index - 1);
     else if (shell->update_card) shell->update_card(shell->slots[slot].panel, index - 1, &shell->snapshot);
     if (shell->components || shell->card_target) {
         static const char *const names[] = {"slot_0", "slot_1", "slot_2", "slot_3"};
@@ -967,7 +1004,7 @@ wristflow_ui_shell_t *wristflow_ui_shell_create(const wristflow_ui_shell_config_
     LV_ASSERT_MALLOC(shell);
     wristflow_navigation_init(&shell->navigation, (unsigned int)config->card_count + 1);
     shell->snapshot = config->initial_snapshot;
-    shell->alarm_port = config->alarm;
+    if (config->alarm) shell->alarm_port = *config->alarm;
     shell->preferences = config->initial_settings ? *config->initial_settings : wristflow_settings_default();
     shell->brightness_cb = config->set_brightness;
     shell->platform_context = config->platform_context;
@@ -975,7 +1012,7 @@ wristflow_ui_shell_t *wristflow_ui_shell_create(const wristflow_ui_shell_config_
     wristflow_display_init(&shell->display, lv_tick_get());
     if (config->product_apps) {
         shell->components = wristflow_components_create(shell, config->initial_layout,
-            config->save_layout, config->layout_status, config->layout_context);
+            config->save_layout, config->layout_status, config->layout_context, config->countdown);
         shell->navigation.page_count = wristflow_components_layout(shell->components)->count + 1;
     }
     shell->card_hold = lv_timer_create(card_hold_ready, 700, shell);
@@ -1046,6 +1083,10 @@ wristflow_ui_shell_t *wristflow_ui_shell_create(const wristflow_ui_shell_config_
     lv_obj_add_event_cb(shell->carousel, scroll_event, LV_EVENT_SCROLL_END, shell);
     shell->cleanup_timer = lv_timer_create(finish_transition, 1, shell);
     lv_timer_pause(shell->cleanup_timer);
+    if (shell->components) {
+        shell->card_timer = lv_timer_create(card_tick, 250, shell);
+        lv_timer_pause(shell->card_timer);
+    }
     shell->ready = true;
     lv_screen_load(shell->home);
     if (shell->preferences.endurance_mode) {
@@ -1068,6 +1109,7 @@ void wristflow_ui_shell_destroy(wristflow_ui_shell_t *shell)
     sync_visibility(shell);
     lv_timer_delete(shell->cleanup_timer);
     lv_timer_delete(shell->scroll_settle_timer);
+    if (shell->card_timer) lv_timer_delete(shell->card_timer);
     lv_timer_delete(shell->card_hold);
     if (shell->display_timer) lv_timer_delete(shell->display_timer);
     shell->display_timer = NULL;
@@ -1447,8 +1489,16 @@ void wristflow_ui_shell_release_awake(wristflow_ui_shell_t *shell, void *owner)
         shell->awake_expired = NULL;
 }
 
-void wristflow_ui_shell_bind_breathing_completion(wristflow_ui_shell_t *shell, void (*complete)(unsigned minutes))
-{ if (shell) shell->breathing_complete = complete; }
+void wristflow_ui_shell_bind_breathing_completion(wristflow_ui_shell_t *shell, void (*complete)(unsigned minutes),
+    bool (*summary)(wristflow_breathing_summary_t *))
+{
+    if (!shell) return;
+    shell->breathing_complete = complete;
+    shell->breathing_summary = summary;
+}
+
+bool wristflow_ui_shell_breathing_summary(const wristflow_ui_shell_t *shell, wristflow_breathing_summary_t *summary)
+{ return shell && shell->breathing_summary && shell->breathing_summary(summary); }
 
 void wristflow_ui_shell_breathing_complete(wristflow_ui_shell_t *shell, unsigned minutes)
 { if (shell && shell->breathing_complete) shell->breathing_complete(minutes); }
@@ -1477,6 +1527,7 @@ void wristflow_ui_shell_display_force_off(wristflow_ui_shell_t *shell)
     shell->display.off_at = lv_tick_get();
     wristflow_apps_flashlight_stop(shell->apps);
     wristflow_charging_view_screen(shell->charging, false);
+    sync_visibility(shell);
 }
 
 void wristflow_ui_shell_rebuild_components(wristflow_ui_shell_t *shell, unsigned selected)
@@ -1508,6 +1559,7 @@ void wristflow_ui_shell_rebuild_components(wristflow_ui_shell_t *shell, unsigned
     lv_obj_update_layout(shell->home);
     lv_obj_scroll_to_x(shell->carousel, (int32_t)(selected + 1) * PAGE_WIDTH, LV_ANIM_OFF);
     shell->recentering = false; shell->ready = true;
+    sync_visibility(shell);
 }
 
 bool wristflow_ui_shell_finish_edit(wristflow_ui_shell_t *shell, unsigned selected)
@@ -1566,6 +1618,7 @@ bool wristflow_ui_shell_notifications(wristflow_ui_shell_t *shell, const wristfl
     wristflow_display_activity(&shell->display, lv_tick_get());
     wristflow_notification_view_show(shell->notifications, preview ? WF_ALERT_PREVIEW : WF_ALERT_BANNER,
         snapshot->alert_id);
+    if (preview) sync_visibility(shell);
     if (shell->display_timer) display_tick(shell->display_timer);
     return off;
 }
@@ -1585,6 +1638,7 @@ void wristflow_ui_shell_notification_dismiss(wristflow_ui_shell_t *shell, bool t
         wristflow_display_activity(&shell->display, lv_tick_get());
     }
     wristflow_notification_view_hide(shell->notifications);
+    if (kind == WF_ALERT_PREVIEW) sync_visibility(shell);
     if (!timeout && shell->display_timer) display_tick(shell->display_timer);
 }
 
