@@ -707,6 +707,7 @@ void wristflow_ui_init_gen(const char * asset_path);
 #include "screens/screen_tile_heart_rate_gen.h"
 #include "screens/screen_tile_system_gen.h"
 #include "screens/screen_watchface_gen.h"
+#include "screens/screen_watchface_mark_gen.h"
 #include "screens/screen_watchface_simple_gen.h"
 #include "screens/screen_watchface_stack_gen.h"
 #include "screens/screen_weather_current_gen.h"

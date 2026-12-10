@@ -13,6 +13,7 @@
 #include "game_2048_view.h"
 #include "activity_view.h"
 #include "compass_view.h"
+#include "mark_dial.h"
 #include "reminders.h"
 #include "control_center.h"
 #include <stdint.h>
@@ -57,14 +58,14 @@ struct wristflow_apps {
     bool picker_settling;
 };
 
-/* 12/10 UI-8c picker order: 大字, 栈, 简洁. Slots 0 and FACE_COUNT + 1 are wrap clones. */
+/* 12/10 UI-8d picker order: 大字, 栈, 刻, 简洁. Slots 0 and FACE_COUNT + 1 are wrap clones. */
 static const wristflow_watchface_t *const faces[] = {
-    &wristflow_default_watchface, &wristflow_stack_watchface, &wristflow_simple_watchface
+    &wristflow_default_watchface, &wristflow_stack_watchface, &wristflow_mark_watchface, &wristflow_simple_watchface
 };
-#define FACE_COUNT 3U
+#define FACE_COUNT 4U
 #define FACE_SLOTS (FACE_COUNT + 2U)
-static const char *const face_names[] = {"大字", "栈", "简洁"};
-static const char *const picker_slots[] = {"face_slot_0", "face_slot_1", "face_slot_2", "face_slot_3", "face_slot_4"};
+static const char *const face_names[] = {"大字", "栈", "刻", "简洁"};
+static const char *const picker_slots[] = {"face_slot_0", "face_slot_1", "face_slot_2", "face_slot_3", "face_slot_4", "face_slot_5"};
 static const char *const aod_slots[] = {"aod_style_0", "aod_style_1", "aod_style_2"};
 
 static lv_obj_t *named(lv_obj_t *root, const char *name)
@@ -299,7 +300,9 @@ static void picker_thumbnail(lv_obj_t *thumbnail, unsigned int face)
     lv_obj_set_flag(named(thumbnail, "thumb_large_hour"), LV_OBJ_FLAG_HIDDEN, face != 0);
     lv_obj_set_flag(named(thumbnail, "thumb_large_minute"), LV_OBJ_FLAG_HIDDEN, face != 0);
     lv_obj_set_flag(named(thumbnail, "thumb_stack"), LV_OBJ_FLAG_HIDDEN, face != 1);
-    lv_obj_set_flag(named(thumbnail, "thumb_simple"), LV_OBJ_FLAG_HIDDEN, face != 2);
+    lv_obj_set_flag(named(thumbnail, "thumb_mark"), LV_OBJ_FLAG_HIDDEN, face != 2);
+    lv_obj_set_flag(named(thumbnail, "thumb_simple"), LV_OBJ_FLAG_HIDDEN, face != 3);
+    if (face == 2) wristflow_mark_dial_set(named(thumbnail, "thumb_mark_dial"), WRISTFLOW_MARK_DIAL_MAIN, true, 10, 8);
 }
 
 static void picker_render(wristflow_apps_t *apps, unsigned int slot)
@@ -316,7 +319,7 @@ static void picker_render(wristflow_apps_t *apps, unsigned int slot)
     apps->face_index = picker_slot_face(slot);
     lv_obj_t *name = named(root, "face_name");
     /* title_24 carries 简洁 only; 大字 and 栈 come from the message font. */
-    lv_obj_set_style_text_font(name, apps->face_index == 2 ? title_24 : notification_22, 0);
+    lv_obj_set_style_text_font(name, apps->face_index == 3 ? title_24 : notification_22, 0);
     lv_label_set_text(name, face_names[apps->face_index]);
     lv_obj_set_flag(named(root, "face_selected"), LV_OBJ_FLAG_HIDDEN,
         strcmp(faces[apps->face_index]->id, wristflow_ui_shell_watchface_id(apps->shell)) != 0);

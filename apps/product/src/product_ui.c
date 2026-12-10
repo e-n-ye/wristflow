@@ -11,7 +11,8 @@ wristflow_ui_shell_t *wristflow_product_ui_create_with_timers(const wristflow_wa
     if (!wristflow_snapshot_valid(snapshot) || !wristflow_settings_valid(settings)) return NULL;
     const wristflow_ui_shell_config_t config = {
         .watchface = strcmp(settings->face_id, "simple") == 0 ? &wristflow_simple_watchface :
-            strcmp(settings->face_id, "stack") == 0 ? &wristflow_stack_watchface : &wristflow_default_watchface,
+            strcmp(settings->face_id, "stack") == 0 ? &wristflow_stack_watchface :
+            strcmp(settings->face_id, "mark") == 0 ? &wristflow_mark_watchface : &wristflow_default_watchface,
         .controls = screen_control_center_create,
         .initial_snapshot = *snapshot, .enable_apps = true,
         .set_brightness = brightness, .platform_context = context,

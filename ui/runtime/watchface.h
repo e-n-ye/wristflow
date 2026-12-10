@@ -31,5 +31,6 @@ typedef struct {
 extern const wristflow_watchface_t wristflow_default_watchface;
 extern const wristflow_watchface_t wristflow_simple_watchface;
 extern const wristflow_watchface_t wristflow_stack_watchface;
+extern const wristflow_watchface_t wristflow_mark_watchface;
 
 #endif

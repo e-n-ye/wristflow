@@ -254,6 +254,7 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/screens/screen_tile_heart_rate_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/screen_tile_system_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/screen_watchface_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/screens/screen_watchface_mark_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/screen_watchface_simple_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/screen_watchface_stack_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/screen_weather_current_gen.c

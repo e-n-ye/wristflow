@@ -37,7 +37,7 @@ typedef enum {
 /* What the resident AOD actually draws after resolving FOLLOW. */
 typedef enum {
     WRISTFLOW_AOD_LAYOUT_CENTER, WRISTFLOW_AOD_LAYOUT_CORNER, WRISTFLOW_AOD_LAYOUT_LARGE,
-    WRISTFLOW_AOD_LAYOUT_STACK
+    WRISTFLOW_AOD_LAYOUT_STACK, WRISTFLOW_AOD_LAYOUT_MARK
 } wristflow_aod_layout_t;
 
 typedef struct {

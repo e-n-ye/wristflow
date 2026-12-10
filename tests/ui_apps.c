@@ -262,11 +262,12 @@ int main(int argc, char **argv)
     assert(wristflow_ui_shell_back(shell));
     advance(240);
     assert(lv_obj_get_scroll_x(named("face_carousel")) == 532);
-    /* 12/10 UI-8c: 大字, 栈, 简洁 occupy slots 1-3. */
+    /* 12/10 UI-8d: 大字, 栈, 刻, 简洁 occupy slots 1-4. */
     assert(strcmp(lv_label_get_text(named("face_name")), "栈") == 0);
     swipe(300, 220, 90, 220);
     assert(lv_obj_get_scroll_x(named("face_carousel")) == 798);
-    snapshot("apps_picker_simple");
+    assert(strcmp(lv_label_get_text(named("face_name")), "刻") == 0);
+    snapshot("apps_picker_mark");
     /* Left-edge dragging belongs to the picker, not the app Back gesture. */
     swipe(10, 220, 280, 220);
     surface(shell, WRISTFLOW_SURFACE_FACE_PICKER);
@@ -274,7 +275,9 @@ int main(int argc, char **argv)
     swipe(90, 220, 300, 220);
     swipe(90, 220, 300, 220);
     /* Wrapping left past 大字 settles on the real 简洁 card. */
-    assert(lv_obj_get_scroll_x(named("face_carousel")) == 798);
+    assert(lv_obj_get_scroll_x(named("face_carousel")) == 1064);
+    assert(strcmp(lv_label_get_text(named("face_name")), "简洁") == 0);
+    snapshot("apps_picker_simple");
     swipe(300, 220, 90, 220);
     assert(lv_obj_get_scroll_x(named("face_carousel")) == 266);
     swipe(300, 220, 90, 220);
@@ -304,6 +307,18 @@ int main(int argc, char **argv)
     assert(lv_obj_get_scroll_x(named("face_carousel")) == 532);
     swipe(300, 220, 90, 220);
     click("face_slot_3");
+    surface(shell, WRISTFLOW_SURFACE_HOME);
+    assert(strcmp(wristflow_ui_shell_watchface_id(shell), "mark") == 0);
+    assert(lv_obj_get_user_data(named("mark_dial")) == (void *)(uintptr_t)(22U * 60U + 48U + 1U));
+    snapshot("apps_mark");
+    advance(400);
+    sample(195, 170, true);
+    advance(600);
+    sample(195, 170, false);
+    advance(400);
+    assert(lv_obj_get_scroll_x(named("face_carousel")) == 798);
+    swipe(300, 220, 90, 220);
+    click("face_slot_4");
     surface(shell, WRISTFLOW_SURFACE_HOME);
     assert(strcmp(wristflow_ui_shell_watchface_id(shell), "simple") == 0);
     assert(strcmp(lv_label_get_text(named("simple_time")), "22:48") == 0);

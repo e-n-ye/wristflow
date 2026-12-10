@@ -1,0 +1,10 @@
+<screen>
+    <!-- 12/10 UI-8d 「刻」: analog face from the 12/08 old-image choice. The dial (ticks and hands) is drawn at runtime on mark_dial, last so the hands pass over the labels. -->
+    <view width="390" height="450" scrollable="false" style_bg_color="#bg_black" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0" style_text_color="#fg_primary" style_text_font="body_20">
+        <lv_label name="mark_steps" x="52" y="212" width="140" text="6248 步" />
+        <lv_obj name="mark_date_box" x="175" y="352" width="40" height="32" scrollable="false" clickable="false" style_bg_color="#bg_surface_pressed" style_bg_opa="100%" style_border_width="0" style_radius="8" style_pad_all="0">
+            <lv_label name="mark_date" x="0" y="4" width="40" text="3" style_text_align="center" />
+        </lv_obj>
+        <lv_obj name="mark_dial" x="0" y="0" width="390" height="450" scrollable="false" clickable="false" style_bg_opa="0%" style_border_width="0" style_pad_all="0" style_radius="0" />
+    </view>
+</screen>

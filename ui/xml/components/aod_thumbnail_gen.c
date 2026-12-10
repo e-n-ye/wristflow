@@ -190,6 +190,20 @@ lv_obj_t * aod_thumbnail_create(lv_obj_t * parent, bool center_hidden, bool corn
         lv_label_set_text(lv_label_10, "12月3日 周四");
         lv_obj_set_style_text_font(lv_label_10, aod_preview_14, 0);
 
+        lv_obj_t * aod_thumb_mark = lv_obj_create(lv_obj_0);
+        lv_obj_set_name(aod_thumb_mark, "aod_thumb_mark");
+        lv_obj_set_x(aod_thumb_mark, 2);
+        lv_obj_set_y(aod_thumb_mark, 8);
+        lv_obj_set_width(aod_thumb_mark, 228);
+        lv_obj_set_height(aod_thumb_mark, 264);
+        lv_obj_set_flag(aod_thumb_mark, LV_OBJ_FLAG_HIDDEN, true);
+        lv_obj_set_flag(aod_thumb_mark, LV_OBJ_FLAG_SCROLLABLE, false);
+        lv_obj_set_flag(aod_thumb_mark, LV_OBJ_FLAG_CLICKABLE, false);
+        lv_obj_set_style_bg_opa(aod_thumb_mark, (255 * 0 / 100), 0);
+        lv_obj_set_style_border_width(aod_thumb_mark, 0, 0);
+        lv_obj_set_style_pad_all(aod_thumb_mark, 0, 0);
+        lv_obj_set_style_radius(aod_thumb_mark, 0, 0);
+
         the_root = lv_obj_0;
     }
     #endif

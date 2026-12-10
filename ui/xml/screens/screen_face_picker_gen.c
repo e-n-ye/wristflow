@@ -88,12 +88,16 @@ lv_obj_t * screen_face_picker_create(void)
         lv_obj_set_name(face_slot_3, "face_slot_3");
         lv_obj_set_x(face_slot_3, 876);
 
-        lv_obj_t * face_slot_4 = face_thumbnail_create(face_carousel, false);
+        lv_obj_t * face_slot_4 = face_thumbnail_create(face_carousel, true);
         lv_obj_set_name(face_slot_4, "face_slot_4");
         lv_obj_set_x(face_slot_4, 1142);
 
+        lv_obj_t * face_slot_5 = face_thumbnail_create(face_carousel, false);
+        lv_obj_set_name(face_slot_5, "face_slot_5");
+        lv_obj_set_x(face_slot_5, 1408);
+
         lv_obj_t * lv_obj_1 = lv_obj_create(face_carousel);
-        lv_obj_set_x(lv_obj_1, 1376);
+        lv_obj_set_x(lv_obj_1, 1642);
         lv_obj_set_y(lv_obj_1, 0);
         lv_obj_set_width(lv_obj_1, 78);
         lv_obj_set_height(lv_obj_1, 1);

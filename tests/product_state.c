@@ -85,7 +85,13 @@ int main(void)
     assert(wristflow_settings_encode(&stack,record) && record[4]==2);
     assert(wristflow_settings_decode(&restored,record,sizeof record) && !strcmp(restored.face_id,"stack"));
     record[2]=12; record[9]=0; seal(record); assert(!wristflow_settings_decode(&restored,record,sizeof record));
-    record[2]=13; record[4]=3; seal(record); assert(!wristflow_settings_decode(&restored,record,sizeof record));
+    /* 12/10 UI-8d: code 3 is 「刻」; v12 still rejects it and v13 rejects code 4. */
+    wristflow_settings_t mark=defaults; strcpy(mark.face_id,"mark");
+    assert(wristflow_aod_layout(&mark)==WRISTFLOW_AOD_LAYOUT_MARK);
+    assert(wristflow_settings_encode(&mark,record) && record[4]==3);
+    assert(wristflow_settings_decode(&restored,record,sizeof record) && !strcmp(restored.face_id,"mark"));
+    record[2]=12; record[9]=0; seal(record); assert(!wristflow_settings_decode(&restored,record,sizeof record));
+    record[2]=13; record[4]=4; seal(record); assert(!wristflow_settings_decode(&restored,record,sizeof record));
     chosen.auto_brightness=false;
     wristflow_settings_t deployed=chosen;
     deployed.aod_mode=WRISTFLOW_AOD_SCHEDULED; deployed.aod_style=WRISTFLOW_AOD_CORNER;

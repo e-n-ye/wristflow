@@ -35,7 +35,8 @@ bool wristflow_settings_valid(const wristflow_settings_t *settings)
             settings->dnd_start_minute != settings->dnd_end_minute) &&
         (memcmp(settings->face_id, "large\0", 6) == 0 ||
          memcmp(settings->face_id, "simple\0", 7) == 0 ||
-         memcmp(settings->face_id, "stack\0", 6) == 0);
+         memcmp(settings->face_id, "stack\0", 6) == 0 ||
+         memcmp(settings->face_id, "mark\0", 5) == 0);
 }
 
 /* UI-8 (12/09) replaced the diffusion face with 「大字」; stored records keep
@@ -79,6 +80,7 @@ wristflow_aod_layout_t wristflow_aod_layout(const wristflow_settings_t *settings
     if (!settings || settings->aod_style == WRISTFLOW_AOD_CENTER) return WRISTFLOW_AOD_LAYOUT_CENTER;
     if (settings->aod_style == WRISTFLOW_AOD_CORNER) return WRISTFLOW_AOD_LAYOUT_CORNER;
     if (strcmp(settings->face_id, "large") == 0) return WRISTFLOW_AOD_LAYOUT_LARGE;
+    if (strcmp(settings->face_id, "mark") == 0) return WRISTFLOW_AOD_LAYOUT_MARK;
     return strcmp(settings->face_id, "stack") == 0 ? WRISTFLOW_AOD_LAYOUT_STACK : WRISTFLOW_AOD_LAYOUT_CENTER;
 }
 
@@ -109,7 +111,8 @@ bool wristflow_settings_encode(const wristflow_settings_t *settings, uint8_t dat
      * 5..12 for AOD while retaining the 24-byte record/checksum boundary.
      * v5 belongs to the separate wrist-wake draft and is never reinterpreted. */
     /* v13 adds face code 2 for 「栈」 (UI-8c). */
-    data[4] = strcmp(settings->face_id, "simple") == 0 ? 1 : strcmp(settings->face_id, "stack") == 0 ? 2 : 0;
+    data[4] = strcmp(settings->face_id, "simple") == 0 ? 1 : strcmp(settings->face_id, "stack") == 0 ? 2 :
+        strcmp(settings->face_id, "mark") == 0 ? 3 : 0;
     data[5] = (uint8_t)settings->aod_start_minute;
     data[6] = (uint8_t)(settings->aod_start_minute >> 8);
     data[7] = (uint8_t)settings->aod_end_minute;
@@ -144,10 +147,10 @@ bool wristflow_settings_decode(wristflow_settings_t *settings, const uint8_t *da
         decoded.brightness = data[3];
         memset(decoded.face_id, 0, sizeof decoded.face_id);
         if (data[2] >= 11) {
-            if (data[4] > (data[2] >= 13 ? 2U : 1U) || (data[9] & ~(data[2] >= 13 ? 7U : 3U)) ||
+            if (data[4] > (data[2] >= 13 ? 3U : 1U) || (data[9] & ~(data[2] >= 13 ? 7U : 3U)) ||
                 data[10] > (data[2] >= 12 ? 1U : 0U) || data[11] || data[12]) return false;
             decoded.auto_brightness = data[2] >= 12 && data[10];
-            strcpy(decoded.face_id, data[4] == 2 ? "stack" : data[4] ? "simple" : "large");
+            strcpy(decoded.face_id, data[4] == 3 ? "mark" : data[4] == 2 ? "stack" : data[4] ? "simple" : "large");
             decoded.aod_start_minute = data[5] | (uint16_t)data[6] << 8;
             decoded.aod_end_minute = data[7] | (uint16_t)data[8] << 8;
             decoded.aod_mode = (wristflow_aod_mode_t)(data[9] & 1U);

@@ -36,5 +36,12 @@
             <lv_label x="20" y="192" text="&#xf0f3;" style_text_font="icons_20" style_text_color="#face_stack_accent" />
             <lv_label x="50" y="190" text="07:00" style_text_font="body_20" />
         </lv_obj>
+        <!-- 12/10 UI-8d: 「刻」 preview; runtime draws the dial at 10:08 over the date box. -->
+        <lv_obj name="thumb_mark" x="0" y="0" width="234" height="280" hidden="true" scrollable="false" clickable="false" style_bg_opa="0%" style_border_width="0" style_pad_all="0" style_radius="0" style_text_color="#fg_primary">
+            <lv_obj x="105" y="216" width="24" height="20" scrollable="false" clickable="false" style_bg_color="#bg_surface_pressed" style_bg_opa="100%" style_border_width="0" style_radius="5" style_pad_all="0">
+                <lv_label x="0" y="2" width="24" text="3" style_text_font="aod_preview_14" style_text_align="center" />
+            </lv_obj>
+            <lv_obj name="thumb_mark_dial" x="0" y="0" width="234" height="280" scrollable="false" clickable="false" style_bg_opa="0%" style_border_width="0" style_pad_all="0" style_radius="0" />
+        </lv_obj>
     </view>
 </component>
