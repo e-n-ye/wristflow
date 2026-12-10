@@ -115,12 +115,23 @@ int main(int argc,char **argv)
         previous_pixels=pixels;
     }
     state.power.charge=WF_POWER_CHARGE_ACTIVE; state.power.estimated_percent=25;
-    assert(!sync()&&lit_segments()==0);
-    jump(80); assert(lit_segments()==1);
-    for (unsigned i=2;i<=6;++i) { jump(80); assert(lit_segments()==i); }
+    assert(!wristflow_ui_shell_charging_event(shell,&state)&&lit_segments()==0);
+    lv_obj_t *lead=named(lv_layer_top(),"charging_seg_0");
+    jump(20);
+    lv_color_t first=lv_obj_get_style_bg_color(lead,0);
+    assert(!lv_color_eq(first,CONTROL_OFF)&&!lv_color_eq(first,STATUS_SUCCESS));
+    jump(20);
+    assert(!lv_color_eq(first,lv_obj_get_style_bg_color(lead,0)));
+    for (unsigned i=0;i<3;++i) jump(20);
+    assert(lit_segments()==1);
+    for (unsigned i=2;i<=6;++i) {
+        for (unsigned frame=0;frame<5;++frame) jump(20);
+        assert(lit_segments()==i);
+    }
     jump(2900); assert(lit_segments()==6);
     jump(100); assert(lit_segments()==0);
-    jump(80); assert(lit_segments()==1);
+    for (unsigned i=0;i<5;++i) jump(20);
+    assert(lit_segments()==1);
     jump(11000);
     assert(brightness==0&&lit_segments()==6);
     jump(500); assert(lit_segments()==6);
