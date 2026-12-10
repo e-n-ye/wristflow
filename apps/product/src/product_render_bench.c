@@ -9,10 +9,10 @@
 
 _Static_assert(RT_TICK_PER_SECOND == 1000, "bench requires millisecond ticks");
 
-enum { PREP_MS = 450, LEG_MS = 1200, LEGS = 4, WINDOW_LIMIT_MS = 8000, MAX_FRAMES = 512 };
-typedef enum { MENU, MENU_IMAGES, WATCH, CARDS, ACTIVITY_OVERVIEW, ACTIVITY_METRICS } scenario_t;
+enum { PREP_MS = 450, LEG_MS = 1200, LEGS = 4, BREATHING_MS = 6000, WINDOW_LIMIT_MS = 8000, MAX_FRAMES = 512 };
+typedef enum { MENU, MENU_IMAGES, WATCH, CARDS, ACTIVITY_OVERVIEW, ACTIVITY_METRICS, BREATHING } scenario_t;
 static const char *const scenario_names[] = {
-    "menu", "menu-images", "watch", "cards", "activity-overview", "activity-metrics"
+    "menu", "menu-images", "watch", "cards", "activity-overview", "activity-metrics", "breathing"
 };
 typedef enum { IDLE, QUEUED, PREPARING, RUNNING, DONE } state_t;
 
@@ -28,7 +28,7 @@ static volatile state_t state;
 static struct {
     scenario_t scenario;
     wristflow_surface_t surface;
-    lv_obj_t *screen, *scroll;
+    lv_obj_t *screen, *scroll, *training, *breathing_end;
     lv_display_t *display;
     bool interrupted, horizontal, snap, leg_end, hook, owns_scene;
     unsigned leg, count, phase_ms[2], handler_ms[2];
@@ -84,12 +84,19 @@ static void display_event(lv_event_t *event)
 static void finish(wristflow_ui_shell_t *shell, const char *error)
 {
     if (bench.hook) lv_display_remove_event_cb_with_user_data(bench.display, display_event, NULL);
+    /* End our session before returning home, which would otherwise ask for confirmation.
+     * On interruption the user's navigation and any overlay take precedence. */
+    if (bench.breathing_end && wristflow_ui_shell_navigation(shell)->surface == bench.surface &&
+        lv_obj_is_valid(bench.breathing_end))
+        lv_obj_send_event(bench.breathing_end, LV_EVENT_SHORT_CLICKED, NULL);
     if (bench.owns_scene && wristflow_ui_shell_display_phase(shell) == WRISTFLOW_DISPLAY_ACTIVE &&
         wristflow_ui_shell_navigation(shell)->surface == bench.surface &&
         !wristflow_ui_shell_charging_active(shell) && !wristflow_ui_shell_reminder_active(shell) &&
         !wristflow_ui_shell_notification_active(shell)) {
-        if (!bench.interrupted && (bench.surface != WRISTFLOW_SURFACE_HOME || bench.scenario == CARDS))
-            wristflow_ui_shell_home(shell);
+        if (!bench.interrupted && (bench.surface != WRISTFLOW_SURFACE_HOME || bench.scenario == CARDS)) {
+            if (!wristflow_ui_shell_home(shell) && bench.scenario == BREATHING && !error)
+                error = "return_home_failed";
+        }
         else if (bench.horizontal && bench.scroll && lv_screen_active() == bench.screen &&
                  !lv_obj_is_scrolling(bench.scroll))
             lv_obj_update_snap(bench.scroll, LV_ANIM_ON);
@@ -155,6 +162,18 @@ static bool prepare_path(wristflow_ui_shell_t *shell)
     return true;
 }
 
+static bool start_breathing(void)
+{
+    bench.screen = lv_screen_active();
+    lv_obj_t *start = lv_obj_find_by_name(bench.screen, "breathing_start");
+    lv_obj_t *end = lv_obj_find_by_name(bench.screen, "breathing_end");
+    bench.training = lv_obj_find_by_name(bench.screen, "breathing_training_panel");
+    if (!start || !end || !bench.training || !lv_obj_is_visible(start)) return false;
+    bench.breathing_end = end;
+    lv_obj_send_event(start, LV_EVENT_SHORT_CLICKED, NULL);
+    return lv_obj_is_visible(bench.training);
+}
+
 void wf_render_bench_interrupt(void)
 {
     if (state == PREPARING || state == RUNNING) bench.interrupted = true;
@@ -201,16 +220,20 @@ bool wf_render_bench_poll(wristflow_ui_shell_t *shell, bool eligible)
     }
     if (current == PREPARING) {
         if (now - bench.prepared_at < PREP_MS) return false;
-        if (bench.surface == WRISTFLOW_SURFACE_LAUNCHER && bench.scenario >= ACTIVITY_OVERVIEW) {
-            if (!wristflow_ui_shell_open(shell, WRISTFLOW_SURFACE_ACTIVITY)) {
+        if (bench.surface == WRISTFLOW_SURFACE_LAUNCHER &&
+            (bench.scenario == ACTIVITY_OVERVIEW || bench.scenario == ACTIVITY_METRICS ||
+             bench.scenario == BREATHING)) {
+            wristflow_surface_t destination = bench.scenario == BREATHING ?
+                WRISTFLOW_SURFACE_BREATHING : WRISTFLOW_SURFACE_ACTIVITY;
+            if (!wristflow_ui_shell_open(shell, destination)) {
                 finish(shell, "scene_unavailable");
             } else {
-                bench.surface = WRISTFLOW_SURFACE_ACTIVITY;
+                bench.surface = destination;
                 bench.prepared_at = now;
             }
             return false;
         }
-        if (!bench.scroll) {
+        if (bench.scenario != BREATHING && !bench.scroll) {
             if (!prepare_path(shell)) finish(shell, "scene_unavailable");
             else bench.prepared_at = now;
             return false;
@@ -219,11 +242,27 @@ bool wf_render_bench_poll(wristflow_ui_shell_t *shell, bool eligible)
         bench.display = lv_display_get_default();
         lv_display_add_event_cb(bench.display, display_event, LV_EVENT_ALL, NULL);
         bench.hook = true;
+        if (bench.scenario == BREATHING && !start_breathing()) {
+            finish(shell, "breathing_start_failed");
+            return false;
+        }
         state = RUNNING;
     }
     if (bench.error || now - bench.started_at >= WINDOW_LIMIT_MS) {
         finish(shell, bench.error ? bench.error : "motion_timeout");
         return false;
+    }
+    if (bench.scenario == BREATHING) {
+        if (!lv_obj_is_visible(bench.training)) {
+            finish(shell, "scene_changed");
+            return false;
+        }
+        if (now - bench.started_at >= BREATHING_MS) {
+            bench.phase_ms[0] = now - bench.started_at;
+            finish(shell, bench.count > 1 ? NULL : "insufficient_frames");
+            return false;
+        }
+        return true;
     }
     if (bench.leg_end && (!bench.snap || !lv_obj_is_scrolling(bench.scroll))) {
         if (bench.snap && lv_obj_get_scroll_x(bench.scroll) != bench.snap_target) {
@@ -312,7 +351,7 @@ static int wf_bench(int argc, char **argv)
     if (argc == 2)
         while (scene < sizeof(scenario_names) / sizeof(scenario_names[0]) && strcmp(argv[1], scenario_names[scene])) scene++;
     if (argc != 2 || scene == sizeof(scenario_names) / sizeof(scenario_names[0])) {
-        rt_kprintf("wf_bench menu|menu-images|watch|cards|activity-overview|activity-metrics\n");
+        rt_kprintf("wf_bench menu|menu-images|watch|cards|activity-overview|activity-metrics|breathing\n");
         return -1;
     }
     if (state != IDLE) {
@@ -353,8 +392,9 @@ static int wf_bench(int argc, char **argv)
         for (unsigned i = 0; i < bench.count; i++) if (bench.frames[i].snap == phase) count++;
         unsigned elapsed = bench.phase_ms[phase];
         if (!elapsed) continue;
+        const char *label = bench.scenario == BREATHING ? "start" : (phase ? "snap" : "drag");
         rt_kprintf("[bench] phase=%s frames=%u elapsed_ms=%u fps_x100=%u lv_timer_busy_pct=%u",
-                   phase ? "snap" : "drag", count, elapsed, count * 100000 / elapsed,
+                   label, count, elapsed, count * 100000 / elapsed,
                    bench.handler_ms[phase] * 100 / elapsed);
         timing("frame", phase, 0);
         timing("render", phase, 1);
@@ -373,5 +413,5 @@ static int wf_bench(int argc, char **argv)
     state = IDLE;
     return error ? -1 : 0;
 }
-MSH_CMD_EXPORT(wf_bench, Measure fixed Product scrolling scenarios);
+MSH_CMD_EXPORT(wf_bench, Measure fixed Product rendering scenarios);
 #endif
