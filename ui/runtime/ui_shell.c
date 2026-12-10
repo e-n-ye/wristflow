@@ -14,6 +14,8 @@
 #define PAGE_WIDTH 390
 #define PAGE_HEIGHT 450
 #define GESTURE_EDGE_WIDTH 40
+/* The notification list viewport ends at y=429. */
+#define NOTIFICATION_EXIT_EDGE_HEIGHT 20
 
 typedef struct {
     wristflow_ui_shell_t *shell;
@@ -692,6 +694,7 @@ static void gesture(lv_event_t *event)
     if (!input)
         return;
     lv_dir_t direction = lv_indev_get_gesture_dir(input);
+    bool tracked_press = shell->click_pointer == input && shell->click_down;
     /* The demo launcher and face picker own horizontal drags. The product
        launcher's list/grid only scroll vertically, leaving edge Back available. */
     if ((shell->navigation.surface == WRISTFLOW_SURFACE_LAUNCHER && !shell->components) ||
@@ -706,6 +709,7 @@ static void gesture(lv_event_t *event)
     else if (!shell->flashlight_guard && wristflow_apps_flashlight_gesture(shell->apps, direction))
         handled = true;
     else if (shell->navigation.surface == WRISTFLOW_SURFACE_NOTIFICATIONS && direction == LV_DIR_TOP &&
+        tracked_press && shell->click_origin.y >= PAGE_HEIGHT - NOTIFICATION_EXIT_EDGE_HEIGHT &&
         lv_obj_get_scroll_y(lv_obj_find_by_name(lv_screen_active(), "notification_list")) == 0)
         handled = wristflow_ui_shell_home(shell);
     else if (shell->navigation.surface == WRISTFLOW_SURFACE_LAUNCHER ||
@@ -715,13 +719,12 @@ static void gesture(lv_event_t *event)
                 wristflow_weather_screen_edge_back_allowed(lv_screen_active(), shell->edge_origin);
             if (allowed) handled = wristflow_ui_shell_back(shell);
         }
-    } else if (direction == LV_DIR_BOTTOM) {
+    } else if (direction == LV_DIR_BOTTOM && tracked_press && shell->click_origin.y < GESTURE_EDGE_WIDTH) {
         if (shell->navigation.surface == WRISTFLOW_SURFACE_HOME && shell->navigation.page_index == 0 && shell->notifications)
             handled = wristflow_ui_shell_open_notification(shell, false, 0);
-        else if (shell->click_pointer == input && shell->click_down &&
-                 shell->click_origin.y < GESTURE_EDGE_WIDTH)
+        else
             handled = wristflow_ui_shell_close_controls(shell);
-    } else if (direction == LV_DIR_TOP && shell->click_pointer == input && shell->click_down &&
+    } else if (direction == LV_DIR_TOP && tracked_press &&
                shell->click_origin.y >= PAGE_HEIGHT - GESTURE_EDGE_WIDTH) {
         handled = wristflow_ui_shell_open_controls(shell);
     }

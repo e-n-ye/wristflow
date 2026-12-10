@@ -190,6 +190,8 @@ lv_obj_t *wristflow_notification_view_screen(wristflow_notification_view_t *v, w
     if (surface == WRISTFLOW_SURFACE_NOTIFICATIONS) {
         if (v->list) return v->list;
         v->list = screen_notifications_create(); *created = true;
+        /* Keep a press on the background when a bottom-edge swipe crosses into the list. */
+        lv_obj_add_flag(v->list, LV_OBJ_FLAG_PRESS_LOCK);
         lv_obj_t *list = named(v->list, "notification_list"); lv_obj_clean(list);
         lv_obj_remove_flag(list, LV_OBJ_FLAG_SCROLL_CHAIN); lv_obj_set_scroll_dir(list, LV_DIR_VER);
         for (unsigned i = 0; i < WF_PHONE_MESSAGES; ++i) {
