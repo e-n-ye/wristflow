@@ -159,6 +159,7 @@ static void cancel_reminder_tone(wristflow_ui_shell_t *shell)
 
 static void apply_brightness(wristflow_ui_shell_t *shell, uint8_t value)
 {
+    wristflow_charging_view_screen(shell->charging, value != 0);
     if (shell->applied_brightness == value) return;
     shell->applied_brightness = value;
     if (shell->brightness_cb) shell->brightness_cb(value, shell->platform_context);
@@ -1402,6 +1403,7 @@ void wristflow_ui_shell_display_force_off(wristflow_ui_shell_t *shell)
 {
     shell->display.phase = WRISTFLOW_DISPLAY_OFF;
     shell->display.off_at = lv_tick_get();
+    wristflow_charging_view_screen(shell->charging, false);
 }
 
 void wristflow_ui_shell_rebuild_components(wristflow_ui_shell_t *shell, unsigned selected)
