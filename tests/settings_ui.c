@@ -8,6 +8,7 @@ static uint32_t ticks;
 static uint8_t pixels[390 * 40 * 4];
 static unsigned brightness;
 static lv_indev_data_t pointer;
+static bool track_drags;
 static wristflow_ui_shell_t *shell;
 static const char *renders;
 static bool check_wake_home;
@@ -56,8 +57,9 @@ static uint32_t tick(void) { return ticks; }
 static void flush(lv_display_t *d, const lv_area_t *a, uint8_t *p) { (void)a; (void)p; lv_display_flush_ready(d); }
 static void read_pointer(lv_indev_t *i, lv_indev_data_t *d)
 {
-    (void)i; *d = pointer;
+    *d = pointer;
     if (!wristflow_ui_shell_filter_touch(shell, d->state == LV_INDEV_STATE_PRESSED)) d->state = LV_INDEV_STATE_RELEASED;
+    if (track_drags) wristflow_ui_shell_track_pointer(shell, i, d);
 }
 static void set_brightness(uint8_t value, void *context)
 {
@@ -348,6 +350,19 @@ int main(int argc,char **argv)
     press("choice_10"); assert(wristflow_ui_shell_keep_minutes(shell)==5);
     assert(lv_obj_find_by_name(lv_screen_active(),"settings_confirm")); press("confirm_cancel"); back();
     press("phone_button"); press("drain_button"); surface(WRISTFLOW_SURFACE_CONTROLS);
+    /* The panel cannot scroll: a drag that starts on a button and ends on it
+     * must neither toggle the button nor open the page it starts on. */
+    track_drags=true;
+    const char *dragged[]={"dnd_button","settings_button","flashlight_button"};
+    for(unsigned i=0;i<3;++i) {
+        lv_area_t a; lv_obj_get_coords(named(controls,dragged[i]),&a);
+        int x=(a.x1+a.x2)/2, y=(a.y1+a.y2)/2;
+        sample(x,y,true); sample(x,y-12,true); sample(x,y-24,true); sample(x,y-24,false); advance(240);
+        surface(WRISTFLOW_SURFACE_CONTROLS); assert(settings().dnd_mode==WRISTFLOW_DND_OFF);
+    }
+    press("dnd_button"); assert(settings().dnd_mode!=WRISTFLOW_DND_OFF);
+    press("dnd_button"); assert(settings().dnd_mode==WRISTFLOW_DND_OFF);
+    track_drags=false;
     hold("endurance_button"); surface(WRISTFLOW_SURFACE_SYSTEM); snapshot("battery_endurance_entry");
     assert(lv_color_eq(lv_obj_get_style_text_color(named(lv_screen_active(),"battery_percent"),0),lv_color_hex(0xffffff)));
     lv_obj_scroll_to_y(named(lv_screen_active(),"battery_scroll"),LV_COORD_MAX,LV_ANIM_OFF);

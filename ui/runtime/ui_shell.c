@@ -1386,6 +1386,9 @@ void wristflow_ui_shell_track_pointer(wristflow_ui_shell_t *shell, lv_indev_t *i
     } else shell->click_down = false;
 }
 
+bool wristflow_ui_shell_pointer_dragged(const wristflow_ui_shell_t *shell)
+{ return shell && shell->click_pointer && shell->click_drag; }
+
 wristflow_display_phase_t wristflow_ui_shell_display_phase(const wristflow_ui_shell_t *shell)
 {
     if (wristflow_ui_shell_reminder_active(shell))
