@@ -209,7 +209,7 @@ static void render_stopwatch(wristflow_apps_t *apps)
         for (unsigned row = 0; row < apps->stopwatch.lap_count; ++row) {
             unsigned index = apps->stopwatch.lap_count - row - 1;
             lv_obj_t *lap = stopwatch_lap_create(list);
-            lv_obj_set_y(lap, (int32_t)row * 78);
+            lv_obj_set_y(lap, (int32_t)row * 64);
             char name[32]; snprintf(name, sizeof name, "stopwatch_lap_%u", index + 1);
             lv_obj_set_name(lap, name);
             lv_label_set_text_fmt(named(lap, "lap_number"), "%02u", index + 1);

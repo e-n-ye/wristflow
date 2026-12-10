@@ -135,7 +135,7 @@ static void unavailable(lv_obj_t *card, bool detail)
     assert(!strcmp(lv_label_get_text(named(card, "caption_label")), "不可用"));
     assert(!strcmp(lv_label_get_text(named(card, "value_label")), "--"));
     assert(!strcmp(lv_label_get_text(named(card, "icon_label")), ""));
-    lv_obj_t *image = lv_obj_find_by_name(card, "icon_image"); /* Editor thumbnails have no slot. */
+    lv_obj_t *image = lv_obj_find_by_name(card, "icon_image");
     assert(!image || lv_obj_has_flag(image, LV_OBJ_FLAG_HIDDEN));
     if (detail)
         assert(!strcmp(lv_label_get_text(named(card, "detail_label")), "请选择其他组件"));
@@ -297,6 +297,13 @@ int main(int argc,char **argv)
     sample(100,110,true); sample(100,122,true); advance(800); sample(100,122,false); advance(480); surface(WRISTFLOW_SURFACE_HOME);
     sample(100,110,true); advance(608); surface(WRISTFLOW_SURFACE_HOME); sample(100,110,false); advance(480);
     enter(); snapshot("component_editor");
+    { /* 12/10 round fix: editor cards use the 28 px baked icons, like the home cards. */
+        lv_obj_t *editor = lv_screen_active();
+        lv_obj_t *colour = named(named(editor, "slot_0"), "icon_image"), *neutral = named(named(editor, "slot_1"), "icon_image");
+        assert(!lv_obj_has_flag(colour, LV_OBJ_FLAG_HIDDEN) && lv_image_get_src(colour) == card_icon_heart_rate_white_28);
+        assert(!lv_obj_has_flag(neutral, LV_OBJ_FLAG_HIDDEN) && lv_image_get_src(neutral) == card_icon_blood_oxygen_28);
+        assert(lv_obj_has_flag(named(named(editor, "slot_0"), "icon_label"), LV_OBJ_FLAG_HIDDEN));
+    }
     tap(5,164); surface(WRISTFLOW_SURFACE_COMPONENT_EDITOR);
     swipe(320,140,60,140); surface(WRISTFLOW_SURFACE_COMPONENT_EDITOR);
     assert(wristflow_ui_shell_navigation(shell)->page_index==1);
