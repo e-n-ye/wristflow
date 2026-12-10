@@ -8,12 +8,73 @@ Product 在训练首次完成时记录上次完成分钟数，并用完成时 RT
 ## 2026-12-09 UI-4 外观（取代下节按键配色）
 
 按 12/03 W2 和 12/08 选样改外观，交互契约不变。
-- 引导环改为一张预烘焙的 220 px 三道闭合涟漪图（`scripts/generate_breathing_ripple.py`）。缩放区间仍是 140–220 px，仍按 10-12 决定吸气顺时针、呼气逆时针旋转，每帧只改图片的缩放和旋转。
+- 引导环改为一张预烘焙的 220 px 三道闭合涟漪图（`scripts/generate_breathing_ripple.py`）。缩放区间仍是 140–220 px，仍按 10-12 决定吸气顺时针、呼气逆时针旋转。
 - 吸气/呼气文字仍在环下方。
 - 开始和完成改为柔和的 `bg_surface_subtle` 胶囊。结束键为柔和灰底白图标，重新开始键为系统蓝底。
 - 结果页改为图标、「训练完成」，以及训练前、训练后、时长三行对齐。心率未接入时显示 `--次/分`。
 
 详见 [UI-DESIGN](UI-DESIGN.md#ui-4-breathing-20261209)。
+
+<a id="start-render-bench-20261210"></a>
+## 2026-12-10 开始动画帧率
+
+原黄山派开发版 `2026121001／2026121002` 点「开始」后肉眼卡顿，训练可正常开始。两版尚无本场景 `wf_bench` 数字。
+
+### 板载能力与现行路径
+
+- **SF32LB52 EPIC/ePic**　Product 板级配置开启 EPIC，锁定 SDK 使用旧 EPIC 绘制单元，另链接 LVGL 软件绘制单元作为回退。旧 EPIC 的 `evaluate()` 接受未重着色的 RGB565 图片及其旋转和缩放，`lv_draw_epic_img.c` 把角度、轴心和缩放写入 EPIC 变换参数。源码表明这张图符合 EPIC 路径的条件，设备实际耗时和调度仍待测。
+- **EZIP**　Product 启用硬件解码，现有 RGB565 资源已有端到端证据。锁定 SDK 的 HAL 说明支持 EZIP 混叠和缩放，压缩格式直接绘制不支持旋转。呼吸图保持未压缩 RGB565，保留 10-12 的实时旋转。[现有 EZIP 资源证据](FLASH-CAPACITY.md)
+- **预烘焙与 LCDC**　W2 三道涟漪和抗锯齿边缘已经在黑底合成一张 220×220 图（96,800 B），运行时只有一个居中的不透明 `lv_image`。LCDC 侧沿用 RGB565 局部刷新、单个 390×100 绘制块和 PSRAM 暂存帧。[板载能力选择规则](HARDWARE-CAPABILITIES.md) · [局部刷新配置证据](BUILD.md#dev-render-bench)
+
+33 ms 定时器按训练模型更新相位，smoothstep 同时驱动 140–220 px 尺寸、居中坐标、图片缩放和吸／呼各一圈的正／反转。三道波纹没有逐层透明度动画，训练容器透明且本身不填充，屏幕底色是全不透明黑。切入训练要刷新页面，后续图片的尺寸、位置及变换分别产生旧／新区域的无效矩形，LVGL 合并或分块提交。单个旋转图的几何包围盒边长约为缩放后边长 × (|cos θ| + |sin θ|)，同一尺寸在对角附近最多约为面积两倍。实际提交量还受 LVGL 对象扩展绘制、旧／新区域和显示缓冲分块影响。
+
+基线每个动画 tick 都重写标题、时间和阶段提示，即使文字相同，LVGL 的标签更新也会触发无效。候选按内容变化更新标签，页头时钟只在可见性或显示时间变化时提交。训练首帧和「吸气／呼气」换字仍正常刷新。动画频率、图像绘制参数和亮屏合同沿用原实现。主机提交像素能验证无效区缩小，旋转、渲染和 LCD 提交各自对真机卡顿的贡献仍需分项测量。
+
+### 主机对照
+
+RGB888 局部刷新测试在 390×450 模拟屏完成转页后，用固定 16 ms 主机时基采 6 秒，每 240 ms 喂一次相同的有效时钟。按每次包含 flush 的刷新累加实际提交矩形像素，整屏是 175,500 px。
+
+| 统计 | A（旧实现） | B（跳过无变化文字） |
+| --- | ---: | ---: |
+| 6 秒单次刷新最小／中位／最大（px） | 34,212／99,363.5／121,824 | 8,556／65,532／87,612 |
+| 6 秒累计提交（px） | 11,692,649 | 7,467,103 |
+| 稳定进入训练后前 1.2 秒累计提交（px） | 1,471,487 | 642,389 |
+
+前 1.2 秒候选没有提交触及页头或引导文字带的矩形。旧实现链接同一条回归断言时失败。现有呼吸 UI 与 Product 呼吸 UI 的 14 张常规快照，加 `breathing_ui.exe <输出目录> --rotation-preview` 生成的 68 张吸／呼序列快照，共 82 张 RGB888 PPM 逐字节一致。主机数据使用软件绘制和固定时基，只计矩形及像素。原始数据及比较输入在本 worktree 的 `artifacts/breathing-start-fps/`。
+
+`pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/Simulate.ps1 -BuildOnly -Jobs 8` 基线 CTest 105/105，候选 106/106，包含新串口输出解析和 Product UI 的局部刷新回归。锁定交叉编译器在没有 `WF_RENDER_BENCH` 时生成的采集编译单元无定义符号，默认 release 仍由 SCons 关闭叠层及该宏。
+
+### 构建证据
+
+在 A、B 各自 worktree 运行 `pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/Build.ps1 -Example product -Jobs 8`，在 B 追加编译 `-Example ui_demo`。三个构建退出 0，产物校验通过。两个 Product ELF 均包含 bench、EPIC 和软件绘制入口。A/B 的配置文件逐字节一致，957 项构建记录源输入仅 `ui/runtime/breathing_view.c` 的哈希有差异。初次在独立 worktree 激活 SDK 时缺本地环境映射及工具目录，补齐工作树配置后通过官方离线检查。锁定 SDK 和子模块均未变。
+
+| 构建 | 本机 worktree | `result.json` 所在目录 | 主 BIN |
+| --- | --- | --- | ---: |
+| A Product | `breathing-start-fps-a` | `artifacts/product/20261210-200131-767/` | 3,468,456 B |
+| B Product | `codex-breathing-start-fps` | `artifacts/product/20261210-200305-894/` | 3,468,536 B |
+| B UI Demo | `codex-breathing-start-fps` | `artifacts/ui_demo/20261210-200355-807/` | 3,105,708 B |
+
+三个报告中的源码和产物 SHA-256 已回读验证。设备测量和目视验收由主会话接续。
+
+### 上板配对
+
+- **A** 用 `11a20ef` 加同一份 bench 实现（提交 `c5780f6`）的 Product 开发版，保留基线呼吸渲染。**B** 用 `da553a1`（本 PR 的候选源码）的 Product 开发版。两侧都保留帧率叠层与 `wf_bench`，由主会话为两份构建分配有线安装的发布号。
+- 使用原黄山派。每侧均从亮屏静止表盘出发，使用相同的供电、亮度、表盘、列表菜单、呼吸时长和半高活力卡布局。保持测前测后的时钟和 PM 档位一致，尽量配对表盘时刻和活力数据。测量期间不操作设备，组前后的时钟或档位不一致时单列，补齐可比组。
+- 每侧执行一次下列命令，`$release` 填该侧实际安装的稳定发布号，`$output` 分别指定新的 A／B 输出目录。以现场识别确认的串口和位置为准。每场景每侧三组，按组号配对。
+
+```powershell
+python -B scripts/render_bench.py --port COM5 --location 1-1.1 --release $release --out $output --scene breathing --scene menu --scene menu-images --scene watch --scene cards --scene activity-overview --scene activity-metrics --repeat 3
+```
+
+呼吸比较 `phase=start` 的 FPS、帧间隔 P95、render／flush／wait 及每帧提交像素。第一个转页帧保留在窗内。三对中至少两对呼吸 FPS 改善，其他场景无可重复回退，再由操作者确认 B 的三道涟漪、旋转、换字与页面视觉正常。无固定 FPS 门槛。[通用采样口径](BUILD.md#dev-render-bench)
+
+### 需要外观决定的备选
+
+| 方案 | 预计影响 |
+| --- | --- |
+| 去掉旋转 | 保留伸缩，失去 10-12 的旋转效果。同尺寸下，对角角度的图像包围盒面积最多可减半，也可以另测 EZIP 直接缩放。 |
+| 减少涟漪层数 | 现有三道已在同一张不透明图中，同画布少画一道预计几乎不省逐帧开销。若同步收紧可见轮廓和画布，潜在节省按新旧边长的平方比估算。 |
+| 降低源图分辨率 | 例如 220→165 px，RGB565 输入从 96,800 B 降到 54,450 B（约 −44%），同一屏幕显示尺寸下提交量近似，边缘细节可能变软。 |
 
 ## 2026-10-25 按键与入口图标
 
