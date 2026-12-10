@@ -1,5 +1,7 @@
 #include "product_ui.h"
 #include "aod_view.h"
+#include "watchface.h"
+#include "weather.h"
 #include "wristflow_ui.h"
 #include <assert.h>
 #include <stdio.h>
@@ -159,6 +161,10 @@ int main(int argc,char **argv)
     snprintf(expected,sizeof expected,"%02u",clock.minute);
     assert(!strcmp(lv_label_get_text(named(content,"aod_large_minute")),expected));
     assert(!lv_obj_has_flag(named(content,"aod_large_date"),LV_OBJ_FLAG_HIDDEN));
+    wristflow_aod_render(content,&clock,WRISTFLOW_AOD_LAYOUT_STACK,0);advance(32);snapshot("resident_stack");
+    assert(lv_obj_has_flag(named(content,"aod_large"),LV_OBJ_FLAG_HIDDEN) && !lv_obj_has_flag(named(content,"aod_stack"),LV_OBJ_FLAG_HIDDEN));
+    snprintf(expected,sizeof expected,"%02u:%02u",clock.hour_24,clock.minute);
+    assert(!strcmp(lv_label_get_text(named(content,"aod_stack_time")),expected));
     clock=wristflow_product_snapshot(true,WRISTFLOW_TIME_MAX);
     wristflow_aod_render(content,&clock,WRISTFLOW_AOD_LAYOUT_CORNER,2);advance(32);snapshot("resident_2099");
     assert(!strcmp(lv_label_get_text(named(content,"aod_corner_date")),"1/1"));
@@ -171,5 +177,28 @@ int main(int argc,char **argv)
     assert(!strcmp(lv_label_get_text(named(content,"aod_large_hour")),"--") &&
         !strcmp(lv_label_get_text(named(content,"aod_large_minute")),"--") &&
         lv_obj_has_flag(named(content,"aod_large_date"),LV_OBJ_FLAG_HIDDEN));
+    /* 12/10 UI-8c: a fully populated 「栈」 face for appearance review. */
+    lv_obj_t *face_screen=lv_obj_create(NULL);lv_screen_load(face_screen);
+    lv_obj_t *face=wristflow_stack_watchface.create(face_screen);assert(face);
+    wristflow_phone_weather_t weather={.temp=12,.code=803};strcpy(weather.condition,"多云");
+    wristflow_weather_update(&weather,0);
+    clock=wristflow_product_snapshot(true,1796263680U); /* 2026-12-03 10:08 +08:00 */
+    clock.battery_unavailable=false;clock.battery_percent=76;clock.power.estimate_valid=true;
+    wristflow_activity_metric_t *steps=&clock.activity.metrics[WRISTFLOW_ACTIVITY_STEPS];
+    static const uint32_t hourly[24]={0,0,0,0,0,0,40,210,380,520,880,1240,960,640,420,180};
+    memcpy(steps->hourly,hourly,sizeof hourly);steps->hours_valid=0xffffU;steps->total=6248;steps->total_valid=true;
+    wristflow_stack_watchface.update(face,&clock);
+    wristflow_face_status_t face_state={.phone_connected=true,.notifications=3,.alarm_valid=true,.alarm_hour=7,.alarm_minute=0};
+    wristflow_stack_watchface.status(face,&face_state);advance(32);snapshot("stack_full");
+    assert(!strcmp(lv_label_get_text(named(face,"stack_time")),"10:08"));
+    assert(!strcmp(lv_label_get_text(named(face,"stack_date")),"12月3日 周四"));
+    assert(!strcmp(lv_label_get_text(named(face,"stack_steps")),"6,248"));
+    assert(!strcmp(lv_label_get_text(named(face,"stack_temp")),"12°"));
+    assert(!strcmp(lv_label_get_text(named(face,"stack_alarm_time")),"07:00"));
+    assert(!lv_obj_has_flag(named(face,"stack_notice_dot"),LV_OBJ_FLAG_HIDDEN));
+    assert(lv_obj_get_height(named(face,"stack_bar_11"))==36 && lv_obj_get_height(named(face,"stack_bar_20"))==2);
+    face_state=(wristflow_face_status_t){0};wristflow_stack_watchface.status(face,&face_state);advance(32);
+    assert(lv_obj_has_flag(named(face,"stack_bluetooth"),LV_OBJ_FLAG_HIDDEN) &&
+        !strcmp(lv_label_get_text(named(face,"stack_alarm_time")),"--:--"));
     lv_deinit();return 0;
 }

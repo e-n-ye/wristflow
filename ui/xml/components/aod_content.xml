@@ -17,5 +17,10 @@
             <lv_label name="aod_large_hour" x="0" y="72" width="390" text="10" style_text_font="display_outline_216" style_text_align="center" />
             <lv_label name="aod_large_minute" x="0" y="248" width="390" text="08" style_text_font="display_outline_216" style_text_align="center" />
         </lv_obj>
+        <!-- 12/10 UI-8c: 「栈」 own AOD, time and date only at the main face positions. -->
+        <lv_obj name="aod_stack" width="390" height="450" hidden="true" scrollable="false" clickable="false" style_bg_opa="0%" style_border_width="0" style_pad_all="0" style_radius="0" style_text_color="#fg_secondary">
+            <lv_label name="aod_stack_time" x="24" y="88" width="342" text="10:08" style_text_font="display_104" />
+            <lv_label name="aod_stack_date" x="24" y="180" width="342" text="12月3日 周四" style_text_font="body_20" />
+        </lv_obj>
     </view>
 </component>

@@ -121,17 +121,19 @@ static const weather_icon_entry_t weather_icons[] = {
     {"fog", &weather_icon_fog_48, &weather_icon_fog_32},
 };
 
+const void *wristflow_weather_icon_src(const char *kind, bool large)
+{
+    for (size_t i = 0; kind && i < sizeof weather_icons / sizeof weather_icons[0]; ++i)
+        if (strcmp(kind, weather_icons[i].kind) == 0)
+            return large ? *weather_icons[i].large : *weather_icons[i].small;
+    return NULL;
+}
+
 static void set_weather_icon(lv_obj_t *root, const char *name, const char *kind, bool large)
 {
     lv_obj_t *image = root ? lv_obj_find_by_name(root, name) : NULL;
     if (!image) return;
-    const void *src = NULL;
-    for (size_t i = 0; kind && i < sizeof weather_icons / sizeof weather_icons[0]; ++i) {
-        if (strcmp(kind, weather_icons[i].kind) == 0) {
-            src = large ? *weather_icons[i].large : *weather_icons[i].small;
-            break;
-        }
-    }
+    const void *src = wristflow_weather_icon_src(kind, large);
     if (src) lv_image_set_src(image, src);
     lv_obj_set_flag(image, LV_OBJ_FLAG_HIDDEN, src == NULL);
 }

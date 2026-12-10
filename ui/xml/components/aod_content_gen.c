@@ -163,6 +163,34 @@ lv_obj_t * aod_content_create(lv_obj_t * parent, bool center_hidden, bool corner
         lv_obj_set_style_text_font(aod_large_minute, display_outline_216, 0);
         lv_obj_set_style_text_align(aod_large_minute, LV_TEXT_ALIGN_CENTER, 0);
 
+        lv_obj_t * aod_stack = lv_obj_create(lv_obj_0);
+        lv_obj_set_name(aod_stack, "aod_stack");
+        lv_obj_set_width(aod_stack, 390);
+        lv_obj_set_height(aod_stack, 450);
+        lv_obj_set_flag(aod_stack, LV_OBJ_FLAG_HIDDEN, true);
+        lv_obj_set_flag(aod_stack, LV_OBJ_FLAG_SCROLLABLE, false);
+        lv_obj_set_flag(aod_stack, LV_OBJ_FLAG_CLICKABLE, false);
+        lv_obj_set_style_bg_opa(aod_stack, (255 * 0 / 100), 0);
+        lv_obj_set_style_border_width(aod_stack, 0, 0);
+        lv_obj_set_style_pad_all(aod_stack, 0, 0);
+        lv_obj_set_style_radius(aod_stack, 0, 0);
+        lv_obj_set_style_text_color(aod_stack, FG_SECONDARY, 0);
+        lv_obj_t * aod_stack_time = lv_label_create(aod_stack);
+        lv_obj_set_name(aod_stack_time, "aod_stack_time");
+        lv_obj_set_x(aod_stack_time, 24);
+        lv_obj_set_y(aod_stack_time, 88);
+        lv_obj_set_width(aod_stack_time, 342);
+        lv_label_set_text(aod_stack_time, "10:08");
+        lv_obj_set_style_text_font(aod_stack_time, display_104, 0);
+
+        lv_obj_t * aod_stack_date = lv_label_create(aod_stack);
+        lv_obj_set_name(aod_stack_date, "aod_stack_date");
+        lv_obj_set_x(aod_stack_date, 24);
+        lv_obj_set_y(aod_stack_date, 180);
+        lv_obj_set_width(aod_stack_date, 342);
+        lv_label_set_text(aod_stack_date, "12月3日 周四");
+        lv_obj_set_style_text_font(aod_stack_date, body_20, 0);
+
         the_root = lv_obj_0;
     }
     #endif

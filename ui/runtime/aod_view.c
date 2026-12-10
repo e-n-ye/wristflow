@@ -146,10 +146,13 @@ lv_obj_t *wristflow_aod_settings_screen(wristflow_ui_shell_t *shell, wristflow_s
         lv_obj_remove_flag(carousel, LV_OBJ_FLAG_SCROLLABLE);
         /* 「跟随表盘」 previews the current face's own AOD; faces without one
          * fall back to the centred digits. */
-        bool large = strcmp(settings.face_id, "large") == 0;
+        wristflow_settings_t follow_settings = settings;
+        follow_settings.aod_style = WRISTFLOW_AOD_FOLLOW;
+        wristflow_aod_layout_t layout = wristflow_aod_layout(&follow_settings);
         lv_obj_t *follow = named(root, "aod_style_0");
-        lv_obj_set_flag(named(follow, "aod_thumb_center"), LV_OBJ_FLAG_HIDDEN, large);
-        lv_obj_set_flag(named(follow, "aod_thumb_large"), LV_OBJ_FLAG_HIDDEN, !large);
+        lv_obj_set_flag(named(follow, "aod_thumb_center"), LV_OBJ_FLAG_HIDDEN, layout != WRISTFLOW_AOD_LAYOUT_CENTER);
+        lv_obj_set_flag(named(follow, "aod_thumb_large"), LV_OBJ_FLAG_HIDDEN, layout != WRISTFLOW_AOD_LAYOUT_LARGE);
+        lv_obj_set_flag(named(follow, "aod_thumb_stack"), LV_OBJ_FLAG_HIDDEN, layout != WRISTFLOW_AOD_LAYOUT_STACK);
         lv_obj_update_layout(root);
         lv_obj_scroll_to_x(carousel, (int32_t)wristflow_aod_style_slot(settings.aod_style) * 266, LV_ANIM_OFF);
     } else {
@@ -228,6 +231,27 @@ void wristflow_aod_settings_refresh(lv_obj_t *root, wristflow_surface_t surface,
 const char *wristflow_aod_style_name(wristflow_aod_style_t style)
 { return slot_names[wristflow_aod_style_slot(style)]; }
 
+static void render_date(lv_obj_t *label, const wristflow_watch_snapshot_t *snapshot)
+{
+    char value[32];
+    wristflow_face_date_t date;
+    bool available = wristflow_face_date(snapshot, &date);
+    lv_obj_set_flag(label, LV_OBJ_FLAG_HIDDEN, !available);
+    if (available) {
+        snprintf(value, sizeof value, "%u月%u日 %s", date.month, date.day, date.weekday);
+        text(label, value);
+    }
+}
+
+static void render_stack(lv_obj_t *content, const wristflow_watch_snapshot_t *snapshot)
+{
+    char value[16];
+    if (snapshot->time_unavailable) snprintf(value, sizeof value, "--:--");
+    else snprintf(value, sizeof value, "%02u:%02u", snapshot->hour_24, snapshot->minute);
+    text(named(content, "aod_stack_time"), value);
+    render_date(named(content, "aod_stack_date"), snapshot);
+}
+
 static void render_large(lv_obj_t *content, const wristflow_watch_snapshot_t *snapshot)
 {
     char value[32];
@@ -240,29 +264,28 @@ static void render_large(lv_obj_t *content, const wristflow_watch_snapshot_t *sn
         snprintf(value, sizeof value, "%02u", snapshot->minute);
         text(named(content, "aod_large_minute"), value);
     }
-    lv_obj_t *label = named(content, "aod_large_date");
-    wristflow_face_date_t date;
-    bool available = wristflow_face_date(snapshot, &date);
-    lv_obj_set_flag(label, LV_OBJ_FLAG_HIDDEN, !available);
-    if (available) {
-        snprintf(value, sizeof value, "%u月%u日 %s", date.month, date.day, date.weekday);
-        text(label, value);
-    }
+    render_date(named(content, "aod_large_date"), snapshot);
 }
 
 void wristflow_aod_render(lv_obj_t *content, const wristflow_watch_snapshot_t *snapshot,
     wristflow_aod_layout_t layout, unsigned displacement)
 {
     lv_obj_t *center = named(content, "aod_center"), *corner = named(content, "aod_corner");
-    lv_obj_t *large = named(content, "aod_large");
+    lv_obj_t *large = named(content, "aod_large"), *stack = named(content, "aod_stack");
     lv_obj_set_flag(center, LV_OBJ_FLAG_HIDDEN, layout != WRISTFLOW_AOD_LAYOUT_CENTER);
     lv_obj_set_flag(corner, LV_OBJ_FLAG_HIDDEN, layout != WRISTFLOW_AOD_LAYOUT_CORNER);
     lv_obj_set_flag(large, LV_OBJ_FLAG_HIDDEN, layout != WRISTFLOW_AOD_LAYOUT_LARGE);
+    lv_obj_set_flag(stack, LV_OBJ_FLAG_HIDDEN, layout != WRISTFLOW_AOD_LAYOUT_STACK);
     static const int8_t shifts[][2] = {{-2,-2}, {2,-2}, {2,2}, {-2,2}};
-    lv_obj_set_pos(layout == WRISTFLOW_AOD_LAYOUT_CENTER ? center : layout == WRISTFLOW_AOD_LAYOUT_CORNER ? corner : large,
-        shifts[displacement % 4][0], shifts[displacement % 4][1]);
+    lv_obj_t *shown = layout == WRISTFLOW_AOD_LAYOUT_CENTER ? center : layout == WRISTFLOW_AOD_LAYOUT_CORNER ? corner :
+        layout == WRISTFLOW_AOD_LAYOUT_LARGE ? large : stack;
+    lv_obj_set_pos(shown, shifts[displacement % 4][0], shifts[displacement % 4][1]);
     if (layout == WRISTFLOW_AOD_LAYOUT_LARGE) {
         render_large(content, snapshot);
+        return;
+    }
+    if (layout == WRISTFLOW_AOD_LAYOUT_STACK) {
+        render_stack(content, snapshot);
         return;
     }
     bool centred = layout == WRISTFLOW_AOD_LAYOUT_CENTER;

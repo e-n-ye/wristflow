@@ -68,6 +68,7 @@
 		<color name="weather_sky" value="0x59b8ff" help="Weather sky-blue symbols and sun arc" />
 		<color name="weather_sun" value="0xf5b048" help="Weather sun symbols" />
 		<color name="accent_system" value="0x008cff" help="WristFlow system interaction accent" />
+		<color name="face_stack_accent" value="0x22d3a6" help="Stack watch face teal accent (UI-8c)" />
 		<color name="activity_steps" value="0xe2db48" help="Activity steps accent" />
 		<color name="activity_stand" value="0x10d6b0" help="Activity standing accent" />
 		<color name="activity_track_calorie" value="0x492819" help="Activity page calorie ring track" />
@@ -280,6 +281,8 @@
         <bin name="icons_34" src_path="fonts/WristFlowIcons.ttf" size="34" bpp="4" as_file="false" range="0xf00c-0xf00d" symbols="&#xf06d;&#xf70c;&#xf017;&#xf183;&#xf04b;&#xf04c;&#xf04d;&#xf2f9;" />
         <!-- 12/09 UI-8 「大字」: Noto Sans SC Bold 700 digit subset (scripts/generate_display_font.py). -->
         <bin name="display_216" src_path="fonts/WristFlowDisplay-Bold.ttf" size="216" bpp="4" as_file="false" range="0x30-0x39" symbols="-" />
+        <!-- 12/10 UI-8c 「栈」 time and its AOD: the same Bold subset with the colon. -->
+        <bin name="display_104" src_path="fonts/WristFlowDisplay-Bold.ttf" size="104" bpp="4" as_file="false" range="0x30-0x3a" symbols="-" />
         <!-- 12/10 UI-8b 「大字」 AOD: stroked Bold digits (scripts/generate_display_outline_font.py). -->
         <bin name="display_outline_216" src_path="fonts/WristFlowDisplay-Outline.ttf" size="216" bpp="4" as_file="false" range="0x30-0x39" symbols="-" />
         <bin name="display_outline_80" src_path="fonts/WristFlowDisplay-OutlineThumb.ttf" size="80" bpp="4" as_file="false" range="0x30-0x39" symbols="-" />

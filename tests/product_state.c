@@ -79,6 +79,13 @@ int main(void)
     assert(wristflow_settings_decode(&restored,record,sizeof record) && wristflow_settings_equal(&restored,&defaults));
     record[2]=12; seal(record); assert(!wristflow_settings_decode(&restored,record,sizeof record));
     record[2]=13; record[9]=3U << 1; seal(record); assert(!wristflow_settings_decode(&restored,record,sizeof record));
+    /* 12/10 UI-8c: v13 face code 2 is 「栈」, which follows into its own AOD. */
+    wristflow_settings_t stack=defaults; strcpy(stack.face_id,"stack");
+    assert(wristflow_aod_layout(&stack)==WRISTFLOW_AOD_LAYOUT_STACK);
+    assert(wristflow_settings_encode(&stack,record) && record[4]==2);
+    assert(wristflow_settings_decode(&restored,record,sizeof record) && !strcmp(restored.face_id,"stack"));
+    record[2]=12; record[9]=0; seal(record); assert(!wristflow_settings_decode(&restored,record,sizeof record));
+    record[2]=13; record[4]=3; seal(record); assert(!wristflow_settings_decode(&restored,record,sizeof record));
     chosen.auto_brightness=false;
     wristflow_settings_t deployed=chosen;
     deployed.aod_mode=WRISTFLOW_AOD_SCHEDULED; deployed.aod_style=WRISTFLOW_AOD_CORNER;

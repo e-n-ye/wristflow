@@ -5,5 +5,36 @@
         <lv_label name="thumb_large_hour" x="0" y="40" width="234" text="10" style_text_font="clock_80" style_text_color="#accent_system" style_text_align="center" hidden="$simple" />
         <lv_label name="thumb_large_minute" x="0" y="140" width="234" text="08" style_text_font="clock_80" style_text_color="#accent_system" style_text_align="center" hidden="$simple" />
         <lv_label name="thumb_simple" x="0" y="111" width="234" text="22:48" style_text_font="value_36" style_text_align="center" hidden="true" />
+        <!-- 12/10 UI-8c: static 「栈」 preview. -->
+        <lv_obj name="thumb_stack" x="0" y="0" width="234" height="280" hidden="true" scrollable="false" clickable="false" style_bg_opa="0%" style_border_width="0" style_pad_all="0" style_radius="0" style_text_color="#fg_primary">
+            <lv_label x="18" y="46" width="200" text="10:08" style_text_font="value_36" />
+            <lv_label x="20" y="94" width="200" text="12月3日 周四" style_text_font="aod_preview_14" style_text_color="#fg_secondary" />
+            <lv_obj x="18" y="124" width="198" height="1" scrollable="false" clickable="false" style_bg_color="#control_off" style_bg_opa="100%" style_border_width="0" style_radius="0" style_pad_all="0" />
+            <lv_obj x="20" y="138" width="196" height="24" scrollable="false" clickable="false" style_bg_opa="0%" style_border_width="0" style_pad_all="0" style_radius="0">
+            <lv_obj x="0" y="22" width="6" height="2" scrollable="false" clickable="false" style_bg_color="#fg_muted" style_bg_opa="100%" style_border_width="0" style_radius="0" style_pad_all="0" />
+            <lv_obj x="10" y="22" width="6" height="2" scrollable="false" clickable="false" style_bg_color="#fg_muted" style_bg_opa="100%" style_border_width="0" style_radius="0" style_pad_all="0" />
+            <lv_obj x="20" y="22" width="6" height="2" scrollable="false" clickable="false" style_bg_color="#fg_muted" style_bg_opa="100%" style_border_width="0" style_radius="0" style_pad_all="0" />
+            <lv_obj x="30" y="22" width="6" height="2" scrollable="false" clickable="false" style_bg_color="#fg_muted" style_bg_opa="100%" style_border_width="0" style_radius="0" style_pad_all="0" />
+            <lv_obj x="40" y="22" width="6" height="2" scrollable="false" clickable="false" style_bg_color="#fg_muted" style_bg_opa="100%" style_border_width="0" style_radius="0" style_pad_all="0" />
+            <lv_obj x="50" y="22" width="6" height="2" scrollable="false" clickable="false" style_bg_color="#fg_muted" style_bg_opa="100%" style_border_width="0" style_radius="0" style_pad_all="0" />
+            <lv_obj x="60" y="20" width="6" height="4" scrollable="false" clickable="false" style_bg_color="#face_stack_accent" style_bg_opa="100%" style_border_width="0" style_radius="0" style_pad_all="0" />
+            <lv_obj x="70" y="18" width="6" height="6" scrollable="false" clickable="false" style_bg_color="#face_stack_accent" style_bg_opa="100%" style_border_width="0" style_radius="0" style_pad_all="0" />
+            <lv_obj x="80" y="14" width="6" height="10" scrollable="false" clickable="false" style_bg_color="#face_stack_accent" style_bg_opa="100%" style_border_width="0" style_radius="0" style_pad_all="0" />
+            <lv_obj x="90" y="10" width="6" height="14" scrollable="false" clickable="false" style_bg_color="#face_stack_accent" style_bg_opa="100%" style_border_width="0" style_radius="0" style_pad_all="0" />
+            <lv_obj x="100" y="6" width="6" height="18" scrollable="false" clickable="false" style_bg_color="#face_stack_accent" style_bg_opa="100%" style_border_width="0" style_radius="0" style_pad_all="0" />
+            <lv_obj x="110" y="2" width="6" height="22" scrollable="false" clickable="false" style_bg_color="#face_stack_accent" style_bg_opa="100%" style_border_width="0" style_radius="0" style_pad_all="0" />
+            <lv_obj x="120" y="10" width="6" height="14" scrollable="false" clickable="false" style_bg_color="#face_stack_accent" style_bg_opa="100%" style_border_width="0" style_radius="0" style_pad_all="0" />
+            <lv_obj x="130" y="14" width="6" height="10" scrollable="false" clickable="false" style_bg_color="#face_stack_accent" style_bg_opa="100%" style_border_width="0" style_radius="0" style_pad_all="0" />
+            <lv_obj x="140" y="18" width="6" height="6" scrollable="false" clickable="false" style_bg_color="#face_stack_accent" style_bg_opa="100%" style_border_width="0" style_radius="0" style_pad_all="0" />
+            <lv_obj x="150" y="22" width="6" height="2" scrollable="false" clickable="false" style_bg_color="#fg_muted" style_bg_opa="100%" style_border_width="0" style_radius="0" style_pad_all="0" />
+            <lv_obj x="160" y="22" width="6" height="2" scrollable="false" clickable="false" style_bg_color="#fg_muted" style_bg_opa="100%" style_border_width="0" style_radius="0" style_pad_all="0" />
+            <lv_obj x="170" y="22" width="6" height="2" scrollable="false" clickable="false" style_bg_color="#fg_muted" style_bg_opa="100%" style_border_width="0" style_radius="0" style_pad_all="0" />
+            <lv_obj x="180" y="22" width="6" height="2" scrollable="false" clickable="false" style_bg_color="#fg_muted" style_bg_opa="100%" style_border_width="0" style_radius="0" style_pad_all="0" />
+            <lv_obj x="190" y="22" width="6" height="2" scrollable="false" clickable="false" style_bg_color="#fg_muted" style_bg_opa="100%" style_border_width="0" style_radius="0" style_pad_all="0" />
+            </lv_obj>
+            <lv_obj x="18" y="176" width="198" height="1" scrollable="false" clickable="false" style_bg_color="#control_off" style_bg_opa="100%" style_border_width="0" style_radius="0" style_pad_all="0" />
+            <lv_label x="20" y="192" text="&#xf0f3;" style_text_font="icons_20" style_text_color="#face_stack_accent" />
+            <lv_label x="50" y="190" text="07:00" style_text_font="body_20" />
+        </lv_obj>
     </view>
 </component>

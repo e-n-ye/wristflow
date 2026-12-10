@@ -25,6 +25,11 @@ typedef struct {
 } wristflow_alarms_t;
 
 void wristflow_alarms_init(wristflow_alarms_t *alarms);
+/* Next enabled alarm after local minute_of_day on day (days since 1970-01-01,
+ * local time). A once alarm counts as its next occurrence of that time. The
+ * current minute is excluded. Returns false when no alarm is enabled. */
+bool wristflow_alarm_next(const wristflow_alarms_t *alarms, uint32_t day, unsigned minute_of_day,
+    wristflow_alarm_t *next);
 bool wristflow_alarm_valid(const wristflow_alarm_t *alarm);
 const wristflow_alarm_t *wristflow_alarm_find(const wristflow_alarms_t *alarms, uint32_t id);
 /* Creation order is retained. IDs are never recycled after deletion; zero is

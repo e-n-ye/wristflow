@@ -57,11 +57,14 @@ struct wristflow_apps {
     bool picker_settling;
 };
 
+/* 12/10 UI-8c picker order: 大字, 栈, 简洁. Slots 0 and FACE_COUNT + 1 are wrap clones. */
 static const wristflow_watchface_t *const faces[] = {
-    &wristflow_default_watchface, &wristflow_simple_watchface
+    &wristflow_default_watchface, &wristflow_stack_watchface, &wristflow_simple_watchface
 };
-static const char *const face_names[] = {"大字", "简洁"};
-static const char *const picker_slots[] = {"face_slot_0", "face_slot_1", "face_slot_2", "face_slot_3"};
+#define FACE_COUNT 3U
+#define FACE_SLOTS (FACE_COUNT + 2U)
+static const char *const face_names[] = {"大字", "栈", "简洁"};
+static const char *const picker_slots[] = {"face_slot_0", "face_slot_1", "face_slot_2", "face_slot_3", "face_slot_4"};
 static const char *const aod_slots[] = {"aod_style_0", "aod_style_1", "aod_style_2"};
 
 static lv_obj_t *named(lv_obj_t *root, const char *name)
@@ -280,14 +283,23 @@ static lv_obj_t *picker_carousel(wristflow_apps_t *apps)
 static const char *picker_card(wristflow_apps_t *apps, unsigned slot)
 { return apps->active == WRISTFLOW_SURFACE_AOD_STYLES ? aod_slots[slot] : picker_slots[slot]; }
 
-static bool picker_slot_simple(unsigned int slot)
-{
-    return (slot & 1U) == 0U;
-}
-
 static unsigned int picker_slot_face(unsigned int slot)
 {
-    return picker_slot_simple(slot) ? 1U : 0U;
+    return (slot + FACE_COUNT - 1U) % FACE_COUNT;
+}
+
+/* A settled clone jumps to the real card for the same face. */
+static unsigned int picker_unclone(unsigned int slot)
+{
+    return slot == 0 ? FACE_COUNT : slot == FACE_COUNT + 1U ? 1U : slot;
+}
+
+static void picker_thumbnail(lv_obj_t *thumbnail, unsigned int face)
+{
+    lv_obj_set_flag(named(thumbnail, "thumb_large_hour"), LV_OBJ_FLAG_HIDDEN, face != 0);
+    lv_obj_set_flag(named(thumbnail, "thumb_large_minute"), LV_OBJ_FLAG_HIDDEN, face != 0);
+    lv_obj_set_flag(named(thumbnail, "thumb_stack"), LV_OBJ_FLAG_HIDDEN, face != 1);
+    lv_obj_set_flag(named(thumbnail, "thumb_simple"), LV_OBJ_FLAG_HIDDEN, face != 2);
 }
 
 static void picker_render(wristflow_apps_t *apps, unsigned int slot)
@@ -299,11 +311,12 @@ static void picker_render(wristflow_apps_t *apps, unsigned int slot)
         wristflow_aod_settings_refresh(root, apps->active, apps->shell);
         return;
     }
-    if (slot > 3U) slot = 3U;
+    if (slot > FACE_SLOTS - 1U) slot = FACE_SLOTS - 1U;
     apps->picker_slot = slot;
     apps->face_index = picker_slot_face(slot);
     lv_obj_t *name = named(root, "face_name");
-    lv_obj_set_style_text_font(name, apps->face_index == 0 ? notification_22 : title_24, 0);
+    /* title_24 carries 简洁 only; 大字 and 栈 come from the message font. */
+    lv_obj_set_style_text_font(name, apps->face_index == 2 ? title_24 : notification_22, 0);
     lv_label_set_text(name, face_names[apps->face_index]);
     lv_obj_set_flag(named(root, "face_selected"), LV_OBJ_FLAG_HIDDEN,
         strcmp(faces[apps->face_index]->id, wristflow_ui_shell_watchface_id(apps->shell)) != 0);
@@ -323,9 +336,8 @@ static void picker_snap_ready(lv_anim_t *animation)
     wristflow_apps_t *apps = lv_anim_get_user_data(animation);
     apps->picker_settling = false;
     /* End clones make browsing wrap without exposing an empty edge. */
-    if (apps->active == WRISTFLOW_SURFACE_FACE_PICKER &&
-        (apps->picker_slot == 0 || apps->picker_slot == 3)) {
-        apps->picker_slot = apps->picker_slot == 0 ? 2 : 1;
+    if (apps->active == WRISTFLOW_SURFACE_FACE_PICKER && picker_unclone(apps->picker_slot) != apps->picker_slot) {
+        apps->picker_slot = picker_unclone(apps->picker_slot);
         lv_obj_scroll_to_x(named(apps->screens[WRISTFLOW_SURFACE_FACE_PICKER], "face_carousel"),
                            (int32_t)apps->picker_slot * 266, LV_ANIM_OFF);
     }
@@ -344,7 +356,7 @@ static void picker_touch(lv_event_t *event)
     lv_point_t point;
     lv_indev_get_point(input, &point);
     lv_obj_t *carousel = picker_carousel(apps);
-    unsigned max_slot = apps->active == WRISTFLOW_SURFACE_AOD_STYLES ? 2U : 3U;
+    unsigned max_slot = apps->active == WRISTFLOW_SURFACE_AOD_STYLES ? 2U : FACE_SLOTS - 1U;
     if (code == LV_EVENT_PRESSED) {
         bool interrupted = apps->picker_settling;
         lv_anim_delete(apps, picker_snap);
@@ -749,11 +761,10 @@ lv_obj_t *wristflow_apps_screen(wristflow_apps_t *apps, wristflow_surface_t surf
         lv_obj_t *carousel = named(root, aod ? "aod_carousel" : "face_carousel");
         lv_obj_remove_flag(carousel, LV_OBJ_FLAG_SCROLLABLE);
         lv_obj_add_flag(carousel, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_PRESS_LOCK);
-        for (unsigned int i = 0; i < (aod ? 3U : 4U); ++i) {
+        for (unsigned int i = 0; i < (aod ? 3U : FACE_SLOTS); ++i) {
             lv_obj_t *thumbnail = named(root, aod ? aod_slots[i] : picker_slots[i]);
             lv_obj_add_flag(thumbnail, LV_OBJ_FLAG_PRESS_LOCK);
-            if (!aod) lv_obj_set_flag(named(thumbnail, "thumb_simple"), LV_OBJ_FLAG_HIDDEN,
-                                     !picker_slot_simple(i));
+            if (!aod) picker_thumbnail(thumbnail, picker_slot_face(i));
         }
         lv_obj_add_event_cb(carousel, picker_touch, LV_EVENT_ALL, apps);
         if (aod) {
@@ -761,8 +772,10 @@ lv_obj_t *wristflow_apps_screen(wristflow_apps_t *apps, wristflow_surface_t surf
             wristflow_ui_shell_get_settings(apps->shell, &settings);
             apps->picker_slot = wristflow_aod_style_slot(settings.aod_style);
         } else {
-            apps->face_index = strcmp(wristflow_ui_shell_watchface_id(apps->shell), "simple") == 0 ? 1 : 0;
-            apps->picker_slot = apps->face_index == 1 ? 2 : 1;
+            apps->face_index = 0;
+            for (unsigned int i = 0; i < FACE_COUNT; ++i)
+                if (!strcmp(wristflow_ui_shell_watchface_id(apps->shell), faces[i]->id)) apps->face_index = i;
+            apps->picker_slot = apps->face_index + 1U;
         }
     } else if (surface == WRISTFLOW_SURFACE_FLASHLIGHT) {
         lv_obj_add_event_cb(root, back, LV_EVENT_SHORT_CLICKED, apps);
@@ -855,9 +868,8 @@ void wristflow_apps_activate(wristflow_apps_t *apps, wristflow_surface_t surface
     if (picker_surface(surface)) {
         /* Resume a retained parent at the selected slot; a new view starts at
            the current face. A cancelled snap must not leave it between cards. */
-        if (surface == WRISTFLOW_SURFACE_FACE_PICKER &&
-            (apps->picker_slot == 0 || apps->picker_slot == 3))
-            apps->picker_slot = apps->picker_slot == 0 ? 2 : 1;
+        if (surface == WRISTFLOW_SURFACE_FACE_PICKER)
+            apps->picker_slot = picker_unclone(apps->picker_slot);
         apps->picker_settling = false;
         lv_obj_scroll_to_x(picker_carousel(apps),
                            (int32_t)apps->picker_slot * 266, LV_ANIM_OFF);
