@@ -3,6 +3,8 @@
 #include "ui_shell.h"
 
 typedef struct wristflow_apps wristflow_apps_t;
+bool wristflow_apps_flashlight_gesture(wristflow_apps_t *apps, lv_dir_t direction);
+void wristflow_apps_flashlight_stop(wristflow_apps_t *apps);
 wristflow_apps_t *wristflow_apps_create(wristflow_ui_shell_t *shell, lv_obj_t *controls,
                                       wristflow_brightness_cb_t brightness, void *context,
                                       uint8_t initial_brightness, bool product_mode,
