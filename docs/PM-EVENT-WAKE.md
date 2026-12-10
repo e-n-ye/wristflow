@@ -56,6 +56,16 @@
 
 **最小门限复验（待授权，未上板）**　原黄山派仅电池进入 Hibernate。若现场已有只读寄存器采集能力，先回读 `PWRKEY_CNT` 与 `CR.SEL_LPCLK`。用同一时基记录 PA34 上升、屏幕首个可见帧及启动标记。先按到动画亮起立即松手，预期一次 `WSR=0x08` 启动。重新关机后再做一次持续按住，从按下开始计时，看到第二次启动即松手，最长 7 s。随后核对第二次 `WSR=0x40` 和复位时间。若在上限内未观察到复位，记录实际窗口并结束，留待核查寄存器和时钟。历史证据只用于解释门限，当前固件的首帧、输入、充电和 OTA 时序均待上板。
 
+<a id="boot-splash-builds"></a>
+**软件验证**　基线 `1917acb`，候选 `f5aad14`，同一工作树、锁定 SDK 与 Arm GNU 14.2.1。UCRT64 GCC 的新 Ninja Debug 构建目录执行 `cmake -S tests -B <新目录> -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_COMPILER=<UCRT64 gcc>`、`cmake --build <新目录> --parallel 10` 和 `ctest --test-dir <新目录> --output-on-failure`，107/107 通过。覆盖可见首帧、普通带线启动无请求、USB 唤醒满电展示及一次性消费。首次主机构建目录过长导致 GCC 无法写入依赖文件，改用较短的新目录后通过。
+
+| 固件命令 | 基线 `main.bin` | 候选 `main.bin` | 同一工作树本机报告 |
+|---|---:|---:|---|
+| `pwsh -NoProfile -File scripts/Build.ps1 -Example product -DevUsbUart -Jobs 10` | 3,469,144 B | 3,470,496 B（+1,352 B） | `artifacts/product/{20261210-215733-684,20261210-220005-247}/result.json` |
+| `pwsh -NoProfile -File scripts/Build.ps1 -Example ui_demo` | 3,105,780 B | 3,105,780 B（+0 B） | `artifacts/ui_demo/{20261210-215901-722,20261210-220125-658}/result.json` |
+
+两个目标均编译及产物检查通过，候选主镜像和报告中的源码哈希已重核。首次固件构建因独立工作树缺少已锁定 SDK 路径而停在环境检查，接入已有锁定 SDK 和已安装工具后重建。未上板。
+
 <a id="dev-usb-uart-idle"></a>
 ## 2026-12-03 黄山派开发版带线息屏串口
 
