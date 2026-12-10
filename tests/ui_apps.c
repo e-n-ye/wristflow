@@ -6,6 +6,7 @@
 
 static uint32_t ticks;
 static lv_indev_data_t pointer;
+static wristflow_ui_shell_t *tracked_shell;
 static unsigned brightness;
 static uint8_t pixels[390 * 40 * 4];
 static const char *directory;
@@ -40,7 +41,11 @@ static unsigned timer_count(void)
 }
 
 static uint32_t tick(void) { return ticks; }
-static void read_pointer(lv_indev_t *input, lv_indev_data_t *data) { (void)input; *data = pointer; }
+static void read_pointer(lv_indev_t *input, lv_indev_data_t *data)
+{
+    *data = pointer;
+    wristflow_ui_shell_track_pointer(tracked_shell, input, data);
+}
 static void flush(lv_display_t *display, const lv_area_t *area, uint8_t *data)
 { (void)area; (void)data; lv_display_flush_ready(display); }
 static void set_brightness(uint8_t value, void *context)
@@ -141,6 +146,7 @@ int main(int argc, char **argv)
         screen_control_center_create, {22, 48, 53}, true, set_brightness, &brightness};
     wristflow_ui_shell_t *shell = wristflow_ui_shell_create(&config);
     assert(shell && brightness == 60);
+    tracked_shell = shell;
     advance(400);
     snapshot("apps_large");
     assert(wristflow_ui_shell_key(shell));
@@ -324,7 +330,7 @@ int main(int argc, char **argv)
     assert(strcmp(lv_label_get_text(named("simple_time")), "22:48") == 0);
     snapshot("apps_simple");
 
-    swipe(195, 330, 195, 80);
+    swipe(195, 430, 195, 180);
     surface(shell, WRISTFLOW_SURFACE_CONTROLS);
     click("settings_button");
     surface(shell, WRISTFLOW_SURFACE_SETTINGS);
@@ -461,12 +467,14 @@ int main(int argc, char **argv)
     assert(wristflow_ui_shell_key(shell));
     advance(240);
     assert(wristflow_ui_shell_open(shell, WRISTFLOW_SURFACE_FACE_PICKER));
+    tracked_shell = NULL;
     wristflow_ui_shell_destroy(shell);
     advance(400);
     unsigned timers_without_shell = timer_count();
     lv_obj_t *blank = lv_screen_active();
     shell = wristflow_ui_shell_create(&config);
     assert(shell && brightness == 60);
+    tracked_shell = shell;
     lv_obj_delete(blank);
     assert(strcmp(wristflow_ui_shell_watchface_id(shell), "large") == 0);
     assert(wristflow_ui_shell_key(shell));
@@ -484,6 +492,7 @@ int main(int argc, char **argv)
     for (unsigned i = 0; !parent_loaded && i < 30; ++i) advance(16);
     assert(parent_loaded && final_child.deleted == 0);
     /* The load callback has armed cleanup, but the deferred timer has not run. */
+    tracked_shell = NULL;
     wristflow_ui_shell_destroy(shell);
     assert(final_settings.deleted == 1 && final_child.deleted == 1);
     advance(400);
