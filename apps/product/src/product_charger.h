@@ -5,7 +5,7 @@
 
 void wristflow_product_charger_report(void);
 /* Startup only; early board hook inhibits, worker then owns automatic USB cycles. */
-bool wristflow_product_charger_service_start(void);
+bool wristflow_product_charger_service_start(bool usb_wake);
 bool wf_product_charger_hold(bool shutdown);
 bool wf_product_charger_inhibited(void);
 bool wf_product_charger_shutdown_unknown(void);

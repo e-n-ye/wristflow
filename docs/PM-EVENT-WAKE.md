@@ -42,7 +42,19 @@
 
 黄山派 KEY1 为 PA34 高有效。PMUC 槽 0 已用高电平模式和 64,000 拍持续门限，资格判定发生在 CPU 运行前。PA34 持续高还有单独的 PWRKEY 强制复位路径。两者分别对应已有真机的 `WSR=0x08` 与 `0x40`。同版历史只证明「按约 2.2 s 后松手」可从槽 0 唤醒，以及另一轮未计时长按触发了复位。是否在合法短窗内按住即可检测到 CPU 启动、复位阈值及面板何时实际变亮，需同窗测量。[SiFli 52x 低功耗指南](https://docs.sifli.com/projects/sdk/latest/en/sf32lb52x/app_note/low_power.html) · [PA34 强制复位 FAQ](https://wiki.sifli.com/en/faq/mcu/system.html)
 
-Product 检出槽 0 唤醒后，在常规服务收尾和充电资格检查前提交首帧，尽量等 LCD 空闲再恢复设置亮度。正常触发路径无松手等待，运行期按键注册仍在首次检测到释放后启用。保留 1.5 s 开机动效的可替换入口 `wf_product_key_boot_overlay`，由官方导出的未来覆盖层使用；现阶段显示正常表盘。首帧提交后，非静音尝试以现有 audio 服务播放一次 300 ms、50% PCM 峰值提示音。无声音请求且振动允许时尝试现有 motor 服务的一次 100 ms 脉冲。历史未接电机或声音实际响度均待现场确认。没有改变 PMUC 门限、PWRKEY、插线开机和普通复位路径。
+12/10 首帧修复版以表盘占位。Product 检出槽 0 唤醒后，在常规服务收尾和充电资格检查前提交首帧，限时等 LCD 空闲再恢复设置亮度。随后非静音尝试播放一次 300 ms、50% PCM 峰值提示音。无声音请求且振动允许时尝试一次 100 ms 脉冲。
+
+<a id="boot-splash-integration"></a>
+#### Product 开机动画接入
+
+- 长按 KEY1 由 Hibernate 模式且 `WSR.PIN0` 判定，保留首帧提交、限时 LCD 等待、恢复亮度、提示音或振动的顺序。Product 从原曲线的 60 ms 处开始播放，首帧字样约 43% 不透明，细线已展开一小段，帮助用户在听到声音前看到松手提示。播放窗口仍为约 1.5 s。
+- 插 USB 由 Hibernate 模式且 `WSR.PIN1` 判定，动画结束后使用 [一次性充电画面规则](CHARGING-UI.md#charging-hibernate-usb-wake)。复位、掉电后的冷启动、硬件船运退出后重新供电，都走 Product 公共开屏路径。船运入口仍按原计划另行交付。
+- OTA 试启动和稳定重启各播放一次。版本取与「关于」相同的已验证映射版本，缺少版本时隐藏该行。动画删除后才创建 OTA 全屏提示，试启动的健康确认仍从「正在完成更新」首帧提交起等待至少 3 s。
+- 首帧亮起后，电源、计步和充电 worker 继续启动。动画期间 UI 线程处理 LVGL 帧，业务事件留待交接后消费。触摸被丢弃至首次松开，KEY1 也在动画结束且检测到松手后才启用。普通息屏计时从交接时起算。
+
+**PWRKEY 强制复位门限**　UM5201 V0.8.8 表 3-3（印刷第 38 页）给出 `PWRKEY_CNT.RST_CNT` 默认 `0x186a`，PA34 高电平保持 `RST_CNT × 16` 个 `CLK_WDT` 周期触发复位。表 2-5 给出 `PMUC.CR.SEL_LPCLK` 的时钟选择。锁定 SDK `421126d9` 的黄山派 BSP `sf32lb52-lchspi-ulp_base/bsp_init.c` 选 LRC32，52x `HAL_PMU_EnterHibernate` 保留它。检查黄山派板级、52x 启动加载器源码和 Product 后，未发现对 `PWRKEY_CNT` 的配置写入。按标称 32 kHz 推算默认门限为 **约 5 s**，从 PA34 拉高起计。官方 FAQ 的通用 10 s 说明和 SDK 部分其他板卡的 10 s 显式配置不能作为黄山派的默认值。原板约 2.2 s 松手成功和未计时长按复位与推算一致。Boot ROM、实际寄存器值和 LRC 偏差仍待实测，本轮保持 PMUC 门限。[52x 用户手册](https://downloads.sifli.com/user%20manual/UM5201-SF32LB52x-%E7%94%A8%E6%88%B7%E6%89%8B%E5%86%8C%20V0p8p5.pdf#page=51) · [SiFli FAQ](https://wiki.sifli.com/en/faq/mcu/system.html)
+
+**最小门限复验（待授权，未上板）**　原黄山派仅电池进入 Hibernate。若现场已有只读寄存器采集能力，先回读 `PWRKEY_CNT` 与 `CR.SEL_LPCLK`。用同一时基记录 PA34 上升、屏幕首个可见帧及启动标记。先按到动画亮起立即松手，预期一次 `WSR=0x08` 启动。重新关机后再做一次持续按住，从按下开始计时，看到第二次启动即松手，最长 7 s。随后核对第二次 `WSR=0x40` 和复位时间。若在上限内未观察到复位，记录实际窗口并结束，留待核查寄存器和时钟。历史证据只用于解释门限，当前固件的首帧、输入、充电和 OTA 时序均待上板。
 
 <a id="dev-usb-uart-idle"></a>
 ## 2026-12-03 黄山派开发版带线息屏串口

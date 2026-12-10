@@ -21,6 +21,8 @@ typedef struct {
     bool valid, good;
     uint32_t insertions;
 } wristflow_input_observation_t;
+/* Reserved presentation identity for a verified Hibernate USB wake. */
+#define WF_CHARGE_CYCLE_USB_WAKE UINT32_MAX
 typedef struct {
     bool input_valid;
     bool input_good;
@@ -28,8 +30,8 @@ typedef struct {
     uint16_t millivolts;
     wristflow_charge_display_t charge;
     wristflow_charge_display_reason_t charge_reason;
-    /* First confirmed automatic ACTIVE in an input cycle; zero after confirmed
-     * unplug. Status IRQs never allocate a new identity. Not persistent. */
+    /* First automatic ACTIVE in an input cycle, or PG high on USB wake.
+     * Zero after confirmed unplug. Status IRQs do not allocate a new identity. */
     uint32_t charge_cycle;
     wristflow_input_observation_t input_observation;
     /* Identity/time of an actual ADC completion, not of a UI read or PG update. */

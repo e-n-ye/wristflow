@@ -85,7 +85,16 @@ int main(int argc, char **argv)
     lv_obj_t *bare = wristflow_boot_splash_create(screen, 0);
     assert(lv_obj_has_flag(part(bare, "boot_splash_version"), LV_OBJ_FLAG_HIDDEN));
 
+    lv_obj_t *visible = wristflow_boot_splash_create_visible(screen, 2026121005U);
+    lv_obj_t *visible_mark = part(visible, "boot_splash_mark");
+    lv_opa_t first_opacity = lv_obj_get_style_text_opa(visible_mark, 0);
+    assert(first_opacity >= LV_OPA_40 && first_opacity < LV_OPA_COVER);
+    lv_tick_inc(290);
+    lv_timer_handler();
+    assert(lv_obj_get_style_text_opa(visible_mark, 0) > first_opacity);
+
     /* Deleting the splash must stop its animation before the next timer tick. */
+    lv_obj_delete(visible);
     lv_obj_delete(bare);
     lv_obj_delete(splash);
     lv_tick_inc(100);

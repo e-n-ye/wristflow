@@ -109,9 +109,11 @@ bool wristflow_charging_view_update(wristflow_charging_view_t *view,
     if (!view || !snapshot) return false;
     uint32_t cycle = snapshot->power.charge_cycle;
     if (view->active && view->cycle != cycle) wristflow_charging_view_dismiss(view);
+    bool present = cycle == WF_CHARGE_CYCLE_USB_WAKE ?
+        snapshot->power.input_observation.valid && snapshot->power.input_observation.good :
+        snapshot->power.charge == WF_POWER_CHARGE_ACTIVE;
     bool opened = false;
-    if (!view->active && cycle && cycle != view->seen_cycle && allow_present &&
-        snapshot->power.charge == WF_POWER_CHARGE_ACTIVE) {
+    if (!view->active && cycle && cycle != view->seen_cycle && allow_present && present) {
         if (!view->root) {
             view->root = charging_panel_create(lv_layer_top());
             lv_obj_remove_flag(view->root, LV_OBJ_FLAG_EVENT_BUBBLE | LV_OBJ_FLAG_GESTURE_BUBBLE);

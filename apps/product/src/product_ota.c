@@ -97,13 +97,23 @@ bool wf_product_ota_boot_transition(void)
         receipt == WF_OTA_RESULT_SUCCESS || receipt == WF_OTA_RESULT_ROLLBACK;
 }
 
+void wf_product_ota_identify(wristflow_ui_shell_t *shell)
+{
+    if (inspect()) wristflow_ui_shell_bind_firmware(shell, version, NULL);
+}
+
 void wf_product_ota_start(wristflow_ui_shell_t *shell, bool services_started)
 {
-    if (!inspect()) return;
+    if (!version) return;
     rt_kprintf("[ota-product] slot=%c release=%u trial=%u services=%u\n", 'A'+running, version, !!trial, services_started);
     if (!services_started) { attempted = true; return; }
     services_ready = true;
     wristflow_ui_shell_bind_firmware(shell, version, trial ? NULL : request);
+}
+
+void wf_product_ota_present(void)
+{
+    if (!services_ready) return;
     if (outcome) {
         wf_ota_notice_t kind = outcome == WF_OTA_RESULT_SUCCESS ? WF_OTA_NOTICE_SUCCESS : WF_OTA_NOTICE_ROLLBACK;
         lv_obj_t *notice = wf_product_ota_notice_create(lv_layer_top(), kind, version);

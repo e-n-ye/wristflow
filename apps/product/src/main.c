@@ -6,6 +6,7 @@
 #include "littlevgl2rtt.h"
 #include "wristflow_ui.h"
 #include "product_ui.h"
+#include "boot_splash.h"
 #include "product_services.h"
 #include "storage_notice.h"
 #include "runtime_input.h"
@@ -54,6 +55,7 @@ static wf_power_mode_t power_mode;
 
 static wristflow_ui_shell_t *product_shell;
 static lv_indev_read_cb_t original_pointer_read;
+static bool boot_splash_active, boot_touch_wait_release;
 static volatile bool waiting_for_wake;
 static volatile bool suppress_wake_click;
 static bool defer_brightness;
@@ -322,6 +324,11 @@ static bool sync_notifications(void)
 static void read_pointer(lv_indev_t *input, lv_indev_data_t *data)
 {
     original_pointer_read(input, data);
+    if (boot_splash_active || boot_touch_wait_release) {
+        boot_touch_wait_release = data->state == LV_INDEV_STATE_PRESSED;
+        data->state = LV_INDEV_STATE_RELEASED;
+        return;
+    }
 #ifdef WF_RENDER_BENCH
     if (data->state == LV_INDEV_STATE_PRESSED) wf_render_bench_interrupt();
 #endif
@@ -1123,26 +1130,9 @@ static void run_shutdown(shutdown_display_t *display, lv_indev_t *pointer)
     }
 }
 
-/* The UI session can supply an officially exported overlay. The first real
- * face frame remains the fallback until that presentation is available. */
-RT_WEAK lv_obj_t *wf_product_key_boot_overlay(lv_obj_t *parent, uint32_t *duration_ms)
+static void key_boot_feedback(const wristflow_settings_t *settings, bool audio_ready,
+    bool motor_ready, bool frame_sent)
 {
-    (void)parent;
-    (void)duration_ms;
-    return NULL;
-}
-
-static void present_key_boot(rt_device_t lcd, const wristflow_settings_t *settings,
-    bool audio_ready, bool motor_ready)
-{
-    uint32_t duration_ms = 1500;
-    lv_obj_t *overlay = wf_product_key_boot_overlay(lv_layer_top(), &duration_ms);
-    lv_refr_now(NULL);
-    bool frame_sent = panel_drain(lcd);
-    defer_brightness = false;
-    set_brightness(wake_brightness, lcd);
-    if (overlay) lv_obj_delete_delayed(overlay, LV_CLAMP(1U, duration_ms, 3000U));
-
     bool tone = audio_ready && !settings->silent_mode && wf_product_audio_boot_tone();
     uint32_t pulse = 0;
     if (!tone && motor_ready && settings->vibration_mode != WRISTFLOW_VIBRATION_OFF)
@@ -1155,8 +1145,8 @@ int main(void)
 {
     wristflow_product_charger_report();
     wristflow_product_pm_start();
-    bool key_boot;
-    bool hibernate_boot = wf_product_hibernate_boot(&key_boot);
+    bool key_boot, usb_wake;
+    bool hibernate_boot = wf_product_hibernate_boot(&key_boot, &usb_wake);
     bool audio_ready = wf_product_audio_start();
     if (!audio_ready) rt_kprintf("[audio] unavailable; beep disabled\n");
     bool motor_ready = wristflow_product_motor_start(wristflow_product_motor_board_io());
@@ -1178,16 +1168,15 @@ int main(void)
     RT_ASSERT(lcd);
     lcd_on = true;
     bool ota_boot_transition = wf_product_ota_boot_transition();
-    if (key_boot || ota_boot_transition) {
-        uint8_t dark = 0;
-        (void)rt_device_control(lcd, RTGRAPHIC_CTRL_SET_BRIGHTNESS, &dark);
-        defer_brightness = true;
-    }
+    uint8_t dark = 0;
+    (void)rt_device_control(lcd, RTGRAPHIC_CTRL_SET_BRIGHTNESS, &dark);
+    defer_brightness = true;
     lv_obj_t *initial = lv_screen_active();
     wristflow_ui_shell_t *shell = wristflow_product_ui_create_with_timers(&snapshot, &settings, set_brightness, lcd,
         &layout, wristflow_product_services_layout, wristflow_product_services_layout_status, NULL, countdown, alarm);
     RT_ASSERT(shell);
     product_shell = shell;
+    wf_product_ota_identify(shell);
     wristflow_ui_shell_bind_input_observation(shell, input_observation, NULL);
     wristflow_ui_shell_bind_settings_store(shell, wristflow_product_services_settings,
         wristflow_product_services_settings_status, NULL);
@@ -1204,7 +1193,6 @@ int main(void)
     original_pointer_read = lv_indev_get_read_cb(pointer);
     RT_ASSERT(original_pointer_read);
     lv_indev_set_read_cb(pointer, read_pointer);
-    wristflow_ui_shell_enable_display_policy(shell);
     wf_product_resource_init(shell, pointer, &probe_reserved);
     lv_obj_delete(initial);
     button_cfg_t key = {0};
@@ -1219,9 +1207,17 @@ int main(void)
     int32_t key_id = button_init(&key);
     RT_ASSERT(key_id >= 0);
     const int key_released_level = WF_BOARD_SIDE_KEY_ACTIVE_HIGH ? PIN_LOW : PIN_HIGH;
-    bool key_enabled = !key_boot || rt_pin_read(WF_BOARD_SIDE_KEY_PIN) == key_released_level;
-    if (key_enabled) RT_ASSERT(button_enable(key_id) == SF_EOK);
-    if (key_boot) present_key_boot(lcd, &settings, audio_ready, motor_ready);
+    lv_obj_t *splash = wristflow_boot_splash_create_visible(lv_layer_top(),
+        wristflow_ui_shell_firmware(shell)->version);
+    boot_splash_active = splash != NULL;
+    lv_refr_now(NULL);
+    bool frame_sent = panel_drain(lcd);
+    defer_brightness = false;
+    set_brightness(wake_brightness, lcd);
+    uint32_t splash_started = lv_tick_get();
+    if (key_boot) key_boot_feedback(&settings, audio_ready, motor_ready, frame_sent);
+    if (ota_boot_transition)
+        rt_kprintf("[ota-display] product_frame tick=%lu drained=%u\n", (unsigned long)rt_tick_get(), frame_sent);
     bool power_started = wristflow_product_power_start();
     bool steps_started = wristflow_product_steps_start();
     if (!power_started) rt_kprintf("[power] service unavailable; display unknown\n");
@@ -1233,23 +1229,10 @@ int main(void)
     }
     sync_wrist_setting();
     sync_endurance_services();
-    /* On a Hibernate boot expose the normal first frame before qualifying VIN. */
-    if (hibernate_boot && !key_boot) {
-        lv_refr_now(NULL);
-        rt_tick_t start = rt_tick_get();
-        while (!lcd_idle(lcd) && rt_tick_get() - start < rt_tick_from_millisecond(1000))
-            rt_thread_mdelay(5);
-    }
-    bool charger_started = (!hibernate_boot || lcd_idle(lcd)) && wristflow_product_charger_service_start();
+    /* Hibernate still submits the first frame before qualifying VIN. */
+    bool charger_started = (!hibernate_boot || lcd_idle(lcd)) && wristflow_product_charger_service_start(usb_wake);
     if (!charger_started) rt_kprintf("[charger] control service unavailable; no manual start\n");
     wf_product_ota_start(shell, power_started && steps_started && charger_started);
-    if (ota_boot_transition) {
-        lv_refr_now(NULL);
-        bool drained = panel_drain(lcd);
-        defer_brightness = false;
-        set_brightness(wake_brightness, lcd);
-        rt_kprintf("[ota-display] product_frame tick=%lu drained=%u\n", (unsigned long)rt_tick_get(), drained);
-    }
 #ifdef WF_OTA_PRODUCT
     if (steps_started && charger_started) wristflow_ui_shell_bind_shutdown(shell, request_shutdown);
 #endif
@@ -1257,6 +1240,27 @@ int main(void)
                snapshot.time_unavailable ? "not synchronized" : "in range",
                wristflow_power_input_text(&snapshot.power), snapshot.power.voltage_valid,
                snapshot.power.millivolts);
+
+    /* Workers can initialize during playback. UI events stay queued until
+     * the overlay is gone, and the idle timeout starts at the handoff. */
+    if (splash) {
+        while (lv_tick_elaps(splash_started) < WRISTFLOW_BOOT_SPLASH_MS) {
+            uint32_t wait_ms = lv_timer_handler();
+            rt_thread_mdelay(LV_CLAMP(1, wait_ms, 20));
+        }
+        boot_touch_wait_release = true;
+        lv_obj_delete(splash);
+        boot_splash_active = false;
+    }
+    wristflow_ui_shell_display_retry(shell);
+    wristflow_ui_shell_enable_display_policy(shell);
+    if (usb_wake && charger_started) {
+        snapshot = read_snapshot(false);
+        wristflow_ui_shell_charging_event(shell, &snapshot);
+        wristflow_ui_shell_update(shell, &snapshot);
+    }
+    wf_product_ota_present();
+    bool key_enabled = false;
     uint32_t sampled = lv_tick_get();
     shutdown_display_t shutdown_display = { .lcd = lcd, .touch = touch };
     for (;;) {

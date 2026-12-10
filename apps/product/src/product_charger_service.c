@@ -33,6 +33,7 @@ static volatile bool handoff_hold;
 static bool shutdown_hold, shutdown_unconfirmed, shutdown_verified;
 static uint32_t shutdown_epoch, retry_at;
 static uint32_t presentation_cycle, cached_presentation_cycle;
+static bool usb_wake_pending;
 static wristflow_charge_display_t published_charge;
 #define INPUT_SETTLE_MS 150u
 
@@ -150,7 +151,7 @@ static void publish(void)
     cached_input_epoch = input_epoch;
     cached_input_insertions = input_insertions;
     wristflow_charge_display_t charge = display_state(&cached, input_known, input_good, detect_pending);
-    /* Zero until the worker observes PG low then high in this boot. */
+    /* Ordinary boots need a PG low/high transition and automatic charging. */
     if (charge == WF_POWER_CHARGE_ACTIVE && session.automatic && !presentation_cycle && !stop_pending)
         presentation_cycle = input_insertions;
     bool notify = input_updated || charge != published_charge || cached_presentation_cycle != presentation_cycle;
@@ -239,9 +240,14 @@ static void detect_input(uint32_t generation)
     }
     input_known = true;
     input_good = (status & 2) != 0;
+    if (usb_wake_pending) {
+        usb_wake_pending = false;
+        if (input_good) presentation_cycle = WF_CHARGE_CYCLE_USB_WAKE;
+    }
     if (!input_good) insertion_armed = true;
     else if (insertion_armed) {
-        if (!++input_insertions) ++input_insertions;
+        if (++input_insertions == WF_CHARGE_CYCLE_USB_WAKE || !input_insertions)
+            input_insertions = 1;
         insertion_armed = false;
     }
     if (!input_good) {
@@ -506,7 +512,7 @@ static int wf_charger(int argc, char **argv)
 }
 MSH_CMD_EXPORT(wf_charger, supervised short charge control and readback);
 
-bool wristflow_product_charger_service_start(void)
+bool wristflow_product_charger_service_start(bool usb_wake)
 {
     if (ready) return true;
     if (!wristflow_product_power_adc_init()) return false;
@@ -518,6 +524,7 @@ bool wristflow_product_charger_service_start(void)
         rt_event_detach(&commands);
         return false;
     }
+    usb_wake_pending = usb_wake;
     if (rt_thread_startup(thread) != RT_EOK) {
         wristflow_product_charger_detect_stop();
         rt_thread_delete(thread);
