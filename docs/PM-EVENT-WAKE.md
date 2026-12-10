@@ -38,6 +38,12 @@
 
 本机原流为同目录下 `longpress-ota`、`longpress-before`、`longpress-after`、`longpress-timed-before`、`longpress-timed-after` 各自的 `uart.bin`。末次 SHA-256 `41f4ec758800d8383e74b851eff15d1510c7cb25264e8a0e4245bcd1929d63cd`。采集结束已释放临时亮屏并关闭 COM5。PA44 保留原版证据，修订版没有再做带线关机。
 
+#### 12/10 KEY1 唤醒的首帧和反馈
+
+黄山派 KEY1 为 PA34 高有效。PMUC 槽 0 已用高电平模式和 64,000 拍持续门限，资格判定发生在 CPU 运行前。PA34 持续高还有单独的 PWRKEY 强制复位路径。两者分别对应已有真机的 `WSR=0x08` 与 `0x40`。同版历史只证明「按约 2.2 s 后松手」可从槽 0 唤醒，以及另一轮未计时长按触发了复位。是否在合法短窗内按住即可检测到 CPU 启动、复位阈值及面板何时实际变亮，需同窗测量。[SiFli 52x 低功耗指南](https://docs.sifli.com/projects/sdk/latest/en/sf32lb52x/app_note/low_power.html) · [PA34 强制复位 FAQ](https://wiki.sifli.com/en/faq/mcu/system.html)
+
+Product 检出槽 0 唤醒后，在常规服务收尾和充电资格检查前提交首帧，尽量等 LCD 空闲再恢复设置亮度。正常触发路径无松手等待，运行期按键注册仍在首次检测到释放后启用。保留 1.5 s 开机动效的可替换入口 `wf_product_key_boot_overlay`，由官方导出的未来覆盖层使用；现阶段显示正常表盘。首帧提交后，非静音尝试以现有 audio 服务播放一次 300 ms、50% PCM 峰值提示音。无声音请求且振动允许时尝试现有 motor 服务的一次 100 ms 脉冲。历史未接电机或声音实际响度均待现场确认。没有改变 PMUC 门限、PWRKEY、插线开机和普通复位路径。
+
 <a id="dev-usb-uart-idle"></a>
 ## 2026-12-03 黄山派开发版带线息屏串口
 

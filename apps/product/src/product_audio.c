@@ -40,6 +40,7 @@ static rt_tick_t started;
 static bool ready, active, exit_held, pa_on, fault;
 static audio_end_t end_reason;
 static unsigned preview_percent;
+static bool preview_observe;
 static uint32_t preview_sequence;
 /* Reminder session state shares the same IRQ lock as the beep session. */
 static bool reminder_on, reminder_beep;
@@ -255,8 +256,9 @@ static void audio_worker(void *context)
                           wait, &events) == RT_EOK && (events & PLAY_REQUEST)) {
             rt_base_t level = rt_hw_interrupt_disable();
             unsigned percent = preview_percent;
+            bool observe = preview_observe;
             rt_hw_interrupt_enable(level);
-            play(percent, true);
+            play(percent, observe);
         }
     }
 }
@@ -290,12 +292,13 @@ bool wf_product_audio_start(void)
     return false;
 }
 
-static bool beep(unsigned percent)
+static bool queue_beep(unsigned percent, bool observe)
 {
     rt_base_t level = rt_hw_interrupt_disable();
     bool accepted = begin_locked(percent);
     if (accepted) {
         preview_percent = percent;
+        preview_observe = observe;
         preview_observation = (preview_observation_t){0};
         if (rt_event_send(&request, PLAY_REQUEST) != RT_EOK) {
             end_locked(END_FAILED);
@@ -308,6 +311,9 @@ static bool beep(unsigned percent)
     rt_hw_interrupt_enable(level);
     return accepted;
 }
+
+static bool beep(unsigned percent) { return queue_beep(percent, true); }
+bool wf_product_audio_boot_tone(void) { return queue_beep(REMINDER_PERCENT, false); }
 
 uint32_t wf_product_audio_reminder_start(void)
 {
