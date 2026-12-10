@@ -54,15 +54,17 @@ python -B scripts/ota_usb_install.py status --from <本轮目录>
 - **主机源码**　Rust 从行内定位 `[ota-usb]`，核对完整行尾、保存令牌、槽、版本和无符号保存代次。状态须匹配绑定版本、稳定态和服务标志。Python 识别记录行被带标签的电源诊断打断的证据，覆盖标签和字段中间。RTS 前采集或解码失败时可在原 60 秒内换令牌重读，总共最多三次。受损原流留档，每次完整读回独立校验长度、偏移、CRC、令牌和复位标记。
 - **清理源码**　发起常亮前落盘本次令牌。前后态 worker 优先用现有串口读回释放结果。无回执时，父进程在同一端口租约内确认原 worker 已退出、端点匹配且应用 shell 可应答，再尝试 `wf_awake stop <token>`。结果和失败原因见 `result.json` 的 `awake_cleanup`，补清理原流见 `release-<phase>/rx.bin`。前态的 RTS 意图落盘后按 ROM 边界处理，无从确认原 worker 退出时保持所有权保护。断连、强杀父进程或回执再次损坏时仍可能等到令牌到期。
 
-**回放与构建**　本轮证据在独立工作树的 `artifacts/installer-charge-log-splice/`。设置 `WF_USB_READY_REPLAY_LOCAL` 为主工作树的 `artifacts/ota-usb-install`，Rust 直接回放上述失败及成功窗口的 `media/rx.bin`。两份文件 SHA-256 分别为 `40e78ab5208801842f5f0d4d876416c7ebad866be33f7974422f0b3e1f7fb26e`、`041c5794ca94fbed598557ad397aaaffe56e5ccefc01545f7bff9cdc57900632`。Python 以 `WF_USB_REPLAY_LOCAL=1` 和 `WF_USB_REPLAY_ROOT=<主工作树>` 运行 `test_ota_usb_snapshot.py`，回放 12/04 与 12/08 的六份 `before-uart.bin`，验证受损原流被拒、换令牌后的完整模拟读回被接受。反例覆盖错误令牌、截断、CRC 破坏和重试耗尽。
+**12/10 证据状态**　独立工作树清理时，未迁出的 `artifacts/installer-charge-log-splice/`（约 0.56 GB）已删除，包括该目录里的回放输出、冻结工具清单和离线候选副本；这些历史产物路径不再作为取证入口。源提交 `1045d99` 仍在 `origin/codex/installer-charge-log-splice`；[PR #360](https://github.com/e-n-ye/wristflow/pull/360) 以 `5ade840` 合入，核对该提交与原提交涉及的 13 个代码及测试文件内容一致。主线候选沿用已合入版本，不需要再 cherry-pick；只有复原 12/09 历史构建时才检出远端分支上的 `1045d99`。
 
-完整 CTest 105/105。锁定 SDK 下 `scripts/Build.ps1 -Example product -Jobs 8` 编译通过，深路径首轮的 GCC 启动失败由短盘符重跑解决。原构建清单为 `artifacts/product/20261209-195853-129/result.json`，同一清单的绝对路径换算副本为 `product-result.json`。本地离线候选 `2026120999` 的正文 3,152,184 B，SHA-256 `f0f26a86c1de4bf1464d47240f6c91cb0c78cf71f72c31a9a376aa7990d12ef3`。`ota_usb_install.py plan --package <该候选包> --build <product-result.json>` 通过，见 `plan-2026120999.json`。
+**12/09 历史结果（不是本次重跑结果）**　原记录为完整 CTest 105/105、Product 编译、离线候选 `2026120999` 的 `plan` 通过（正文 3,152,184 B、SHA-256 `f0f26a86c1de4bf1464d47240f6c91cb0c78cf71f72c31a9a376aa7990d12ef3`）；Rust 全 crate 48/48，安装器测试 10/10、Release 冻结清单 26 项通过；锁定依赖下 Python 全量 492 项通过、60 项跳过。不要用这些历史数字代替新的主机报告或设备回执。
 
-`cargo test --locked --target x86_64-pc-windows-gnu` 全 crate 48/48。用 `ota_stub_build.py --usb-install` 冻结，安装器测试 10/10、Release 编译通过，`host-tools-final/result.json` 的 26 项文件记录均复核通过。主机匹配兼容已有 Product 回执，固件日志抑制随修复候选生效。
+**可重建的最小证据**
 
-`uv run --isolated --python 3.12 --with-requirements scripts/requirements-battery-lab.txt python -B -m unittest discover -s tests -p 'test_*.py'` 全量 492 项通过、60 项按条件跳过。首次 SDK Python 缺 OpenHTF 且两项 PPK2 模拟失败，用项目锁定依赖复跑后通过。独立快照、常亮和 C 导出解码用例共 33 项通过。对应日志为 `python-all-pinned-online.log`、`python-focused.log`。
+- **快照交错（已补跑）**：四份 12/04 的 `app-before/before-uart.bin` 仍在主工作树 `artifacts/ota-usb-install/`（窗口见 `tests/test_ota_usb_snapshot.py` 的 `WINDOWS`），两份 12/08 原流见上节（第二份已移到 `artifacts/wristflow-ui-worktree/`）。只将六份输入复制到隔离工作树 `artifacts/backend-sweep-4f0d20c/installer-replay-20261210/`，按测试所需的 `primary`／`wristflow-ui` 兄弟目录结构暂存。`WF_USB_REPLAY_LOCAL=1 WF_USB_REPLAY_ROOT=<暂存根>/primary python -B -m unittest discover -s tests -p test_ota_usb_snapshot.py` 在 `946c94d` **15/15**；日志 `python-replay.log`。受损原流被拒，换令牌后的完整**模拟**快照可被接受，不是本次重新采集真机原流。
+- **完整保存回执（输入仍在，Rust 待跑）**：用上面两次 12/09 失败／成功窗口的 `media/rx.bin`，SHA-256 已重新核对为 `40e78ab5208801842f5f0d4d876416c7ebad866be33f7974422f0b3e1f7fb26e`、`041c5794ca94fbed598557ad397aaaffe56e5ccefc01545f7bff9cdc57900632`。令 `WF_USB_READY_REPLAY_LOCAL=<主工作树>/artifacts/ota-usb-install`，在具备锁定 Rust GNU 工具链的环境跑 `cargo test --locked --target x86_64-pc-windows-gnu --manifest-path scripts/ota_stub_bridge/Cargo.toml --bin wristflow-ota-usb`，核对代次 705／706，并运行错令牌和截断反例。本机未运行这一 Rust 用例。
+- **只在需要实际安装器包时**：从准备上板的主线版本重新冻结 `ota_stub_build.py --usb-install` 工具清单、按锁定 SDK 编译 Product，并用新候选和对应构建清单重跑 `ota_usb_install.py plan`。先保留新报告和哈希，再申请设备窗口；不复用已删的候选 `2026120999`，也不把重建旧产物作为 UI 整轮的前置条件。
 
-**实机待验**　在主会话获授权且设备运行包含该修复的候选后，USB 连着做一次有界串口检查。申请临时常亮，连续读取快照和 `wf_ota status`，发 `wf_ota prepare` 并等待 `expired`，全程不发 RTS。核对 `ready`、同令牌 `stopped`、立即再申请并释放，以及恢复普通充电日志。当前实机验收仍属稳定 B `2026120901`。
+**建议保留一项有界实机补验，暂不再开代码改动。** 离线回放不能证明真实 USB 插接下的串口和常亮所有权交接。下一次既有有线窗口中，先确认并绑定包含修复的候选、端点和稳定槽，保持 USB 连着；单独获授权后，申请临时常亮，读快照与 `wf_ota status`，只发一次 `wf_ota prepare <新令牌>`。读到同令牌的 `ready` 后不发 RTS，等待同令牌 `expired`；再用原常亮令牌 `stop`，核对 `stopped`、新的常亮可申请并释放、版本及槽位不变。普通充电日志只在自然触发时确认恢复；若无触发则记未观测，不为补日志重复整窗。不运行 `install`、不进 ROM、不写固件；`prepare` 自身会执行原有保存屏障。收到拒绝或回执不全时记录并按同令牌清理，不重发 `prepare`。本轮没有执行任何设备操作。
 
 <a id="wired-ab-first-run-20261202"></a>
 ### 首轮真机安装 `2026120203`
