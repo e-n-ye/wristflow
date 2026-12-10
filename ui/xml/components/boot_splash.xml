@@ -1,0 +1,8 @@
+<component>
+    <!-- Boot splash, direction B (12/10): the hold frame. Runtime code fades the labels and grows the line. -->
+    <view width="390" height="450" scrollable="false" clickable="true" style_bg_color="#bg_black" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0">
+        <lv_label name="boot_splash_mark" x="24" y="176" width="342" text="WristFlow" style_text_font="metric_56" style_text_color="#fg_primary" style_text_align="center" />
+        <lv_obj name="boot_splash_line" align="top_mid" y="240" width="120" height="2" scrollable="false" clickable="false" style_bg_color="#accent_system" style_bg_opa="100%" style_border_width="0" style_pad_all="0" style_radius="0" />
+        <lv_label name="boot_splash_version" x="24" y="256" width="342" text="2026121005" style_text_font="body_20" style_text_color="#fg_muted" style_text_align="center" />
+    </view>
+</component>

@@ -636,6 +636,7 @@ void wristflow_ui_init_gen(const char * asset_path);
 #include "components/app_grid_item_gen.h"
 #include "components/app_header_gen.h"
 #include "components/app_list_item_gen.h"
+#include "components/boot_splash_gen.h"
 #include "components/breathing_controls_gen.h"
 #include "components/breathing_duration_gen.h"
 #include "components/breathing_home_gen.h"

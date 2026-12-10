@@ -14,6 +14,7 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/components/app_grid_item_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/app_header_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/app_list_item_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/boot_splash_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/breathing_controls_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/breathing_duration_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/breathing_home_gen.c
