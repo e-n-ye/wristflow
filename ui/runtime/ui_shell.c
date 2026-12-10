@@ -54,6 +54,9 @@ struct wristflow_ui_shell {
     bool flashlight_guard;
     bool edge_press;
     lv_point_t edge_origin;
+    lv_indev_t *click_pointer;
+    lv_point_t click_origin;
+    bool click_down, click_drag;
     wristflow_settings_t preferences;
     wristflow_settings_t submitted_settings;
     wristflow_settings_request_cb_t save_settings;
@@ -113,6 +116,7 @@ static void gesture(lv_event_t *event);
 static void face_long_press(lv_event_t *event);
 static void commit_notification(void *context);
 static void sync_visibility(wristflow_ui_shell_t *shell);
+static void list_click(lv_event_t *event);
 
 bool wristflow_ui_shell_charging_active(const wristflow_ui_shell_t *shell)
 { return shell && wristflow_charging_view_active(shell->charging); }
@@ -1043,6 +1047,7 @@ void wristflow_ui_shell_destroy(wristflow_ui_shell_t *shell)
 {
     if (!shell)
         return;
+    if (shell->click_pointer) lv_indev_remove_event_cb_with_user_data(shell->click_pointer, list_click, shell);
     cancel_vibration_preview(shell);
     shell->ready = false;
     cancel_reminder_vibration(shell);
@@ -1327,6 +1332,52 @@ bool wristflow_ui_shell_filter_touch(wristflow_ui_shell_t *shell, bool pressed)
     if (pressed && pass) wristflow_notification_view_activity(shell->notifications);
     display_tick(shell->display_timer);
     return pass;
+}
+
+static void list_click(lv_event_t *event)
+{
+    wristflow_ui_shell_t *shell = lv_event_get_user_data(event);
+    lv_event_code_t code = lv_event_get_code(event);
+    if (code == LV_EVENT_DELETE) {
+        shell->click_pointer = NULL;
+        shell->click_down = shell->click_drag = false;
+        return;
+    }
+    if (!shell->click_drag || (code != LV_EVENT_RELEASED && code != LV_EVENT_SHORT_CLICKED &&
+        code != LV_EVENT_CLICKED && code != LV_EVENT_LONG_PRESSED && code != LV_EVENT_LONG_PRESSED_REPEAT)) return;
+    lv_indev_t *input = lv_event_get_current_target(event);
+    if (lv_indev_get_scroll_obj(input)) return;
+    lv_obj_t *target = lv_event_get_param(event);
+    if (!target || (code == LV_EVENT_RELEASED && !lv_obj_has_flag(target, LV_OBJ_FLAG_CHECKABLE))) return;
+    for (lv_obj_t *parent = lv_obj_get_parent(target); parent; parent = lv_obj_get_parent(parent)) {
+        if (!lv_obj_has_flag(parent, LV_OBJ_FLAG_SCROLLABLE)) continue;
+        /* A fitted list cannot start LVGL scrolling. Consume the synthesized
+         * click, including a checkable row's release-time toggle. */
+        lv_indev_stop_processing(input);
+        if (code == LV_EVENT_RELEASED) lv_obj_send_event(target, LV_EVENT_PRESS_LOST, input);
+        break;
+    }
+}
+
+void wristflow_ui_shell_track_pointer(wristflow_ui_shell_t *shell, lv_indev_t *input,
+    const lv_indev_data_t *data)
+{
+    if (!shell || !input || !data) return;
+    if (!shell->click_pointer) {
+        shell->click_pointer = input;
+        lv_indev_add_event_cb(input, list_click, LV_EVENT_ALL, shell);
+    }
+    if (input != shell->click_pointer) return;
+    if (data->state == LV_INDEV_STATE_PRESSED) {
+        if (!shell->click_down) {
+            shell->click_origin = data->point;
+            shell->click_drag = false;
+        } else {
+            int dx = data->point.x - shell->click_origin.x, dy = data->point.y - shell->click_origin.y;
+            if (dx >= 10 || dx <= -10 || dy >= 10 || dy <= -10) shell->click_drag = true;
+        }
+        shell->click_down = true;
+    } else shell->click_down = false;
 }
 
 wristflow_display_phase_t wristflow_ui_shell_display_phase(const wristflow_ui_shell_t *shell)

@@ -327,6 +327,7 @@ static void read_pointer(lv_indev_t *input, lv_indev_data_t *data)
 #endif
     if (!wristflow_ui_shell_filter_touch(product_shell, data->state == LV_INDEV_STATE_PRESSED))
         data->state = LV_INDEV_STATE_RELEASED;
+    wristflow_ui_shell_track_pointer(product_shell, input, data);
 }
 
 static void button_callback(int32_t pin, button_action_t action)

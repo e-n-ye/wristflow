@@ -8,8 +8,13 @@ static uint32_t ticks;
 static lv_indev_data_t pointer;
 static uint8_t pixels[390 * 40 * 4];
 static const char *directory;
+static wristflow_ui_shell_t *tracked_shell;
 static uint32_t tick(void) { return ticks; }
-static void read_pointer(lv_indev_t *input, lv_indev_data_t *data) { (void)input; *data = pointer; }
+static void read_pointer(lv_indev_t *input, lv_indev_data_t *data)
+{
+    *data = pointer;
+    wristflow_ui_shell_track_pointer(tracked_shell, input, data);
+}
 static void flush(lv_display_t *display, const lv_area_t *area, uint8_t *data)
 { (void)area; (void)data; lv_display_flush_ready(display); }
 static void advance(unsigned ms)
@@ -210,6 +215,27 @@ int main(int argc, char **argv)
     back(shell); advance(5050); advance(120000); assert(wristflow_ui_shell_key(shell)); advance(400);
     assert(wristflow_ui_shell_navigation(shell)->surface==WRISTFLOW_SURFACE_HOME);
     open(shell); reveal("alarm_row_4"); visible("alarm_row_4",true);
+    tracked_shell = shell;
+    for (unsigned index = 4; index >= 2; --index) {
+        char name[32]; snprintf(name, sizeof name, "alarm_row_%u", index);
+        reveal(name); click_obj(row(index,"alarm_open")); click("alarm_delete"); click("confirm_accept");
+    }
+    lv_obj_t *list = named("alarm_list");
+    assert(lv_obj_get_scroll_y(list) == 0 && lv_obj_get_scroll_bottom(list) <= 0);
+    visible("alarm_add", true);
+    lv_obj_t *toggle = row(0,"alarm_enabled");
+    lv_area_t toggle_area; lv_obj_get_coords(toggle, &toggle_area);
+    int x = (toggle_area.x1 + toggle_area.x2) / 2, y = (toggle_area.y1 + toggle_area.y2) / 2;
+    bool checked = lv_obj_has_state(toggle, LV_STATE_CHECKED);
+    sample(x,y,true); sample(x,y+16,true); sample(x,y,true); sample(x,y,false); advance(400);
+    assert(lv_obj_has_state(toggle, LV_STATE_CHECKED) == checked);
+    click_obj(toggle); assert(lv_obj_has_state(toggle, LV_STATE_CHECKED) != checked);
+    lv_area_t open_area; lv_obj_get_coords(row(0,"alarm_open"), &open_area);
+    x = (open_area.x1 + open_area.x2) / 2; y = (open_area.y1 + open_area.y2) / 2;
+    sample(x,y,true); sample(x,y-20,true); sample(x,y,true); sample(x,y,false); advance(400);
+    visible("alarm_list_panel",true);
+    assert(lv_obj_get_scroll_y(list) == 0);
+    tracked_shell = NULL;
     wristflow_watch_snapshot_t clock={.time_unavailable=true}; assert(wristflow_ui_shell_update(shell,&clock)); assert(lv_obj_has_flag(named("alarm_clock"),LV_OBJ_FLAG_HIDDEN));
     wristflow_ui_shell_destroy(shell); advance(400); assert(timers()==baseline_timers);
     shell=create(false); open(shell); visible("alarm_empty",true); wristflow_ui_shell_destroy(shell); advance(400);

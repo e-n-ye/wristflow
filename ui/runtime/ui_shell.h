@@ -164,6 +164,9 @@ void wristflow_ui_shell_start_reminder_vibration(wristflow_ui_shell_t *);
 void wristflow_ui_shell_enable_display_policy(wristflow_ui_shell_t *shell);
 /* Called by the platform's raw pointer read wrapper, before LVGL dispatch. */
 bool wristflow_ui_shell_filter_touch(wristflow_ui_shell_t *shell, bool pressed);
+/* Pass each post-filter sample before LVGL dispatches pointer events. */
+void wristflow_ui_shell_track_pointer(wristflow_ui_shell_t *shell, lv_indev_t *input,
+    const lv_indev_data_t *data);
 wristflow_display_phase_t wristflow_ui_shell_display_phase(const wristflow_ui_shell_t *shell);
 bool wristflow_ui_shell_keep_awake(wristflow_ui_shell_t *shell, unsigned minutes);
 unsigned wristflow_ui_shell_keep_minutes(const wristflow_ui_shell_t *shell);
