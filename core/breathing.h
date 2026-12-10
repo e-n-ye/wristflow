@@ -15,6 +15,17 @@ typedef struct {
     uint32_t elapsed_ms, last_tick, rhythm_ms;
 } wristflow_breathing_t;
 
+enum { WRISTFLOW_BREATHING_SUMMARY_BYTES = 8 };
+typedef struct {
+    uint32_t local_day; /* Zero means no completion with a valid date. */
+    uint16_t count;
+    uint8_t last_minutes; /* Zero means no completion. */
+} wristflow_breathing_summary_t;
+
+void wristflow_breathing_summary_complete(wristflow_breathing_summary_t *, uint32_t local_day, unsigned minutes);
+void wristflow_breathing_summary_encode(const wristflow_breathing_summary_t *, uint8_t *record);
+bool wristflow_breathing_summary_decode(wristflow_breathing_summary_t *, const uint8_t *record);
+
 void wristflow_breathing_init(wristflow_breathing_t *session);
 bool wristflow_breathing_set_minutes(wristflow_breathing_t *session, unsigned minutes);
 void wristflow_breathing_start(wristflow_breathing_t *session, uint32_t now);

@@ -1158,6 +1158,7 @@ int main(void)
     wristflow_ui_shell_bind_settings_store(shell, wristflow_product_services_settings,
         wristflow_product_services_settings_status, NULL);
     wristflow_ui_shell_bind_notification_delete(shell, wristflow_product_ble_delete, NULL);
+    wristflow_ui_shell_bind_breathing_completion(shell, wristflow_product_services_breathing_complete);
     if (motor_ready) wristflow_ui_shell_bind_vibration_preview(shell, vibration_preview, vibration_cancel, NULL);
     if (motor_ready) wristflow_ui_shell_bind_reminder_vibration(shell, reminder_vibration, reminder_vibration_cancel, NULL);
     if (audio_ready) wristflow_ui_shell_bind_reminder_tone(shell, reminder_tone, reminder_tone_cancel, NULL);

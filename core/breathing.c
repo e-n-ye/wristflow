@@ -1,5 +1,39 @@
 #include "breathing.h"
 
+void wristflow_breathing_summary_complete(wristflow_breathing_summary_t *summary,
+    uint32_t local_day, unsigned minutes)
+{
+    if (minutes < 1 || minutes > 5) return;
+    summary->last_minutes = (uint8_t)minutes;
+    if (!local_day) return;
+    if (summary->local_day != local_day) {
+        summary->local_day = local_day;
+        summary->count = 0;
+    }
+    if (summary->count < UINT16_MAX) ++summary->count;
+}
+
+/* FlashDB provides record integrity; this format is independent of settings v13. */
+void wristflow_breathing_summary_encode(const wristflow_breathing_summary_t *summary, uint8_t *record)
+{
+    record[0] = 1;
+    record[1] = summary->last_minutes;
+    record[2] = (uint8_t)summary->count;
+    record[3] = (uint8_t)(summary->count >> 8);
+    for (unsigned i = 0; i < 4; ++i) record[4 + i] = (uint8_t)(summary->local_day >> (i * 8));
+}
+
+bool wristflow_breathing_summary_decode(wristflow_breathing_summary_t *summary, const uint8_t *record)
+{
+    if (record[0] != 1 || record[1] < 1 || record[1] > 5) return false;
+    wristflow_breathing_summary_t value = {.last_minutes = record[1],
+        .count = record[2] | (uint16_t)record[3] << 8};
+    for (unsigned i = 0; i < 4; ++i) value.local_day |= (uint32_t)record[4 + i] << (i * 8);
+    if ((value.local_day != 0) != (value.count != 0)) return false;
+    *summary = value;
+    return true;
+}
+
 void wristflow_breathing_init(wristflow_breathing_t *s)
 { if (s) *s = (wristflow_breathing_t){.minutes = 1}; }
 

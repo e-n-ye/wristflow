@@ -16,7 +16,8 @@ static wristflow_settings_t requested, saved;
 static wristflow_layout_t requested_layout;
 static wristflow_layout_store_t layout_store;
 static wristflow_settings_store_io_t io;
-static save_job_t preferences, layout;
+static save_job_t preferences, layout, breathing;
+static wristflow_breathing_summary_t breathing_summary;
 
 static uint32_t next_id(uint32_t id) { return ++id ? id : 1; }
 static int32_t remaining(const save_job_t *job, uint32_t now)
@@ -102,13 +103,58 @@ static void process_settings(void)
     rt_kprintf("[store] preferences request=%lu verified=%u\n", (unsigned long)id, success);
 }
 
+static void process_breathing(void)
+{
+    rt_mutex_take(&lock, RT_WAITING_FOREVER);
+    if (remaining(&breathing, rt_tick_get()) != 0) { rt_mutex_release(&lock); return; }
+    wristflow_breathing_summary_t value = breathing_summary;
+    uint32_t id = breathing.id;
+    ++breathing.attempts;
+    rt_mutex_release(&lock);
+
+    uint8_t record[WRISTFLOW_BREATHING_SUMMARY_BYTES], readback[WRISTFLOW_BREATHING_SUMMARY_BYTES];
+    wristflow_breathing_summary_encode(&value, record);
+    hold();
+    bool success = io.write_breathing(io.context, record) && io.read_breathing(io.context, readback) &&
+        !memcmp(record, readback, sizeof record);
+    release();
+    rt_mutex_take(&lock, RT_WAITING_FOREVER);
+    finish(&breathing, id, success);
+    rt_mutex_release(&lock);
+    rt_kprintf("[store] breathing request=%lu verified=%u\n", (unsigned long)id, success);
+}
+
+bool wristflow_product_breathing_complete(uint32_t local_day, unsigned minutes)
+{
+    if (!ready || !io.write_breathing || !io.read_breathing || minutes < 1 || minutes > 5) return false;
+    rt_mutex_take(&lock, RT_WAITING_FOREVER);
+    if (held) { rt_mutex_release(&lock); return false; }
+    wristflow_breathing_summary_complete(&breathing_summary, local_day, minutes);
+    new_job(&breathing, 0);
+    bool sent = rt_event_send(&changed, 1) == RT_EOK;
+    if (!sent) breathing.state = WRISTFLOW_SAVE_FAILED;
+    rt_mutex_release(&lock);
+    return sent;
+}
+
+bool wristflow_product_breathing_summary(wristflow_breathing_summary_t *summary)
+{
+    if (!ready || !io.read_breathing || !summary) return false;
+    rt_mutex_take(&lock, RT_WAITING_FOREVER);
+    *summary = breathing_summary;
+    rt_mutex_release(&lock);
+    return true;
+}
+
 static rt_int32_t wait_ticks(void)
 {
     rt_mutex_take(&lock, RT_WAITING_FOREVER);
     uint32_t now = rt_tick_get();
     int32_t a = remaining(&preferences, now), b = remaining(&layout, now);
+    int32_t next = a < 0 ? b : b < 0 ? a : a < b ? a : b;
+    int32_t c = remaining(&breathing, now);
     rt_mutex_release(&lock);
-    return a < 0 ? b : b < 0 ? a : a < b ? a : b;
+    return c >= 0 && (next < 0 || c < next) ? c : next;
 }
 static void process_record(void)
 {
@@ -123,6 +169,7 @@ static void worker(void *context)
     for (;;) {
         process_layout();
         process_settings(); /* Recheck time after the potentially slow layout write. */
+        process_breathing();
         process_record();
         rt_uint32_t bits;
         rt_event_recv(&changed, 1, RT_EVENT_FLAG_OR | RT_EVENT_FLAG_CLEAR, wait_ticks(), &bits);
@@ -147,7 +194,8 @@ wristflow_save_state_t wristflow_product_settings_drain(void)
     wristflow_save_state_t state = WRISTFLOW_SAVE_DONE;
     if (!held || preferences.state == WRISTFLOW_SAVE_FAILED || layout.state == WRISTFLOW_SAVE_FAILED)
         state = WRISTFLOW_SAVE_FAILED;
-    else if (writing_settings || preferences.state == WRISTFLOW_SAVE_PENDING || layout.state == WRISTFLOW_SAVE_PENDING)
+    else if (writing_settings || preferences.state == WRISTFLOW_SAVE_PENDING || layout.state == WRISTFLOW_SAVE_PENDING ||
+        breathing.state == WRISTFLOW_SAVE_PENDING)
         state = WRISTFLOW_SAVE_PENDING;
     rt_mutex_release(&lock);
     return state;
@@ -219,6 +267,7 @@ bool wristflow_product_settings_store_start(const wristflow_settings_t *boot, bo
         rt_mutex_detach(&lock); return false;
     }
     io = *backend;
+    breathing_summary = backend->breathing_boot;
     layout_store = *publication;
     requested = saved = *boot;
     saved_valid = restored;

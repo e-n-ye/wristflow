@@ -3,6 +3,7 @@
 
 #include "product_state.h"
 #include "component_layout.h"
+#include "breathing.h"
 
 typedef struct {
     void *context;
@@ -11,6 +12,9 @@ typedef struct {
     wristflow_layout_read_t read_layout;
     wristflow_layout_write_t write_layout;
     void (*process_record)(void *); /* Optional independent lane, after configuration jobs. */
+    bool (*read_breathing)(void *, uint8_t record[WRISTFLOW_BREATHING_SUMMARY_BYTES]);
+    bool (*write_breathing)(void *, const uint8_t record[WRISTFLOW_BREATHING_SUMMARY_BYTES]);
+    wristflow_breathing_summary_t breathing_boot;
 } wristflow_settings_store_io_t;
 
 /* Startup only. Owns copies of the backend and restored layout publication.
@@ -27,6 +31,9 @@ uint32_t wristflow_product_layout_request(const wristflow_layout_t *, void *);
 wristflow_save_state_t wristflow_product_layout_status(uint32_t, void *);
 /* Wake the existing worker for an already-due RAM record; adds no deadline. */
 bool wristflow_product_settings_store_notify(void);
+/* Submit only a completed session; local_day zero updates duration but not the daily count. */
+bool wristflow_product_breathing_complete(uint32_t local_day, unsigned minutes);
+bool wristflow_product_breathing_summary(wristflow_breathing_summary_t *);
 /* UI owner submits its last edits first. Existing jobs finish on the worker. */
 bool wristflow_product_settings_hold(void);
 wristflow_save_state_t wristflow_product_settings_drain(void);

@@ -59,7 +59,10 @@ static void render(wristflow_breathing_view_t *v)
     }
     if (!v->root) return;
     if (v->dialog) lv_obj_set_flag(v->dialog, LV_OBJ_FLAG_HIDDEN, v->covered);
-    if (v->session.phase == WRISTFLOW_BREATHING_COMPLETE) v->page = RESULT;
+    if (v->session.phase == WRISTFLOW_BREATHING_COMPLETE && v->page != RESULT) {
+        v->page = RESULT;
+        wristflow_ui_shell_breathing_complete(v->shell, v->session.minutes);
+    }
     for (unsigned i = 0; i < 5; ++i)
         lv_obj_set_flag(named(v, panels[i]), LV_OBJ_FLAG_HIDDEN, i != v->page);
     const char *title = v->page == HOME ? "呼吸" : v->page == DURATION ? "时长" :
