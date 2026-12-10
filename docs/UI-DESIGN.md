@@ -434,7 +434,7 @@
   - 选「跟随表盘」时刻有自带息屏：12/3/6/9 四个短刻度、`fg_secondary` 描边时针和分针、中心小圆环，沿用 ±2 px 位移，不请求电量。[AOD 专题](AOD.md#aod-follow-20261210)
   - 与选样的差异交用户判断：背景用纯黑（选样 #111），息屏描边用 #A3A3A3（选样更暗，理由同 UI-8b），选择器缩略图省略步数。
   - 官方 Editor 2.0.1 导出成功。主机 `ctest --test-dir artifacts/ui-8d/host --output-on-failure -j 6` 105/105，覆盖编码 3 的编解码与 v12 拒绝、四表盘选择器循环与应用、刻息屏与跟随预览、完整数据与未校时渲染。与 UI-8c 的 307 张快照逐像素比较，只有选择器 2 张变化，另新增 7 张。
-  - `scripts/Build.ps1` 构建 Product（`artifacts/product/20261210-145045-481/`）和 UI Demo（`artifacts/ui_demo/20261210-145241-971/`）通过。`main.bin` 分别为 3,454,304／3,093,628 B，比 UI-8c 分别增 8,080／7,816 B。未烧录，未上板。对照页为本机 `artifacts/ui-8d/compare.html`，待用户验收。
+  - `scripts/Build.ps1` 构建 Product（`artifacts/product/20261210-145045-481/`）和 UI Demo（`artifacts/ui_demo/20261210-145241-971/`）通过。`main.bin` 分别为 3,454,304／3,093,628 B，比 UI-8c 分别增 8,080／7,816 B。未烧录，未上板。对照页为本机 `artifacts/ui-8d/compare.html`，用户 12/10 在整轮审查中验收通过，三处与选样的差异按现状保留。
 
 <a id="ui-3-icon-samples-20261203"></a>
 ### UI-3 首批图标样张（12/03，历史）
