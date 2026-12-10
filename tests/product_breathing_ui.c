@@ -9,6 +9,7 @@ static wristflow_ui_shell_t *shell;
 static uint32_t ticks;
 static unsigned brightness;
 static uint8_t draw[390 * 40 * 3], frame[390 * 450 * 3];
+static unsigned submitted_pixels, text_band_pixels;
 static lv_indev_data_t pointer;
 static wristflow_countdown_t countdown;
 static wristflow_alarm_snapshot_t alarms;
@@ -19,6 +20,8 @@ static uint64_t now64(void *context) { return now(context); }
 static void flush(lv_display_t *d, const lv_area_t *a, uint8_t *p)
 {
     unsigned width = a->x2 - a->x1 + 1;
+    submitted_pixels += lv_area_get_size(a);
+    if (a->y1 < 70 || a->y2 >= 348) text_band_pixels += lv_area_get_size(a);
     for (int y = a->y1; y <= a->y2; ++y)
         memcpy(frame + (y * 390 + a->x1) * 3, p + (y - a->y1) * width * 3, width * 3);
     lv_display_flush_ready(d);
@@ -151,6 +154,44 @@ static void close_reminders(unsigned count, bool timer)
 static unsigned timers(void)
 { unsigned count = 0; for (lv_timer_t *t = lv_timer_get_next(NULL); t; t = lv_timer_get_next(t)) ++count; return count; }
 
+static void check_start_refresh(void)
+{
+    open_breathing();
+    wristflow_watch_snapshot_t clock = *wristflow_ui_shell_snapshot(shell);
+    clock.time_unavailable = false;
+    clock.hour_24 = 13;
+    clock.minute = 40;
+    wristflow_ui_shell_update(shell, &clock);
+    text("breathing_clock", "13:40");
+    unsigned serial_owner = 0;
+    assert(wristflow_ui_shell_acquire_awake(shell, &serial_owner, "serial test", 10000, ignored_expiry));
+    lv_obj_send_event(named(lv_screen_active(), "breathing_start"), LV_EVENT_SHORT_CLICKED, NULL);
+    assert(visible("breathing_training_panel"));
+    advance(64); /* Complete the full-page home-to-training repaint. */
+    submitted_pixels = text_band_pixels = 0;
+    for (unsigned i = 0; i < 5; ++i) {
+        wristflow_ui_shell_update(shell, &clock);
+        advance(240);
+    }
+    printf("Breathing early inhale: %u submitted pixels, %u from transfers touching text bands\n",
+           submitted_pixels, text_band_pixels);
+    assert(submitted_pixels > 0 && text_band_pixels == 0);
+    clock.minute++;
+    wristflow_ui_shell_update(shell, &clock);
+    text("breathing_clock", "13:41");
+    clock.time_unavailable = true;
+    wristflow_ui_shell_update(shell, &clock);
+    assert(!visible("breathing_clock"));
+    advance(4400);
+    text("breathing_guide", "呼气");
+    lv_obj_send_event(named(lv_screen_active(), "breathing_end"), LV_EVENT_SHORT_CLICKED, NULL);
+    assert(visible("breathing_home_panel"));
+    assert(wristflow_ui_shell_home(shell)); advance(320);
+    assert(wristflow_ui_shell_navigation(shell)->surface == WRISTFLOW_SURFACE_HOME);
+    assert(wristflow_ui_shell_renew_awake(shell, &serial_owner, 10000));
+    wristflow_ui_shell_release_awake(shell, &serial_owner);
+}
+
 int main(int argc, char **argv)
 {
     assert(argc == 2); renders = argv[1]; lv_init(); lv_tick_set_cb(tick);
@@ -255,6 +296,8 @@ int main(int argc, char **argv)
     lv_obj_send_event(named(lv_screen_active(), "breathing_end"), LV_EVENT_SHORT_CLICKED, NULL);
     assert(visible("breathing_home_panel") && !visible("breathing_result_panel")); jump(5100); assert(brightness == 0);
     assert(wristflow_ui_shell_key(shell)); advance(64); press("breathing_start"); queue_reminders(1, false);
+    wristflow_ui_shell_destroy(shell); assert(timers() == baseline);
+    create(&saved); check_start_refresh();
     wristflow_ui_shell_destroy(shell); assert(timers() == baseline);
     lv_indev_delete(input); lv_display_delete(display); lv_deinit();
     puts("Product breathing: settings recreation, owned deadlines, six reminders, messages, confirmation and teardown passed");
