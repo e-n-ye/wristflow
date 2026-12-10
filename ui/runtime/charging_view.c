@@ -3,14 +3,15 @@
 #include <stdio.h>
 
 #define CHARGING_SEGMENTS 24U
-#define FLOW_STEP_MS 80U
+#define FLOW_FRAME_MS 20U
 #define FLOW_REST_MS 3000U
 
 struct wristflow_charging_view {
     lv_obj_t *root;
     lv_obj_t *segments[CHARGING_SEGMENTS];
     lv_timer_t *flow_timer;
-    unsigned lit, target;
+    lv_color_t dim_color, lit_color;
+    unsigned lit, target, fade_frame;
     uint32_t seen_cycle, cycle;
     bool active, covered, screen_on, flowing;
     bool time_unavailable;
@@ -36,15 +37,33 @@ static void paint_segments(wristflow_charging_view_t *view, unsigned lit)
     unsigned end = LV_MAX(view->lit, lit);
     for (unsigned i = LV_MIN(view->lit, lit); i < end; ++i)
         lv_obj_set_style_bg_color(view->segments[i],
-            i < lit ? STATUS_SUCCESS : CONTROL_OFF, 0);
+            i < lit ? view->lit_color : view->dim_color, 0);
     view->lit = lit;
+}
+
+static void clear_leading_segment(wristflow_charging_view_t *view)
+{
+    if (!view->fade_frame) return;
+    lv_obj_set_style_bg_color(view->segments[view->lit], view->dim_color, 0);
+    view->fade_frame = 0;
 }
 
 static void flow_tick(lv_timer_t *timer)
 {
     wristflow_charging_view_t *view = lv_timer_get_user_data(timer);
-    paint_segments(view, view->lit >= view->target ? 0 : view->lit + 1);
-    lv_timer_set_period(timer, view->lit == view->target ? FLOW_REST_MS : FLOW_STEP_MS);
+    if (view->lit >= view->target) {
+        paint_segments(view, 0);
+        lv_timer_set_period(timer, FLOW_FRAME_MS);
+        return;
+    }
+    /* Smoothstep samples. Only the leading segment changes during the sweep. */
+    static const uint8_t blend[] = {27, 90, 165, 228, 255};
+    lv_color_t color = lv_color_mix(view->lit_color, view->dim_color, blend[view->fade_frame]);
+    lv_obj_set_style_bg_color(view->segments[view->lit], color, 0);
+    if (++view->fade_frame == sizeof blend) {
+        view->fade_frame = 0;
+        if (++view->lit == view->target) lv_timer_set_period(timer, FLOW_REST_MS);
+    }
 }
 
 static void sync_flow(wristflow_charging_view_t *view)
@@ -53,17 +72,25 @@ static void sync_flow(wristflow_charging_view_t *view)
     bool run = view->active && !view->covered && view->screen_on &&
         view->charge == WF_POWER_CHARGE_ACTIVE && view->target != 0;
     if (run == view->flowing) {
-        if (view->active && (!run || view->lit > view->target)) paint_segments(view, view->target);
+        if (view->active && (!run || view->lit >= view->target)) {
+            clear_leading_segment(view);
+            if (view->lit > view->target && run) {
+                lv_timer_set_period(view->flow_timer, FLOW_REST_MS);
+                lv_timer_reset(view->flow_timer);
+            }
+            paint_segments(view, view->target);
+        }
         return;
     }
     view->flowing = run;
     if (run) {
         paint_segments(view, 0);
-        lv_timer_set_period(view->flow_timer, FLOW_STEP_MS);
+        lv_timer_set_period(view->flow_timer, FLOW_FRAME_MS);
         lv_timer_reset(view->flow_timer);
         lv_timer_resume(view->flow_timer);
     } else {
         lv_timer_pause(view->flow_timer);
+        clear_leading_segment(view);
         if (view->active) paint_segments(view, view->target);
     }
 }
@@ -92,7 +119,9 @@ bool wristflow_charging_view_update(wristflow_charging_view_t *view,
                 char name[20]; snprintf(name, sizeof name, "charging_seg_%u", i);
                 view->segments[i] = lv_obj_find_by_name(view->root, name);
             }
-            view->flow_timer = lv_timer_create(flow_tick, FLOW_STEP_MS, view);
+            view->dim_color = lv_obj_get_style_bg_color(view->segments[0], 0);
+            view->lit_color = STATUS_SUCCESS;
+            view->flow_timer = lv_timer_create(flow_tick, FLOW_FRAME_MS, view);
             lv_timer_pause(view->flow_timer);
         }
         view->seen_cycle = view->cycle = cycle;
@@ -123,7 +152,7 @@ bool wristflow_charging_view_update(wristflow_charging_view_t *view,
             view->percent_valid ? "估算电量" : "电量未知");
         unsigned target = wristflow_charging_view_lit_segments(view->percent_valid, view->percent, view->charge);
         if (view->flowing && target > view->target && view->lit == view->target) {
-            lv_timer_set_period(view->flow_timer, FLOW_STEP_MS);
+            lv_timer_set_period(view->flow_timer, FLOW_FRAME_MS);
             lv_timer_reset(view->flow_timer);
         }
         view->target = target;
