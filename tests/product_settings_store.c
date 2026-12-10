@@ -106,6 +106,7 @@ int main(void)
     background(); ticks+=3600000; background(); assert(!pref_writes && wait_ticks()==-1);
     wristflow_breathing_summary_t summary;
     assert(wristflow_product_breathing_complete(20801, 3) && wait_ticks()==0);
+    assert(!wristflow_breathing_summary_decode(&summary, breathing_record)); /* UI only queued it. */
     assert(wristflow_product_settings_hold() && wristflow_product_settings_drain()==WRISTFLOW_SAVE_PENDING);
     background(); assert(wristflow_product_settings_drain()==WRISTFLOW_SAVE_DONE);
     wristflow_product_settings_resume();
@@ -198,6 +199,18 @@ int main(void)
     assert(state(id)==WRISTFLOW_SAVE_DONE && wristflow_product_settings_drain() == WRISTFLOW_SAVE_DONE);
     wristflow_product_settings_resume();
     assert(submit(43));
+
+    /* Simulate a new worker startup using only the verified FlashDB bytes. */
+    wristflow_settings_store_io_t reboot_backend = backend;
+    assert(wristflow_breathing_summary_decode(&reboot_backend.breathing_boot, breathing_record));
+    ready = false;
+    breathing_summary = (wristflow_breathing_summary_t){0};
+    assert(wristflow_product_settings_store_start(&boot, true, &publication, &reboot_backend));
+    assert(wristflow_product_breathing_summary(&summary));
+    assert(summary.local_day == 20802 && summary.count == 1 && summary.last_minutes == 2);
+    assert(wristflow_product_breathing_complete(20802, 4)); background();
+    assert(wristflow_breathing_summary_decode(&summary, breathing_record));
+    assert(summary.local_day == 20802 && summary.count == 2 && summary.last_minutes == 4);
     puts("settings store: idle event wait, debounce, bounded retry, readback, stale completion, partial failure, wrap and cleanup passed");
     return 0;
 }

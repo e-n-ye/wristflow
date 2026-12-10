@@ -439,15 +439,18 @@ void wristflow_weather_screen_set_time(lv_obj_t *screen, const wristflow_watch_s
         wristflow_header_clock(lv_obj_find_by_name(screen, clocks[i]), snapshot);
 }
 
-lv_obj_t *screen_weather_create(void)
+lv_obj_t *wristflow_weather_screen_open(bool request_if_needed)
 {
     wristflow_weather_data_t data;
     bool available = wristflow_weather_get_current(&data, NULL);
-    if (!available || data.expired) wristflow_weather_request_sync();
+    if (request_if_needed && (!available || data.expired)) wristflow_weather_request_sync();
     lv_obj_t *screen = wristflow_weather_screen_create_with_data(available ? &data : NULL);
     wristflow_weather_screen_refresh(screen);
     return screen;
 }
+
+lv_obj_t *screen_weather_create(void)
+{ return wristflow_weather_screen_open(true); }
 
 bool wristflow_weather_screen_is_horizontal(lv_obj_t *screen)
 {

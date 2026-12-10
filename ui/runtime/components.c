@@ -2,11 +2,14 @@
 #include "app_registry.h"
 #include "wristflow_ui.h"
 #include "activity_view.h"
+#include "alarm_schedule.h"
+#include "face_date.h"
 #include <string.h>
 #include <stdio.h>
 
 struct wristflow_components {
     wristflow_ui_shell_t *shell;
+    wristflow_countdown_port_t countdown;
     wristflow_layout_t layout;
     wristflow_layout_page_t draft_page;
     unsigned page, slot, insertion;
@@ -74,6 +77,8 @@ typedef struct {
 } card_icon_t;
 
 static const card_icon_t card_icons[] = {
+    {"countdown", &card_icon_countdown, &card_icon_countdown_white, &card_icon_countdown_28, &card_icon_countdown_white_28},
+    {"breathing", &card_icon_breathing, &card_icon_breathing_white, &card_icon_breathing_28, &card_icon_breathing_white_28},
     {"heart_rate", &card_icon_heart_rate, &card_icon_heart_rate_white, &card_icon_heart_rate_28, &card_icon_heart_rate_white_28},
     {"battery", &card_icon_battery, &card_icon_battery_white, &card_icon_battery_28, &card_icon_battery_white_28},
     {"blood_oxygen", &card_icon_blood_oxygen, &card_icon_blood_oxygen_white, &card_icon_blood_oxygen_28, &card_icon_blood_oxygen_white_28},
@@ -110,14 +115,117 @@ static void set_card_icon(lv_obj_t *card, const void *src)
     lv_obj_t *image = lv_obj_find_by_name(card, "icon_image");
     lv_obj_t *glyph = lv_obj_find_by_name(card, "icon_label");
     if (image) {
-        if (src) lv_image_set_src(image, src);
+        if (src && src != lv_image_get_src(image)) lv_image_set_src(image, src);
         lv_obj_set_flag(image, LV_OBJ_FLAG_HIDDEN, src == NULL);
     }
     if (glyph) lv_obj_set_flag(glyph, LV_OBJ_FLAG_HIDDEN, src != NULL && image != NULL);
 }
 
+/* Avoid invalidating a visible label at every timer poll. */
+static void card_text(lv_obj_t *label, const char *text)
+{
+    if (strcmp(lv_label_get_text(label), text)) lv_label_set_text(label, text);
+}
+
+static void paint_steps(lv_obj_t *card, const wristflow_component_t *slot,
+                        const wristflow_watch_snapshot_t *snapshot)
+{
+    const wristflow_activity_metric_t *steps = &snapshot->activity.metrics[WRISTFLOW_ACTIVITY_STEPS];
+    char goal[32];
+    if (!steps->goal_valid || !steps->goal) strcpy(goal, "--");
+    else if (!steps->total_valid) snprintf(goal, sizeof goal, "-- / %lu", (unsigned long)steps->goal);
+    else snprintf(goal, sizeof goal, "%llu%% / %lu",
+        (unsigned long long)steps->total * 100 / steps->goal, (unsigned long)steps->goal);
+    card_text(named(card, "goal_label"), goal);
+    lv_obj_set_style_text_color(named(card, "goal_label"), slot->variant ? lv_color_white() : FG_SECONDARY, 0);
+    lv_obj_set_style_text_font(named(card, "value_label"), steps->total > 999999 ? value_36 : metric_56, 0);
+
+    lv_obj_t *plot = named(card, "steps_bars");
+    uint32_t mask = snapshot->time_unavailable ? 0 :
+        steps->hours_valid & ((1U << (snapshot->hour_24 + 1)) - 1U);
+    uint32_t peak = 0;
+    for (unsigned h = 0; h < 24; ++h)
+        if ((mask & (1U << h)) && steps->hourly[h] > peak) peak = steps->hourly[h];
+    for (unsigned h = 0; h < 24; ++h) {
+        char name[16]; snprintf(name, sizeof name, "steps_bar_%u", h);
+        lv_obj_t *bar = named(plot, name);
+        bool measured = (mask & (1U << h)) != 0;
+        lv_obj_set_flag(bar, LV_OBJ_FLAG_HIDDEN, !measured);
+        if (!measured) continue;
+        int height = peak ? (int)((uint64_t)steps->hourly[h] * 36 / peak) : 0;
+        if (height < 2) height = 2; /* A measured zero has a baseline mark. */
+        lv_obj_set_height(bar, height);
+        lv_obj_set_y(bar, 36 - height);
+        lv_obj_set_style_bg_color(bar, slot->variant ? lv_color_white() : ACTIVITY_STEPS, 0);
+    }
+}
+
+static void paint_countdown(lv_obj_t *card, const wristflow_countdown_port_t *port)
+{
+    wristflow_countdown_t task = {0};
+    if (port && port->read && port->now) port->read(port->context, &task);
+    bool running = task.phase == WRISTFLOW_COUNTDOWN_RUNNING;
+    bool paused = task.phase == WRISTFLOW_COUNTDOWN_PAUSED;
+    bool active = (running || paused) && task.duration_ms;
+    const char *status = running ? "运行中" : paused ? "已暂停" : "上次";
+    uint32_t remaining = active ? wristflow_countdown_remaining(&task,
+        running ? port->now(port->context) : 0) : 0;
+    uint32_t seconds = active ? (remaining + 999U) / 1000U : task.last_duration_ms / 1000U;
+    char text[24] = "--";
+    if (seconds >= 3600U) snprintf(text, sizeof text, "%02u:%02u:%02u",
+        (unsigned)(seconds / 3600U), (unsigned)(seconds / 60U % 60U), (unsigned)(seconds % 60U));
+    else if (active || seconds) snprintf(text, sizeof text, "%02u:%02u",
+        (unsigned)(seconds / 60U), (unsigned)(seconds % 60U));
+    lv_obj_t *value = named(card, "value_label");
+    const lv_font_t *font = seconds >= 3600U ? title_24 : value_36;
+    if (lv_obj_get_style_text_font(value, 0) != font) lv_obj_set_style_text_font(value, font, 0);
+    card_text(value, text);
+    card_text(named(card, "card_status"), status);
+    lv_obj_t *track = named(card, "card_track");
+    lv_obj_set_flag(track, LV_OBJ_FLAG_HIDDEN, !active);
+    if (active) {
+        int elapsed_width = (int)((uint64_t)(task.duration_ms - remaining) * 133 / task.duration_ms);
+        lv_obj_set_width(named(track, "card_progress"), elapsed_width);
+    }
+}
+
+static void paint_alarm(lv_obj_t *card, const wristflow_watch_snapshot_t *snapshot, uint32_t next_utc)
+{
+    const char *caption = "下一次闹钟";
+    char text[24] = "--";
+    wristflow_watch_snapshot_t next = wristflow_product_snapshot(true, next_utc);
+    wristflow_face_date_t date;
+    if (wristflow_face_date(&next, &date)) {
+        uint32_t today = wristflow_alarm_local_day(snapshot->utc_seconds);
+        uint32_t due = wristflow_alarm_local_day(next_utc);
+        caption = due == today ? "今天" : due == today + 1 ? "明天" : date.weekday;
+        snprintf(text, sizeof text, "%02u:%02u", next.hour_24, next.minute);
+    }
+    card_text(named(card, "value_label"), text);
+    card_text(named(card, "caption_label"), caption);
+}
+
+static void paint_breathing(lv_obj_t *card, wristflow_ui_shell_t *shell,
+                            const wristflow_watch_snapshot_t *snapshot)
+{
+    char value[24] = "--", caption[32] = "上次--";
+    wristflow_breathing_summary_t summary;
+    if (wristflow_ui_shell_breathing_summary(shell, &summary)) {
+        if (summary.last_minutes) snprintf(caption, sizeof caption, "上次%u分钟", summary.last_minutes);
+        if (summary.local_day && !snapshot->time_unavailable &&
+            snapshot->utc_seconds >= WRISTFLOW_TIME_MIN && snapshot->utc_seconds <= WRISTFLOW_TIME_MAX) {
+            uint32_t day = wristflow_alarm_local_day(snapshot->utc_seconds);
+            snprintf(value, sizeof value, "%u次", day == summary.local_day ? (unsigned)summary.count : 0U);
+        }
+    }
+    card_text(named(card, "value_label"), value);
+    card_text(named(card, "caption_label"), caption);
+    card_text(named(card, "card_status"), "今日");
+    lv_obj_add_flag(named(card, "card_track"), LV_OBJ_FLAG_HIDDEN);
+}
+
 static void paint(lv_obj_t *card, const wristflow_component_t *component,
-                  const wristflow_watch_snapshot_t *snapshot)
+                  const wristflow_watch_snapshot_t *snapshot, wristflow_ui_shell_t *shell)
 {
     const wristflow_app_descriptor_t *app = supported_app(component);
     if (!app) {
@@ -141,15 +249,31 @@ static void paint(lv_obj_t *card, const wristflow_component_t *component,
     }
     wristflow_app_data_t data;
     if (!wristflow_app_read(app, snapshot, &data)) return;
-    lv_label_set_text(named(card, "caption_label"), app->title);
-    lv_label_set_text(named(card, "value_label"), data.value);
+    lv_obj_t *caption = lv_obj_find_by_name(card, "caption_label");
+    lv_obj_t *status = lv_obj_find_by_name(card, "card_status");
+    bool steps_half = !caption && !strcmp(app->id, "steps");
+    bool weather_quarter = component->size == WRISTFLOW_CARD_QUARTER && !strcmp(app->id, "weather");
+    bool small = small_icon_slot(card);
+    if (steps_half) caption = named(card, "title_label");
+    const char *title = steps_half ? "今日步数" : app->title;
+    if (!strcmp(app->id, "alarm")) title = "下一次闹钟";
+    if (component->size == WRISTFLOW_CARD_QUARTER && !strcmp(app->id, "active_minutes")) title = "中高强度";
+    if (weather_quarter && !small) title = data.city[0] ? data.city : "--";
+    card_text(caption, title);
+    card_text(named(card, "value_label"), data.value);
     lv_color_t fg = component->variant ? lv_color_white() : lv_color_hex(app->color);
+    lv_color_t secondary = component->variant ? lv_color_white() : FG_SECONDARY;
     lv_obj_t *icon = lv_obj_find_by_name(card, "icon_label");
     if (icon) { lv_label_set_text(icon, app->icon); lv_obj_set_style_text_color(icon, fg, 0); }
-    set_card_icon(card, card_icon(app->id, component->variant != 0, small_icon_slot(card)));
+    const void *image = weather_quarter && !small ? data.weather_icon : NULL;
+    set_card_icon(card, image ? image : card_icon(app->id, component->variant != 0, small));
     lv_obj_set_style_bg_color(card, component->variant ? lv_color_hex(app->color) : BG_SURFACE, 0);
-    lv_obj_set_style_text_color(named(card, "caption_label"),
-        component->variant ? lv_color_white() : FG_SECONDARY, 0);
+    lv_obj_set_style_text_color(caption, weather_quarter && !small && data.weather_expired ? STATUS_WARNING : secondary, 0);
+    if (status) {
+        lv_obj_set_style_text_color(status, secondary, 0);
+        if (!strcmp(app->id, "countdown")) paint_countdown(card, NULL);
+        else paint_breathing(card, shell, snapshot);
+    } else if (steps_half) paint_steps(card, component, snapshot);
     lv_obj_t *detail = lv_obj_find_by_name(card, "detail_label");
     if (detail) {
         if ((!strcmp(app->id, "weather") || !strcmp(app->id, "battery")) && notification_22) {
@@ -162,17 +286,24 @@ static void paint(lv_obj_t *card, const wristflow_component_t *component,
 }
 
 static lv_obj_t *make_card(lv_obj_t *parent, const wristflow_component_t *slot,
-                          const wristflow_watch_snapshot_t *snapshot)
+                          const wristflow_watch_snapshot_t *snapshot, wristflow_ui_shell_t *shell)
 {
     lv_obj_t *card;
-    if (slot->size == WRISTFLOW_CARD_QUARTER)
+    if (slot->size == WRISTFLOW_CARD_QUARTER && !strcmp(slot->app_id, "weather"))
+        card = weather_quarter_card_create(parent);
+    else if (slot->size == WRISTFLOW_CARD_QUARTER &&
+             (!strcmp(slot->app_id, "countdown") || !strcmp(slot->app_id, "breathing")))
+        card = card_status_quarter_create(parent, "", "--", "");
+    else if (slot->size == WRISTFLOW_CARD_HALF && !strcmp(slot->app_id, "steps"))
+        card = steps_half_card_create(parent);
+    else if (slot->size == WRISTFLOW_CARD_QUARTER)
         card = card_container_create(parent, "", "--", "", BG_SURFACE,
             lv_color_white(), lv_color_white(), lv_color_white());
     else if (slot->size == WRISTFLOW_CARD_FULL) card = supported_app(slot) && !strcmp(slot->app_id, "activity")
         ? activity_full_create(parent) : product_metric_full_create(parent);
     else if (supported_app(slot) && !strcmp(slot->app_id, "activity")) card = activity_summary_create(parent);
     else card = metric_half_create(parent, "", "--", "", "", BG_SURFACE, lv_color_white(), lv_color_white());
-    paint(card, slot, snapshot);
+    paint(card, slot, snapshot, shell);
     return card;
 }
 
@@ -187,23 +318,96 @@ static void place(lv_obj_t *card, wristflow_template_t type, unsigned slot)
         LV_GRID_ALIGN_START, row, size == WRISTFLOW_CARD_FULL ? 2 : 1);
 }
 
-lv_obj_t *wristflow_components_page(wristflow_components_t *c, unsigned index)
+static lv_obj_t *make_page(const wristflow_layout_page_t *page,
+                           const wristflow_watch_snapshot_t *snapshot, wristflow_ui_shell_t *shell)
 {
     lv_obj_t *root = screen_component_page_create();
-    const wristflow_layout_page_t *page = &c->layout.pages[index];
+    lv_obj_t *tiles = named(root, "tile_slots");
     for (unsigned s = 0; s < wristflow_template_slots(page->template_id); ++s) {
-        lv_obj_t *card = make_card(named(root, "tile_slots"), &page->slots[s], wristflow_ui_shell_snapshot(c->shell));
-        lv_obj_set_name(card, slot_names[s]); place(card, page->template_id, s);
+        lv_obj_t *card = make_card(tiles, &page->slots[s], snapshot, shell);
+        lv_obj_set_name(card, slot_names[s]);
+        place(card, page->template_id, s);
     }
     return root;
+}
+
+void wristflow_component_page_dots(lv_obj_t *indicator, unsigned count, unsigned selected)
+{
+    const int width = (int)(count - 1) * 18 + 6;
+    lv_obj_clean(indicator);
+    lv_obj_set_width(indicator, width);
+    lv_obj_set_x(indicator, (390 - width) / 2);
+    lv_obj_remove_flag(indicator, LV_OBJ_FLAG_CLICKABLE);
+    for (unsigned i = 0; i < count; ++i) {
+        lv_obj_t *dot = page_dot_create(indicator);
+        lv_obj_set_x(dot, (int)i * 18);
+        lv_obj_set_style_bg_color(dot, lv_color_hex(i == selected ? 0xffffff : 0x334155), 0);
+        lv_obj_remove_flag(dot, LV_OBJ_FLAG_CLICKABLE);
+    }
+}
+
+lv_obj_t *wristflow_components_page(wristflow_components_t *c, unsigned index)
+{
+    return make_page(&c->layout.pages[index], wristflow_ui_shell_snapshot(c->shell), c->shell);
+}
+
+static lv_obj_t *preview_page(unsigned index)
+{
+    wristflow_layout_t defaults = wristflow_layout_default();
+    wristflow_watch_snapshot_t snapshot = wristflow_product_snapshot(false, 0);
+    lv_obj_t *page = make_page(&defaults.pages[index], &snapshot, NULL);
+    wristflow_component_page_dots(named(page, "page_dots_0"), defaults.count, index);
+    return page;
+}
+
+static lv_obj_t *preview_first(void) { return preview_page(0); }
+static lv_obj_t *preview_second(void) { return preview_page(1); }
+static lv_obj_t *preview_third(void) { return preview_page(2); }
+
+const wristflow_card_page_t *wristflow_product_default_page(unsigned index)
+{
+    static wristflow_card_page_t pages[WRISTFLOW_PRODUCT_DEFAULT_PAGES];
+    static lv_obj_t *(*const factories[])(void) = {preview_first, preview_second, preview_third};
+    if (index >= WRISTFLOW_PRODUCT_DEFAULT_PAGES) return NULL;
+    wristflow_layout_t defaults = wristflow_layout_default();
+    pages[index].create = factories[index];
+    pages[index].count = wristflow_template_slots(defaults.pages[index].template_id);
+    memcpy(pages[index].slots, defaults.pages[index].slots, sizeof pages[index].slots);
+    return &pages[index];
 }
 
 void wristflow_components_update(wristflow_components_t *c, lv_obj_t *root,
     unsigned index, const wristflow_watch_snapshot_t *snapshot)
 {
     const wristflow_layout_page_t *page = &c->layout.pages[index];
-    for (unsigned s = 0; s < wristflow_template_slots(page->template_id); ++s)
-        paint(named(root, slot_names[s]), &page->slots[s], snapshot);
+    for (unsigned s = 0; s < wristflow_template_slots(page->template_id); ++s) {
+        const wristflow_component_t *slot = &page->slots[s];
+        if (supported_app(slot) && (!strcmp(slot->app_id, "countdown") || !strcmp(slot->app_id, "alarm"))) continue;
+        paint(named(root, slot_names[s]), slot, snapshot, c->shell);
+    }
+}
+
+bool wristflow_components_have_timers(wristflow_components_t *c, unsigned index)
+{
+    const wristflow_layout_page_t *page = &c->layout.pages[index];
+    for (unsigned s = 0; s < wristflow_template_slots(page->template_id); ++s) {
+        const wristflow_component_t *slot = &page->slots[s];
+        if (supported_app(slot) && (!strcmp(slot->app_id, "alarm") ||
+            (!strcmp(slot->app_id, "countdown") && c->countdown.read && c->countdown.now))) return true;
+    }
+    return false;
+}
+
+void wristflow_components_update_timers(wristflow_components_t *c, lv_obj_t *root, unsigned index)
+{
+    const wristflow_layout_page_t *page = &c->layout.pages[index];
+    for (unsigned s = 0; s < wristflow_template_slots(page->template_id); ++s) {
+        const wristflow_component_t *slot = &page->slots[s];
+        if (!supported_app(slot)) continue;
+        if (!strcmp(slot->app_id, "countdown")) paint_countdown(named(root, slot_names[s]), &c->countdown);
+        else if (!strcmp(slot->app_id, "alarm")) paint_alarm(named(root, slot_names[s]),
+            wristflow_ui_shell_snapshot(c->shell), wristflow_ui_shell_next_alarm(c->shell));
+    }
 }
 
 wristflow_surface_t wristflow_components_target(wristflow_components_t *c, unsigned page, unsigned slot)
@@ -286,7 +490,7 @@ static void populate_picker(wristflow_components_t *c, lv_obj_t *root)
         for (unsigned variant = 0; variant < 2; ++variant) {
             wristflow_component_t slot = {.size = size, .variant = (uint8_t)variant};
             strcpy(slot.app_id, app->id);
-            lv_obj_t *card = make_card(list, &slot, wristflow_ui_shell_snapshot(c->shell));
+            lv_obj_t *card = make_card(list, &slot, wristflow_ui_shell_snapshot(c->shell), c->shell);
             lv_obj_set_pos(card, size == WRISTFLOW_CARD_QUARTER ? variant * 177 : 0, y);
             char name[40]; snprintf(name, sizeof name, "choose_%s_%u", app->id, variant);
             lv_obj_set_name(card, name);
@@ -324,7 +528,7 @@ static void render_editor(wristflow_components_t *c)
         wristflow_card_size_t size = wristflow_template_size(page->template_id, s);
         lv_obj_set_size(card, size == WRISTFLOW_CARD_QUARTER ? 126 : 264, size == WRISTFLOW_CARD_FULL ? 266 : 126);
         place(card, page->template_id, s);
-        if (page->slots[s].app_id[0]) paint(card, &page->slots[s], wristflow_ui_shell_snapshot(c->shell));
+        if (page->slots[s].app_id[0]) paint(card, &page->slots[s], wristflow_ui_shell_snapshot(c->shell), c->shell);
         else { lv_label_set_text(named(card, "icon_label"), "+"); lv_obj_set_style_text_font(named(card, "icon_label"), body_20, 0); }
         lv_obj_add_event_cb(card, choose_slot, LV_EVENT_SHORT_CLICKED, c);
     }
@@ -530,10 +734,11 @@ void wristflow_components_collect(wristflow_components_t *c, const wristflow_nav
 
 wristflow_components_t *wristflow_components_create(wristflow_ui_shell_t *shell,
     const wristflow_layout_t *initial, wristflow_layout_request_cb_t request,
-    wristflow_layout_status_cb_t status, void *context)
+    wristflow_layout_status_cb_t status, void *context, const wristflow_countdown_port_t *countdown)
 {
     wristflow_components_t *c = lv_malloc_zeroed(sizeof(*c)); LV_ASSERT_MALLOC(c);
     c->shell = shell;
+    if (countdown) c->countdown = *countdown;
     /* Registry availability does not invalidate a structurally sound saved layout. */
     c->layout = wristflow_layout_valid(initial) ? *initial : wristflow_layout_default();
     c->request = request; c->status = status; c->context = context;

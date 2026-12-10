@@ -19,10 +19,15 @@ wristflow_card_size_t wristflow_template_size(wristflow_template_t id, unsigned 
 wristflow_layout_t wristflow_layout_default(void)
 {
     return (wristflow_layout_t){3, {
-        {WRISTFLOW_LAYOUT_QUARTERS, {{"heart_rate",1,1,1}, {"blood_oxygen",2,1,0},
-            {"battery",3,1,0}, {"stress",4,1,1}}},
-        {WRISTFLOW_LAYOUT_TOP_HALF, {{"activity",5,2,0}, {"steps",6,1,0}, {"standing",7,1,0}}},
-        {WRISTFLOW_LAYOUT_TOP_HALF, {{"weather",8,2,0}, {"sleep",9,1,1}, {"alarm",10,1,0}}}
+        {WRISTFLOW_LAYOUT_QUARTERS, {
+            {"steps", 1, WRISTFLOW_CARD_QUARTER, 0}, {"calories", 2, WRISTFLOW_CARD_QUARTER, 0},
+            {"battery", 3, WRISTFLOW_CARD_QUARTER, 0}, {"alarm", 4, WRISTFLOW_CARD_QUARTER, 0}}},
+        {WRISTFLOW_LAYOUT_TOP_HALF, {
+            {"activity", 5, WRISTFLOW_CARD_HALF, 0}, {"standing", 6, WRISTFLOW_CARD_QUARTER, 0},
+            {"active_minutes", 7, WRISTFLOW_CARD_QUARTER, 0}}},
+        {WRISTFLOW_LAYOUT_TOP_HALF, {
+            {"weather", 8, WRISTFLOW_CARD_HALF, 0}, {"countdown", 9, WRISTFLOW_CARD_QUARTER, 0},
+            {"breathing", 10, WRISTFLOW_CARD_QUARTER, 0}}}
     }};
 }
 

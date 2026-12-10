@@ -82,6 +82,7 @@ int main(int argc,char **argv)
     wristflow_layout_t layout=wristflow_layout_default();
     assert(wristflow_layout_replace(&layout,0,0,"calories",0));
     assert(wristflow_layout_replace(&layout,0,1,"active_minutes",1));
+    assert(wristflow_layout_replace(&layout,1,0,"steps",0));
     wristflow_ui_shell_t *shell=wristflow_product_ui_create_with_layout(&state,&settings,NULL,NULL,&layout,NULL,NULL,NULL);
     assert(shell); advance(400);
     const char *const ids[]={"activity","steps","standing","calories","active_minutes"};
@@ -142,7 +143,7 @@ int main(int argc,char **argv)
     assert(!lv_obj_has_flag(named(named(root,"activity_steps"),"hour_20"),LV_OBJ_FLAG_HIDDEN));
     assert(lv_obj_has_flag(named(named(root,"activity_steps"),"hour_19"),LV_OBJ_FLAG_HIDDEN));
     text(named(root,"activity_steps"),"chart_max","48");
-    text(named(lv_obj_get_child(carousel,3),"slot_1"),"value_label","48");
+    text(named(lv_obj_get_child(carousel,3),"slot_0"),"value_label","48");
     lv_obj_scroll_to_y(scroll,856,LV_ANIM_OFF); advance(32); snapshot("native-steps-live");
     /* A migrated total has no guessed columns. Its next measured interval
      * creates only a new partial bucket, while the total keeps the old48. */

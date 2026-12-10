@@ -752,7 +752,7 @@ bool wristflow_apps_game_gesture(wristflow_apps_t *apps, lv_dir_t direction, boo
 { return apps && apps->active == WRISTFLOW_SURFACE_GAME_2048 &&
     wristflow_2048_view_gesture(apps->game, direction, edge, origin); }
 
-lv_obj_t *wristflow_apps_screen(wristflow_apps_t *apps, wristflow_surface_t surface, bool *created)
+lv_obj_t *wristflow_apps_screen(wristflow_apps_t *apps, wristflow_surface_t surface, bool *created, bool passive_weather)
 {
     if (created) *created = false;
     if (!apps || surface < WRISTFLOW_SURFACE_LAUNCHER || surface >= WRISTFLOW_SURFACE_COUNT)
@@ -767,6 +767,8 @@ lv_obj_t *wristflow_apps_screen(wristflow_apps_t *apps, wristflow_surface_t surf
         root = apps->product_mode ? screen_product_launcher_create() : screen_launcher_create();
     else if (surface == WRISTFLOW_SURFACE_MENU_LAYOUT && apps->product_mode)
         root = screen_menu_layout_create();
+    else if (surface == WRISTFLOW_SURFACE_WEATHER && passive_weather)
+        root = wristflow_weather_screen_open(false);
     else if (surface == WRISTFLOW_SURFACE_COUNTDOWN)
         root = wristflow_countdown_view_screen(apps->countdown);
     else if (surface == WRISTFLOW_SURFACE_ALARM)

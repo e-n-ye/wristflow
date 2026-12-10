@@ -38,6 +38,7 @@ static wf_power_mode_t power_mode;
 #include "product_alarm.h"
 #include "product_motor.h"
 #include "weather_screen.h"
+#include "product_settings_store.h"
 #include "aod_panel_probe.h"
 #include "aod_display.h"
 #include "aod_policy.h"
@@ -1181,7 +1182,8 @@ int main(void)
     wristflow_ui_shell_bind_settings_store(shell, wristflow_product_services_settings,
         wristflow_product_services_settings_status, NULL);
     wristflow_ui_shell_bind_notification_delete(shell, wristflow_product_ble_delete, NULL);
-    wristflow_ui_shell_bind_breathing_completion(shell, wristflow_product_services_breathing_complete);
+    wristflow_ui_shell_bind_breathing_completion(shell, wristflow_product_services_breathing_complete,
+        wristflow_product_breathing_summary);
     if (motor_ready) wristflow_ui_shell_bind_vibration_preview(shell, vibration_preview, vibration_cancel, NULL);
     if (motor_ready) wristflow_ui_shell_bind_reminder_vibration(shell, reminder_vibration, reminder_vibration_cancel, NULL);
     if (audio_ready) wristflow_ui_shell_bind_reminder_tone(shell, reminder_tone, reminder_tone_cancel, NULL);
@@ -1326,11 +1328,13 @@ int main(void)
             if (active && lv_obj_get_name(active) && !strcmp(lv_obj_get_name(active), "screen_weather"))
                 wristflow_weather_screen_refresh(active);
             /* RTC polling and settings collection must not redraw static pages. */
-            if (next.hour_24 != snapshot.hour_24 || next.minute != snapshot.minute ||
+            if (next.utc_seconds / 60 != snapshot.utc_seconds / 60 ||
                 next.time_unavailable != snapshot.time_unavailable ||
                 !wristflow_power_equal(&next.power, &snapshot.power) ||
                 next.activity.metrics[WRISTFLOW_ACTIVITY_STEPS].total != snapshot.activity.metrics[WRISTFLOW_ACTIVITY_STEPS].total ||
                 next.activity.metrics[WRISTFLOW_ACTIVITY_STEPS].total_valid != snapshot.activity.metrics[WRISTFLOW_ACTIVITY_STEPS].total_valid ||
+                next.activity.metrics[WRISTFLOW_ACTIVITY_STEPS].goal != snapshot.activity.metrics[WRISTFLOW_ACTIVITY_STEPS].goal ||
+                next.activity.metrics[WRISTFLOW_ACTIVITY_STEPS].goal_valid != snapshot.activity.metrics[WRISTFLOW_ACTIVITY_STEPS].goal_valid ||
                 next.activity.metrics[WRISTFLOW_ACTIVITY_STEPS].hours_valid != snapshot.activity.metrics[WRISTFLOW_ACTIVITY_STEPS].hours_valid ||
                 memcmp(next.activity.metrics[WRISTFLOW_ACTIVITY_STEPS].hourly,
                     snapshot.activity.metrics[WRISTFLOW_ACTIVITY_STEPS].hourly,

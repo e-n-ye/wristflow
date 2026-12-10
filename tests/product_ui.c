@@ -236,14 +236,21 @@ int main(int argc, char **argv)
     check_ring(shell, home, carousel, 3);
     assert(wristflow_ui_shell_home(shell)); advance();
     const char *const expected[3][4] = {
-        {"heart_rate", "blood_oxygen", "battery", "stress"},
-        {"activity", "steps", "standing", NULL},
-        {"weather", "sleep", "alarm", NULL}};
+        {"steps", "calories", "battery", "alarm"},
+        {"activity", "standing", "active_minutes", NULL},
+        {"weather", "countdown", "breathing", NULL}};
     const char *const slot_names[] = {"slot_0", "slot_1", "slot_2", "slot_3"};
     unsigned instances = 0;
     for (unsigned p = 0; p < 3; ++p) {
         const wristflow_card_page_t *page = wristflow_product_default_page(p);
         assert(page && page->count == (p == 0 ? 4 : 3));
+        lv_obj_t *preview = page->create();
+        lv_obj_update_layout(preview);
+        lv_obj_t *preview_dots = named(preview, "page_dots_0");
+        assert(lv_obj_get_child_count(preview_dots) == 3);
+        for (unsigned i = 0; i < 3; ++i)
+            assert(lv_color_eq(lv_obj_get_style_bg_color(lv_obj_get_child(preview_dots, i), 0),
+                lv_color_hex(i == p ? 0xffffff : 0x334155)));
         for (unsigned s = 0; s < page->count; ++s) {
             const wristflow_component_t *slot = &page->slots[s];
             assert(strcmp(slot->app_id, expected[p][s]) == 0);
@@ -251,17 +258,29 @@ int main(int argc, char **argv)
             assert(slot->size == (p && !s ? WRISTFLOW_CARD_HALF : WRISTFLOW_CARD_QUARTER));
             const wristflow_app_descriptor_t *app = wristflow_app_find(slot->app_id);
             assert(app);
-            assert((strcmp(slot->app_id, "weather") == 0 || strcmp(slot->app_id, "alarm") == 0 ||
-                strcmp(slot->app_id, "battery") == 0 || app->surface == WRISTFLOW_SURFACE_ACTIVITY)
-                ? app->capability == WRISTFLOW_CAPABILITY_READY
-                : app->capability == WRISTFLOW_CAPABILITY_PLACEHOLDER);
+            assert(app->capability == WRISTFLOW_CAPABILITY_READY);
             assert(app->card_sizes & slot->size);
+            lv_obj_t *live = named(lv_obj_get_child(carousel, p + 2), slot_names[s]);
+            lv_obj_t *sample_card = named(preview, slot_names[s]);
+            text(sample_card, "caption_label", lv_label_get_text(named(live, "caption_label")));
         }
+        lv_obj_delete(preview);
     }
     assert(instances == 10 && wristflow_app_count() == 20);
     assert(wristflow_app_find("game_2048")->capability == WRISTFLOW_CAPABILITY_READY);
     assert(wristflow_app_find("countdown")->demo_only);
     assert(!wristflow_app_find("breathing")->demo_only);
+    assert(wristflow_app_find("countdown")->card_sizes == WRISTFLOW_CARD_QUARTER);
+    assert(wristflow_app_find("breathing")->card_sizes == WRISTFLOW_CARD_QUARTER);
+    assert(wristflow_app_find("weather")->card_sizes & WRISTFLOW_CARD_QUARTER);
+    assert(wristflow_app_find("steps")->card_sizes & WRISTFLOW_CARD_HALF);
+    const char *const health[] = {"heart_rate", "blood_oxygen", "stress", "sleep"};
+    for (unsigned i = 0; i < sizeof health / sizeof health[0]; ++i) {
+        const wristflow_app_descriptor_t *app = wristflow_app_find(health[i]);
+        wristflow_app_data_t data;
+        assert(app && app->capability == WRISTFLOW_CAPABILITY_PLACEHOLDER && app->card_sizes == WRISTFLOW_CARD_QUARTER);
+        assert(wristflow_app_read(app, &state, &data) && !strcmp(data.value, "--"));
+    }
     assert(!wristflow_product_default_page(3) && !wristflow_app_find("missing"));
     wristflow_app_data_t weather_data;
     assert(wristflow_app_read(wristflow_app_find("weather"), &state, &weather_data));
@@ -294,7 +313,7 @@ int main(int argc, char **argv)
             const wristflow_app_descriptor_t *app = wristflow_app_find(expected[p][s]);
             lv_obj_t *card = named(panel, slot_names[s]);
             click(card);
-            if (app->demo_only) {
+            if (app->demo_only || app->surface == WRISTFLOW_SURFACE_ALARM) {
                 assert(lv_screen_active() == home);
                 assert(wristflow_ui_shell_navigation(shell)->surface == WRISTFLOW_SURFACE_HOME);
                 assert(wristflow_ui_shell_navigation(shell)->page_index == p + 1);
@@ -305,7 +324,7 @@ int main(int argc, char **argv)
             assert(wristflow_ui_shell_navigation(shell)->surface == app->surface);
             if (strcmp(app->id, "weather") == 0) {
                 text(lv_screen_active(), "weather_temp", "--");
-                text(lv_screen_active(), "weather_state_label", "天气更新失败");
+                text(lv_screen_active(), "weather_state_label", "暂无天气数据");
             } else if (app->surface == WRISTFLOW_SURFACE_SYSTEM) {
                 text(lv_screen_active(), "app_title", "电池");
                 text(lv_screen_active(), "battery_percent", "--%");
@@ -313,6 +332,8 @@ int main(int argc, char **argv)
             } else if (app->surface == WRISTFLOW_SURFACE_ACTIVITY) {
                 text(lv_screen_active(), "app_title", "活力指标");
                 text(lv_screen_active(), "overview_steps", "--");
+            } else if (app->surface == WRISTFLOW_SURFACE_BREATHING) {
+                text(lv_screen_active(), "breathing_title", "呼吸");
             } else {
                 text(lv_screen_active(), "app_title", app->title);
                 text(lv_screen_active(), "placeholder_label", app->reason);
@@ -322,7 +343,8 @@ int main(int argc, char **argv)
                 else snprintf(name, sizeof name, "product_placeholder_%u", p + 1);
                 snapshot(argv[1], name);
             }
-            if (strcmp(app->id, "weather") == 0) swipe(10, 40, 185, 40);
+            if (app->surface == WRISTFLOW_SURFACE_BREATHING) { assert(wristflow_ui_shell_back(shell)); advance(); }
+            else if (strcmp(app->id, "weather") == 0) swipe(10, 40, 185, 40);
             else if (s & 1) swipe(10, 230, 185, 230);
             else click(named(lv_screen_active(), "app_back"));
             assert(lv_screen_active() == home);
@@ -336,11 +358,11 @@ int main(int argc, char **argv)
     assert(wristflow_ui_shell_navigation(shell)->page_index == 0);
     swipe(60, 125, 320, 125);
     assert(wristflow_ui_shell_navigation(shell)->page_index == 3);
-    click(named(lv_obj_get_child(carousel, 4), "slot_2"));
+    click(named(lv_obj_get_child(carousel, 4), "slot_1"));
     assert(wristflow_ui_shell_navigation(shell)->surface == WRISTFLOW_SURFACE_HOME);
     assert(wristflow_ui_shell_navigation(shell)->page_index == 3);
-    click(named(lv_obj_get_child(carousel, 4), "slot_1"));
-    assert(wristflow_ui_shell_navigation(shell)->surface == WRISTFLOW_SURFACE_SLEEP);
+    click(named(lv_obj_get_child(carousel, 4), "slot_0"));
+    assert(wristflow_ui_shell_navigation(shell)->surface == WRISTFLOW_SURFACE_WEATHER);
     assert(wristflow_ui_shell_key(shell)); advance();
     assert(wristflow_ui_shell_navigation(shell)->page_index == 0);
     assert(lv_obj_get_scroll_x(carousel) == 390);

@@ -57,6 +57,7 @@ int main(void)
     uint32_t id=add(0);assert(id&&snapshot().alarms.count==0&&port->status(NULL,id)==WRISTFLOW_SAVE_PENDING);
     assert(!wristflow_product_alarm_hold_saved() && !lock.held);
     assert(!add(1));work();assert(snapshot().alarms.count==1&&port->status(NULL,id)==WRISTFLOW_SAVE_DONE);
+    assert(snapshot().next_utc == 1791673200);
     assert(wristflow_product_alarm_hold_saved() && lock.held);
     wristflow_product_alarm_release();
     wristflow_alarm_data_t old=state.data;
@@ -70,6 +71,7 @@ int main(void)
     state.data=old;state.observed=false;++state.version;clock_value.utc=1791673140;++clock_value.revision;port->sync(NULL);
     while(storage_work.count)work();events=0;fail_write=true;advance(60);
     assert(events&WF_EVENT_ALARM);assert(snapshot().pending[0].active&&!snapshot().alarms.entries[0].enabled);
+    assert(snapshot().next_utc == 0);
     work();assert(storage_failed&&snapshot().pending[0].active&&deadline.ticks<=5000);
     fail_write=false;advance(5);work();assert(!storage_failed&&!snapshot().alarms.entries[0].enabled);
     uint32_t seq=snapshot().pending[0].sequence;assert(!port->ack(NULL,1,seq+1));assert(port->ack(NULL,1,seq));
