@@ -7,7 +7,19 @@
 
 软件候选在手机 OTA 入口显示「正在准备更新」，保留退出屏障，成功到达复位准备点后才两级调暗。复位未发生时恢复用户当时的亮度与页面。Loader 接管显示后先设零亮度、提交等待页首帧、限时等待 LCD 空闲，再恢复既有 80%；离开 Loader 前由显示线程限时渐暗，显示失败或超时仍按原路径重启。试启动显示「正在完成更新」，稳定版首帧连同经原有回执验证的成功／回退提示送出，再恢复用户亮度。SDK 初始化本身可能已开启面板，显示命令完成与实际光学效果待同窗验证。沿用签名、安装、看门狗、健康、回退、持久化和有线方案。
 
-主会话重绘时需保留 Product 的准备、试启动、成功版本号及回退版本号，以及 Loader 等待、已连接、百分比、验证、安装、重启、断连倒计时、错误和长按退出。现有 Loader 数据接口使用 `ota_state`、`ota_progress`、`ota_value`、`ota_peer`、`ota_icon`、`ota_instructions`、`ota_exit`。新画面可使用同一非交互状态区域承接 Product 两种过渡信息；正式结果提示仍需等稳定版本确认。官方 XML 和导出素材由主会话及用户接续。
+### 12/10 用户选定方向 A · 中央圆环
+
+接收器沿用官方导出的命名控件和字库，由显示线程按状态排版。等待、已连接和接收使用中央圆环，接收百分比放在中央，状态和操作提示在环下方。断连用大数字显示返回表盘倒计时，校验、安装、重启及异常用短横线标记。长按退出示例在圆环中央显示按压进度，松手可取消。保留 `ota_state`、`ota_progress`、`ota_value`、`ota_peer`、`ota_icon`、`ota_instructions`、`ota_exit`。已连接页省去样张里的 Pixel 8，操作提示与等待页对齐。
+
+Product 使用黑底居中提示。「正在准备更新」「正在完成更新」用蓝色短横线，成功用绿勾和实际版本号，回退用橙色短横线和回退后的实际版本号。正式结果仍在稳定启动验证回执后显示 6.5 秒。保留 #390 的亮度衔接、健康确认以及退出和安装保护。
+
+锁定 SDK 的 LVGL 9.4.0 主机渲染覆盖 18 帧，17 帧与方向 A 样张逐像素一致，已连接页的差异限定在示例名和操作提示区域。对照页 `artifacts/ota-display-ring-a/index.html` 和逐像素比较结果 `pixel-comparison.txt` 保存在 `codex-ota-display-ring-a` 工作树。完整 CTest 106/106 通过。
+
+`pwsh -File scripts/Build-Ota-Loader.ps1 -AndroidReceiver` 构建及产物检查通过，冻结的 `main.bin` 与 ELF Flash 加载跨度均为 **518,988 B**。512 KiB 分区余 **5,300 B**，较历史参考 517,572 B／余 6,716 B 的镜像增加 **1,416 B**。构建报告为本工作树 `artifacts/ota_loader/20261210-212320-794/result.json`。
+
+`pwsh -File scripts/Build.ps1 -Example product -Jobs 6` 和 `pwsh -File scripts/Build.ps1 -Example ui_demo -Jobs 6` 均通过编译和产物检查，报告分别为 `artifacts/product/20261210-212628-046/result.json` 和 `artifacts/ui_demo/20261210-213313-462/result.json`。独立工作树首次验证缺少固定 SDK 路径和工具状态，接入主工作树已有的锁定 SDK 与工具后重跑通过。本轮只做主机验证和编译。
+
+上板复验由主会话安排接收器的有线安装。重点观察 Product 到接收器的首帧和离开前渐暗、是否出现绿屏／闪白／残影、实收百分比、传输期间侧键闭锁、断连倒计时和长按退出，以及试启动后显示的成功或回退版本号。
 
 <a id="wired-ab-install-20261202"></a>
 ## 2026-12-02 黄山派日常有线 A/B 安装
