@@ -203,6 +203,10 @@ bool wristflow_ui_check_target(uint32_t target);
  */
 #define WEATHER_SUN lv_color_hex(0xf5b048)
 /**
+ * Countdown card progress, the UI-3 countdown hue
+ */
+#define COUNTDOWN_PROGRESS lv_color_hex(0xf5b048)
+/**
  * WristFlow system interaction accent
  */
 #define ACCENT_SYSTEM lv_color_hex(0x008cff)
@@ -495,6 +499,10 @@ extern const void * card_icon_active_minutes;
 extern const void * card_icon_active_minutes_white;
 extern const void * card_icon_weather;
 extern const void * card_icon_weather_white;
+extern const void * card_icon_countdown;
+extern const void * card_icon_countdown_white;
+extern const void * card_icon_breathing;
+extern const void * card_icon_breathing_white;
 extern const void * card_icon_sleep;
 extern const void * card_icon_sleep_white;
 extern const void * card_icon_alarm;
@@ -517,6 +525,10 @@ extern const void * card_icon_active_minutes_28;
 extern const void * card_icon_active_minutes_white_28;
 extern const void * card_icon_weather_28;
 extern const void * card_icon_weather_white_28;
+extern const void * card_icon_countdown_28;
+extern const void * card_icon_countdown_white_28;
+extern const void * card_icon_breathing_28;
+extern const void * card_icon_breathing_white_28;
 extern const void * card_icon_sleep_28;
 extern const void * card_icon_sleep_white_28;
 extern const void * card_icon_alarm_28;
@@ -644,6 +656,7 @@ void wristflow_ui_init_gen(const char * asset_path);
 #include "components/breathing_ring_gen.h"
 #include "components/breathing_training_gen.h"
 #include "components/card_container_gen.h"
+#include "components/card_status_quarter_gen.h"
 #include "components/charging_panel_gen.h"
 #include "components/choice_confirm_gen.h"
 #include "components/compass_calibration_gen.h"
@@ -675,6 +688,7 @@ void wristflow_ui_init_gen(const char * asset_path);
 #include "components/settings_row_gen.h"
 #include "components/settings_switch_gen.h"
 #include "components/status_toast_gen.h"
+#include "components/steps_half_card_gen.h"
 #include "components/stopwatch_lap_gen.h"
 #include "components/tile_full_gen.h"
 #include "components/tile_grid_gen.h"
@@ -685,6 +699,7 @@ void wristflow_ui_init_gen(const char * asset_path);
 #include "components/weather_day_row_gen.h"
 #include "components/weather_hour_column_gen.h"
 #include "components/weather_hour_page_gen.h"
+#include "components/weather_quarter_card_gen.h"
 #include "screens/screen_activity_gen.h"
 #include "screens/screen_activity_info_gen.h"
 #include "screens/screen_alarm_gen.h"

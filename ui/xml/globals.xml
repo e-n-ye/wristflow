@@ -67,6 +67,7 @@
 		<color name="pager_inactive" value="0x334155" help="Inactive page dot" />
 		<color name="weather_sky" value="0x59b8ff" help="Weather sky-blue symbols and sun arc" />
 		<color name="weather_sun" value="0xf5b048" help="Weather sun symbols" />
+		<color name="countdown_progress" value="0xf5b048" help="Countdown card progress, the UI-3 countdown hue" />
 		<color name="accent_system" value="0x008cff" help="WristFlow system interaction accent" />
 		<color name="face_stack_accent" value="0x22d3a6" help="Stack watch face teal accent (UI-8c)" />
 		<color name="activity_steps" value="0xe2db48" help="Activity steps accent" />
@@ -182,6 +183,10 @@
         <data name="card_icon_active_minutes_white" src_path="images/card_icon_active_minutes_white.png" color_format="rgb565" />
         <data name="card_icon_weather" src_path="images/card_icon_weather.png" color_format="rgb565" />
         <data name="card_icon_weather_white" src_path="images/card_icon_weather_white.png" color_format="rgb565" />
+        <data name="card_icon_countdown" src_path="images/card_icon_countdown.png" color_format="rgb565" />
+        <data name="card_icon_countdown_white" src_path="images/card_icon_countdown_white.png" color_format="rgb565" />
+        <data name="card_icon_breathing" src_path="images/card_icon_breathing.png" color_format="rgb565" />
+        <data name="card_icon_breathing_white" src_path="images/card_icon_breathing_white.png" color_format="rgb565" />
         <data name="card_icon_sleep" src_path="images/card_icon_sleep.png" color_format="rgb565" />
         <data name="card_icon_sleep_white" src_path="images/card_icon_sleep_white.png" color_format="rgb565" />
         <data name="card_icon_alarm" src_path="images/card_icon_alarm.png" color_format="rgb565" />
@@ -204,6 +209,10 @@
         <data name="card_icon_active_minutes_white_28" src_path="images/card_icon_active_minutes_white_28.png" color_format="rgb565" />
         <data name="card_icon_weather_28" src_path="images/card_icon_weather_28.png" color_format="rgb565" />
         <data name="card_icon_weather_white_28" src_path="images/card_icon_weather_white_28.png" color_format="rgb565" />
+        <data name="card_icon_countdown_28" src_path="images/card_icon_countdown_28.png" color_format="rgb565" />
+        <data name="card_icon_countdown_white_28" src_path="images/card_icon_countdown_white_28.png" color_format="rgb565" />
+        <data name="card_icon_breathing_28" src_path="images/card_icon_breathing_28.png" color_format="rgb565" />
+        <data name="card_icon_breathing_white_28" src_path="images/card_icon_breathing_white_28.png" color_format="rgb565" />
         <data name="card_icon_sleep_28" src_path="images/card_icon_sleep_28.png" color_format="rgb565" />
         <data name="card_icon_sleep_white_28" src_path="images/card_icon_sleep_white_28.png" color_format="rgb565" />
         <data name="card_icon_alarm_28" src_path="images/card_icon_alarm_28.png" color_format="rgb565" />
@@ -296,7 +305,7 @@
 		<bin name="metric_56" src_path="fonts/WristFlowSans-Regular.ttf" size="56" bpp="4" as_file="false" range="0x20-0x7e" symbols="°" />
 		<bin name="guide_40" src_path="fonts/WristFlowSans-Regular.ttf" size="40" bpp="4" as_file="false" range="0x20-0x7e" symbols="吸呼气" />
         <bin name="clock_80" src_path="fonts/WristFlowSans-Regular.ttf" size="80" bpp="4" as_file="false" range="0x30-0x3a" />
-		<bin name="value_36" src_path="fonts/WristFlowSans-Regular.ttf" size="36" bpp="4" as_file="false" range="0x20-0x7e" symbols="°已连接计时结束呼吸气分钟重新开始完成" />
+		<bin name="value_36" src_path="fonts/WristFlowSans-Regular.ttf" size="36" bpp="4" as_file="false" range="0x20-0x7e" symbols="°已连接计时结束呼吸气分钟重新开始完成次" />
         <bin name="icons_44" src_path="fonts/WristFlowIcons.ttf" size="44" bpp="4" as_file="false" range="0xf004-0xf70c" symbols="&#xf1d8; &#xf185; &#xf186;" />
         <bin name="icons_20" src_path="fonts/WristFlowIcons.ttf" size="20" bpp="4" as_file="false" range="0xf004-0xf70c" symbols="&#xf1d8; &#xf185; &#xf186;" />
         <!-- 12/09 R6 confirm/cancel buttons: 34 px check and xmark only. -->

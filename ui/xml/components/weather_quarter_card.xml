@@ -1,0 +1,9 @@
+<component>
+	<!-- Batch 5 (12/10): weather 1/4 from the R3 sample. Same layout as card_container, but the
+	     city caption uses notification_22 so any synced city name has glyphs (as the weather page). -->
+	<view extends="tile_quarter">
+		<lv_image name="icon_image" x="14" y="14" width="56" height="56" src="card_icon_weather" clickable="false" />
+		<lv_label name="value_label" x="20" y="84" width="125" long_mode="dots" text="23°" style_text_font="value_36" style_text_color="#fg_primary" />
+		<lv_label name="caption_label" x="20" y="134" width="125" long_mode="dots" text="深圳" style_text_font="notification_22" style_text_color="#fg_secondary" />
+	</view>
+</component>

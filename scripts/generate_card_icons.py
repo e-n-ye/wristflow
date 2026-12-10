@@ -19,7 +19,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-from generate_menu_icons import DATA, PALETTE, PLATE
+from generate_menu_icons import DATA, EDGE, PALETTE, PLATE, draw_breathing
 
 ROOT = Path(__file__).resolve().parents[1]
 SURFACE = '#191C20'
@@ -28,11 +28,18 @@ CARD_COLORS = {
     'heart_rate': '#EF4770', 'battery': '#10B981', 'blood_oxygen': '#EF4770',
     'stress': '#38BDF8', 'steps': '#E2DB48', 'standing': '#10D6B0',
     'calories': '#F97316', 'active_minutes': '#38BDF8', 'weather': '#38BDF8',
-    'sleep': '#388BFA', 'alarm': '#38BDF8',
+    'sleep': '#388BFA', 'alarm': '#38BDF8', 'countdown': '#008CFF',
+    'breathing': '#0867C6',
 }
 
 
 def mask(name, size=SIZE):
+    if name == 'breathing':
+        # Breathing is drawn, not a mask: its three closed ripples become the shape.
+        tile = Image.new('RGB', (EDGE, EDGE))
+        draw_breathing(tile, '#000000')
+        shape = tile.convert('L').point(lambda v: 255 if v else 0)
+        return shape.resize((size * SCALE,) * 2, Image.Resampling.BICUBIC)
     with Image.open(DATA / f'{name}.png') as source:
         return source.convert('L').resize((size * SCALE,) * 2, Image.Resampling.BICUBIC)
 
@@ -41,7 +48,12 @@ def neutral(name, size=SIZE):
     edge = size * SCALE
     tile = Image.new('RGB', (edge, edge), SURFACE)
     ImageDraw.Draw(tile).ellipse((0, 0, edge - 1, edge - 1), fill=PLATE)
-    tile.paste(PALETTE[name], (0, 0), mask(name, size))
+    if name == 'breathing':
+        art = Image.new('RGB', (EDGE, EDGE), PLATE)
+        draw_breathing(art, PLATE)
+        tile.paste(art.resize((edge, edge), Image.Resampling.BICUBIC), (0, 0), mask(name, size))
+    else:
+        tile.paste(PALETTE[name], (0, 0), mask(name, size))
     return tile.resize((size, size), Image.Resampling.LANCZOS)
 
 

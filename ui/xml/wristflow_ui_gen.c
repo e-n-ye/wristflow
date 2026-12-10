@@ -191,6 +191,14 @@ const void * card_icon_weather = NULL;
 extern const void * card_icon_weather_data;
 const void * card_icon_weather_white = NULL;
 extern const void * card_icon_weather_white_data;
+const void * card_icon_countdown = NULL;
+extern const void * card_icon_countdown_data;
+const void * card_icon_countdown_white = NULL;
+extern const void * card_icon_countdown_white_data;
+const void * card_icon_breathing = NULL;
+extern const void * card_icon_breathing_data;
+const void * card_icon_breathing_white = NULL;
+extern const void * card_icon_breathing_white_data;
 const void * card_icon_sleep = NULL;
 extern const void * card_icon_sleep_data;
 const void * card_icon_sleep_white = NULL;
@@ -235,6 +243,14 @@ const void * card_icon_weather_28 = NULL;
 extern const void * card_icon_weather_28_data;
 const void * card_icon_weather_white_28 = NULL;
 extern const void * card_icon_weather_white_28_data;
+const void * card_icon_countdown_28 = NULL;
+extern const void * card_icon_countdown_28_data;
+const void * card_icon_countdown_white_28 = NULL;
+extern const void * card_icon_countdown_white_28_data;
+const void * card_icon_breathing_28 = NULL;
+extern const void * card_icon_breathing_28_data;
+const void * card_icon_breathing_white_28 = NULL;
+extern const void * card_icon_breathing_white_28_data;
 const void * card_icon_sleep_28 = NULL;
 extern const void * card_icon_sleep_28_data;
 const void * card_icon_sleep_white_28 = NULL;
@@ -758,6 +774,22 @@ void wristflow_ui_init_gen(const char * asset_path)
         if (!card_icon_weather_white) {
             card_icon_weather_white = &card_icon_weather_white_data;
         }
+        /* card_icon_countdown */
+        if (!card_icon_countdown) {
+            card_icon_countdown = &card_icon_countdown_data;
+        }
+        /* card_icon_countdown_white */
+        if (!card_icon_countdown_white) {
+            card_icon_countdown_white = &card_icon_countdown_white_data;
+        }
+        /* card_icon_breathing */
+        if (!card_icon_breathing) {
+            card_icon_breathing = &card_icon_breathing_data;
+        }
+        /* card_icon_breathing_white */
+        if (!card_icon_breathing_white) {
+            card_icon_breathing_white = &card_icon_breathing_white_data;
+        }
         /* card_icon_sleep */
         if (!card_icon_sleep) {
             card_icon_sleep = &card_icon_sleep_data;
@@ -845,6 +877,22 @@ void wristflow_ui_init_gen(const char * asset_path)
         /* card_icon_weather_white_28 */
         if (!card_icon_weather_white_28) {
             card_icon_weather_white_28 = &card_icon_weather_white_28_data;
+        }
+        /* card_icon_countdown_28 */
+        if (!card_icon_countdown_28) {
+            card_icon_countdown_28 = &card_icon_countdown_28_data;
+        }
+        /* card_icon_countdown_white_28 */
+        if (!card_icon_countdown_white_28) {
+            card_icon_countdown_white_28 = &card_icon_countdown_white_28_data;
+        }
+        /* card_icon_breathing_28 */
+        if (!card_icon_breathing_28) {
+            card_icon_breathing_28 = &card_icon_breathing_28_data;
+        }
+        /* card_icon_breathing_white_28 */
+        if (!card_icon_breathing_white_28) {
+            card_icon_breathing_white_28 = &card_icon_breathing_white_28_data;
         }
         /* card_icon_sleep_28 */
         if (!card_icon_sleep_28) {
@@ -1298,6 +1346,10 @@ void wristflow_ui_init_gen(const char * asset_path)
     lv_xml_register_image(NULL, "card_icon_active_minutes_white", card_icon_active_minutes_white);
     lv_xml_register_image(NULL, "card_icon_weather", card_icon_weather);
     lv_xml_register_image(NULL, "card_icon_weather_white", card_icon_weather_white);
+    lv_xml_register_image(NULL, "card_icon_countdown", card_icon_countdown);
+    lv_xml_register_image(NULL, "card_icon_countdown_white", card_icon_countdown_white);
+    lv_xml_register_image(NULL, "card_icon_breathing", card_icon_breathing);
+    lv_xml_register_image(NULL, "card_icon_breathing_white", card_icon_breathing_white);
     lv_xml_register_image(NULL, "card_icon_sleep", card_icon_sleep);
     lv_xml_register_image(NULL, "card_icon_sleep_white", card_icon_sleep_white);
     lv_xml_register_image(NULL, "card_icon_alarm", card_icon_alarm);
@@ -1320,6 +1372,10 @@ void wristflow_ui_init_gen(const char * asset_path)
     lv_xml_register_image(NULL, "card_icon_active_minutes_white_28", card_icon_active_minutes_white_28);
     lv_xml_register_image(NULL, "card_icon_weather_28", card_icon_weather_28);
     lv_xml_register_image(NULL, "card_icon_weather_white_28", card_icon_weather_white_28);
+    lv_xml_register_image(NULL, "card_icon_countdown_28", card_icon_countdown_28);
+    lv_xml_register_image(NULL, "card_icon_countdown_white_28", card_icon_countdown_white_28);
+    lv_xml_register_image(NULL, "card_icon_breathing_28", card_icon_breathing_28);
+    lv_xml_register_image(NULL, "card_icon_breathing_white_28", card_icon_breathing_white_28);
     lv_xml_register_image(NULL, "card_icon_sleep_28", card_icon_sleep_28);
     lv_xml_register_image(NULL, "card_icon_sleep_white_28", card_icon_sleep_white_28);
     lv_xml_register_image(NULL, "card_icon_alarm_28", card_icon_alarm_28);
