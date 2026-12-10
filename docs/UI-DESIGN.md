@@ -448,63 +448,63 @@
 
 活力指标、站立、步数、电池和血氧沿用 r2 分色，分别以阶梯柱、立姿人物、双足迹、电池外框与触点、带 O₂ 的水滴区分轮廓。常态圆底为 `#1A1A1A`，按下态试用 `#303030`。按设计审阅尺寸绘制列表 56 px 和三列 88 px，分别在现有 80／100 px 图标槽中居中。用 390×450 px 黑底画面对照 r2 原样、重绘常态和按下态，并附 56 px 灰度对照。
 
-本机样张目录为 `D:/MY_Desk/project/wristflow-ui/artifacts/ui-3-icons-c/`。`comparison.png` 为总览，`list-56.png`、`grid-88.png` 为布局对照，`shapes-56.png` 为灰度对照。六张 PNG 两次生成逐字节一致。样张绘制使用本机 `draw.py`，制图数据和图像仅保存在本机。
+本机样张目录为 `artifacts/wristflow-ui-worktree/ui-3-icons-c/`。`comparison.png` 为总览，`list-56.png`、`grid-88.png` 为布局对照，`shapes-56.png` 为灰度对照。六张 PNG 两次生成逐字节一致。样张绘制使用本机 `draw.py`，制图数据和图像仅保存在本机。
 
 <a id="ui-3-icon-samples-20261204"></a>
 ### UI-3 第二轮图标样张（12/04，历史）
 
 - 用户反馈首批细描边和缩小的符号在 56 px 下难辨，双足迹和 O₂ 水滴尤为明显。活力指标和血氧的反馈指向功能识别。第二轮自行绘制，回到大块实心，最长边约占圆底直径 55–60%。通用功能用具象符号，抽象功能用页面主图形作缩略。站立试画「从椅子起身」与「直立＋向上箭头」，前者暂用于主对照。步数用单个带鞋跟的足印，电池用带触点和余量缺口的实心外形，血氧用带镂空 O₂ 的实心水滴。沿用 C 版黑底、`#1A1A1A` 圆底及分色，按下态继续试用 `#303030`。
 - 活力指标样张采用同心四环。当前总览有三道半环，站立另有指标卡。样张由外到内采用卡路里橙 `#F97316`、步数黄 `#E2DB48`、站立青绿 `#10D6B0`、中高强度活动蓝 `#38BDF8`。橙、黄、蓝取现有进度环的前景色，青绿取 `activity_standing` 的卡片强调色补成第四环。[进度环样式](../ui/xml/components/activity_rings.xml) · [站立指标卡](../ui/xml/screens/screen_activity.xml) · [令牌色值](../ui/xml/globals.xml)
-- 本机样张位于 `D:/MY_Desk/project/wristflow-ui/artifacts/ui-3-icons-r2/`。`list-56.png`、`grid-88.png` 各并排放置三张 390×450 px 原尺寸黑底画面，依次为 r2 原样、首批重绘、第二轮样张。另有含按下态的总览 `comparison.png`、56 px 灰度对照 `shapes-56.png`、站立候选 `standing-variants.png`。Python 3.13.14 与 Pillow 13.0.0 下，在样张目录执行 `python -B draw.py`，再执行 `python -B draw.py --verify` 重绘，五张 PNG 逐字节相同，摘要见 `checksums.txt`。用户看图决定见下节。
+- 本机样张位于 `artifacts/wristflow-ui-worktree/ui-3-icons-r2/`。`list-56.png`、`grid-88.png` 各并排放置三张 390×450 px 原尺寸黑底画面，依次为 r2 原样、首批重绘、第二轮样张。另有含按下态的总览 `comparison.png`、56 px 灰度对照 `shapes-56.png`、站立候选 `standing-variants.png`。Python 3.13.14 与 Pillow 13.0.0 下，在样张目录执行 `python -B draw.py`，再执行 `python -B draw.py --verify` 重绘，五张 PNG 逐字节相同，摘要见 `checksums.txt`。用户看图决定见下节。
 
 <a id="ui-3-icon-samples-r3"></a>
 ### UI-3 第三轮合并样张与用户决定（12/04）
 
 - **已决定的造型**　用户看过第二轮后，选定活力指标为三道同心全环。环数、外内顺序和配色对应活力页的三道半环：卡路里 `accent_orange`、步数 `legacy_rgb_e2db48`、中高强度 `accent_blue`。第三轮用连续整环和均匀留缝，使 56 px 下三环易分辨。站立沿用 r2 直立人形，步数用 r2 单足印，电池用 r2 三格造型，血氧用 r2 镂空 O₂ 水滴。第二轮四环及站立 A／B 候选均未采用。[活力页环样式](../ui/xml/components/activity_rings.xml) · [页面色值](../ui/xml/globals.xml)
 - **重绘与像素差异**　r2 图标集的生成记录指向 PNG。依据 `R2-3-icons-C.png` 的符号轮廓、边缘覆盖和镂空重绘四图，按分色表填实色，统一使用 C 版 `#1A1A1A` 圆底和纯黑背景。与同尺寸的 r2 原图裁片相比，符号轮廓的交并比为 98.29–99.90%，整块 RGB 每通道平均绝对差为 4.48–5.45（0–255）。差异包括均色、统一圆底和抗锯齿，逐项见 `pixel-diff.csv`。
-- **样张**　本机目录 `D:/MY_Desk/project/wristflow-ui/artifacts/ui-3-icons-r3/`。`comparison.png` 对照两种尺寸并附 `#303030` 按下态一行。`list-56.png`、`grid-88.png` 各并排放两张 390×450 px 原尺寸黑底画面，`shapes-56.png` 为灰度对照。用 Python 3.13.14、Pillow 13.0.0 执行 `python -B draw.py` 和 `python -B draw.py --verify`，四张 PNG 两次生成逐字节一致，摘要见 `checksums.txt`。本轮之后的决定见下节。
+- **样张**　本机目录 `artifacts/wristflow-ui-worktree/ui-3-icons-r3/`。`comparison.png` 对照两种尺寸并附 `#303030` 按下态一行。`list-56.png`、`grid-88.png` 各并排放两张 390×450 px 原尺寸黑底画面，`shapes-56.png` 为灰度对照。用 Python 3.13.14、Pillow 13.0.0 执行 `python -B draw.py` 和 `python -B draw.py --verify`，四张 PNG 两次生成逐字节一致，摘要见 `checksums.txt`。本轮之后的决定见下节。
 
 <a id="ui-3-icon-samples-r4"></a>
 ### UI-3 第四轮活力指标样张（12/04，历史）
 
 - **已确认**　用户看过第三轮后确认按下态圆底 `#303030`，站立、步数、电池、血氧保持第三轮重绘。活力指标改用页面式三道上半环，第三轮全环未采用。卡路里橙、步数黄、中高强度蓝由外到内排列，圆头进度各不相同，仅作示意。暗底轨沿用 `legacy_rgb_492819`、`legacy_rgb_3d3b1a`、`legacy_rgb_163847`。半环组向下移动弧心以实现视觉居中，组宽约为圆底直径的 59–60%。[活力页环样式](../ui/xml/components/activity_rings.xml) · [页面色值](../ui/xml/globals.xml)
 - **变体**　A 等粗，进度 82%／57%／36%。B 外环最粗，进度 72%／48%／83%。C 细环宽间距，进度 48%／84%／64%。整屏样张使用 A。用户后续选定 A 并要求放大，见下节。
-- **样张**　本机目录 `D:/MY_Desk/project/wristflow-ui/artifacts/ui-3-icons-r4/`。`comparison.png` 并排展示 r2 原样、第三轮全环和三种半环，保留 56／88 px 原尺寸。`list-56.png` 与 `grid-88.png` 为 390×450 px 黑底画面，其余四个图标直接复用第三轮同尺寸像素。Python 3.13.14 与 Pillow 13.0.0 下执行 `python -B draw.py` 和 `python -B draw.py --verify`，三张 PNG 两次生成逐字节一致，摘要见 `checksums.txt`。
+- **样张**　本机目录 `artifacts/wristflow-ui-worktree/ui-3-icons-r4/`。`comparison.png` 并排展示 r2 原样、第三轮全环和三种半环，保留 56／88 px 原尺寸。`list-56.png` 与 `grid-88.png` 为 390×450 px 黑底画面，其余四个图标直接复用第三轮同尺寸像素。Python 3.13.14 与 Pillow 13.0.0 下执行 `python -B draw.py` 和 `python -B draw.py --verify`，三张 PNG 两次生成逐字节一致，摘要见 `checksums.txt`。
 
 <a id="ui-3-icon-samples-r5"></a>
 ### UI-3 第五轮活力指标放大样张（12/04，用户已确认）
 
 - **用户已确认首批五个**　12/04 用户看过合排后回复「图标可以」。活力指标定稿为约占圆底 69% 的 A 等粗半环放大版，示意进度由外到内为 82%／57%／36%。站立、步数、电池、血氧定稿为 r2 原样重绘。按下态圆底采用已确认的 `#303030`。
 - 以图形 50% 覆盖边缘量测，56 px 活力指标组宽 38.58 px（68.89%），每环约粗 3.77 px。88 px 组宽 60.70 px（68.98%），每环约粗 5.93 px。圆头、环间距比例、页面前景色及暗底轨沿用 A。
-- 本机目录 `D:/MY_Desk/project/wristflow-ui/artifacts/ui-3-icons-r5/`。`comparison.png` 对照两种原尺寸，`list-56.png` 与 `grid-88.png` 为使用放大版的 390×450 px 五图合排，其余四个图标直接复用第四轮像素。Python 3.13.14 与 Pillow 13.0.0 下执行 `python -B draw.py` 和 `python -B draw.py --verify`，三张 PNG 两次生成逐字节一致，摘要见 `checksums.txt`。
+- 本机目录 `artifacts/wristflow-ui-worktree/ui-3-icons-r5/`。`comparison.png` 对照两种原尺寸，`list-56.png` 与 `grid-88.png` 为使用放大版的 390×450 px 五图合排，其余四个图标直接复用第四轮像素。Python 3.13.14 与 Pillow 13.0.0 下执行 `python -B draw.py` 和 `python -B draw.py --verify`，三张 PNG 两次生成逐字节一致，摘要见 `checksums.txt`。
 
 <a id="ui-3-icon-samples-20"></a>
 ### UI-3 二十图合排样张（12/04，初版）
 
 - 首批已确认的五图直接复用第五轮两个尺寸的像素。其余十五图中，十三图按 r2 原样的轮廓和镂空重绘，符号最长边目标约为圆底的 58%。呼吸训练改用 W2 四道闭合涟漪，从内到外由粗亮到细暗，呼应首页与训练页中央的呼吸环。2048 将 r2 的四方块改为棋盘缩略，示意 `2／2／4／空格`，让它与通用网格区分，应用图标仍用分色表的砂金色。[呼吸首页](../ui/xml/components/breathing_home.xml) · [呼吸训练页](../ui/xml/components/breathing_training.xml) · [2048 棋盘](../ui/xml/screens/screen_game_2048.xml)
 - 压力页目前是占位，r2 仪表暂以指针位置表达压力等级。表盘保留带表带的腕表轮廓，对应表盘预览入口。中高强度活动保留跑动人形，突出活动强度，现有卡片以分钟读数呈现。卡路里沿用详情卡的火焰隐喻。指南针保留 r2 航向带与固定指示，呼应已确认的 UI-5 页面方向。多色半环与站立绿人形已自然区分。步数青绿和电池绿在合排中仍接近，灰度下也可用斜足印和横向三格轮廓区分，此轮沿用两者已确认的颜色。[健康卡片](../ui/xml/screens/screen_product_health.xml) · [表盘预览](../ui/xml/screens/screen_face_picker.xml) · [活力详情](../ui/xml/screens/screen_activity.xml)
-- 本机目录 `D:/MY_Desk/project/wristflow-ui/artifacts/ui-3-icons-20/`。`overview.png` 标注全部二十图的沿用或改款，改款附 r2 原样，另有按下态一行。`shapes-56.png` 为灰度对照。390×450 px 的 `list-56-01` 至 `04` 和 `grid-88-01` 至 `02` 按 Product 菜单顺序展示十四项。带 `other` 的两张列表和一张三列图单独展示设置中的表盘与电池，以及四项活力卡片入口。Python 3.13.14 与 Pillow 13.0.0 下执行 `python -B draw.py` 和 `python -B draw.py --verify`，十一张 PNG 两次生成逐字节一致，摘要见 `checksums.txt`。本轮验证为静态样张。[应用注册顺序](../ui/runtime/app_registry.c) · [Product 菜单筛选](../ui/runtime/apps.c)
+- 本机目录 `artifacts/wristflow-ui-worktree/ui-3-icons-20/`。`overview.png` 标注全部二十图的沿用或改款，改款附 r2 原样，另有按下态一行。`shapes-56.png` 为灰度对照。390×450 px 的 `list-56-01` 至 `04` 和 `grid-88-01` 至 `02` 按 Product 菜单顺序展示十四项。带 `other` 的两张列表和一张三列图单独展示设置中的表盘与电池，以及四项活力卡片入口。Python 3.13.14 与 Pillow 13.0.0 下执行 `python -B draw.py` 和 `python -B draw.py --verify`，十一张 PNG 两次生成逐字节一致，摘要见 `checksums.txt`。本轮验证为静态样张。[应用注册顺序](../ui/runtime/app_registry.c) · [Product 菜单筛选](../ui/runtime/apps.c)
 
 <a id="ui-3-icon-samples-20b"></a>
 ### UI-3 指南针与呼吸训练图标修订（12/04，历史）
 
 - 用户看图后指出 r2 的短刻度和小三角难以辨认指南针。改用通用的圆盘和双色菱形针，符号色仍为 `#4878DA`，直径约为圆底的 59%。A 用实心蓝盘和深色菱形镂空，B 用粗蓝圆环和独立的实心双色指针。合排暂用 B，56 px 下圆环与指针间有明确留白，两端用蓝色和中性灰分辨。该决定只涉及图标样张，UI-5 页面方向见上文。
 - 这一轮按反馈将呼吸训练涟漪减到三道并加粗，采用平滑闭合圆环，由内到外由粗亮到细暗，最亮环为 `#4B9AAF`。用户看图后的决定见下节。
-- 本机目录 `D:/MY_Desk/project/wristflow-ui/artifacts/ui-3-icons-20b/`。`focus.png` 按 56／88 px 对照指南针 r2、A、B 和呼吸前后两稿，`overview.png` 为更新后的总览，列表与三列仍按 Product 菜单顺序分屏。Python 3.13.14 与 Pillow 13.0.0 下执行 `python -B draw.py` 和 `python -B draw.py --verify`，十一张 PNG 两次生成逐字节一致，摘要见 `checksums.txt`。
+- 本机目录 `artifacts/wristflow-ui-worktree/ui-3-icons-20b/`。`focus.png` 按 56／88 px 对照指南针 r2、A、B 和呼吸前后两稿，`overview.png` 为更新后的总览，列表与三列仍按 Product 菜单顺序分屏。Python 3.13.14 与 Pillow 13.0.0 下执行 `python -B draw.py` 和 `python -B draw.py --verify`，十一张 PNG 两次生成逐字节一致，摘要见 `checksums.txt`。
 
 <a id="ui-3-icon-samples-20c"></a>
 ### UI-3 二十个图标与按下态定稿（12/04，用户已确认）
 
 - **用户已确认二十图**　沿用 r2 重绘的十六图为倒计时、秒表、心率、表盘、电池、手电筒、设置、血氧、压力、步数、站立、卡路里、中高强度活动、天气、睡眠、闹钟。另外确认活力指标 A 半环放大版、指南针 B 原样（粗蓝圆环与斜向蓝灰双色菱形针）、2048 数字棋盘缩略以及呼吸训练三道加粗水波版。常态圆底 `#1A1A1A`，按下态圆底 `#303030` 均已确认。
 - **呼吸训练定稿**　采用三道加粗的闭合水波涟漪，沿用 W2 水波动画方向的轮廓起伏，由内到外由粗亮到细暗。其余十九图沿用上一轮像素。
-- 样张仅存于本机 `D:/MY_Desk/project/wristflow-ui/artifacts/ui-3-icons-20c/`。`focus.png` 按 56／88 px 对照四道水波、三道平滑加粗和已选的三道水波加粗。`overview.png` 为定稿总览，列表和三列合排延续 Product 菜单顺序。以 Python 3.13.14、Pillow 13.0.0 执行 `python -B draw.py` 与 `python -B draw.py --verify`，十一张 PNG 两次生成逐字节一致，摘要见 `checksums.txt`。定稿为静态样张，EZIP 烘焙和性能验收进入后续实现批次。[菜单热点与验收入口](BUILD.md#render-menu-round-fill-20261203)
+- 样张仅存于本机 `artifacts/wristflow-ui-worktree/ui-3-icons-20c/`。`focus.png` 按 56／88 px 对照四道水波、三道平滑加粗和已选的三道水波加粗。`overview.png` 为定稿总览，列表和三列合排延续 Product 菜单顺序。以 Python 3.13.14、Pillow 13.0.0 执行 `python -B draw.py` 与 `python -B draw.py --verify`，十一张 PNG 两次生成逐字节一致，摘要见 `checksums.txt`。定稿为静态样张，EZIP 烘焙和性能验收进入后续实现批次。[菜单热点与验收入口](BUILD.md#render-menu-round-fill-20261203)
 
 <a id="ui-3-icon-host-preparation"></a>
 ### UI-3 菜单实现（12/05）
 
 - [生成入口](../scripts/generate_menu_icons.py) 从仓库内的灰度轮廓、数字覆盖图和绘图几何生成 RGB PNG。默认生成 Product 菜单十四项，`--all-icons` 另含设置与活力入口六项。抗锯齿和圆底随图烘焙。导入来源及 SHA-256 见 [sources.json](../scripts/data/menu-icons/sources.json)。用定稿 `overview.png` 的对应位置裁片逐像素校对，40 张常态和可直接核对的 4 张按下态全部一致。其余按下态按相同造型规则用新圆底色重绘，镂空和与圆底相邻的抗锯齿也随之更新。
 - **用户决定采用独立烘焙按下态。** 源图圆底按定稿使用 `#303030`，符号实色不变。24／255 白色圆形叠加也能把源图圆底由 RGB 26 提到 48，但会提亮符号并压低饱和度。RGB565 模型中 56 px 呼吸图标与烘焙版相差 960 像素，最大单通道差 25／255。两套原尺寸按下态图较叠加方案增加 39,172 B 离线 EZIP 载荷。链接后按下态资源节为 40,974 B，Product 整体净增 80,560 B。两种状态都只提交一张同尺寸图。[Flash 与主机叠加成本](FLASH-CAPACITY.md#ui-3-ezip-host-preparation)
-- 本机 `D:/MY_Desk/project/wristflow-ui/artifacts/ui-3-icons-host/` 下的 `{56,88}-{top,tail}-pressed-comparison.png` 从左到右并排展示常态、圆形叠加和独立烘焙。每块离线合排为 390×450 px。实际 LVGL 快照位于其 `lvgl-snapshots/` 子目录，分别展示列表、三列各自的常态、按下、拖动取消和尾部。定稿裁片校验 `pixel-verification.json` 和离线对照脚本 `compare.py` 保存在父目录。
+- 本机 `artifacts/wristflow-ui-worktree/ui-3-icons-host/` 下的 `{56,88}-{top,tail}-pressed-comparison.png` 从左到右并排展示常态、圆形叠加和独立烘焙。每块离线合排为 390×450 px。实际 LVGL 快照位于其 `lvgl-snapshots/` 子目录，分别展示列表、三列各自的常态、按下、拖动取消和尾部。定稿裁片校验 `pixel-verification.json` 和离线对照脚本 `compare.py` 保存在父目录。
 - 官方 Editor 的 RGB565 转换保留所有纯黑像素。56 份输出按位扩展到 RGB888 后，相对源图最大单通道差为 8／255。常态和按下态平坦圆底在主机约为 `#181818`／`#292C29`。EZIP 以这份官方导出像素为输入。[导出与验证](BUILD.md#ui-3-editor-handoff)
 
 <a id="external-ui-references"></a>
@@ -532,7 +532,7 @@
 - 第七轮候选为 Manrope 4.505、DM Sans 4.004 和 Urbanist 1.303，均为 SIL OFL 1.1，允许随软件嵌入和再分发，分发时保留版权与许可。字体和许可原件保存在本机样张工作树的 `artifacts/ui-2-prism-r7-fonts/`。[版本、上游链接与复现](https://github.com/e-n-ye/wristflow/blob/dbd41f2f9b970c4aaae9850c6f33ec85ce4c916e/docs/evidence/2026-12-03-prism-font-candidates.md)
 - 若以后重新立项，从样张分支的固定五条几何和量测记录接续，自绘专用数字字形，再按整套读数检查「1／7」区分、「2」的底边、「8」的顶弧与两位数字距。
 
-各轮总览位于本机 `D:/MY_Desk/project/wristflow-ui/artifacts/`，路径相对该目录。
+各轮总览位于本机 `artifacts/wristflow-ui-worktree/`，路径相对该目录。
 
 | 轮次 | 样张总览 |
 |---|---|
@@ -558,7 +558,7 @@
 - **排版边界**　「栈」的 342 px 时间区在 112 px 时，Manrope 和 DM Sans 分别占 314 和 344 px。正常对照统一使用 104 px，分别占 296 和 322 px。2048 的 74 px 方块在 24 px 时，两款候选的五位数字进位合计分别为 75 和 85 px。正常对照将候选五位数降到 20 px，分别占 60 和 70 px。现有 Regular 使用页面原字号。两组原字号压力样张也保留。
 - **Flash 估算**　`lv_font_conv` 1.5.3 的 4bpp 无压缩 `.bin` 含字体数据表，逐字号字节数在 `font-report.json`。样张的通用字号 20／24／36／56／80 px 分别合计 30,056 B（Manrope）和 31,464 B（DM Sans）。另计「栈」104 px 的 25,860／27,300 B 和「大字」216 px 的 109,300／114,836 B。第一轮数据仅作历史对照，正式引入安排见第二轮选型。
 
-本机证据位于 `D:/MY_Desk/project/wristflow-ui/artifacts/ui-1-bold/`。`comparison.png` 是六个场景的总览，`sheets/` 是原尺寸并排图、跳时图、小字号图与压力图。子集生成入口为 `prepare.py`，主机入口为 `render-host.sh`，测量与验证记录为 `metrics.csv`、`font-report.json`、`config.log`、`build.log` 与 `determinism.log`。
+本机证据位于 `artifacts/wristflow-ui-worktree/ui-1-bold/`。`comparison.png` 是六个场景的总览，`sheets/` 是原尺寸并排图、跳时图、小字号图与压力图。子集生成入口为 `prepare.py`，主机入口为 `render-host.sh`，测量与验证记录为 `metrics.csv`、`font-report.json`、`config.log`、`build.log` 与 `determinism.log`。
 
 <a id="ui-1-bold-samples-r2"></a>
 ### UI-1 粗体数字第二轮选样与决定（12/03）
@@ -588,7 +588,7 @@
 | 140 | 47,512 | 49,400 | 52,096 | 46,252 | 47,340 |
 | 216 | 112,112 | 117,028 | 123,380 | 109,300 | 111,896 |
 
-本机证据位于 `D:/MY_Desk/project/wristflow-ui/artifacts/ui-1-bold-r2/`。`comparison.png` 为六场景总览，`sheets/` 为原尺寸对照与字号图。复现用 `prepare.py`、`render-host.sh`、`sheets.py` 与 `verify.py`。度量、字体来源哈希和验证分别见 `metrics.csv`、`font-report.json` 与 `verification.json`。
+本机证据位于 `artifacts/wristflow-ui-worktree/ui-1-bold-r2/`。`comparison.png` 为六场景总览，`sheets/` 为原尺寸对照与字号图。复现用 `prepare.py`、`render-host.sh`、`sheets.py` 与 `verify.py`。度量、字体来源哈希和验证分别见 `metrics.csv`、`font-report.json` 与 `verification.json`。
 
 ### UI-0 等值迁移验证
 

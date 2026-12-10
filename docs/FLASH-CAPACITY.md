@@ -68,7 +68,7 @@ Product净减2,917,984B（约2.78MiB），余约3.36MiB；SDK静态RAM仍253,980
 
 用 56／88 px 资源在 80／100 px 槽位居中。两套状态共节省 2,648 B 压缩载荷，单图解码面积减少 51%／23%。叠加方案复用常态图，独立烘焙增加 39,172 B 压缩载荷，另有描述符、引用和对齐，旧资源的链接变化须等 `flash_audit.py` 核算。叠加多一次圆形混合，模型中约 2,560／6,212 个非零覆盖像素。Pillow 用预先分配的图像做五轮各一万次混合，耗时中位约 43／94 µs 每图，含 Python 调用与结果分配。独立烘焙每次仍只画一张同尺寸图。该主机估计不代表黄山派的解码、混合或帧耗时。
 
-本机逐图载荷、RGB565 往返和方案差异报告在 `wristflow-ui/artifacts/ui-3-icons-host/ezip-comparison.json`。
+本机逐图载荷、RGB565 往返和方案差异报告在 `artifacts/wristflow-ui-worktree/ui-3-icons-host/ezip-comparison.json`。
 
 **链接后核算**　官方 Editor 导出后，基线 `7485c74` 与候选分别完成 Product／UI Demo 构建，由 `flash_audit.py` 读 ELF 加载跨度和 map。56 份菜单 EZIP 原始载荷为常态 37,535 B、按下态 40,190 B。链接后资源节合计 79,293 B，其中按下态 40,974 B，含描述符和对齐。旧 `breathing_icon`、`compass_icon` 仍由官方初始化引用，链接大小不变，各约 40,028 B。`compass_icon` 仍用于 UI Demo 启动器；`breathing_icon` 已无 XML 或运行时使用，从 `globals.xml` 移除须另做一次官方导出，作为后续小项。
 
