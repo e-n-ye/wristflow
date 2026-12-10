@@ -425,7 +425,7 @@
   - 选「跟随表盘」时栈有自带息屏：灰色（`fg_secondary`）104 px 时间与日期，位置同主屏，沿用 ±2 px 位移，不请求电量。息屏选择器的跟随缩略图随当前表盘显示。[AOD 专题](AOD.md#aod-follow-20261210)
   - 与选样的差异交用户判断：天气图标沿用天气应用彩色图标（选样为青绿线条），闹钟图标为图标字库铃铛（选样为闹钟钟面），日期为 20 px 次级灰（选样稍大稍亮）。
   - 官方 Editor 2.0.1 导出成功（预览中 tiny_ttf「cache not allocated」为已知预览噪声）。主机 `ctest --test-dir artifacts/ui-8c/host --output-on-failure -j 6` 105/105，覆盖编码 2 的编解码与 v12 拒绝、下一个闹钟、三表盘选择器循环、设置页一次横滑选中栈、栈息屏与完整数据渲染。与 UI-8b 的 303 张快照逐像素比较，只有选择器 2 张变化，另新增 4 张。
-  - `scripts/Build.ps1` 构建 Product（`artifacts/product/20261210-142900-234/`）和 UI Demo（`artifacts/ui_demo/20261210-143059-764/`）通过。`main.bin` 分别为 3,446,224／3,085,812 B，比 UI-8b 分别增 35,304／34,816 B，主要是 104 px 字库。未烧录，未上板。对照页为本机 `artifacts/ui-8c/compare.html`，待用户验收。
+  - `scripts/Build.ps1` 构建 Product（`artifacts/product/20261210-142900-234/`）和 UI Demo（`artifacts/ui_demo/20261210-143059-764/`）通过。`main.bin` 分别为 3,446,224／3,085,812 B，比 UI-8b 分别增 35,304／34,816 B，主要是 104 px 字库。未烧录，未上板。对照页为本机 `artifacts/ui-8c/compare.html`，用户 12/10 验收通过，三处与选样的差异按现状保留。
 
 <a id="ui-3-icon-samples-20261203"></a>
 ### UI-3 首批图标样张（12/03，历史）
