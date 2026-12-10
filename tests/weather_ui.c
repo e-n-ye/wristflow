@@ -340,6 +340,7 @@ int main(int argc, char **argv)
     click(named(screen, "weather_retry"));
     text(screen, "weather_update", "已过期 · 同步中");
     assert(lv_obj_has_flag(named(screen, "weather_retry"), LV_OBJ_FLAG_HIDDEN));
+    assert(lv_obj_get_scroll_y(named(screen, "weather_pager")) == 0);
     ticks = requested_at + WRISTFLOW_WEATHER_REQUEST_MS;
     wristflow_weather_screen_refresh(screen);
     text(screen, "weather_update", "已过期 · 同步超时");

@@ -350,10 +350,15 @@ static void attach_pages(weather_view_t *view)
     /* Header times stay hidden until the app shell supplies a valid time. */
     static const wristflow_watch_snapshot_t unknown = {.time_unavailable = true};
     wristflow_weather_screen_set_time(view->root, &unknown);
-    /* Each page shows its own back header; the app shell binds only app_back. */
+    /* Focus can move to another page's header when the retry button hides.
+     * Only the pager's own gestures should change the visible page. */
+    lv_obj_remove_flag(named(view->root, "app_back"), LV_OBJ_FLAG_SCROLL_ON_FOCUS);
     static const char *const backs[] = {"weather_back_daily", "weather_back_indices", "weather_back_sun"};
-    for (unsigned i = 0; i < sizeof backs / sizeof backs[0]; ++i)
-        lv_obj_add_event_cb(named(view->root, backs[i]), forward_back, LV_EVENT_SHORT_CLICKED, view);
+    for (unsigned i = 0; i < sizeof backs / sizeof backs[0]; ++i) {
+        lv_obj_t *back = named(view->root, backs[i]);
+        lv_obj_remove_flag(back, LV_OBJ_FLAG_SCROLL_ON_FOCUS);
+        lv_obj_add_event_cb(back, forward_back, LV_EVENT_SHORT_CLICKED, view);
+    }
     view->hourly = named(view->root, "weather_hourly_pager");
     view->daily = named(view->root, "weather_daily_pager");
     /* XML owns repeated geometry; only stable data identities are assigned here. */
