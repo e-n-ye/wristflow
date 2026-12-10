@@ -191,6 +191,28 @@ lv_obj_t * aod_content_create(lv_obj_t * parent, bool center_hidden, bool corner
         lv_label_set_text(aod_stack_date, "12月3日 周四");
         lv_obj_set_style_text_font(aod_stack_date, body_20, 0);
 
+        lv_obj_t * aod_mark = lv_obj_create(lv_obj_0);
+        lv_obj_set_name(aod_mark, "aod_mark");
+        lv_obj_set_width(aod_mark, 390);
+        lv_obj_set_height(aod_mark, 450);
+        lv_obj_set_flag(aod_mark, LV_OBJ_FLAG_HIDDEN, true);
+        lv_obj_set_flag(aod_mark, LV_OBJ_FLAG_SCROLLABLE, false);
+        lv_obj_set_flag(aod_mark, LV_OBJ_FLAG_CLICKABLE, false);
+        lv_obj_set_style_bg_opa(aod_mark, (255 * 0 / 100), 0);
+        lv_obj_set_style_border_width(aod_mark, 0, 0);
+        lv_obj_set_style_pad_all(aod_mark, 0, 0);
+        lv_obj_set_style_radius(aod_mark, 0, 0);
+        lv_obj_t * aod_mark_dial = lv_obj_create(aod_mark);
+        lv_obj_set_name(aod_mark_dial, "aod_mark_dial");
+        lv_obj_set_width(aod_mark_dial, 390);
+        lv_obj_set_height(aod_mark_dial, 450);
+        lv_obj_set_flag(aod_mark_dial, LV_OBJ_FLAG_SCROLLABLE, false);
+        lv_obj_set_flag(aod_mark_dial, LV_OBJ_FLAG_CLICKABLE, false);
+        lv_obj_set_style_bg_opa(aod_mark_dial, (255 * 0 / 100), 0);
+        lv_obj_set_style_border_width(aod_mark_dial, 0, 0);
+        lv_obj_set_style_pad_all(aod_mark_dial, 0, 0);
+        lv_obj_set_style_radius(aod_mark_dial, 0, 0);
+
         the_root = lv_obj_0;
     }
     #endif

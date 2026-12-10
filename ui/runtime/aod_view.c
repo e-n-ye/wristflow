@@ -1,5 +1,6 @@
 #include "aod_view.h"
 #include "face_date.h"
+#include "mark_dial.h"
 #include "settings_view.h"
 #include "wristflow_ui.h"
 #include <stdio.h>
@@ -153,6 +154,9 @@ lv_obj_t *wristflow_aod_settings_screen(wristflow_ui_shell_t *shell, wristflow_s
         lv_obj_set_flag(named(follow, "aod_thumb_center"), LV_OBJ_FLAG_HIDDEN, layout != WRISTFLOW_AOD_LAYOUT_CENTER);
         lv_obj_set_flag(named(follow, "aod_thumb_large"), LV_OBJ_FLAG_HIDDEN, layout != WRISTFLOW_AOD_LAYOUT_LARGE);
         lv_obj_set_flag(named(follow, "aod_thumb_stack"), LV_OBJ_FLAG_HIDDEN, layout != WRISTFLOW_AOD_LAYOUT_STACK);
+        lv_obj_set_flag(named(follow, "aod_thumb_mark"), LV_OBJ_FLAG_HIDDEN, layout != WRISTFLOW_AOD_LAYOUT_MARK);
+        if (layout == WRISTFLOW_AOD_LAYOUT_MARK)
+            wristflow_mark_dial_set(named(follow, "aod_thumb_mark"), WRISTFLOW_MARK_DIAL_AOD, true, 10, 8);
         lv_obj_update_layout(root);
         lv_obj_scroll_to_x(carousel, (int32_t)wristflow_aod_style_slot(settings.aod_style) * 266, LV_ANIM_OFF);
     } else {
@@ -272,13 +276,15 @@ void wristflow_aod_render(lv_obj_t *content, const wristflow_watch_snapshot_t *s
 {
     lv_obj_t *center = named(content, "aod_center"), *corner = named(content, "aod_corner");
     lv_obj_t *large = named(content, "aod_large"), *stack = named(content, "aod_stack");
+    lv_obj_t *mark = named(content, "aod_mark");
     lv_obj_set_flag(center, LV_OBJ_FLAG_HIDDEN, layout != WRISTFLOW_AOD_LAYOUT_CENTER);
     lv_obj_set_flag(corner, LV_OBJ_FLAG_HIDDEN, layout != WRISTFLOW_AOD_LAYOUT_CORNER);
     lv_obj_set_flag(large, LV_OBJ_FLAG_HIDDEN, layout != WRISTFLOW_AOD_LAYOUT_LARGE);
     lv_obj_set_flag(stack, LV_OBJ_FLAG_HIDDEN, layout != WRISTFLOW_AOD_LAYOUT_STACK);
+    lv_obj_set_flag(mark, LV_OBJ_FLAG_HIDDEN, layout != WRISTFLOW_AOD_LAYOUT_MARK);
     static const int8_t shifts[][2] = {{-2,-2}, {2,-2}, {2,2}, {-2,2}};
     lv_obj_t *shown = layout == WRISTFLOW_AOD_LAYOUT_CENTER ? center : layout == WRISTFLOW_AOD_LAYOUT_CORNER ? corner :
-        layout == WRISTFLOW_AOD_LAYOUT_LARGE ? large : stack;
+        layout == WRISTFLOW_AOD_LAYOUT_LARGE ? large : layout == WRISTFLOW_AOD_LAYOUT_STACK ? stack : mark;
     lv_obj_set_pos(shown, shifts[displacement % 4][0], shifts[displacement % 4][1]);
     if (layout == WRISTFLOW_AOD_LAYOUT_LARGE) {
         render_large(content, snapshot);
@@ -286,6 +292,11 @@ void wristflow_aod_render(lv_obj_t *content, const wristflow_watch_snapshot_t *s
     }
     if (layout == WRISTFLOW_AOD_LAYOUT_STACK) {
         render_stack(content, snapshot);
+        return;
+    }
+    if (layout == WRISTFLOW_AOD_LAYOUT_MARK) {
+        wristflow_mark_dial_set(named(content, "aod_mark_dial"), WRISTFLOW_MARK_DIAL_AOD,
+            !snapshot->time_unavailable, snapshot->hour_24, snapshot->minute);
         return;
     }
     bool centred = layout == WRISTFLOW_AOD_LAYOUT_CENTER;

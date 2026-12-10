@@ -423,6 +423,53 @@ lv_obj_t * face_thumbnail_create(lv_obj_t * parent, bool simple)
         lv_label_set_text(lv_label_3, "07:00");
         lv_obj_set_style_text_font(lv_label_3, body_20, 0);
 
+        lv_obj_t * thumb_mark = lv_obj_create(lv_obj_0);
+        lv_obj_set_name(thumb_mark, "thumb_mark");
+        lv_obj_set_x(thumb_mark, 0);
+        lv_obj_set_y(thumb_mark, 0);
+        lv_obj_set_width(thumb_mark, 234);
+        lv_obj_set_height(thumb_mark, 280);
+        lv_obj_set_flag(thumb_mark, LV_OBJ_FLAG_HIDDEN, true);
+        lv_obj_set_flag(thumb_mark, LV_OBJ_FLAG_SCROLLABLE, false);
+        lv_obj_set_flag(thumb_mark, LV_OBJ_FLAG_CLICKABLE, false);
+        lv_obj_set_style_bg_opa(thumb_mark, (255 * 0 / 100), 0);
+        lv_obj_set_style_border_width(thumb_mark, 0, 0);
+        lv_obj_set_style_pad_all(thumb_mark, 0, 0);
+        lv_obj_set_style_radius(thumb_mark, 0, 0);
+        lv_obj_set_style_text_color(thumb_mark, FG_PRIMARY, 0);
+        lv_obj_t * lv_obj_24 = lv_obj_create(thumb_mark);
+        lv_obj_set_x(lv_obj_24, 105);
+        lv_obj_set_y(lv_obj_24, 216);
+        lv_obj_set_width(lv_obj_24, 24);
+        lv_obj_set_height(lv_obj_24, 20);
+        lv_obj_set_flag(lv_obj_24, LV_OBJ_FLAG_SCROLLABLE, false);
+        lv_obj_set_flag(lv_obj_24, LV_OBJ_FLAG_CLICKABLE, false);
+        lv_obj_set_style_bg_color(lv_obj_24, BG_SURFACE_PRESSED, 0);
+        lv_obj_set_style_bg_opa(lv_obj_24, (255 * 100 / 100), 0);
+        lv_obj_set_style_border_width(lv_obj_24, 0, 0);
+        lv_obj_set_style_radius(lv_obj_24, 5, 0);
+        lv_obj_set_style_pad_all(lv_obj_24, 0, 0);
+        lv_obj_t * lv_label_4 = lv_label_create(lv_obj_24);
+        lv_obj_set_x(lv_label_4, 0);
+        lv_obj_set_y(lv_label_4, 2);
+        lv_obj_set_width(lv_label_4, 24);
+        lv_label_set_text(lv_label_4, "3");
+        lv_obj_set_style_text_font(lv_label_4, aod_preview_14, 0);
+        lv_obj_set_style_text_align(lv_label_4, LV_TEXT_ALIGN_CENTER, 0);
+
+        lv_obj_t * thumb_mark_dial = lv_obj_create(thumb_mark);
+        lv_obj_set_name(thumb_mark_dial, "thumb_mark_dial");
+        lv_obj_set_x(thumb_mark_dial, 0);
+        lv_obj_set_y(thumb_mark_dial, 0);
+        lv_obj_set_width(thumb_mark_dial, 234);
+        lv_obj_set_height(thumb_mark_dial, 280);
+        lv_obj_set_flag(thumb_mark_dial, LV_OBJ_FLAG_SCROLLABLE, false);
+        lv_obj_set_flag(thumb_mark_dial, LV_OBJ_FLAG_CLICKABLE, false);
+        lv_obj_set_style_bg_opa(thumb_mark_dial, (255 * 0 / 100), 0);
+        lv_obj_set_style_border_width(thumb_mark_dial, 0, 0);
+        lv_obj_set_style_pad_all(thumb_mark_dial, 0, 0);
+        lv_obj_set_style_radius(thumb_mark_dial, 0, 0);
+
         the_root = lv_obj_0;
     }
     #endif

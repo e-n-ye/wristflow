@@ -145,6 +145,20 @@ int main(int argc,char **argv)
     pointer.point=(lv_point_t){100,230};pointer.state=LV_INDEV_STATE_PRESSED;advance(32);
     pointer.point.x=270;advance(32);pointer.state=LV_INDEV_STATE_RELEASED;advance(32);
     back();assert(settings().aod_style==WRISTFLOW_AOD_CORNER);
+    /* 12/10 UI-8d: with 「刻」 chosen, 「跟随表盘」 previews its outlined-hand AOD. */
+    assert(!strcmp(wristflow_ui_shell_watchface_id(shell),"large"));
+    assert(wristflow_ui_shell_set_watchface(shell,&wristflow_mark_watchface));advance(32);
+    press("display_aod_styles");
+    for(unsigned drag=0;drag<2;++drag){
+        pointer.point=(lv_point_t){100,230};pointer.state=LV_INDEV_STATE_PRESSED;advance(32);
+        for(int x=120;x<=340;x+=20){pointer.point.x=x;advance(32);}
+        pointer.state=LV_INDEV_STATE_RELEASED;advance(480);
+    }
+    assert(lv_obj_get_scroll_x(named(lv_screen_active(),"aod_carousel"))==0);
+    assert(!lv_obj_has_flag(named(named(lv_screen_active(),"aod_style_0"),"aod_thumb_mark"),LV_OBJ_FLAG_HIDDEN));
+    assert(lv_obj_has_flag(named(named(lv_screen_active(),"aod_style_0"),"aod_thumb_large"),LV_OBJ_FLAG_HIDDEN));
+    snapshot("styles_mark");back();
+    assert(wristflow_ui_shell_set_watchface(shell,&wristflow_default_watchface));advance(32);
     uint8_t bytes[WRISTFLOW_SETTINGS_BYTES];prefs=settings();assert(wristflow_settings_encode(&prefs,bytes));
     wristflow_settings_t restored=wristflow_settings_default();assert(wristflow_settings_decode(&restored,bytes,sizeof bytes));
     assert(wristflow_settings_equal(&prefs,&restored));
@@ -165,6 +179,9 @@ int main(int argc,char **argv)
     assert(lv_obj_has_flag(named(content,"aod_large"),LV_OBJ_FLAG_HIDDEN) && !lv_obj_has_flag(named(content,"aod_stack"),LV_OBJ_FLAG_HIDDEN));
     snprintf(expected,sizeof expected,"%02u:%02u",clock.hour_24,clock.minute);
     assert(!strcmp(lv_label_get_text(named(content,"aod_stack_time")),expected));
+    wristflow_aod_render(content,&clock,WRISTFLOW_AOD_LAYOUT_MARK,0);advance(32);snapshot("resident_mark");
+    assert(lv_obj_has_flag(named(content,"aod_stack"),LV_OBJ_FLAG_HIDDEN) && !lv_obj_has_flag(named(content,"aod_mark"),LV_OBJ_FLAG_HIDDEN));
+    assert(lv_obj_get_user_data(named(content,"aod_mark_dial"))==(void *)(uintptr_t)(clock.hour_24*60U+clock.minute+1U));
     clock=wristflow_product_snapshot(true,WRISTFLOW_TIME_MAX);
     wristflow_aod_render(content,&clock,WRISTFLOW_AOD_LAYOUT_CORNER,2);advance(32);snapshot("resident_2099");
     assert(!strcmp(lv_label_get_text(named(content,"aod_corner_date")),"1/1"));
@@ -177,6 +194,8 @@ int main(int argc,char **argv)
     assert(!strcmp(lv_label_get_text(named(content,"aod_large_hour")),"--") &&
         !strcmp(lv_label_get_text(named(content,"aod_large_minute")),"--") &&
         lv_obj_has_flag(named(content,"aod_large_date"),LV_OBJ_FLAG_HIDDEN));
+    wristflow_aod_render(content,&clock,WRISTFLOW_AOD_LAYOUT_MARK,2);advance(32);snapshot("mark_unknown");
+    assert(lv_obj_get_user_data(named(content,"aod_mark_dial"))==NULL);
     /* 12/10 UI-8c: a fully populated 「栈」 face for appearance review. */
     lv_obj_t *face_screen=lv_obj_create(NULL);lv_screen_load(face_screen);
     lv_obj_t *face=wristflow_stack_watchface.create(face_screen);assert(face);
@@ -200,5 +219,17 @@ int main(int argc,char **argv)
     face_state=(wristflow_face_status_t){0};wristflow_stack_watchface.status(face,&face_state);advance(32);
     assert(lv_obj_has_flag(named(face,"stack_bluetooth"),LV_OBJ_FLAG_HIDDEN) &&
         !strcmp(lv_label_get_text(named(face,"stack_alarm_time")),"--:--"));
+    /* 12/10 UI-8d: the 「刻」 face with the same sample data. */
+    lv_obj_t *mark_screen=lv_obj_create(NULL);lv_screen_load(mark_screen);
+    lv_obj_t *mark=wristflow_mark_watchface.create(mark_screen);assert(mark);
+    wristflow_mark_watchface.update(mark,&clock);advance(32);snapshot("mark_full");
+    assert(!strcmp(lv_label_get_text(named(mark,"mark_date")),"3"));
+    assert(!strcmp(lv_label_get_text(named(mark,"mark_steps")),"6248 步"));
+    assert(lv_obj_get_user_data(named(mark,"mark_dial"))==(void *)(uintptr_t)(10U*60U+8U+1U));
+    clock.time_unavailable=true;steps->total_valid=false;
+    wristflow_mark_watchface.update(mark,&clock);advance(32);snapshot("mark_unknown_face");
+    assert(lv_obj_has_flag(named(mark,"mark_date_box"),LV_OBJ_FLAG_HIDDEN) &&
+        lv_obj_get_user_data(named(mark,"mark_dial"))==NULL &&
+        !strcmp(lv_label_get_text(named(mark,"mark_steps")),"-- 步"));
     lv_deinit();return 0;
 }

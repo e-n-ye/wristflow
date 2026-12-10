@@ -22,5 +22,7 @@
             <lv_label x="16" y="42" width="200" text="10:08" style_text_font="value_36" />
             <lv_label x="18" y="90" width="196" text="12月3日 周四" style_text_font="aod_preview_14" />
         </lv_obj>
+        <!-- 12/10 UI-8d: 「跟随表盘」 preview of the 「刻」 AOD; runtime draws the dial. -->
+        <lv_obj name="aod_thumb_mark" x="2" y="8" width="228" height="264" hidden="true" scrollable="false" clickable="false" style_bg_opa="0%" style_border_width="0" style_pad_all="0" style_radius="0" />
     </view>
 </component>

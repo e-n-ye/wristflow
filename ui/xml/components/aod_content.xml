@@ -22,5 +22,9 @@
             <lv_label name="aod_stack_time" x="24" y="88" width="342" text="10:08" style_text_font="display_104" />
             <lv_label name="aod_stack_date" x="24" y="180" width="342" text="12月3日 周四" style_text_font="body_20" />
         </lv_obj>
+        <!-- 12/10 UI-8d: 「刻」 resident AOD, quarter ticks and outlined hands drawn at runtime. -->
+        <lv_obj name="aod_mark" width="390" height="450" hidden="true" scrollable="false" clickable="false" style_bg_opa="0%" style_border_width="0" style_pad_all="0" style_radius="0">
+            <lv_obj name="aod_mark_dial" width="390" height="450" scrollable="false" clickable="false" style_bg_opa="0%" style_border_width="0" style_pad_all="0" style_radius="0" />
+        </lv_obj>
     </view>
 </component>
