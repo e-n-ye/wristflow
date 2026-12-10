@@ -34,7 +34,8 @@ static lv_obj_t *part(lv_obj_t *splash, const char *name)
 
 int main(int argc, char **argv)
 {
-    assert(argc == 2);
+    /* Optional argv[2]: dump the whole animation every 40 ms (README GIF source). */
+    assert(argc == 2 || argc == 3);
     lv_init();
     lv_display_t *display = lv_display_create(390, 450);
     assert(display);
@@ -64,6 +65,14 @@ int main(int argc, char **argv)
     for (size_t i = 0; i < sizeof frames / sizeof frames[0]; ++i) {
         wristflow_boot_splash_seek(splash, frames[i].ms);
         snapshot(splash, argv[1], frames[i].name);
+    }
+    if (argc == 3) {
+        for (uint32_t ms = 0; ms <= WRISTFLOW_BOOT_SPLASH_MS; ms += 40) {
+            char name[32];
+            snprintf(name, sizeof name, "frame_%04u", (unsigned)ms);
+            wristflow_boot_splash_seek(splash, ms);
+            snapshot(splash, argv[2], name);
+        }
     }
 
     /* Text is fully in by 400 ms while the line is still opening from the centre. */

@@ -1,5 +1,33 @@
 # 首页素材说明
 
+<a id="host-renders-20261210"></a>
+## 2026-12-10 起：全部改用主机渲染
+
+用户 12/10 决定 README 不再展示实机照片，改用电脑端主机 LVGL 渲染；开机动画也由渲染生成。下表 8 个文件是 README 现在引用的全部界面素材，由 [`scripts/readme_media.py`](../../scripts/readme_media.py) 从主线 `fdbe1db` 的主机测试输出生成：每块屏幕都是 390×450 原始像素，只是贴在 `#1C1E21` 底色上排列，没有缩放、裁切或修饰。动图来自 `boot_splash_ui <renders> <frames>` 按 40 ms 逐帧导出的 38 帧（0–1480 ms），末尾加 700 ms 黑帧后循环；保持段相同的相邻帧由 Pillow 合并为一帧并累加时长，成品 28 帧，总时长不变；GIF 每帧量化为 128 色，渐变边缘可能有轻微色阶。OTA 一组来自 #397 的固件代码主机渲染（`*-i.png`，本机 `artifacts/worktree-evidence-20261210/codex-ota-display-ring-a/`）。各源文件的 SHA-256 记录在 [manifest.json](manifest.json) 的 `renders_20261210`。
+
+画面中的时间、步数、天气、航向、通知等是测试夹具或演示输入，不是设备读数；渲染不证明设备上正在运行这一版本。12/10 第三轮验收时操作者拍的实机照片只留在本机 `artifacts/readme-photos-20261210/` 作参考，不进入仓库。
+
+| 文件 | 内容 | 源渲染 |
+|---|---|---|
+| [watchfaces.png](watchfaces.png) | 四款表盘：大字、栈、刻、简洁 | `apps_large`、`apps_stack`、`apps_mark`、`apps_simple` |
+| [boot-splash.gif](boot-splash.gif) | 开机动画，约 1.5 s，版本号为测试值 `2026121005` | `boot_splash_ui` 逐帧 |
+| [home-cards.png](home-cards.png) | 主页卡片：演示数据的步数半屏、倒计时和呼吸卡；无数据的默认第 1、3 页。步数目标为测试值，Product 目前没有目标来源 | `home_cards_steps_countdown_breathing`、`product_cards_1`、`product_cards_3` |
+| [control-notify.png](control-notify.png) | 控制中心、通知分组列表和详情；找手机、排水图标不代表已实现 | `navigation_control_center`、`notify_grouped_list`、`notify_detail` |
+| [menus.png](menus.png) | 网格菜单、列表菜单、设置首页 | `product_grid`、`product_list`、`settings_root` |
+| [apps.png](apps.png) | 天气、活力、呼吸、倒计时、秒表、闹钟、指南针、2048；指南针 0° 为演示输入，设备当前取不到有效方向 | `weather_current_sunny`、`activity-overview`、`breathing_inhale_large`、`countdown_running`、`stopwatch_paused_laps`、`alarm_list`、`compass_north`、`2048-play` |
+| [aod.png](aod.png) | 息屏三种样式：大字描边、栈、刻 | `aod_resident_large`、`aod_resident_stack`、`aod_resident_mark` |
+| [ota.png](ota.png) | 接收器等待连接、接收 46%，以及 Product 的升级成功提示 | `wait-i`、`receive-i`、`success-i` |
+
+复现：先用 `cmake -S tests -B <build> -G Ninja` 构建并跑 CTest 得到 `<build>/renders`，再运行 `<build>/boot_splash_ui.exe <build>/renders <frames>` 导出逐帧，最后运行
+
+```powershell
+uv run --no-project --with pillow==11.3.0 python scripts/readme_media.py --renders <build>/renders --frames <frames> --ota <ota png dir> --out docs/media
+```
+
+`b-r2-thin-section.png` 仍由 README 的硬件段引用，说明见下方原表。下方其余照片和截图是 10/25–12/02 的历史素材，README 已不再引用，文件暂留以保持旧提交和外部链接可追溯。
+
+## 2026-10-25 首版与 12/02 补充（历史）
+
 本目录保存 README 直接展示的精选素材。2026-10-25首版使用用户当日提供的5张原型照片及已有7张WristFlow主机 LVGL／UI Demo 渲染截图，未引入第三方项目照片、Redmi参考图或个人通知。PNG副本逐字节复制；JPEG发布副本仅移除APP1／APP13／注释元数据，原始编码图像扫描字节保持一致，没有裁切、缩放、合成或修饰画面。原分辨率JPEG原件保留在本机`artifacts/showcase-20261025/photo-originals/`，不依赖临时剪贴板路径接续。
 
 | 文件 | 内容与类型 | 所属记录 |
