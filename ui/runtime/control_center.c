@@ -49,6 +49,8 @@ static void action(lv_event_t *event)
     if (wristflow_ui_shell_navigation(view->shell)->surface != WRISTFLOW_SURFACE_CONTROLS ||
         wristflow_ui_shell_reminder_active(view->shell) || wristflow_ui_shell_charging_active(view->shell) ||
         lv_obj_find_by_name(view->root, "settings_confirm")) return;
+    /* The panel cannot scroll, so LVGL still clicks the button a swipe began on. */
+    if (wristflow_ui_shell_pointer_dragged(view->shell)) return;
     lv_obj_t *target = lv_event_get_current_target_obj(event);
     const char *name = lv_obj_get_name(target);
     bool long_press = lv_event_get_code(event) == LV_EVENT_LONG_PRESSED;

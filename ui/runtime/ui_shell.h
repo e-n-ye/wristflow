@@ -167,6 +167,9 @@ bool wristflow_ui_shell_filter_touch(wristflow_ui_shell_t *shell, bool pressed);
 /* Pass each post-filter sample before LVGL dispatches pointer events. */
 void wristflow_ui_shell_track_pointer(wristflow_ui_shell_t *shell, lv_indev_t *input,
     const lv_indev_data_t *data);
+/* True from the sample that moves the current or last press past the tap
+ * threshold until the next press; non-scrolling views use it to drop taps. */
+bool wristflow_ui_shell_pointer_dragged(const wristflow_ui_shell_t *shell);
 wristflow_display_phase_t wristflow_ui_shell_display_phase(const wristflow_ui_shell_t *shell);
 bool wristflow_ui_shell_keep_awake(wristflow_ui_shell_t *shell, unsigned minutes);
 unsigned wristflow_ui_shell_keep_minutes(const wristflow_ui_shell_t *shell);
