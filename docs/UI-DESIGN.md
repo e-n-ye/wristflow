@@ -436,6 +436,13 @@
   - 官方 Editor 2.0.1 导出成功。主机 `ctest --test-dir artifacts/ui-8d/host --output-on-failure -j 6` 105/105，覆盖编码 3 的编解码与 v12 拒绝、四表盘选择器循环与应用、刻息屏与跟随预览、完整数据与未校时渲染。与 UI-8c 的 307 张快照逐像素比较，只有选择器 2 张变化，另新增 7 张。
   - `scripts/Build.ps1` 构建 Product（`artifacts/product/20261210-145045-481/`）和 UI Demo（`artifacts/ui_demo/20261210-145241-971/`）通过。`main.bin` 分别为 3,454,304／3,093,628 B，比 UI-8c 分别增 8,080／7,816 B。未烧录，未上板。对照页为本机 `artifacts/ui-8d/compare.html`，待用户验收。
 
+- <a id="ui-round-fixes-20261210"></a>**整轮审查收尾小修（12/10）**　用户查看整轮新旧对照页（本机 `artifacts/ui-round-review-20261210/index.html`，583ee63 对当前候选共 326 个画面）后提出三处，本批由主会话改 XML 和生成脚本，用户官方导出。
+  - **组件编辑页图标**：第 6b 批只改了主页卡片，编辑页缩略卡仍是字体图标。`scripts/generate_card_icons.py` 增加 28×28 一档（`card_icon_<app>_28`／`_white_28`，与 56 px 同比例，同样做 RGB565 预取整），`editor_card.xml` 加 28 px `icon_image` 槽。`components.c` 按图标槽宽度选 28 或 56 px 图，没有图的应用和空槽「+」仍用字体。
+  - **秒表分圈行**：用户觉得原样更舒服，决定改回胶囊：高 56、圆角 28、白色旗子，底色用统一后的 `bg_surface`，行距 64。
+  - **日升日落**：用户要求地平线改虚线，弧线两端穿到地平线下。`scripts/Generate-Weather-Sun.py` 改为整幅 `#6B6B6B` 虚线（6 px 实、6 px 空）及两端 30 px 的 `#4A4A4A` 下延段，日间蓝弧和太阳点位置不变。
+  - **验证**：官方 Editor 2.0.1 导出成功。主机 `ctest --test-dir artifacts/ui-round-fixes/host --output-on-failure -j 6` 105/105。`component_editor` 新增编辑卡 28 px 图断言，`weather_ui` 的贴图像素断言改为虚线与下延段。`scripts/Build.ps1` 构建 Product（`artifacts/product/20261210-152832-976/`）和 UI Demo（`artifacts/ui_demo/20261210-153126-716/`）通过，`main.bin` 分别为 3,464,800／3,104,132 B，比 UI-8d 各增约 10.5 KB，主要是 22 张小图标。未烧录，未上板。
+  - **另行登记**：OTA 页面不在本轮统一范围内（由 `apps/ota_loader` 单独绘制），进出升级的衔接不顺；长按开机要松手才开机，用户希望按到时长即亮屏，然后播放开机动画，并配振动或语音反馈。机制交 GPT 后端收尾，OTA 页外观和开机动画画面由主会话设计。
+
 <a id="ui-3-icon-samples-20261203"></a>
 ### UI-3 首批图标样张（12/03，历史）
 
