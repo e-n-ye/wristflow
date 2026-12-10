@@ -54,6 +54,8 @@ SCOPE = {"install": "first-install-receiver-journal-boot-and-enter",
          "restore-display-pair-2026112001": "restore-original-display-pair-restart-stable-b-2026112001",
          "restore": "restore-first-install-and-start-original",
          "restore-with-b": "restore-first-install-and-owned-b-extents-and-start-original"}
+DISPLAY_PAIR_SCOPE = {"install-display-pair-current": "install-verified-display-pair-restart-stable",
+                      "restore-display-pair-current": "restore-same-window-display-pair-restart-stable"}
 APP = "10560604d08b7951516a1b0b7914b8f6ffa22427a6a373e8f0ad1cc3f432d28d"
 APP_EVIDENCE = ROOT / "docs/evidence/2026-11-03/battery-usable-curve.json"
 STUB = ROOT / "vendor/SiFli-SDK/tools/uart_download/file/ram_patch_52X.bin"
@@ -98,6 +100,22 @@ class AppSimulation(Simulation):
         return super().write(wire)
 
 
+class PairStatus(RecordedClient):
+    COMMAND_PATTERN = r"wf_ota status"
+    BOOT_MARKERS = ChargeStop.BOOT_MARKERS
+
+
+def pair_snapshot_guard(client, records, replies, deadline):
+    status = PairStatus(client.transport, client.raw, client.journal, client.cancel, timeout=6)
+    lines = status.request("wf_ota status", lambda line: "[ota-usb] protocol=" in line, deadline=deadline)
+    receipts = [line[line.rindex("[ota-usb] "):] for line in lines if "[ota-usb] " in line]
+    match = re.fullmatch(r"\[ota-usb\] protocol=1 slot=([AB]) release=([1-9][0-9]*) trial=0 services=1",
+                         receipts[0]) if len(receipts) == 1 else None
+    require(match is not None, "No fresh, unambiguous stable Product status")
+    replies["pair_stable"] = [ord(match[1]) - ord("A"), int(match[2])]
+    inhibit(client, records, replies, deadline)
+
+
 def app_worker(cfg):
     out, phase = Path(cfg["root"]), cfg["phase"]
     require(phase in ("before","after"), "Unknown application phase")
@@ -106,9 +124,11 @@ def app_worker(cfg):
     display_pair = (cfg["action"] in ("install-display-pair", "restore-display-pair", "install-display-pair-2026112001") and
                     cfg["authorization"] == SCOPE[cfg["action"]])
     display_current = display_pair and cfg["action"] == "install-display-pair-2026112001"
+    pair_live = cfg["action"] == "install-display-pair-current" and phase == "before"
     boot_source = cfg.get("health_boot")
     require(not boot_source or combined or display_pair, "Unexpected firmware boot evidence")
-    mode = "display-b-2026112001-product" if display_current else "06-product" if boot_source else "original-cyclelog"
+    mode = ("display-pair-current-product" if pair_live else "display-b-2026112001-product" if display_current else
+            "06-product" if boot_source else "original-cyclelog")
     journal = Journal(out / ("app-"+phase),binding=cfg,mode=mode)
     cancel = FileCancel(out/"cancel")
     deadline = time.monotonic()+65
@@ -125,14 +145,15 @@ def app_worker(cfg):
     else:
         allowed = ((cfg["action"] == "return-original" and phase == "after" and
                     cfg["authorization"] == "return-original-after-incomplete-backup") or
-                   combined or (cfg["action"] in SCOPE and cfg["authorization"]==SCOPE[cfg["action"]]) or
+                   combined or (pair_live and cfg["authorization"] == DISPLAY_PAIR_SCOPE[cfg["action"]]) or
+                   (cfg["action"] in SCOPE and cfg["authorization"]==SCOPE[cfg["action"]]) or
                    (cfg["action"]=="ordinary-a-window" and phase=="before" and
                     cfg["authorization"]=="trace-ordinary-a-68k-and-restore"))
         require(os.name=="nt" and allowed, "Explicit device window required")
-        if boot_source:
+        if boot_source or pair_live:
             if display_current:
                 display_b_reference(Path(boot_source).read_bytes())
-            else:
+            elif boot_source:
                 from lab_check import check_build
                 media = Path(boot_source)
                 raw = (media/"startup-uart.bin").read_bytes()
@@ -152,8 +173,10 @@ def app_worker(cfg):
             _, identity=prepare_capture(ROOT/f["result"],ROOT/f["flash"],APP,"COM5","1-1.1",True,
                                         build_archive=ROOT/f["archive"]["path"],recorded_root=ROOT)
         device=BoundedSerial("COM5",phase,journal,check,identity)
-    return application(phase,device,journal,SimpleNamespace(cancelled=cancel),identity,cycle=not boot_source,
-                       before_close=inhibit if phase=="before" or cfg["action"] in ("trace-trial-b",dma.ENTRY) else None)
+    return application(phase,device,journal,SimpleNamespace(cancelled=cancel),identity,cycle=not (boot_source or pair_live),
+                       before_close=pair_snapshot_guard if pair_live else
+                       inhibit if phase=="before" or cfg["action"] in ("trace-trial-b",dma.ENTRY) else None,
+                       retry_power_interleave=pair_live)
 
 
 def run_owned(argv, directory, console, cancel, seconds, *, observe=None):

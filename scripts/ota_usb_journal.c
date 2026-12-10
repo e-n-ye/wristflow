@@ -19,11 +19,23 @@ static uint32_t le32(const uint8_t *p)
 int main(int argc, char **argv)
 {
     uint8_t pair[16384], manifest[336], ready[WF_OTA_AB_BYTES];
-    if (argc != 5 || !read_exact(argv[1], pair, sizeof pair) ||
-        !read_exact(argv[2], manifest, sizeof manifest) || memcmp(manifest, "WFR1", 4)) return 1;
+    bool inspect = argc == 3 && !strcmp(argv[1], "--inspect-stable");
+    if ((!inspect && argc != 5) || !read_exact(argv[inspect ? 2 : 1], pair, sizeof pair)) return 1;
     wf_ota_ab_state_t current, next;
     int selected = wf_ota_ab_select(&current, pair, WF_OTA_AB_BYTES, pair + 8192, WF_OTA_AB_BYTES);
     if (selected < 0 || current.phase != WF_OTA_AB_STABLE || current.generation > UINT32_MAX - 3) return 1;
+    if (inspect) {
+        /* A pair-only window is not a journal repair. Require both records and
+         * the same erased padding written by the ordinary A/B installer. */
+        wf_ota_ab_state_t unused;
+        for (unsigned offset = 0; offset < sizeof pair; offset += 8192) {
+            if (!wf_ota_ab_decode(&unused, pair + offset, WF_OTA_AB_BYTES)) return 1;
+            for (unsigned i = WF_OTA_AB_BYTES; i < 8192; ++i)
+                if (pair[offset + i] != 0xff) return 1;
+        }
+        return printf("%u %u %u\n", current.stable, (unsigned)selected, current.generation) < 0;
+    }
+    if (!read_exact(argv[2], manifest, sizeof manifest) || memcmp(manifest, "WFR1", 4)) return 1;
     wf_ota_ab_image_t candidate = {.bytes = le32(manifest + 40), .release = le32(manifest + 44)};
     memcpy(candidate.sha256, manifest + 48, 32);
     if (!wf_ota_ab_stage(&next, &current, &candidate) || !wf_ota_ab_encode(&next, ready)) return 1;
