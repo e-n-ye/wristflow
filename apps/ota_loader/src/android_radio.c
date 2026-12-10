@@ -100,6 +100,7 @@ static bool poll_key_return(void)
     wf_ota_display_exit_progress(complete ? 100 : percent);
     if (!complete || !wf_ota_loader_has_stable()) return false;
     rt_kprintf("[ota-radio] side key, returning to boot selection\n");
+    wf_ota_display_before_reset();
     HAL_PMU_Reboot();
     return true;
 }
@@ -223,7 +224,11 @@ static void wait_after_startup_failure(wf_ota_display_phase_t phase)
         rt_thread_mdelay(KEY_POLL_MS);
         if (rt_tick_get() - last > rt_tick_from_millisecond(WF_OTA_IDLE_TIMEOUT_MS)) {
             last = rt_tick_get();
-            if (wf_ota_loader_has_stable()) { HAL_PMU_Reboot(); return; }
+            if (wf_ota_loader_has_stable()) {
+                wf_ota_display_before_reset();
+                HAL_PMU_Reboot();
+                return;
+            }
         }
     }
 }
@@ -326,6 +331,7 @@ static void worker(void *unused)
             if (wf_ota_loader_has_stable()) {
                 if (m) rt_free(m);
                 rt_kprintf("[ota-radio] inactive, returning to boot selection\n");
+                wf_ota_display_before_reset();
                 HAL_PMU_Reboot(); return;
             }
         }
@@ -360,7 +366,10 @@ static void worker(void *unused)
                     rt_free(m);
                     rt_kprintf("[ota-ready] release=%u bytes=%u trial committed\n", r.image.release, r.image.bytes);
                     wf_ota_display_publish(WF_OTA_REBOOTING, 100);
-                    rt_thread_mdelay(1000); HAL_PMU_Reboot(); return;
+                    rt_thread_mdelay(850);
+                    wf_ota_display_before_reset();
+                    HAL_PMU_Reboot();
+                    return;
                 }
                 rt_kprintf("[ota-radio] local install failed; inspect slots and journal\n");
                 wf_ota_display_publish(WF_OTA_INSTALL_FAILED, 0);

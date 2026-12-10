@@ -1177,7 +1177,8 @@ int main(void)
     rt_device_t lcd = rt_device_find("lcd");
     RT_ASSERT(lcd);
     lcd_on = true;
-    if (key_boot) {
+    bool ota_boot_transition = wf_product_ota_boot_transition();
+    if (key_boot || ota_boot_transition) {
         uint8_t dark = 0;
         (void)rt_device_control(lcd, RTGRAPHIC_CTRL_SET_BRIGHTNESS, &dark);
         defer_brightness = true;
@@ -1242,6 +1243,13 @@ int main(void)
     bool charger_started = (!hibernate_boot || lcd_idle(lcd)) && wristflow_product_charger_service_start();
     if (!charger_started) rt_kprintf("[charger] control service unavailable; no manual start\n");
     wf_product_ota_start(shell, power_started && steps_started && charger_started);
+    if (ota_boot_transition) {
+        lv_refr_now(NULL);
+        bool drained = panel_drain(lcd);
+        defer_brightness = false;
+        set_brightness(wake_brightness, lcd);
+        rt_kprintf("[ota-display] product_frame tick=%lu drained=%u\n", (unsigned long)rt_tick_get(), drained);
+    }
 #ifdef WF_OTA_PRODUCT
     if (steps_started && charger_started) wristflow_ui_shell_bind_shutdown(shell, request_shutdown);
 #endif
