@@ -40,6 +40,7 @@ typedef struct {
 } wristflow_alarm_schedule_t;
 
 uint32_t wristflow_alarm_local_day(uint32_t utc);
+uint32_t wristflow_alarm_schedule_next(const wristflow_alarm_schedule_t *state);
 bool wristflow_alarm_data_valid(const wristflow_alarm_data_t *data);
 void wristflow_alarm_schedule_init(wristflow_alarm_schedule_t *state);
 /* First observation, RTC revision/validity changes and detected discontinuities

@@ -721,12 +721,11 @@ static void face_status(const wristflow_ui_shell_t *shell, wristflow_face_status
     if (!port || !port->read || shell->snapshot.time_unavailable) return;
     wristflow_alarm_snapshot_t alarms;
     port->read(port->context, &alarms);
-    uint32_t day = (uint32_t)(((uint64_t)shell->snapshot.utc_seconds + 28800U) / 86400U);
-    wristflow_alarm_t next;
-    if (!wristflow_alarm_next(&alarms.alarms, day, shell->snapshot.hour_24 * 60U + shell->snapshot.minute, &next))
-        return;
+    if (!alarms.time_valid || alarms.next_utc <= shell->snapshot.utc_seconds) return;
+    wristflow_watch_snapshot_t next = wristflow_product_snapshot(true, alarms.next_utc);
+    if (next.time_unavailable) return;
     status->alarm_valid = true;
-    status->alarm_hour = next.hour;
+    status->alarm_hour = next.hour_24;
     status->alarm_minute = next.minute;
 }
 
@@ -1567,7 +1566,12 @@ bool wristflow_ui_shell_countdown_event(wristflow_ui_shell_t *shell)
 { return wristflow_ui_shell_reminder_event(shell); }
 
 bool wristflow_ui_shell_reminder_event(wristflow_ui_shell_t *shell)
-{ return shell && wristflow_apps_reminder_event(shell->apps); }
+{
+    if (!shell) return false;
+    bool started = wristflow_apps_reminder_event(shell->apps);
+    refresh_face_status(shell);
+    return started;
+}
 
 bool wristflow_ui_shell_replace_reminder(wristflow_ui_shell_t *shell, lv_obj_t *content)
 {

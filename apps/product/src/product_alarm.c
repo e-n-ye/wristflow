@@ -109,6 +109,7 @@ static void read_state(void *context, wristflow_alarm_snapshot_t *copy)
     copy->alarms = state.data.alarms;
     memcpy(copy->pending, state.pending, sizeof copy->pending);
     copy->time_valid = state.time_valid; copy->storage_failed = storage_failed;
+    copy->next_utc = wristflow_alarm_schedule_next(&state);
     rt_mutex_release(&lock);
 }
 static bool ack(void *context, uint32_t id, uint32_t sequence)

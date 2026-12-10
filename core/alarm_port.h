@@ -6,6 +6,7 @@ typedef struct {
     wristflow_alarms_t alarms;
     wristflow_alarm_pending_t pending[WRISTFLOW_ALARM_CAPACITY];
     bool time_valid, storage_failed;
+    uint32_t next_utc; /* Earliest planned alarm, or zero. */
 } wristflow_alarm_snapshot_t;
 /* UI-thread command copies a draft. Product commits only after background
  * storage verification; read is a synchronized copy, never an expiry driver. */
