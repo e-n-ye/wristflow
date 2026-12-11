@@ -23,6 +23,62 @@ Product 使用黑底居中提示。「正在准备更新」「正在完成更新
 
 Product [开机动画接入](PM-EVENT-WAKE.md#boot-splash-integration)后，试启动和稳定重启的首帧均为开机动画。动画删除后才创建「正在完成更新」或已验证的成功／回退提示。试启动的 3 s 健康确认窗口从「正在完成更新」首帧提交起算，成功／回退提示的 6.5 s 从其创建起算。该顺序未上板。
 
+<a id="receiver-pair-prep-20261210"></a>
+## 12/10 新接收器和配套 boot：有线更换准备（未上板）
+
+本轮只准备软件。接收器和普通 boot 从 `main@313f64f` 编译，包含 #390 的首帧零亮度／退出前渐暗及 #397 的方向 A 圆环。本轮没有打开 COM5、查询设备、复位、擦写或恢复，进入手机 OTA 时的绿屏原因仍未证实。现场安装前，先结束普通 Product 有线安装，确保它已回稳；更换工具不把 A `2026121005` 或 B `2026121004` 写死为稳定槽。
+
+### 构建与离线复核
+
+以下相对路径均从本次 D: 独立工作树根目录解析；冻结包不随 Git 分发。先用锁定 SDK `421126d9f476ed8e2a6f0b0ca28a9f241c182e65` 及既定子模块运行 `pwsh -File scripts/Build-Ota-Loader.ps1 -AndroidReceiver -Jobs 8`。再执行 `pwsh -File scripts/Build-Ota-Boot.ps1 -Jobs 8 -ReceiverResult artifacts/ota_loader/20261210-231859-019/result.json -EvidenceDir artifacts/receiver-pair-prep-20261210/boot`（普通 boot，不加 `-TraceStartup`）。独立树最初缺 SDK 环境记录；复用已安装工具和同一锁定 SDK、为本树建立本地环境记录后通过。首次失败和复跑日志为 `artifacts/receiver-pair-prep-20261210/{receiver,receiver-retry,boot}.log`。
+
+| 冻结镜像 | BIN 大小与余量 | SHA-256 | 冻结目录 |
+| --- | --- | --- | --- |
+| 接收器 | 518,988 B；512 KiB 按 BIN 长度余 5,300 B | `3c919af7d2b26eb07a1a075f0abff4c74dc64a1106de9b1f0b6bed2f9441ba21` | `artifacts/ota_loader/20261210-231859-019/frozen/main.bin` |
+| 配套 boot | 57,564 B；60 KiB 擦写区余 3,876 B，FTAB 允许加载 58,496 B、实际余 932 B | `e2335dbec855467bef6c876a5485f889cab97aa725b60c82d2a811436f80e9f0` | `artifacts/receiver-pair-prep-20261210/boot/frozen/main.bin` |
+
+接收器构建报告验证 CO5300、分区和显示线程等约束。`boot/elf-check.json` 验证 RAM 放置，并将 boot 绑定到上表的接收器长度及 SHA-256。`artifacts/receiver-pair-prep-20261210/bundle/pair.json` 封存候选镜像（区尾填 `0xFF`）和旧组合参考。旧参考由 [B13 模型](#ota-display-pair-b13-20261120)替换 11/20 真机 `pair-*.bin` 的 9 个**写后**块得出，SHA-256 `3d2236baf4fff74c0f52f13929694d1588e03daa6b764db13eee78092c9bf1ef`。只用其中的 FTAB 和旧配套镜像作准入；模型里的旧启动记录、A/B 及用户区绝不是当前设备快照或恢复源。
+
+- **源码检查**：沿用官方 RAM stub、COM5／`1-1.1`、连续端点租约、运行记录快照、ADC 及禁充守卫。ROM 中确认无 alias、OTA 请求字为零，使用固件同源 `wf_ota_ab` 选择双记录（两份 CRC、保留字及擦除填充均须有效、最新必须是 STABLE）。用编译进固件的公钥离线核验允许包，再与设备两槽的签名扇区和所选记录里的长度、发布号及正文 SHA-256 对照；稳定槽还须读完物理正文并独立算 SHA-256，与签名和运行中 `wf_ota status` 交叉核对。写后复读 FTAB、双记录和两槽签名扇区，未变才发普通重启。旧动作守卫不变；新动作不依赖历史启动 UART。
+- **主机演练**：`artifacts/receiver-pair-prep-20261210/rehearsal-final/` 和同目录 `rehearsal-final.log`。两个 16 MiB NOR 模型都用 11/20 已读回的 FTAB 和旧组合；用正式签名包重建两槽正文、签名和擦除填充。B 模型使用主会话 `2026121005` 有线安装留存的安装前双记录（稳定 B，第 172 代）；A 模型用该次 READY 记录按 TRIED／STABLE 迁移重建第 174／175 代及 CRC，**不是** A 回稳后的物理读回。其余区域沿用历史模型，设置、配对及运行记录不是当前值。A、B 正常交换和恢复分别为 89／88 次读取、各 9 次写入；恢复整片逐字节等于各自前态。另注入「8 块接收器完成，boot 已擦且仅首个 4 KiB 已写，未应答」；恢复先 boot，再接收器，整片恢复一致。篡改 B 签名保护区、稳定 A 正文字节、使双记录处于 READY、以及恢复时改变受保护双记录，均在任何写入意图之前拒绝，整片不变。主机没有模拟现场 USB／电池或显示。离线复现脚本留在本机同目录 `rehearse.py`，执行 `python -B artifacts/receiver-pair-prep-20261210/rehearse.py host-004 <新演练目录名>`；脚本只发起 `simulate`。
+- **回归**：首装桥 Rust 11/11、同源 C 解码器及 Release 编译通过，冻结清单 `host-004/result.json`；4 组相关 Python 29 通过、9 跳过（本树缺旧夹具或条件未启用），见 `python-regression.log`。历史 B13 交换／恢复回归各 31 读、9 写，恢复整片原模型（`regression-b13*`）。日常安装器 Rust 10/10 及 Release 编译通过；额外打包时因 SDK junction 解析后不在本树而未生成该工具的冻结清单（`usb-regression/{test,build}.log`），不是本轮配套交换桥的故障。
+
+### 最小设备窗口（待主会话另行授权）
+
+确认是原黄山派、原电池已接、板载 USB `COM5`／`1-1.1` 连接固定，释放其他程序的串口，操作者在旁。必要时短按 KEY1 让表盘亮起；**手机蓝牙保持关闭／与表断开**，不进 OTA 菜单、不拔线、不按键，直到普通启动及串口释放。用一次现场授权覆盖正常流程；若需要恢复，现场确认仍是同一块板、同一线和电池且未经其他 OTA，再取得恢复授权。电脑完成采集；回启后请操作者一次确认表盘、触摸、短按 KEY1。手机完整 OTA 是另一个窗口，先结束本窗及任何必要恢复再启动。
+
+| 步骤 | 是否写入 | 预计时间与停止条件 |
+| --- | --- | --- |
+| 主机预检 | 不访问设备：校验冻结工具、镜像、包封装、签名及正文摘要 | 数秒；缺任一当前槽包则不启动 |
+| Product 前态 | 只读 UART 状态及运行快照；`wf_charger stop` 改当次充电控制状态，不将该动作描述为纯只读 | 历史同类约数秒，应用快照期限 60 s；要求 `trial=0 services=1`、近 30 s `3600 < VBAT ≤ 4350 mV`、USB 正常和禁充回执。未进 ROM 前失败不发 RTS |
+| 进入 ROM／前态读回 | 一次 RTS 入口并装载固定 RAM stub（复位、写 RAM，不擦写 NOR）；500 kbit/s 读 FTAB、旧 boot、旧接收器、双记录、两槽签名区、稳定槽正文 | 约 2 分 45 秒：历史约 31 s 的关键区前态，加读稳定正文 53–54 块，历史 64 KiB 约 2.51 s。任何不符停止，不发擦写 |
+| 写入与核验 | 最多 8 个接收器块（每块 `0x10000`，绝对地址 `0x12820000` 到 `0x12890000`），随后 1 个 boot 块（`0x12010000`，`0xF000`）。每块先保存意图，再擦写并立即独立读回；最终整对和保护区再读。旧像相同的块不写。绝不写 FTAB、A/B 槽、启动记录、设置、配对和其他用户区 | 历史同类写读约 58 s，新增保护复读数秒；无自动重试擦写 |
+| 回到原稳定 Product | 验证全部通过后以 1 Mbit/s 单次 `burn_reset`，被动监听 25 s；无 RTC 校时、无接收器入口写入 | 全窗估计 4 分 15 秒–4 分 45 秒（非实测）。新动作桥内总限时 300 s、外层 315 s，分别覆盖额外的正文读取和收尾；历史动作的 180 s 限时不变 |
+| 必要恢复 | 用同窗 `key-*.bin` 备份与已落盘写入意图，复读保护区和稳定正文；先还原旧 boot 再还原旧接收器，只还原有意图且实际不同的块，逐块及整对读回，再普通重启 | 约 4–5 分钟，取决于需写块数。不依赖应用可启动；需保持原供电与端点并取得独立恢复授权 |
+
+PowerShell：从本工作树根目录运行，下列 `$common` 使用本机已有的 Python 环境（如需指定，请先按 [BUILD](BUILD.md#当前机器直接使用) 激活）。`<…>` 均是故意保留的授权占位；**现在不要执行**。只有取得现场授权后，才将安装值替换为 `install-verified-display-pair-restart-stable`，恢复值替换为 `restore-same-window-display-pair-restart-stable`。要换新的尝试，输出目录必须是全新的；恢复 `--prior` 指向实际写过或可能写过的安装目录。
+
+```powershell
+$r = 'artifacts/receiver-pair-prep-20261210'
+$p = 'D:/MY_Desk/project/wristflow/artifacts/ui-round-acceptance'
+$common = @('--build', "$r/host-004/result.json", '--bundle', "$r/bundle",
+  '--slot-a', "$p/release-2026121003-A/offline_install.bin",
+  '--slot-a', "$p/release-2026121005/offline_install.bin",
+  '--slot-b', "$p/release-2026121004-B/offline_install.bin", '--on-site-confirmed')
+python -B scripts/ota_display_pair.py capture --action install-display-pair-current @common --out "$r/device-install-001" --authorized '<本次安装授权>'
+# 仅在核对原安装窗写入意图后，且确认有必要恢复时另行执行：
+python -B scripts/ota_display_pair.py capture --action restore-display-pair-current @common --prior "$r/device-install-001" --out "$r/device-restore-001" --authorized '<本次恢复授权>'
+```
+
+若需重建主机工具和冻结包，以下两条是**离线**准备命令（改为新的输出目录，并相应更新上面 `$common`；本机已有 Cargo、缓存和 SDK）：
+
+```powershell
+python -B scripts/ota_first_install.py build --out artifacts/receiver-pair-prep-20261210/host-rebuild --cargo .tools/ota-stub-session/rust-1.90.0/bin/cargo.exe --cargo-home .tools/ota-stub-session/cargo-home --target-dir artifacts/receiver-pair-prep-20261210/host-target --cc D:/msys64/ucrt64/bin/gcc.exe
+python -B scripts/ota_display_pair.py prepare --receiver-result artifacts/ota_loader/20261210-231859-019/result.json --boot-result artifacts/receiver-pair-prep-20261210/boot/result.json --model D:/MY_Desk/project/wristflow/artifacts/ota-display-stable-b13-bundle-001/stable-b-2026112001.bin --installed-readback D:/MY_Desk/project/wristflow/artifacts/ota-display-stable-b13-device-001/media --out artifacts/receiver-pair-prep-20261210/bundle-rebuild
+```
+
+失败首先看 `window.json`、`media-request.json`、`media/media-events.jsonl` 和原始 TX／RX。**没有 NOR 写入意图，不运行 restore**；在 RTS 前应保留原 Product，若已进入 stub，则先根据原流确认停点、NOR 未写和原组合身份，经本次授权决定只做普通复位退出，不盲发命令或重跑。若已有意图（即使无 ACK）且尚未进行后续 OTA，用上述恢复命令；保护区／备份不符则保持供电、保留证据并停，由主会话核对，不能改用 11/20 模型或跳过守卫。若最终读回与重启实证齐全，只是报告失败，先核证据而非直接恢复。日常 `ota_usb_install.py` 目前固定识别旧 boot，换对后不要拿它试写；本轮 Product 有线安装必须先做，之后按独立授权验手机 OTA。
+
 <a id="wired-ab-install-20261202"></a>
 ## 2026-12-02 黄山派日常有线 A/B 安装
 

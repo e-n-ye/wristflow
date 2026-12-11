@@ -22,7 +22,7 @@ mod sector;
 #[cfg(not(test))]
 #[path = "../first_wire.rs"]
 mod wire;
-use media::{Action, Inputs, Nor};
+use media::{Action, Inputs, Nor, SIZE};
 use serde::Deserialize;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -54,12 +54,18 @@ struct Config {
     signature_then_body: bool,
     trace_boot: Option<PathBuf>,
     display_pair_sha256: Option<[String; 2]>,
+    pair_guard: Option<PairGuard>,
+    #[serde(default)]
+    simulate_torn_boot: bool,
 }
 impl Config {
     fn validate(&self) -> Result<()> {
         let (max_window, max_listen) = if self.signature_then_body {
             require(self.action == Action::EnterIdentity, "Paired phone window requires read-only entry")?;
             (1740, 1620)
+        } else if self.action.current_display_pair() {
+            // Only this scope reads the signed stable body over 500K before writing.
+            (300, 35)
         } else if self.action.display_pair() {
             (180, 35)
         } else if self.action.identity() {
@@ -96,6 +102,14 @@ impl Config {
         if self.action.display_pair() {
             require(self.before_sha256.as_deref() == self.action.display_model(), "Wrong stable display reference")?;
         }
+        require(self.pair_guard.is_some() == self.action.current_display_pair(), "Missing or unexpected current pair guard")?;
+        require(!self.simulate_torn_boot || (self.simulation && self.action == Action::InstallDisplayPairCurrent),
+                "Torn write injection is simulation-only")?;
+        if let Some(guard) = &self.pair_guard {
+            require(guard.restore.is_some() == self.action.restore_display_pair() &&
+                    (guard.running.is_some() || self.simulation || guard.restore.is_some()),
+                    "Missing live Product receipt or restore preimage")?;
+        }
         let scope = match self.action {
             Action::Install => "first-install-receiver-journal-boot-and-enter",
             Action::VerifyOriginal => "verify-original-nor-and-start-original",
@@ -122,6 +136,8 @@ impl Config {
             Action::RestoreDisplayPair => "restore-original-display-pair-restart-stable-b",
             Action::InstallDisplayPair2026112001 => "install-512k-display-pair-restart-stable-b-2026112001",
             Action::RestoreDisplayPair2026112001 => "restore-original-display-pair-restart-stable-b-2026112001",
+            Action::InstallDisplayPairCurrent => "install-verified-display-pair-restart-stable",
+            Action::RestoreDisplayPairCurrent => "restore-same-window-display-pair-restart-stable",
             Action::TraceOriginalA => "ordinary-a-three-range-trace",
             Action::RestoreTraceA => "restore-three-trace-ranges",
         };
@@ -133,7 +149,89 @@ impl Config {
         }
     }
 }
-struct Memory<'a> { bytes: Vec<u8>, out: &'a Path, action: Action }
+// Fixed original-board key ranges. No addresses come from host input.
+const PAIR_PROTECTED: [(usize, usize); 4] = [(0, 0x10000), (0xda0000, 0xda4000),
+                                           (0x81f000, 0x820000), (0x41f000, 0x420000)];
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct PairRestore {
+    keys: PathBuf,
+    protected_sha256: [String; 4],
+    attempted: Vec<usize>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct PairGuard {
+    codec: PathBuf,
+    codec_sha256: String,
+    // Per-slot full tail-sector digests of independently verified signed packages.
+    tail_sha256: [Vec<String>; 2],
+    running: Option<[u32; 2]>,
+    restore: Option<PairRestore>,
+}
+
+impl PairGuard {
+    fn check(&self, io: &mut dyn Nor, out: &Path, reference: &[u8], live: &[u8]) -> Result<()> {
+        for (slot, tail) in [0x41f000, 0x81f000].into_iter().enumerate() {
+            require(self.tail_sha256[slot].contains(&hash(&live[tail..tail + media::PAGE])),
+                    "A/B signature sector differs from verified signed package")?;
+        }
+        if let Some(restore) = &self.restore {
+            for ((start, end), expected) in PAIR_PROTECTED.iter().zip(&restore.protected_sha256) {
+                require(&hash(&live[*start..*end]) == expected,
+                        &format!("Protected region changed since installation at {start:#x}"))?;
+            }
+            for region in [media::BOOT, media::DISPLAY_RX] {
+                for offset in (region.start..region.end).step_by(media::CHUNK) {
+                    let end = (offset + media::CHUNK).min(region.end);
+                    require(restore.attempted.contains(&offset) || live[offset..end] == reference[offset..end],
+                            &format!("Unattempted pair block changed at {offset:#x}"))?;
+                }
+            }
+        }
+        require(hash(&fs::read(&self.codec)?) == self.codec_sha256, "A/B journal codec changed")?;
+        let result = std::process::Command::new(&self.codec)
+            .arg("--inspect-stable").arg(out.join("key-00da0000.bin"))
+            .stdin(std::process::Stdio::null()).output()?;
+        require(result.status.success(), "No eligible stable A/B journal")?;
+        let selection = std::str::from_utf8(&result.stdout)?.split_ascii_whitespace()
+            .map(str::parse::<usize>).collect::<std::result::Result<Vec<_>, _>>()?;
+        require(selection.len() == 3 && selection[0] < 2 && selection[1] < 2 && selection[2] > 0,
+                "Invalid stable journal selection")?;
+        let (slot, bank, generation) = (selection[0], selection[1], selection[2]);
+        let ends = [0x420000, 0x820000];
+        for (index, end) in ends.into_iter().enumerate() {
+            let identity = 0xda0000 + bank * 8192 + 16 + index * 40;
+            require(live[identity..identity + 40] == live[end - 336 + 40..end - 336 + 80],
+                    "Selected journal slot identity disagrees with the authenticated signature sector")?;
+        }
+        let stable_end = ends[slot];
+        let stable_start = stable_end - 0x400000;
+        let signed_header = &live[stable_end - 336..stable_end];
+        let release = u32::from_le_bytes(signed_header[44..48].try_into()?);
+        require(self.running.is_none_or(|expected| expected == [slot as u32, release]),
+                "Running Product and protected stable identity disagree")?;
+        let length = u32::from_le_bytes(signed_header[40..44].try_into()?) as usize;
+        require((8..=0x400000 - 336).contains(&length), "Stable body length outside slot")?;
+        let mut digest = Sha256::new();
+        for offset in (stable_start..stable_start + length).step_by(media::CHUNK) {
+            let count = (stable_start + length - offset).min(media::CHUNK);
+            let data = io.read(&format!("stable-{offset:08x}"), offset, count)?;
+            require(data.len() == count, "Short stable Product body read")?;
+            digest.update(data);
+        }
+        let body_sha = digest.finalize();
+        require(body_sha[..] == signed_header[48..80], "Stable physical body SHA-256 differs")?;
+        let protected_sha256 = PAIR_PROTECTED.map(|(start, end)| hash(&live[start..end]));
+        checkpoint(out, json!({"pair_stable":[slot, release], "generation":generation,
+                               "bank":bank, "body_bytes":length, "body_sha256":format!("{body_sha:x}"),
+                               "stable_header_sha256":hash(signed_header), "protected_sha256":protected_sha256}))
+    }
+}
+
+struct Memory<'a> { bytes: Vec<u8>, out: &'a Path, action: Action, torn_boot: bool }
 impl Nor for Memory<'_> {
     fn preserve_b(&mut self, bytes:&[u8])->Result<()> { save(&self.out.join("original-b-4MiB.bin"),bytes) }
     fn read(&mut self, name: &str, off: usize, count: usize) -> Result<Vec<u8>> {
@@ -148,12 +246,28 @@ impl Nor for Memory<'_> {
     }
     fn write(&mut self, role: &str, off: usize, data: &[u8]) -> Result<()> {
         require(media::writable(self.action, role, off, data.len()), "Simulation write outside scope")?;
+        if self.torn_boot && role == "boot" {
+            self.bytes[off..off + data.len()].fill(0xff);
+            self.bytes[off..off + media::PAGE].copy_from_slice(&data[..media::PAGE]);
+            return Err("Simulated interruption after boot erase and first programmed sector".into());
+        }
         self.bytes[off..off+data.len()].copy_from_slice(data);
         Ok(())
     }
     fn checkpoint(&mut self, e: Value) -> Result<()> { checkpoint(self.out,e) }
 }
 fn transact(io: &mut impl Nor,c: &Config, images: &Inputs, source: Option<&[u8]>) -> Result<()> {
+    if let Some(guard) = &c.pair_guard {
+        let reference = source.ok_or("Missing original display reference")?;
+        let restore_keys = guard.restore.as_ref().map(|r| -> Result<_> {
+            let keys = fs::read(&r.keys)?;
+            require(keys == [&reference[media::BOOT], &reference[media::DISPLAY_RX]].concat(),
+                    "Same-window pair preimage differs from original-board reference")?;
+            Ok(keys)
+        }).transpose()?;
+        return media::display_pair_window(io, c.action, images, reference,
+            |io, live| guard.check(io, &c.out, reference, live), restore_keys.as_deref());
+    }
     if c.action.traced() { trace_media::run(io,c.action,images,source,&c.out) }
     else { media::run(io,c.action,images,source) }
 }
@@ -189,11 +303,15 @@ fn apply(c: &Config) -> Result<()> {
             "Pinned official RAM stub required")?;
     fs::create_dir(&c.out)?;
     let result = if c.simulation {
-        let mut mem = Memory {bytes:fs::read(c.fixture.as_ref().unwrap())?,out:&c.out,action:c.action};
-        transact(&mut mem,c,&images,source.as_deref()).and_then(|()| {
-            if c.action.traced() || c.action.identity() || c.action == Action::TraceTrialB || c.action.journal_dma() || c.action.display_pair() { save(&c.out.join("simulated-nor.bin"),&mem.bytes)?; }
-            Ok(())
-        })
+        let mut mem = Memory {bytes:fs::read(c.fixture.as_ref().unwrap())?,out:&c.out,action:c.action,
+                              torn_boot:c.simulate_torn_boot};
+        require(mem.bytes.len() == SIZE, "Simulation requires a whole NOR fixture")?;
+        let result = transact(&mut mem,c,&images,source.as_deref());
+        if c.action.current_display_pair() || (result.is_ok() && (c.action.traced() || c.action.identity() ||
+            c.action == Action::TraceTrialB || c.action.journal_dma() || c.action.display_pair())) {
+            save(&c.out.join("simulated-nor.bin"),&mem.bytes)?;
+        }
+        result
     } else {
         #[cfg(not(test))]
         { wire::execute(c,&stub,&images,source.as_deref()) }

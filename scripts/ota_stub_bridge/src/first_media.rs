@@ -20,6 +20,7 @@ const FIXED_BOOT_SHA: &str = "4fd4f8a35a72aa05f4e3c498a0564aad13413812950eb683f4
 // readbacks and (for stable B) the signed 06 package and journal transitions.
 pub const POST_05_MODEL: &str = "116219ecabdcf9c5ce01043e821ad3885d86e6251a199e5a166f1ede23bc95ed";
 pub const STABLE_06_MODEL: &str = "3e24c4b965433b6225b001c3a47744e833594c7663ba25cf7a9efa097f18ea47";
+pub const INSTALLED_DISPLAY_MODEL: &str = "3d2236baf4fff74c0f52f13929694d1588e03daa6b764db13eee78092c9bf1ef";
 const STABLE_DISPLAY_2026112001_MODEL: &str = "df93ea035e8ff9527caa98d1d320017e716cb46a468c703813089497d551685e";
 pub const META: Range<usize> = 0xda0000..0xda4000;
 const A: Range<usize> = 0x20000..0x420000;
@@ -42,7 +43,7 @@ pub enum Action { Install, VerifyOriginal, EnterReceiver, InspectReceiver, Insta
                   #[serde(rename = "install-display-pair-2026112001")]
                   InstallDisplayPair2026112001,
                   #[serde(rename = "restore-display-pair-2026112001")]
-                  RestoreDisplayPair2026112001 }
+                  RestoreDisplayPair2026112001, InstallDisplayPairCurrent, RestoreDisplayPairCurrent }
 impl Action {
     pub fn traced(self) -> bool { matches!(self, Self::TraceOriginalA | Self::RestoreTraceA) }
     pub fn identity(self) -> bool { matches!(self, Self::InstallIdentity | Self::EnterIdentity | Self::RestoreIdentity) }
@@ -52,11 +53,18 @@ impl Action {
     pub fn short_entry(self) -> bool { matches!(self, Self::TraceJournalDma | Self::TestFixedRollback) }
     pub fn journal_dma(self) -> bool { self.short_entry() || matches!(self, Self::RestoreJournalDma | Self::InspectFixedRollback) }
     pub fn display_pair(self) -> bool { self.display_model().is_some() }
+    pub fn current_display_pair(self) -> bool {
+        matches!(self, Self::InstallDisplayPairCurrent | Self::RestoreDisplayPairCurrent)
+    }
+    pub fn restore_display_pair(self) -> bool {
+        matches!(self, Self::RestoreDisplayPair | Self::RestoreDisplayPair2026112001 | Self::RestoreDisplayPairCurrent)
+    }
     pub fn display_model(self) -> Option<&'static str> {
         match self {
             Self::InstallDisplayPair | Self::RestoreDisplayPair => Some(STABLE_06_MODEL),
             Self::InstallDisplayPair2026112001 | Self::RestoreDisplayPair2026112001 =>
                 Some(STABLE_DISPLAY_2026112001_MODEL),
+            Self::InstallDisplayPairCurrent | Self::RestoreDisplayPairCurrent => Some(INSTALLED_DISPLAY_MODEL),
             _ => None,
         }
     }
@@ -202,12 +210,15 @@ fn replace(io: &mut impl Nor, action: Action, expected: &mut [u8], role: &str,
     Ok(())
 }
 
-fn display_pair_window(io: &mut impl Nor, action: Action, images: &Inputs, before: &[u8]) -> Result<()> {
+pub fn display_pair_window(io: &mut impl Nor, action: Action, images: &Inputs, before: &[u8],
+                           guard: impl FnOnce(&mut dyn Nor, &[u8]) -> Result<()>,
+                           restore_keys: Option<&[u8]>) -> Result<()> {
     require(before.len() == SIZE && Some(hash(before).as_str()) == action.display_model(),
             "Wrong stable display reference")?;
     let mut live = before.to_vec();
-    let restore = matches!(action, Action::RestoreDisplayPair | Action::RestoreDisplayPair2026112001);
-    let current = matches!(action, Action::InstallDisplayPair2026112001 | Action::RestoreDisplayPair2026112001);
+    let restore = action.restore_display_pair();
+    let dynamic = action.current_display_pair();
+    let current = dynamic || matches!(action, Action::InstallDisplayPair2026112001 | Action::RestoreDisplayPair2026112001);
     let a_tail = current.then_some((A.end - PAGE..A.end, false));
     for (range, writable) in [(0..CHUNK, false), (BOOT, true), (DISPLAY_RX, true),
                                (META, false), (B_TAIL..B.end, false)].into_iter().chain(a_tail) {
@@ -215,14 +226,19 @@ fn display_pair_window(io: &mut impl Nor, action: Action, images: &Inputs, befor
             let end = (off + CHUNK).min(range.end);
             let data = io.read(&format!("key-{off:08x}"), off, end - off)?;
             require(data.len() == end - off, "Short display-pair preflight read")?;
-            if !restore || !writable {
+            // Only December's journal and slot tails can vary. Its caller
+            // must verify them before any write intent is emitted.
+            if (!restore || !writable) && (!dynamic || writable || off == 0) {
                 require(data == before[off..end], &format!("Display-pair preflight differs at {off:#x}"))?;
             }
             live[off..end].copy_from_slice(&data);
         }
     }
+    guard(io, &live)?;
     io.checkpoint(json!({"display_pair_preflight":true}))?;
-    let regions = if restore {
+    let regions = if let Some(keys) = restore_keys {
+        [("boot", BOOT, &keys[..BOOT.len()]), ("receiver", DISPLAY_RX, &keys[BOOT.len()..])]
+    } else if restore {
         [("boot", BOOT, &before[BOOT]), ("receiver", DISPLAY_RX, &before[DISPLAY_RX])]
     } else {
         [("receiver", DISPLAY_RX, images.receiver.as_slice()), ("boot", BOOT, images.boot.as_slice())]
@@ -235,6 +251,12 @@ fn display_pair_window(io: &mut impl Nor, action: Action, images: &Inputs, befor
             let end = (off + CHUNK).min(range.end);
             let data = io.read(&format!("pair-{off:08x}"), off, end - off)?;
             require(data == live[off..end], "Final display-pair readback differs")?;
+        }
+    }
+    if dynamic {
+        for range in [0..CHUNK, META, B_TAIL..B.end, A.end - PAGE..A.end] {
+            let data = io.read(&format!("guard-{:08x}", range.start), range.start, range.len())?;
+            require(data == live[range], "Protected range changed during the pair transaction")?;
         }
     }
     io.checkpoint(json!({"display_pair_verified":true}))
@@ -377,7 +399,8 @@ pub fn run(io: &mut impl Nor, action: Action, images: &Inputs, rescue: Option<&[
     require(!action.traced(), "Use the bounded original-A transaction")?;
     images.verify(action)?;
     if action.display_pair() {
-        return display_pair_window(io, action, images, rescue.ok_or("Missing stable display reference")?);
+        require(!action.current_display_pair(), "Display-pair guard required")?;
+        return display_pair_window(io, action, images, rescue.ok_or("Missing stable display reference")?, |_, _| Ok(()), None);
     }
     if action.health_model().is_some() {
         return health_window(io, action, rescue.ok_or("Missing 06 model")?);
@@ -394,6 +417,7 @@ pub fn run(io: &mut impl Nor, action: Action, images: &Inputs, rescue: Option<&[
     match action {
         Action::EnterHealthB | Action::InspectHealthB | Action::RestoreHealthB | Action::InstallDisplayPair | Action::RestoreDisplayPair |
         Action::InstallDisplayPair2026112001 | Action::RestoreDisplayPair2026112001 |
+        Action::InstallDisplayPairCurrent | Action::RestoreDisplayPairCurrent |
         Action::TraceOriginalA | Action::RestoreTraceA | Action::InspectReceiver | Action::TraceJournalDma | Action::RestoreJournalDma |
         Action::TestFixedRollback | Action::InspectFixedRollback | Action::InstallIdentity | Action::EnterIdentity | Action::RestoreIdentity => return Err("Unexpected storage action".into()),
         Action::Install | Action::VerifyOriginal => {
