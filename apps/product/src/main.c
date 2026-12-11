@@ -1261,7 +1261,7 @@ int main(void)
         wristflow_ui_shell_charging_event(shell, &snapshot);
         wristflow_ui_shell_update(shell, &snapshot);
     }
-    wf_product_ota_present();
+    wf_product_ota_present(shell);
     bool key_enabled = false;
     uint32_t sampled = lv_tick_get();
     shutdown_display_t shutdown_display = { .lcd = lcd, .touch = touch };
