@@ -31,6 +31,7 @@ static enum ota_request requested;
 static uint32_t request_token;
 static rt_tick_t first_frame;
 static rt_device_t display;
+static char trial_awake;
 
 /* All selection and writes to the journal belong to RAM boot or the receiver.
  * Here a mapped Product checks its boot context before it can request a reset. */
@@ -111,7 +112,9 @@ void wf_product_ota_start(wristflow_ui_shell_t *shell, bool services_started)
     wristflow_ui_shell_bind_firmware(shell, version, trial ? NULL : request);
 }
 
-void wf_product_ota_present(void)
+static void trial_awake_expired(void *owner) { (void)owner; }
+
+void wf_product_ota_present(wristflow_ui_shell_t *shell)
 {
     if (!services_ready) return;
     if (outcome) {
@@ -126,6 +129,9 @@ void wf_product_ota_present(void)
         return;
 #endif
         display = rt_device_find("lcd");
+        /* Keep the finishing frame visible through the settle and save waits.
+         * The boot watchdog still owns the trial deadline. */
+        (void)wristflow_ui_shell_acquire_awake(shell, &trial_awake, "OTA trial", 45000, trial_awake_expired);
         wf_product_ota_notice_create(lv_layer_top(), WF_OTA_NOTICE_FINISHING, 0);
         lv_refr_now(NULL);
         first_frame = rt_tick_get();
@@ -235,6 +241,7 @@ void wf_product_ota_poll(wristflow_ui_shell_t *shell, bool display_active)
     level = rt_hw_interrupt_disable();
     requested = OTA_IDLE;
     rt_hw_interrupt_enable(level);
+    if (trial) wristflow_ui_shell_release_awake(shell, &trial_awake);
     if (kind == OTA_USB) {
         rt_kprintf("[ota-usb] %s token=%u\n", handoff.ready ? "expired" : "refused", token);
         return;

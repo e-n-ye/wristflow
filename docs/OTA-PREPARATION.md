@@ -23,6 +23,25 @@ Product 使用黑底居中提示。「正在准备更新」「正在完成更新
 
 Product [开机动画接入](PM-EVENT-WAKE.md#boot-splash-integration)后，试启动和稳定重启的首帧均为开机动画。动画删除后才创建「正在完成更新」或已验证的成功／回退提示。试启动的 3 s 健康确认窗口从「正在完成更新」首帧提交起算，成功／回退提示的 6.5 s 从其创建起算。该顺序未上板。
 
+<a id="imu-fault-exit-gate-20261211"></a>
+### 12/11 IMU 故障与 Product 退出闸门
+
+原黄山派更换接收器和配套 boot 后，稳定 A `2026121005` 的 `capture-01/uart.log` 在 44.985 s 进入 OTA 退出流程，59.063 s 报 `handoff refused`，无 `handoff_intent`。`capture-02/uart.log` 读到 IMU `phase=4 end=3 counter_valid=0`（FAULT）、无有效今日计数，计步检查点 `verified=1 dirty=0 failed=0`，运行记录已保存且音频空闲。首次 IMU 传输错误是在 1831–1945 ms 写 0x6a 的 0x12 寄存器，返回 0 字节。两份原流位于主工作树 `artifacts/ui-round-acceptance/ota-diag-20261211/`。换件前的 `2026121005` 快照也出现约 1.8 s 的 0x19 读取失败及 FAULT，见 `codex-receiver-pair-prep` 工作树 `artifacts/receiver-pair-prep-20261210/device-install-002/app-before/before-uart.bin`。前一次 `2026121006` 试启动回退缺少该次串口，计步闸门是有源码依据的候选原因。
+
+[退出协调器](../apps/product/src/product_exit.c) 给各服务约 14 s 保存和静默窗口。计步 worker 现在先尝试保存最后有效检查点，再按请求代次确认停在保持点。FAULT、原生计数无效或没有可写检查点时，只要没有未保存的有效检查点即可确认。已有待写或写失败的有效检查点仍会阻止提交。手机 OTA、有线 prepare、试启动健康回执与关机共用这一规则。健康关机仍核对传感器停止，故障时 Hibernate 的提交路径隔离传感器引脚并关闭电源轨，其他传感器／唤醒 IRQ 所有权仍核对。
+
+黄山派的 LSM6DS3TR-C 继续使用片上计步及原生腕部检测。早期供电钩子在 cold/deep 分支拉高 PA30（U15），`prepare_bus()` 再写 PA30 高电平、等待 10 ms，并配置 I2C3 为 100 kHz、HAL timeout 参数 50。首次 WHO_AM_I 扫描前，启动路径先后两次调用 `prepare_bus()`。屏幕首帧送出后启动传感器 worker，后续动画与初始化可以并行。IMU、LTR-303 和 MMC5603NJ 共用同一个 I2C3 worker 串行访问，充电器使用 I2C2。锁定 SDK 的 `i2c_core.c` 用总线互斥锁提交单条 memory message，`drv_i2c.c` 同步路径调用 HAL Mem Read／Write，应用层的返回长度无法区分 NACK、BUSY 和超时。约 1.8 s 是启动后时刻，既没有电源轨／SCL 波形，也没有 HAL 失败分类，无法确定供电、总线或调度哪项触发了传输失败。
+
+首次日常初始化出现已记录的 IMU 传输失败时，同一 worker 退避 20 ms，至多重做一次原有停止／探测／配置流程，随后输出 `[imu-start] retry=1 recovered=…`。重试发生在累计首份原生读数前，沿用同日持久化基线和寄存器校验。共享电源不关断，运行期原有的只读重试及其统计继续独立。硬件能力依据见[器件核查](HARDWARE-CAPABILITIES.md#2026-10-19-有界核查)和[运行期恢复](HARDWARE-CAPABILITIES.md#imu-transient-recovery-20261026)。
+
+试启动期间，主循环原本已禁止进入物理息屏路径并以 `display_active=true` 轮询，但 UI 定时器能把亮度设为零。现提交「正在完成更新」时申请最长 45 s 的亮屏持有，交接返回时释放，试启动 watchdog 仍按 boot 的期限执行。#390／#397 的 3 s 首帧等待、LCD 空闲、复位前渐暗、稳定启动结果提示及全屏触摸处理继续沿用。
+
+主机 CMake／Ninja 和 CTest **109/109** 通过，日志在本工作树 `artifacts/imu-fault-exit-gate/ctest.log`。新增用例覆盖启动瞬时／持续 I/O 失败、计数无效、有效检查点写失败和补存、旧代次撤销及 FAULT 下 OTA／关机提交。
+
+`pwsh -NoProfile -File scripts/Build.ps1 -Example product -DevUsbUart -Jobs 10` 与 `pwsh -NoProfile -File scripts/Build.ps1 -Example ui_demo -Jobs 10` 均通过编译和产物检查，锁定 SDK 为 `421126d9f476ed8e2a6f0b0ca28a9f241c182e65`。本工作树报告分别为 `artifacts/product/20261211-124850-316/result.json`、`artifacts/ui_demo/20261211-125452-461/result.json`。本轮无设备操作。
+
+最小设备复验由主会话授权后执行。冷启动读 `wf_steps status`，并采集从开机开始的 `imu-start`、`imu-io` 和 `imu-recovery`。如果再次自然进入 FAULT，运行 `wf_ota receiver`，捕获 `handoff_intent=receiver` 后让接收器正常退出或进入获准的升级。一次完整手机升级同时录屏和收串口，核对「正在完成更新」保持可见，随后出现 `handoff_intent=healthy` 及目标版 `trial=0 services=1`。同版有线 prepare 和正常关机仍待设备核对。
+
 <a id="receiver-pair-prep-20261210"></a>
 ## 12/10 新接收器和配套 boot：有线更换准备（未上板）
 

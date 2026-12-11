@@ -3,6 +3,15 @@
 #endif
 #define RT_USING_PM
 #include "../apps/product/src/product_imu_diag.c"
+#include "product_exit.h"
+#include "product_alarm.h"
+#include "product_audio.h"
+#include "product_ble.h"
+#include "product_charger.h"
+#include "product_flash_gate.h"
+#include "product_runtime_record.h"
+#include "product_settings_store.h"
+#include "product_storage_access.h"
 #include <assert.h>
 #include <setjmp.h>
 #include <stdarg.h>
@@ -73,6 +82,8 @@ static unsigned store_delay_ms;
 static bool storage_available = true, fail_storage;
 static char imu_log[2048];
 static jmp_buf yield;
+static void cycle(void);
+static bool run_sensor_on_exit_wait, radio_enabled;
 rt_base_t rt_hw_interrupt_disable(void) { return irq++; }
 void rt_hw_interrupt_enable(rt_base_t previous) { irq = (unsigned)previous; }
 rt_tick_t rt_tick_get(void) { return ticks; }
@@ -80,6 +91,10 @@ rt_tick_t rt_tick_from_millisecond(unsigned ms) { return ms; }
 int rt_thread_mdelay(rt_int32_t ms)
 {
     ticks += ms;
+    if (ms == 50 && run_sensor_on_exit_wait) {
+        run_sensor_on_exit_wait = false;
+        cycle();
+    }
     if (ms == 20) {
         native_count += retry_native_increment;
         if (stop_during_retry) {
@@ -485,8 +500,120 @@ static void recovery_integration(void)
     assert(native_resets==resets_before_stop);
     imu_failing_read=-1;
 }
-int main(void)
+
+/* Use the real Product exit coordinator with the sensor worker and fake
+ * neighbors that have already completed their side of the handoff. */
+void wf_product_audio_hold_for_exit(void) {}
+bool wf_product_audio_exit_ready(void) { return true; }
+void wf_product_audio_release_exit(void) {}
+bool wf_product_charger_hold(bool shutdown) { (void)shutdown; return true; }
+bool wf_product_charger_inhibited(void) { return true; }
+bool wf_product_charger_shutdown_unknown(void) { return false; }
+void wf_product_charger_release(void) {}
+bool wristflow_product_settings_hold(void) { return true; }
+wristflow_save_state_t wristflow_product_settings_drain(void) { return WRISTFLOW_SAVE_DONE; }
+void wristflow_product_settings_resume(void) {}
+bool wf_product_runtime_hold(uint32_t *generation) { *generation = 7; return true; }
+bool wf_product_runtime_status(wf_runtime_summary_t *current, wf_runtime_summary_t *saved,
+    bool *valid, bool *pending)
 {
+    *current = *saved = (wf_runtime_summary_t){.boot = 1, .generation = 7};
+    *valid = true;
+    *pending = false;
+    return true;
+}
+bool wf_product_runtime_failed(void) { return false; }
+void wf_product_runtime_resume(void) {}
+bool wristflow_product_services_storage_failed(void) { return false; }
+void wristflow_product_ble_enable(bool enabled) { radio_enabled = enabled; }
+wf_radio_policy_t wristflow_product_ble_radio(void)
+{
+    return (wf_radio_policy_t){.enabled = radio_enabled, .adv = WF_RADIO_READY};
+}
+bool wristflow_product_alarm_hold_saved(void) { return true; }
+void wristflow_product_alarm_release(void) {}
+bool wf_product_storage_gate_acquire(uint32_t timeout_ms) { return timeout_ms == 100; }
+void wf_product_storage_gate_release(void) {}
+bool wf_product_flash_gate_take(void) { return true; }
+void wf_product_flash_gate_give(void) {}
+
+static void exit_trace(void *context, uint32_t generation)
+{
+    unsigned *calls = context;
+    assert(!irq && *calls == 0 && generation == 7 && wf_product_steps_held());
+    ++*calls;
+}
+
+static bool exit_commit(void *context)
+{
+    unsigned *calls = context;
+    assert(irq && *calls == 1 && wf_product_steps_held());
+    ++*calls;
+    return true;
+}
+
+static void handoff_integration(void)
+{
+    user_regs[0x0f] = 0x6a;
+    service_clock = (wristflow_alarm_clock_t){.utc = 1792411200, .valid = true};
+    imu_failing_read = 0x19;
+    imu_read_failures = 1;
+    assert(wristflow_product_steps_start());
+    cycle();
+    assert(cached.phase == WF_IMU_RUNNING && cached.counter_valid && native_resets == 1);
+    assert(io_failure_cached.failures == 1 && strstr(imu_log, "[imu-start] retry=1 recovered=1"));
+
+    native_count = 7;
+    fail_storage = true;
+    assert(wf_product_steps_hold(false));
+    cycle();
+    assert(checkpoint.dirty && !wf_product_steps_held());
+    wf_product_steps_resume();
+    fail_storage = false;
+    assert(wf_product_steps_hold(false));
+    cycle();
+    assert(wf_product_steps_held() && !checkpoint.dirty && checkpoint.saved.total == 7);
+    wf_product_steps_resume();
+
+    /* Exercise the park decision with an invalid counter after a completed
+     * flush, without a fresh poll that would repair or fault the snapshot. */
+    device.snapshot.counter_valid = false;
+    assert(wf_product_steps_hold(false));
+    uint32_t stale = handoff_requested;
+    wf_product_steps_resume();
+    assert(wf_product_steps_hold(false));
+    hold_checkpoint(stale);
+    assert(!wf_product_steps_held());
+    rounds = 0;
+    if (!setjmp(yield)) hold_checkpoint(handoff_requested);
+    assert(wf_product_steps_held() && device.snapshot.phase == WF_IMU_RUNNING);
+    wf_product_steps_resume();
+    assert(!wf_product_steps_held());
+
+    ready = false; /* Simulate another boot with persistent CTRL3 write failure. */
+    failing_reg = 0x12;
+    imu_log[0] = 0;
+    assert(wristflow_product_steps_start());
+    cycle();
+    assert(cached.phase == WF_IMU_FAULT && !daily_cached.metric.total_valid);
+    assert(io_failure_cached.failures == 2 && io_failure_cached.write && io_failure_cached.reg == 0x12);
+    assert(strstr(imu_log, "[imu-start] retry=1 recovered=0"));
+    for (unsigned shutdown = 0; shutdown < 2; ++shutdown) {
+        unsigned calls = 0;
+        rt_tick_t started = ticks;
+        radio_enabled = run_sensor_on_exit_wait = true;
+        assert(wf_product_exit(shutdown, true, NULL, exit_trace, exit_commit, &calls) == WF_EXIT_COMMIT);
+        assert(calls == 2 && ticks - started == 50 && radio_enabled && !wf_product_steps_held());
+        assert(!handoff_restart && device.snapshot.phase == WF_IMU_FAULT);
+    }
+}
+
+int main(int argc, char **argv)
+{
+    if (argc == 2 && !strcmp(argv[1], "handoff")) {
+        handoff_integration();
+        return 0;
+    }
     fail_event = true; assert(!wristflow_product_imu_diag_start()); fail_event = false;
     fail_create = true; assert(!wristflow_product_imu_diag_start()); fail_create = false;
     fail_start = true; assert(!wristflow_product_imu_diag_start()); fail_start = false;
@@ -1128,7 +1255,7 @@ int main(void)
     assert(!compass_owner && mag_cached.stopped && auto_requested && wrist_runtime);
     assert(wf_product_steps_hold(false) && !wf_product_steps_hold(false) && !wf_product_steps_held());
     cycle();
-    assert(!checkpoint_enabled && !wf_product_steps_held());
+    assert(!checkpoint_enabled && wf_product_steps_held());
     wf_product_steps_resume();
     assert(!wf_product_steps_held());
     cprobe_integration();

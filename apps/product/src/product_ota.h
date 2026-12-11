@@ -5,7 +5,7 @@
 bool wf_product_ota_boot_transition(void);
 void wf_product_ota_identify(wristflow_ui_shell_t *shell);
 void wf_product_ota_start(wristflow_ui_shell_t *shell, bool services_started);
-void wf_product_ota_present(void);
+void wf_product_ota_present(wristflow_ui_shell_t *shell);
 void wf_product_ota_poll(wristflow_ui_shell_t *shell, bool display_active);
 bool wf_product_ota_trial_pending(void);
 bool wf_product_ota_exit_busy(void);
@@ -13,7 +13,7 @@ bool wf_product_ota_exit_busy(void);
 static inline bool wf_product_ota_boot_transition(void) { return false; }
 static inline void wf_product_ota_identify(wristflow_ui_shell_t *shell) {(void)shell;}
 static inline void wf_product_ota_start(wristflow_ui_shell_t *shell, bool started) {(void)shell;(void)started;}
-static inline void wf_product_ota_present(void) {}
+static inline void wf_product_ota_present(wristflow_ui_shell_t *shell) {(void)shell;}
 static inline void wf_product_ota_poll(wristflow_ui_shell_t *shell, bool display_active)
 {
     (void)shell;

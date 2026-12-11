@@ -643,6 +643,15 @@ static void compare_work(void)
 }
 #endif
 
+static bool start_daily_pedometer(void)
+{
+    bool prepared = !light.snapshot.owned && !mag.snapshot.owned && prepare_bus();
+    if (prepared && device.identified && device.snapshot.phase == WF_IMU_FAULT)
+        prepared = wf_imu_pedometer_stop(&device, now_ms(), WF_IMU_USER_STOP);
+    return prepared && !wrist.changed && !wristflow_product_wrist_irq_snapshot().owned &&
+        probe() && wf_imu_pedometer_begin_continuous(&device);
+}
+
 static void daily_work(rt_uint32_t events)
 {
     gate(true);
@@ -655,7 +664,8 @@ static void daily_work(rt_uint32_t events)
     }
     bool boot_seed = handoff_restart && (events & EV_DAILY_START);
     if (boot_seed) handoff_restart = false;
-    if (!checkpoint_initialized) {
+    bool initial_start = !checkpoint_initialized;
+    if (initial_start) {
         checkpoint_enabled = wristflow_product_services_storage_ready();
         boot_seed = checkpoint_enabled && wristflow_steps_store_restore(&checkpoint,
             wristflow_product_services_steps_read, NULL);
@@ -673,17 +683,21 @@ static void daily_work(rt_uint32_t events)
         wristflow_daily_steps_invalidate(&daily);
         cancel_requested = false;
     } else if (events & EV_DAILY_START) {
-        /* Recovery is explicit, serialized, and never power-cycles PA30.
-         * Previously known totals are not silently mixed with a reset count. */
+        /* A new session uses a fresh native baseline. The boot retry happens
+         * before any observation and uses the same verified stop and setup. */
         uint32_t version = daily.snapshot.observation.version;
         wristflow_daily_steps_init(&daily);
         daily.snapshot.observation.version = version;
         if (boot_seed) (void)wristflow_daily_steps_seed(&daily, &checkpoint.saved);
-        bool prepared = !light.snapshot.owned && !mag.snapshot.owned && prepare_bus();
-        if (prepared && device.identified && device.snapshot.phase == WF_IMU_FAULT)
-            prepared = wf_imu_pedometer_stop(&device, now_ms(), WF_IMU_USER_STOP);
-        bool ok = prepared && !wrist.changed && !wristflow_product_wrist_irq_snapshot().owned &&
-            probe() && wf_imu_pedometer_begin_continuous(&device);
+        uint32_t failures = io_failure.failures;
+        bool ok = start_daily_pedometer();
+        if (!ok && initial_start && io_failure.failures != failures && !cancel_requested) {
+            rt_thread_mdelay(20);
+            if (!cancel_requested) {
+                ok = start_daily_pedometer();
+                rt_kprintf("[imu-start] retry=1 recovered=%u\n", ok);
+            }
+        }
         if (!ok) wristflow_daily_steps_invalidate(&daily);
     } else if (device.snapshot.phase == WF_IMU_RUNNING) {
         if (prepare_bus()) wf_imu_pedometer_poll(&device, now_ms());
@@ -1337,12 +1351,17 @@ void wf_product_steps_resume(void)
 }
 static void hold_checkpoint(uint32_t id)
 {
-    if (!id || !checkpoint_enabled || checkpoint.dirty || checkpoint.failed ||
-        device.snapshot.phase != WF_IMU_RUNNING || !device.snapshot.counter_valid) return;
+    /* The worker has already offered/flushed the last valid sample. A broken
+     * counter cannot produce a new checkpoint, but an outstanding write still
+     * has to succeed before allowing an exit. */
+    if (checkpoint_enabled && (checkpoint.dirty || checkpoint.failed)) return;
     rt_base_t level = rt_hw_interrupt_disable();
-    bool shutdown = handoff_requested == id && handoff_shutdown;
+    bool active = handoff_requested == id;
+    bool shutdown = handoff_shutdown;
     rt_hw_interrupt_enable(level);
-    if (shutdown) {
+    if (!active) return;
+    bool running = device.snapshot.phase == WF_IMU_RUNNING && device.snapshot.counter_valid;
+    if (shutdown && running) {
         /* The same worker owns the bus. Persist the last valid total first,
          * then perform the normal explicit stop sequence before parking. */
         handoff_restart = true;
@@ -1350,17 +1369,17 @@ static void hold_checkpoint(uint32_t id)
         handoff_auto_light = auto_requested;
         rt_hw_interrupt_enable(level);
         daily_work(EV_STOP);
-        if (!device.snapshot.stop_verified || wrist.changed ||
-            wristflow_product_wrist_irq_snapshot().owned || light.snapshot.owned ||
-            mag.snapshot.owned || cprobe.snapshot.active) {
-            rt_event_send(&work, EV_DAILY_START);
-            return;
-        }
+    }
+    if (shutdown && ((running && (!device.snapshot.stop_verified || wrist.changed)) ||
+        wristflow_product_wrist_irq_snapshot().owned || light.snapshot.owned ||
+        mag.snapshot.owned || cprobe.snapshot.active)) {
+        if (running) rt_event_send(&work, EV_DAILY_START);
+        return;
     }
     rt_tick_t start = rt_tick_get(), limit = rt_tick_from_millisecond(16000);
     for (;;) {
-        rt_base_t level = rt_hw_interrupt_disable();
-        bool active = handoff_requested == id;
+        level = rt_hw_interrupt_disable();
+        active = handoff_requested == id;
         rt_tick_t elapsed = rt_tick_get() - start;
         if (active) handoff_saved = elapsed < limit ? id : 0;
         rt_hw_interrupt_enable(level);
@@ -1369,7 +1388,7 @@ static void hold_checkpoint(uint32_t id)
         /* All ordinary sensor requests stay on the event object until release. */
         rt_event_recv(&work, EV_OTA_RESUME, RT_EVENT_FLAG_OR | RT_EVENT_FLAG_CLEAR, limit - elapsed, &events);
     }
-    if (shutdown) rt_event_send(&work, EV_DAILY_START);
+    if (shutdown && running) rt_event_send(&work, EV_DAILY_START);
 }
 static void worker(void *context)
 {
