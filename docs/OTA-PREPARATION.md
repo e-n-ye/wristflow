@@ -84,6 +84,10 @@ python -B scripts/ota_display_pair.py prepare --receiver-result artifacts/ota_lo
 
 在已安装 11/20 正式 boot 的原黄山派上，独立安装器使用锁定 SDK v2.5.1 的官方 SF52 NOR stub，500 kbit/s 写非活动槽。输入是 `offline_install.bin`、对应 Product 构建结果及当前稳定版的签名包。主机核验签名、板型、正文与构建来源。实读 FTAB、boot、双记录和稳定槽签名头后，确认稳定槽的长度、发布号和 SHA-256。完整稳定正文由 boot 在启动时核验。存储、BLE 配对及板端其他持久区在主机写入范围外。
 
+12/11 接收器成对更换后，安装器也接受新 boot。准入校验从 `0x12010000` 读取完整 **61,440 B**。新 [裸镜像](#receiver-pair-prep-20261210) 为 57,564 B，SHA-256 为 `e2335dbec855467bef6c876a5485f889cab97aa725b60c82d2a811436f80e9f0`。尾部补 `0xFF` 后 SHA-256 为 `50ae289d56489e942073215692dc9f5a890dac03cd8135bdfada5b3061087278`，与 `codex-receiver-pair-prep` 工作树 `artifacts/receiver-pair-prep-20261210/device-install-002/media/boot-00010000.bin` 及封存包的同范围字节一致。11/20 旧正式 boot 继续使用原精确摘要准入，供尚未更换或恢复旧配套的板使用。两代包共用原 FTAB 摘要，其他镜像仍被拒绝。该变化只涉及主机安装器的读回准入，有线安装待同版实机验证。
+
+锁定 Rust 1.90.0 GNU 工具链使用同源 journal codec 运行 `cargo test --locked --offline --target x86_64-pc-windows-gnu --manifest-path scripts/ota_stub_bridge/Cargo.toml --bin wristflow-ota-usb`，含 12/09 串口回执回放，**10/10** 通过。Python `test_ota_usb_snapshot.py` 启用 12/04 和 12/08 原流回放，**15/15** 通过。首次 Rust 命令的 GCC DLL 搜索顺序和 journal codec 依赖按 `ota_stub_build.py` 设置后复跑通过。日志在 `codex-ota-usb-new-boot-sha` 工作树 `artifacts/ota-usb-new-boot-sha/`。
+
 正文以 64 KiB 为上限分块擦写，然后使用 sftool 0.2.5 的 [`burn_verify`](https://github.com/OpenSiFli/sftool/blob/be2adab37bfb0ef4eb623b7e47e7b8693918b1e1/sftool-lib/src/common/write_flash.rs#L37) 做板端 CRC 对照。首块另做字节读回。候选签名扇区最后写入并读回。日常只保存双启动记录和边界扇区，保留既有整片基线。由同源 `core/ota_ab.c` 生成 `READY(g+1)`，只写交替的 8 KiB 单元并回读两份。boot 执行试启动、健康确认和自动回退。应用回稳后校时并复核 `show_date`。
 
 `wf_ota status` 查询当前 Product。`wf_ota prepare <令牌>` 由 shell 排队，UI 线程调用 `wf_product_exit()`，保存设置及运行记录、等候计步检查点和闹钟保存锁、暂停 BLE 并核实禁充后，输出令牌、槽、版本与保存代次，保留 6 秒交接窗口等待主机 RTS。超时恢复持有的服务。`wf_ota receiver` 复用菜单的接收器请求。旧 `2026120202` 首轮仍走已验证的快照和禁充流程。
