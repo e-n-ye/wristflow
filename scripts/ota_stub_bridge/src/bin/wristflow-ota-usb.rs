@@ -24,9 +24,13 @@ use std::time::{Duration, Instant};
 
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 const STUB_SHA: &str = "d4db9c27a0539da431fd253ee4b09c8d3ddb033bf0dc1ae4cc3bf322fa069e43";
-// Original board, production receiver/boot pair installed on 2026-11-20.
+// Original board, shared by both production receiver/boot pairs.
 const FTAB_SHA: &str = "e46d9f470763558719a948b50aed936eebaf276b237fbb6f514941a0368aaef3";
-const BOOT_SHA: &str = "b6151c37cf452ed06883f18036f91d35c6b60e0b7708cc0cfb7d5e1515b6651a";
+// Exact 60 KiB flash readbacks, including the 0xff tail.
+const BOOT_SHAS: [&str; 2] = [
+    "b6151c37cf452ed06883f18036f91d35c6b60e0b7708cc0cfb7d5e1515b6651a", // 11/20 pair
+    "50ae289d56489e942073215692dc9f5a890dac03cd8135bdfada5b3061087278", // 12/11 pair
+];
 const SLOTS: [u32; 2] = [0x1202_0000, 0x1242_0000];
 const SLOT_BYTES: usize = 0x400000;
 const META: u32 = 0x12da_0000;
@@ -357,7 +361,8 @@ fn run(cfg: Config) -> Result<()> {
         let running = session.prepare(le32(&stable[44..48]))?;
         session.enter()?;
         require(hash(&session.read("ftab.bin", 0x1200_0000, 12288)?) == FTAB_SHA, "Unrecognized FTAB")?;
-        require(hash(&session.read("boot.bin", 0x1201_0000, 61440)?) == BOOT_SHA, "Unrecognized production boot")?;
+        let boot_sha = hash(&session.read("boot.bin", 0x1201_0000, 61440)?);
+        require(BOOT_SHAS.contains(&boot_sha.as_str()), "Unrecognized production boot")?;
         let (old_slot, old_release) = stage(&mut session, &cfg, header, body, &stable, running)?;
         session.check()?;
         session.tool.set_speed(1_000_000)?;
