@@ -28,6 +28,7 @@
 | B-R2 交给人类硬件工程师的资料：选脚页、核心外设、信号说明、四板布局起点 | [硬件交接入口](hardware/handoff/b-r2/README.md)；AI 参考稿只作参考，活动项回 STATUS |
 | 自研 B-R2 四块板的源文件、结构与本机复现 | [硬件设计入口](hardware/README.md) → [B 方案结构研究](mechanical/b-enclosure/README.md)，进度回 STATUS |
 | B-R2 嘉立创 9600 报价、薄壁与无源试装 | [单件报价包与纸样](mechanical/b-enclosure/2026-12-01/B-print-runner/README.md) → [试装流程](mechanical/b-enclosure/2026-12-01/B-fit-print-pack/README.md)，原始几何见 [压片与后盖复验](mechanical/b-enclosure/2026-12-01/B-retainer-fastening/README.md)，活动项回 STATUS |
+| 首版结构：实测尺寸、已选叠层与待定项 | [首版结构](mechanical/v1/README.md)，进度回 STATUS |
 | 外壳CAD／试打印、壳内喇叭／表带、分级佩戴验证与自定义PCB初评 | [可佩戴准备](docs/WEARABLE-PREPARATION.md) → [FreeCAD源与核验入口](mechanical/wearable/README.md)；实物与供电回HARDWARE，唯一活动项及下一步回STATUS，不由规划自动采购／接线／试戴 |
 | 电机控制的软件边界与诊断 | [手动限时电机](docs/MOTOR-PULSE.md)；真实引脚／驱动与负载条件见HARDWARE，当前活动项回STATUS |
 | 电量算法、电池页、长续航及充电进度环 | [电压估算契约](docs/BATTERY-ESTIMATE.md)、[电池主页面](docs/BATTERY-PAGE.md)、[长续航](docs/ENDURANCE.md)及[充电画面](docs/CHARGING-UI.md)；软件／同版设备验证与容量校准分别判断，活动项回STATUS |
