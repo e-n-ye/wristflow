@@ -575,6 +575,40 @@ static void handoff_integration(void)
     assert(wf_product_steps_held() && !checkpoint.dirty && checkpoint.saved.total == 7);
     wf_product_steps_resume();
 
+    /* The first write of a request fails, then its own store retry succeeds.
+     * The same request must be acknowledged without a second hold. */
+    unsigned wait_before = max_wait;
+    max_wait = 5000;
+    for (unsigned shutdown = 0; shutdown < 2; ++shutdown) {
+        unsigned total = 9 + 2 * shutdown;
+        rt_tick_t started = ticks;
+        native_count = total;
+        fail_storage = true;
+        assert(wf_product_steps_hold(shutdown));
+        cycle();
+        assert(checkpoint.dirty && !checkpoint.failed && !wf_product_steps_held());
+        assert(device.snapshot.phase == WF_IMU_RUNNING);
+        fail_storage = false;
+        while (checkpoint.dirty && ticks - started < 11000) cycle();
+        assert(checkpoint.attempts == 2 && checkpoint.saved.total == total);
+        assert(wf_product_steps_held());
+        assert((device.snapshot.phase == WF_IMU_RUNNING) == !shutdown);
+        wf_product_steps_resume();
+        assert(!wf_product_steps_held());
+    }
+    /* A cancelled request is not revived by a later save. */
+    rt_event_send(&work, EV_DAILY_START);
+    cycle();
+    native_count = 3;
+    fail_storage = true;
+    assert(wf_product_steps_hold(false));
+    cycle();
+    wf_product_steps_resume();
+    fail_storage = false;
+    while (checkpoint.dirty) cycle();
+    assert(!wf_product_steps_held() && !handoff_requested);
+    max_wait = wait_before;
+
     /* Exercise the park decision with an invalid counter after a completed
      * flush, without a fresh poll that would repair or fault the snapshot. */
     device.snapshot.counter_valid = false;
