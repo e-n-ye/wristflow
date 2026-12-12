@@ -60,6 +60,7 @@ static wristflow_steps_snapshot_t daily_cached;
 static wristflow_steps_store_t checkpoint, checkpoint_cached;
 static bool checkpoint_initialized, checkpoint_enabled;
 static uint32_t handoff_sequence, handoff_requested, handoff_saved;
+static uint32_t handoff_unsaved; /* Worker only: request still waiting for its checkpoint. */
 static bool handoff_shutdown, handoff_restart, handoff_auto_light;
 #ifdef WF_POWER_DIAG_SENSOR
 static bool sensor_rail_parked;
@@ -1354,7 +1355,8 @@ static void hold_checkpoint(uint32_t id)
     /* The worker has already offered/flushed the last valid sample. A broken
      * counter cannot produce a new checkpoint, but an outstanding write still
      * has to succeed before allowing an exit. */
-    if (checkpoint_enabled && (checkpoint.dirty || checkpoint.failed)) return;
+    handoff_unsaved = checkpoint_enabled && (checkpoint.dirty || checkpoint.failed) ? id : 0;
+    if (handoff_unsaved) return;
     rt_base_t level = rt_hw_interrupt_disable();
     bool active = handoff_requested == id;
     bool shutdown = handoff_shutdown;
@@ -1454,9 +1456,11 @@ static void worker(void *context)
         io_failure_in_cycle = false;
         if (daily_mode) {
             rt_base_t level = rt_hw_interrupt_disable();
-            uint32_t id = (events & EV_OTA_HOLD) ? handoff_requested : 0;
+            bool fresh = (events & EV_OTA_HOLD) != 0;
+            /* A store retry may finish the save after the request event was consumed. */
+            uint32_t id = fresh || handoff_unsaved == handoff_requested ? handoff_requested : 0;
             rt_hw_interrupt_enable(level);
-            daily_work(id ? events | EV_SAVE : events);
+            daily_work(id && fresh ? events | EV_SAVE : events);
             if (id) hold_checkpoint(id);
             continue;
         }
