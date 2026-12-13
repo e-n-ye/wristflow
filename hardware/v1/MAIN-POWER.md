@@ -1,6 +1,6 @@
 # A06 主控供电、开关机与冷启动救援
 
-2026-12-13，基于 `3c2f609` 的[六页评审稿](README.md)。[用户决定](../../docs/BASELINE.md#structure-then-schematic-20261212)保留两种关机，样板实测后再选默认。以下为接线和验证条件。电池座、保护、温感和夹具电路尚未定型，禁止投板或按图上电。活动项见 [STATUS](../../docs/STATUS.md#current)。
+2026-12-13，基于 `3c2f609` 的[六页评审稿](README.md)。[用户决定](../../docs/BASELINE.md#structure-then-schematic-20261212)保留两种关机，样板实测后再选默认。以下为 A06 接线和验证条件。A07 已在 BAT_PACK 前加入 J1 和 F1，首版不装电池温感，详见[电池接口](BATTERY.md)。禁止投板或按图上电。活动项见 [STATUS](../../docs/STATUS.md#current)。
 
 ## 电源从哪里断开
 
