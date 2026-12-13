@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>WristFlow A06 · 测流与下载夹具</title>
+<title>WristFlow A09 · 测流与下载夹具</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f2f5f6;color:#172d40;font:16px/1.6 "Microsoft YaHei",sans-serif}
@@ -12,7 +12,7 @@ h1{font-size:clamp(23px,4vw,32px);margin:4px 0 8px}
 small{font:bold 14px Consolas,monospace;letter-spacing:1px;color:#146975}
 p{margin:6px 0 12px}
 .warning{color:#87370d;background:#fff1de;border-left:4px solid #b35618;padding:10px 14px}
-nav{display:flex;gap:8px;margin:22px 0 14px;flex-wrap:wrap}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:22px 0 14px}
 button{background:#fff;color:#124959;border:1px solid #adc0c5;border-radius:7px;padding:10px 16px;font:inherit;cursor:pointer}
 button[aria-pressed=true]{background:#125862;color:white;border-color:#125862}
 section{background:white;border:1px solid #cbd7dd;border-radius:12px;padding:20px}
@@ -28,22 +28,23 @@ article strong{display:block;margin-bottom:12px}
 output{display:block;font-weight:bold;font-size:17px;margin:19px 0 6px;color:#005657}
 .detail{border-top:1px solid #ccd9dc;margin-top:14px;padding-top:12px}
 footer{color:#425564;font-size:14px;margin-top:18px}
-@media(max-width:735px){.grid{grid-template-columns:1fr}main{padding:14px}article{padding:12px}}
+@media(max-width:735px){nav{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}main{padding:14px}article{padding:12px}}
 @media print{nav{display:none}main{padding:0}.grid{grid-template-columns:repeat(3,1fr)}}
 </style>
 <main>
-<header><small>WRISTFLOW   /   A06   ·   P05 + P06</small>
+<header><small>WRISTFLOW   /   A09   ·   P05 + P06 + P08</small>
 <h1>测流与下载夹具接线预览</h1>
-<p>测流板不贴 R19–R23，日用板五处均贴 0 Ω。2.54 mm 排针和跳帽只装在外置夹具上。图示按功能分组，针床坐标待 PCB 定位。</p></header>
-<p class="warning">仅供评审，电池座与输入保护未完成，禁止上电。以下场景均移除充电输入，断电换线。测流前拔掉串口线，日用板禁止并表。</p>
+<p>同一块 PCB 有两种装配。测流版不贴 R19–R23 和 R33，日用版六处均贴 0 Ω。两版都装 R30。2.54 mm 排针和跳帽只装在外置夹具上。针床坐标待 PCB 定位。</p></header>
+<p class="warning">仅供评审，电池线序与输入保护未验，禁止上电。以下场景均移除充电输入，断电换线。测流前拔掉串口线，日用版禁止并表。</p>
 <nav aria-label="选择场景">
 <button aria-pressed="true">测 M1 电池</button>
 <button aria-pressed="false">测 M2 主控</button>
 <button aria-pressed="false">测 M3 屏域</button>
 <button aria-pressed="false">测 M3A 屏主路</button>
 <button aria-pressed="false">测 M3B 逻辑路</button>
-<button aria-pressed="false">测流板下载</button>
-<button aria-pressed="false">日用板下载</button>
+<button aria-pressed="false">测 M4 功放</button>
+<button aria-pressed="false" data-download="test">测流版下载</button>
+<button aria-pressed="false" data-download="daily">日用版下载</button>
 </nav>
 <section>
 <h2 id="mode">M1 · 电池放电总路</h2>
@@ -58,32 +59,35 @@ footer{color:#425564;font-size:14px;margin-top:18px}
 <div class="pin">TP3　LCD_SW_OUT</div><div class="state">装跳帽</div><div class="pin">TP4　LCD_SYS_SW</div></article>
 <article><strong>M3B　/　R21</strong>
 <div class="pin">TP5　LCD_LDO_OUT</div><div class="state">装跳帽</div><div class="pin">TP6　LCD_3V3</div></article>
+<article><strong>M4　/　R33</strong>
+<div class="pin">TP17　VSYS</div><div class="state">装跳帽</div><div class="pin">TP18　VSYS_AMP</div></article>
 </div>
 <output aria-live="polite"></output>
 <p id="note"></p>
 <div class="detail">
-<div id="measure"><b>测流</b>　PPK2 用电流表模式，仅测电池放电方向。所选组拆帽串表，另四组短接。确认 M1 开关闭合且没有旁路。先核对针号和通断，禁止把 VIN 与 VOUT 并接在同一网络。</div>
+<div id="measure"><b>测流</b>　PPK2 用电流表模式，仅测电池放电方向。所选组拆帽串表，另五组短接。确认 M1 开关闭合且没有旁路。先核对针号和通断，禁止把 VIN 与 VOUT 并接在同一网络。</div>
 <div id="download" hidden><b>冷启动救援</b>　断开 PPK2。3.3 V 逻辑串口共地，不接转换器供电脚。先隔离 TX、RX，再断电。确认 TP12、TP14 对地掉电后，工具选 BOOT 等待，恢复供电。夹具须在目标电平有效后自动接通两路串口，捕获 ROM 握手。仅有 SFBL 打印不能证明下载成功。<br>
 <b>船运状态</b>　恢复电池后若仍在船运，保持 BOOT 等待，按侧键退出，启动后松手。只切 M2 会留下电池采样供电路径。</div>
 <b>侧键</b>　TP15 与 TP16 之间只接常开瞬时触点，松手断开。不装跳帽，不接外部电源。
 </div>
 </section>
-<footer>主板平焊盘 → 定位压盖与弹簧探针 → 夹具转接板 → 杜邦线。TP4、TP6、TP14 相对 TP7 用高阻表复核残压。关断支路低于 0.8 V 时，不能用该支路的 PPK2 零读数证明无漏电。本页不连接或控制任何设备。</footer>
+<footer>主板平焊盘 → 定位压盖与弹簧探针 → 夹具转接板 → 杜邦线。TP4、TP6、TP14、TP19 相对 TP7 用高阻表复核残压。关断支路低于 0.8 V 时，不能用该支路的 PPK2 零读数证明无漏电。本页不连接或控制任何设备。</footer>
 </main>
 <script>
 const views = [
   ["M1 · 电池放电总路","TP11 → VIN　·　VOUT → TP12　·　GND → TP7","仅接电池，包含电池采样和按键偏置。Hibernate 与船运的整机电流均从这里比较。"],
-  ["M2 · 模组与独立逻辑电源","TP13 → VIN　·　VOUT → TP14　·　GND → TP7","包含 U2、U5 和 U6，不包含直接取自 VBAT 的支路。船运后改测 M1。"],
+  ["M2 · 模组与独立逻辑电源","TP13 → VIN　·　VOUT → TP14　·　GND → TP7","包含模组、U5、U6、IMU 和马达。测振动时关闭声音，对照相同条件下的静止窗口。船运后改测 M1。"],
   ["M3 · 当前全部屏域输入","TP1 → VIN　·　VOUT → TP2　·　GND → TP7","包含 U3、U4 的输入消耗。适合在上游 VSYS 有效时对比关断前后电流，不能等同整表电流。"],
   ["M3A · 屏主路","TP3 → VIN　·　VOUT → TP4　·　GND → TP7","测向 R16 和 CN1.4、5 供电的支路。U4 输入在这组断点之前分出。"],
   ["M3B · 触摸与屏侧上拉","TP5 → VIN　·　VOUT → TP6　·　GND → TP7","测 U4 输出到触摸和屏侧上拉的电流，不含 U4 自身静态电流。"],
-  ["UART1 · 测流板下载与救援","TP8 → 转换器 RX　·　转换器 TX → TP9　·　GND → TP10","五组装帽。TP11 → 串联断电开关 → M1 跳帽 → TP12。开关断开时必须能切断 M1，不能用跳帽跨过开关。"],
-  ["UART1 · 日用板下载与救援","TP8 → 转换器 RX　·　转换器 TX → TP9　·　GND → TP10","只引出调试与必要的检测触点。五组已在板上接通，夹具 M1 开关无效。通过可拔电池座断电，电池需放在针床外。"]
+  ["M4 · 功放与负载开关","TP17 → VIN　·　VOUT → TP18　·　GND → TP7","含 U8 和 U9，不含模组的 DAC 与控制开销。用 TP19 对 TP7 检查断电残压。SP1 和 SP2 均不得接地。"],
+  ["UART1 · 测流版下载与救援","TP8 → 转换器 RX　·　转换器 TX → TP9　·　GND → TP10","六组装帽。TP11 → 串联断电开关 → M1 跳帽 → TP12。开关断开时必须能切断 M1，不能用跳帽跨过开关。"],
+  ["UART1 · 日用版下载与救援","TP8 → 转换器 RX　·　转换器 TX → TP9　·　GND → TP10","只引出调试与必要的检测触点。六组已在板上接通，夹具 M1 开关无效。通过可拔电池座断电，电池需放在针床外。"]
 ]
 const buttons = document.querySelectorAll("button")
 function selectMode(index){
-  const downloading = index >= 5
-  const daily = index === 6
+  const downloading = buttons[index].hasAttribute("data-download")
+  const daily = buttons[index].dataset.download === "daily"
   document.querySelector("#measure").hidden = downloading
   document.querySelector("#download").hidden = !downloading
   buttons.forEach((button,i)=>button.setAttribute("aria-pressed",String(i===index)))

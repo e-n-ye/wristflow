@@ -5,9 +5,9 @@
 
 本区是活动任务和下一步的唯一权威来源；历史命令和计划不构成执行授权。
 
-**唯一下一步（12/13，取代下文旧排序）**　继续首版单主板原理图，按用户确认的顺序接 P08 马达与扬声器，核对驱动、功放关断、M4 测流及后盖引线。磁吸母座待定，R04 整机建模与 B-R2 仍暂停。后续由 Codex 尝试布板，可用 KiCad。[决定与边界](BASELINE.md#structure-then-schematic-20261212)
+**唯一下一步（12/13，取代下文旧排序）**　首版单主板原理图已完成本轮目标。建议下一轮核两针磁吸输入保护、VIN_PROT 与 PA44 / VBUS_DET 限压和掉电注入，先审查输入条件和可用余量。磁吸件实物确认前不定极性、封装和位置。R04 整机建模与 B-R2 仍暂停。后续由 Codex 尝试布板，可用 KiCad。[决定与边界](BASELINE.md#structure-then-schematic-20261212)
 
-- **A08 七页评审稿**　嘉立创专业版本机工程 `WristFlow-V1` 基于 `fe98894`。P07 使用 LSM6DS3TR-C，取电于 M2 下游 U5，独立于屏幕。用户确认两线电池配插头，首版不做电芯温感，保持禁充。Hibernate 与船运均保留，实测再定默认。重开复核 83 个位号、286 脚、59 网，严格 DRC 0 错误、6 个单端警告。IMU 轴向与唤醒、J1 焊盘差异、线序、保护板、供电裕量、断电注入、屏座朝向、夹具压接与 ROM 救援待验。磁吸输入保护、侧键实物和 P08 未完成，禁止投板。[图纸及运动检测](../hardware/v1/README.md) · [电池](../hardware/v1/BATTERY.md) · [主供电与救援](../hardware/v1/MAIN-POWER.md) · [屏电源](../hardware/v1/DISPLAY-POWER.md) · [原座核对](../hardware/v1/SCREEN.md)
+- **A09 八页评审稿**　嘉立创专业版本机工程 `WristFlow-V1` 基于 `dec0c5c`。P02 两线可拔电池、过流后备与 NTC 固定上拉，首版无电芯温感，保持禁充。P07 运动检测独立于屏幕。P08 马达归 M2，功放由 PA42 切电，M4 单独测流。Hibernate 与船运均保留，实测再定默认。重开复核 114 个位号、350 脚、73 网，严格 DRC 0 错误，1 个 VBUS_DET 单端警告。磁吸入口、侧键实物、J1 焊盘差异及线序、保护板、供电与反灌、马达峰值、功放时序、IMU 轴向、屏座朝向、夹具与 ROM 救援待核，禁止投板。[图纸与 IMU](../hardware/v1/README.md) · [电池](../hardware/v1/BATTERY.md) · [马达与音频](../hardware/v1/MOTOR-AUDIO.md) · [主供电](../hardware/v1/MAIN-POWER.md) · [屏电源](../hardware/v1/DISPLAY-POWER.md)
 
 - **已收尾**：接收器与 boot 已在 12/11 成对更换，手机 OTA 已从 `2026121005` 升到 `2026121007`，设备末次回读为稳定 B `2026121007`（`04e8074`）。[真机记录](OTA-PREPARATION.md#phone-ota-20261211) README 改用主机渲染图，PR #408 已合入 `e8b63c0`。
 - **软件收尾排查（12/12）**：GPT-6.3-Astra 只读审查 `2b417bb..f7bc26e` 的手写代码，未发现须推翻近期 UI 改版的问题，找到一个退出缺陷：计步检查点首次写入失败、约 5 秒后补存成功时，关机和 OTA 仍等到 14 秒超时。主代理复核属实并已修复，主机 CTest 109/109，Product 编译通过，未上板。[修复与验证](OTA-PREPARATION.md#steps-hold-retry-20261212)
