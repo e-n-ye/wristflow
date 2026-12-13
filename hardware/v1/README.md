@@ -1,12 +1,12 @@
 # WristFlow V1 单主板原理图
 
-2026-12-13，A06 基于 `3c2f609`，A05 基于 `006bca7`，A02–A04 基于 `1c9bbed`。范围见[首版决定](../../docs/BASELINE.md#structure-then-schematic-20261212)和[结构输入](../../mechanical/v1/README.md#choice-20261212)。活动项见 [STATUS](../../docs/STATUS.md#current)。无板框或布线，禁止据此投板。
+2026-12-13，A07 起各版基线见本页验证记录。A06 基于 `3c2f609`，A05 基于 `006bca7`，A02–A04 基于 `1c9bbed`。范围见[首版决定](../../docs/BASELINE.md#structure-then-schematic-20261212)和[结构输入](../../mechanical/v1/README.md#choice-20261212)。活动项见 [STATUS](../../docs/STATUS.md#current)。无板框或布线，禁止据此投板。
 
-## A07 图纸读法
+## A08 图纸读法
 
 嘉立创 EDA 专业版工程 `WristFlow-V1`，由客户端打开同名 `.eprj3`。工程及第三方库留本机，勿手改或移动工程目录。A01 的说明占比高，A02 按用户提供的旧表图纸改用细框分区、右下角标题、蓝色位号和红色网络名，沿用首版电路范围。
 
-- **P01 系统架构总览**以模组为中心，29 条候选连接按模组脚号、GPIO、网络名和外设端点对齐。全页为可编辑示意图，不进入网表。运动检测、马达及扬声器规划为 P07、P08。屏座折向已变，PA 编号不能当作连接器脚号，[原座及参考针表](SCREEN.md)须按实物复核。
+- **P01 系统架构总览**以模组为中心，29 条候选连接按模组脚号、GPIO、网络名和外设端点对齐。全页为可编辑示意图，不进入网表。运动检测见 P07，马达及扬声器规划为 P08。屏座折向已变，PA 编号不能当作连接器脚号，[原座及参考针表](SCREEN.md)须按实物复核。
 - **P02 电源管理**包含 U1 和 [J1、F1、R29 电池侧电路](BATTERY.md)。磁吸输入保护和分支测流框图仍为示意，未选定磁吸件、极性、接法或封装。M1 电池总路、M2 模组与逻辑电源见 P06，M3 屏域见 P05，M4 功放仍待接。由模组输出供电的负载也会计入 M2。
 
 - **P03 主控模组与调试**采用 [LC-OPEN-SF32LB52-MOD-N16R8](https://item.szlcsc.com/45024582.html)。U2.1 与 U2.2 共用一个位号。27 脚接 VSYS_MOD 和 4.7 µF、100 nF 去耦，61 脚接 VBAT 和 100 nF。PA10/11 与 U1 的 SCL/SDA 已跨页连接。PA19/18 分别经 100 Ω 至 DBG_TX/RX，调试触点在 P05，夹具待验。PA12–17 留给模组内 Flash，PA22/23 留给晶体。PA01 与 PA30 暂不外接，移植时复查启动输出。
@@ -16,7 +16,26 @@
 
 - **P06 主控供电与开关机**接入 M1、M2 与 TP11–16。U5 输出 3.0 V 给充电总线上拉及 U6。外置常开键经 Q1 控制 U1 的 INT，另经 U6 驱动 PA34。P02 的 R3 改为 470 kΩ。两种关机均保留。见[计算、装配与冷启动救援](MAIN-POWER.md)。
 
-## A07 验证和采购范围
+- **P07 运动检测**沿用 [LSM6DS3TR-C](https://item.szlcsc.com/1054343.html)的片上计步和绝对腕倾斜事件。U5 的 VIO_CHG 经 R30 到 VDD_IMU，计入 M2，独立于屏开关。正常与测流装配都贴 R30。船运切断 SYS 时不保留计数，关机前须先保存。
+
+## 运动检测复核
+
+依据 [ST DocID030071 Rev 3](https://www.st.com/resource/en/datasheet/lsm6ds3tr-c.pdf#page=20)表 2、4、7、9、18 和 §7.1，采用 Mode 1。VDD 与 VDDIO 同接 3.0 V，符合 VDD 1.71–3.6 V、VDDIO 1.62 V 至 VDD + 0.1 V。C18、C19 各 100 nF，分别靠近 5、8 脚。1–3 脚接地，12 脚 CS 拉高，6、7 脚接地。9 脚 INT2 不外接，10、11 脚焊接且电气悬空。
+
+| U7 | 模组 | 首版约束 |
+|---|---|---|
+| 14 SDA / 13 SCL | U2.9 PA39 / U2.8 PA40 | I²C3，7 位地址 0x6A，读 0x0F 也应得 0x6A。R31、R32 各 10 kΩ，先用 100 kHz。按 [TI 上拉计算](https://www.ti.com/lit/an/slva689a/slva689a.pdf#page=3)，30%–70% 上升时间约 0.8473 RC，100 pF 时约 0.85 µs，须实测。 |
+| 4 INT1 | U2.25 PA31 | 保留芯片内部 INT2 合并至 INT1 的路由。3.0 V 下 VOH 最低 2.8 V，按模组 3.3 V 时 VIH 2.31 V 估算余 0.49 V。检查中断静态电平、读源清除和 AON 唤醒。 |
+
+[板级定义](../../boards/sf32lb52-lchspi-ulp/wristflow_board.h)与[现有 Product](../../apps/product/src/product_imu_diag.c)使用上述三脚，探测 0x6A 和 0x6B。黄山派已有[片上能力证据](../../docs/HARDWARE-CAPABILITIES.md)，首版不引入替代算法。现有初始化打开 PA39/40 内部上拉，移植时优先只用外部上拉，检查启动、Hibernate 和掉电时的默认上下拉。控制输入绝对上限为 VDDIO + 0.3 V，不能靠 3.3 V 上拉跨越失电状态。拆 R30 调试前先隔离总线及中断驱动，确认无反灌。板上需标出 1 脚与表带方向，避开马达和板弯区域。按安装坐标重验翻腕方向、关屏计数连续性、休眠与启动失败恢复。
+
+## A08 验证和采购范围
+
+2026-12-13，基于 `fe98894`。专业版 4.1.105，新建 P07 后校正库符号的镜像显示，按引脚号布线。在主工作树本机 `artifacts/v1-sch/` 运行 `python reopen_next.py 8`，重开后核七页图签与 P07 排版，逐脚对照网表、工程焊盘和物料。原 262 脚网络不变。83 个位号、286 脚、59 网，严格 DRC 0 错误，6 个单端警告为 AMP_EN、DAC1P/N、VIB_PWM、VBUS_DET、VDD33_VOUT2。未编译、未操作设备。
+
+`WristFlow-V1-A08-print.pdf` SHA-256 为 `e85df54be1a53e905d409eebbc9d931716af19ed7dbeb92bb9f55dc65d5d2d93`，网表为 `5d0eb8d2479c97e1e43bb355083cfc83f9d5a65b5aae90d88715e87b8efb66a9`。新增芯片 C967633 快照单价 4.80 元，日用 67 件约 42.26 元、测流 62 件约 42.23 元。日用 31 种按换算量各一份约 75.64 元，估价范围沿用 A07。
+
+## A07 验证和采购范围（历史）
 
 2026-12-13，基于 `bdfcc3f`，专业版 4.1.105。主工作树本机 `artifacts/v1-sch/` 重开 A06 时工程尚未就绪，核对六页标识后重试。P02 移除旧温感端口后网名变为自动编号，重新建立命名导线。运行 `python reopen_next.py 7` 关闭自建会话并重开，调用 `go_next.py A07 read`、`render.py`、`print_style.py` 和 `audit_next.py 7`，复核图签、P02 排版、网表、焊盘及严格 DRC。
 
