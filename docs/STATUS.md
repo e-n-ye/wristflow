@@ -5,11 +5,11 @@
 
 本区是活动任务和下一步的唯一权威来源；历史命令和计划不构成执行授权。
 
-**唯一下一步（12/13，取代下文旧排序）**　建议复核 [U1 SYS → U2 VSYS_MOD 主供电余量](../hardware/v1/MAIN-POWER.md)：默认档指定条件下上限 4.69 V，距模组 4.70 V 仅 10 mV。先核冷启动、插拔和低电带载边界，区分硬件上电默认与固件接管后能调整的部分，再决定是否改图。B-R2 仍暂停。后续由 Codex 尝试布板，可用 KiCad。[决定与边界](BASELINE.md#structure-then-schematic-20261212)
+**唯一下一步（12/13，取代下文旧排序）**　建议复核 [3.0 V / 3.3 V 跨域](../hardware/v1/README.md#review-a11)：从 VIO_CHG 与模组 IO 间的充电 I²C、PA34、PA44 入手，逐方向核对门限、复位默认态和掉电反灌，再决定是否改图。B-R2 仍暂停。后续由 Codex 尝试布板，可用 KiCad。[决定与边界](BASELINE.md#structure-then-schematic-20261212)
 
 - **[R04.1 插接与表带评审](../mechanical/v1/README.md#r041)**　电池、马达、磁吸母座按可插拔试排，喇叭留板侧直焊。取消长槽和弹针。已比对 A11，马达与充电板座仍须替换原占位。[R04.2 滑轨样品](../mechanical/v1/README.md#r042-strap)已购，待到货量接头；贯穿轴保留为备选。空壳防脱、线束收纳与无源验配待核，不发厂。
 
-- **[A12 九页评审稿](../hardware/v1/README.md#review-a12)**　嘉立创专业版本机工程 `WristFlow-V1` 在 A11 `8eab4e0` 的 P02 加 [D11 电池口 ESD 预留](../hardware/v1/BATTERY.md#esd-a12)，位于 F1 后、M1 前，M1 不含其漏电。按 R04.1 `3f56737` 复算名义空间。重开核对 136 个位号、404 脚、80 网，严格 DRC 0 错误、0 警告。板级残压、漏电、SW1 / D9 / D11 / J1 焊盘和 3.0 / 3.3 V 跨域待核。未编译、未上电，首版无电芯温感，**保持禁充，禁止投板**。
+- **[A13 九页评审稿](../hardware/v1/README.md#review-a13)**　本机 `WristFlow-V1` 对齐[主供电滤波](../hardware/v1/MAIN-POWER.md#sys-a13)：C2 10 µF，C5 仍为 4.7 µF，C6 1 µF。保留 U1 默认 4.60 V，不增加限压级。重开比对 A12，136 位号、404 脚、80 网，连接与封装不变，严格 DRC 0 错误、0 警告。C2 最差有效容量、10 mV 静态余量下的瞬态、低电带载、[D11 残压与漏电](../hardware/v1/BATTERY.md#esd-a12)及 SW1 / D9 / D11 / J1 焊盘待验。未编译、未上电，首版无电芯温感，**保持禁充，禁止投板**。
 - **实物与电气待核**　磁吸适配与额定电流、入口热插拔和故障温升、D9 与 J1 焊盘差异、线序、保护板、侧键、供电与反灌、马达峰值、功放时序、IMU 轴向、屏座朝向、夹具与 ROM 救援。Hibernate 与船运均保留，实测再定默认。[图纸与 IMU](../hardware/v1/README.md) · [电池](../hardware/v1/BATTERY.md) · [马达与音频](../hardware/v1/MOTOR-AUDIO.md) · [主供电](../hardware/v1/MAIN-POWER.md) · [屏电源](../hardware/v1/DISPLAY-POWER.md)
 
 - **已收尾**：接收器与 boot 已在 12/11 成对更换，手机 OTA 已从 `2026121005` 升到 `2026121007`，设备末次回读为稳定 B `2026121007`（`04e8074`）。[真机记录](OTA-PREPARATION.md#phone-ota-20261211) README 改用主机渲染图，PR #408 已合入 `e8b63c0`。
