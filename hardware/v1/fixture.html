@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WristFlow A05 · 测流与下载夹具</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f6;color:#172d40;font:16px/1.6 "Microsoft YaHei",sans-serif}
+main{max-width:1000px;margin:auto;padding:32px 22px}
+header{border-top:4px solid #146975;padding-top:18px}
+h1{font-size:clamp(23px,4vw,32px);margin:4px 0 8px}
+small{font:bold 14px Consolas,monospace;letter-spacing:1px;color:#146975}
+p{margin:6px 0 12px}
+.warning{color:#87370d;background:#fff1de;border-left:4px solid #b35618;padding:10px 14px}
+nav{display:flex;gap:8px;margin:22px 0 14px;flex-wrap:wrap}
+button{background:#fff;color:#124959;border:1px solid #adc0c5;border-radius:7px;padding:10px 16px;font:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#125862;color:white;border-color:#125862}
+section{background:white;border:1px solid #cbd7dd;border-radius:12px;padding:20px}
+h2{font-size:19px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+article{padding:16px;background:#f1f4f7;border-radius:9px;border:2px solid transparent}
+article.active{border-color:#147471;background:#eaf9f6}
+article strong{display:block;margin-bottom:12px}
+.pin{display:flex;align-items:center;gap:12px;font:15px/1.5 Consolas,monospace}
+.pin::before{content:"";display:block;flex:none;width:12px;height:12px;border-radius:50%;background:#bd861f;border:3px solid #77531b;box-shadow:0 0 0 4px #fff}
+.state{padding:6px 0 6px 29px;margin:2px 0 2px 8px;border-left:3px solid #546778;color:#425564;font-weight:bold}
+.active .state{border-left:3px dotted #147471;color:#076762}
+output{display:block;font-weight:bold;font-size:17px;margin:19px 0 6px;color:#005657}
+.detail{border-top:1px solid #ccd9dc;margin-top:14px;padding-top:12px}
+footer{color:#425564;font-size:14px;margin-top:18px}
+@media(max-width:735px){.grid{grid-template-columns:1fr}main{padding:14px}article{padding:12px}}
+@media print{nav{display:none}main{padding:0}.grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+<main>
+<header><small>WRISTFLOW   /   A05   ·   P05</small>
+<h1>测流与下载夹具接线预览</h1>
+<p>适用于 R19、R20、R21 均不贴的测流样板。下图为夹具端 2.54 mm 排针的逻辑分组，实际针床坐标待 PCB 定位。</p></header>
+<p class="warning">评审用，尚未上板。先断电再换线。测流前拔掉串口线。日用版已装 0 Ω，不能用并接电流表的方式测支路。</p>
+<nav aria-label="选择场景">
+<button aria-pressed="true">测 M3 总路</button>
+<button aria-pressed="false">测 M3A 屏主路</button>
+<button aria-pressed="false">测 M3B 逻辑路</button>
+<button aria-pressed="false">串口下载</button>
+</nav>
+<section>
+<h2 id="mode">M3 · 当前全部屏域输入</h2>
+<div class="grid">
+<article class="active"><strong>M3　/　R19</strong>
+<div class="pin">TP1　VSYS</div><div class="state">串入 PPK2</div><div class="pin">TP2　VSYS_PER</div></article>
+<article><strong>M3A　/　R20</strong>
+<div class="pin">TP3　LCD_SW_OUT</div><div class="state">装跳帽</div><div class="pin">TP4　LCD_SYS_SW</div></article>
+<article><strong>M3B　/　R21</strong>
+<div class="pin">TP5　LCD_LDO_OUT</div><div class="state">装跳帽</div><div class="pin">TP6　LCD_3V3</div></article>
+</div>
+<output aria-live="polite"></output>
+<p id="note"></p>
+<div class="detail">
+<b>测流</b>　PPK2 使用电流表模式，由样板上游供电。每次仅一组拆帽接表，另两组保持短接。先核对针号和通断，禁止把 VIN 与 VOUT 并接在同一网络。<br>
+<b>下载</b>　使用 3.3 V 逻辑 USB 转串口，收发交叉，共地，不接转换器供电脚。样板独立供电，下载工具选 BOOT 并配合整板冷启动。首次下载与断电救援尚待验证。
+</div>
+</section>
+<footer>主板平焊盘 → 定位压盖与弹簧探针 → 夹具转接板 → 杜邦线。TP4、TP6 相对 TP7 用高阻表复核残压。关断支路低于 0.8 V 时，不能用该支路的 PPK2 零读数证明无漏电。本页不连接或控制任何设备。</footer>
+</main>
+<script>
+const views = [
+  ["M3 · 当前全部屏域输入","TP1 → VIN　·　VOUT → TP2　·　GND → TP7","包含 U3、U4 的输入消耗。适合在上游 VSYS 有效时对比关断前后电流，不能等同整表电流。"],
+  ["M3A · 屏主路","TP3 → VIN　·　VOUT → TP4　·　GND → TP7","测向 R16 和 CN1.4、5 供电的支路。U4 输入在这组断点之前分出。"],
+  ["M3B · 触摸与屏侧上拉","TP5 → VIN　·　VOUT → TP6　·　GND → TP7","测 U4 输出到触摸和屏侧上拉的电流，不含 U4 自身静态电流。"],
+  ["UART1 · 下载与救援","TP8 → 转换器 RX　·　转换器 TX → TP9　·　GND → TP10","断开 PPK2，三组跳帽全部装好。切断板电源时，转换器 TX 必须高阻或隔离。上电后再驱动串口。"]
+]
+const buttons = document.querySelectorAll("button")
+function selectMode(index){
+  buttons.forEach((button,i)=>button.setAttribute("aria-pressed",String(i===index)))
+  document.querySelectorAll("article").forEach((card,i)=>{
+    card.classList.toggle("active",i===index)
+    card.querySelector(".state").textContent=i===index?"串入 PPK2":"装跳帽"
+  })
+  const [title,wiring,note]=views[index]
+  document.querySelector("#mode").textContent=title
+  document.querySelector("output").textContent=wiring
+  document.querySelector("#note").textContent=note
+}
+buttons.forEach((button,i)=>button.addEventListener("click",()=>selectMode(i)))
+selectMode(0)
+</script>
+</html>
