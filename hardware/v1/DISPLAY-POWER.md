@@ -1,6 +1,6 @@
 # A05 屏电源、测流与下载夹具
 
-2026-12-13，基于 `006bca7` 的 A05 原理图评审方案。A06 保留 P05 电路，新增 M1、M2 和 TP11–16。下文三组跳帽与下载接法仅适用于 A05，A06 请按[主供电与救援](MAIN-POWER.md)和[五组夹具预览](fixture.html)核对。见[图纸版本](README.md)、[屏座](SCREEN.md)。没有生成 PCB、夹具加工图或可上电样板。活动项只见 [STATUS](../../docs/STATUS.md#current)。
+2026-12-13，基于 `006bca7` 的 A05 原理图评审方案。下文三组跳帽与下载接法仅适用于 A05。A06 保留 P05 电路，新增 [M1、M2 和 TP11–16](MAIN-POWER.md)。A09 再加 [M4 和 TP17–19](MOTOR-AUDIO.md)，按[六组夹具预览](fixture.html)核对。见[图纸版本](README.md)、[屏座](SCREEN.md)。没有生成 PCB、夹具加工图或可上电样板。活动项只见 [STATUS](../../docs/STATUS.md#current)。
 
 ## PPK2 实测如何影响首版
 
