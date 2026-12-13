@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>WristFlow A11 · 测流与下载夹具</title>
+<title>WristFlow A12 · 测流与下载夹具</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f2f5f6;color:#172d40;font:16px/1.6 "Microsoft YaHei",sans-serif}
@@ -32,7 +32,7 @@ footer{color:#425564;font-size:14px;margin-top:18px}
 @media print{nav{display:none}main{padding:0}.grid{grid-template-columns:repeat(3,1fr)}}
 </style>
 <main>
-<header><small>WRISTFLOW   /   A11   ·   P05 + P06 + P08</small>
+<header><small>WRISTFLOW   /   A12   ·   P02 + P05 + P06 + P08</small>
 <h1>测流与下载夹具接线预览</h1>
 <p>同一块 PCB 有两种装配。测流版不贴 R19–R23 和 R33，日用版六处均贴 0 Ω。两版都装 R30。2.54 mm 排针和跳帽只装在外置夹具上。针床坐标待 PCB 定位。</p></header>
 <p class="warning">仅供评审，电池线序与输入保护未验，禁止上电。以下场景均移除充电输入，断电换线。测流前拔掉串口线，日用版禁止并表。</p>
@@ -47,7 +47,7 @@ footer{color:#425564;font-size:14px;margin-top:18px}
 <button aria-pressed="false" data-download="daily">日用版下载</button>
 </nav>
 <section>
-<h2 id="mode">M1 · 电池放电总路</h2>
+<h2 id="mode">M1 · 电池供电下游</h2>
 <div class="grid">
 <article class="active"><strong>M1　/　R22</strong>
 <div class="pin">TP11　BAT_PACK</div><div class="state">串入 PPK2</div><div class="pin">TP12　VBAT</div></article>
@@ -75,7 +75,7 @@ footer{color:#425564;font-size:14px;margin-top:18px}
 </main>
 <script>
 const views = [
-  ["M1 · 电池放电总路","TP11 → VIN　·　VOUT → TP12　·　GND → TP7","仅接电池，包含电池采样和按键偏置。Hibernate 与船运的整机电流均从这里比较。"],
+  ["M1 · 电池供电下游","TP11 → VIN　·　VOUT → TP12　·　GND → TP7","仅接电池，比较 Hibernate 与船运时的下游电流，含电池采样和按键偏置。M1 不含 D11 漏电；断开 M1 后，电池仍给 D11 供电。整板输入电流须在 J1 外侧另测。"],
   ["M2 · 模组与独立逻辑电源","TP13 → VIN　·　VOUT → TP14　·　GND → TP7","包含模组、U5、U6、IMU 和马达。测振动时关闭声音，对照相同条件下的静止窗口。船运后改测 M1。"],
   ["M3 · 当前全部屏域输入","TP1 → VIN　·　VOUT → TP2　·　GND → TP7","包含 U3、U4 的输入消耗。适合在上游 VSYS 有效时对比关断前后电流，不能等同整表电流。"],
   ["M3A · 屏主路","TP3 → VIN　·　VOUT → TP4　·　GND → TP7","测向 R16 和 CN1.4、5 供电的支路。U4 输入在这组断点之前分出。"],
