@@ -1,6 +1,6 @@
 # A07 两线电池与保护
 
-2026-12-13，基于 `bdfcc3f`，在 P02 完成电池侧评审电路。磁吸输入仍为示意，VIN_PROT 前端与 PA44 检测另核。[首版决定](../../docs/BASELINE.md#structure-then-schematic-20261212) · [图纸](README.md) · [活动项](../../docs/STATUS.md#current)
+2026-12-13，基于 `bdfcc3f`，在 P02 完成电池侧评审电路。后续 VIN_PROT 前端与 PA44 检测见 [A10 磁吸输入](MAGNETIC-INPUT.md)，未改变禁充条件。[首版决定](../../docs/BASELINE.md#structure-then-schematic-20261212) · [图纸](README.md) · [活动项](../../docs/STATUS.md#current)
 
 ## 实物与线束
 
