@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>WristFlow A09 · 测流与下载夹具</title>
+<title>WristFlow A11 · 测流与下载夹具</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f2f5f6;color:#172d40;font:16px/1.6 "Microsoft YaHei",sans-serif}
@@ -32,7 +32,7 @@ footer{color:#425564;font-size:14px;margin-top:18px}
 @media print{nav{display:none}main{padding:0}.grid{grid-template-columns:repeat(3,1fr)}}
 </style>
 <main>
-<header><small>WRISTFLOW   /   A09   ·   P05 + P06 + P08</small>
+<header><small>WRISTFLOW   /   A11   ·   P05 + P06 + P08</small>
 <h1>测流与下载夹具接线预览</h1>
 <p>同一块 PCB 有两种装配。测流版不贴 R19–R23 和 R33，日用版六处均贴 0 Ω。两版都装 R30。2.54 mm 排针和跳帽只装在外置夹具上。针床坐标待 PCB 定位。</p></header>
 <p class="warning">仅供评审，电池线序与输入保护未验，禁止上电。以下场景均移除充电输入，断电换线。测流前拔掉串口线，日用版禁止并表。</p>
@@ -68,7 +68,7 @@ footer{color:#425564;font-size:14px;margin-top:18px}
 <div id="measure"><b>测流</b>　PPK2 用电流表模式，仅测电池放电方向。所选组拆帽串表，另五组短接。确认 M1 开关闭合且没有旁路。先核对针号和通断，禁止把 VIN 与 VOUT 并接在同一网络。</div>
 <div id="download" hidden><b>冷启动救援</b>　断开 PPK2。3.3 V 逻辑串口共地，不接转换器供电脚。先隔离 TX、RX，再断电。确认 TP12、TP14 对地掉电后，工具选 BOOT 等待，恢复供电。夹具须在目标电平有效后自动接通两路串口，捕获 ROM 握手。仅有 SFBL 打印不能证明下载成功。<br>
 <b>船运状态</b>　恢复电池后若仍在船运，保持 BOOT 等待，按侧键退出，启动后松手。只切 M2 会留下电池采样供电路径。</div>
-<b>侧键</b>　TP15 与 TP16 之间只接常开瞬时触点，松手断开。不装跳帽，不接外部电源。
+<b>侧键</b>　两版均装板载 SW1。TP15、TP16 是开关两端的测点，通常悬空。夹具如需模拟按键，只能并接常开瞬时干接点。不装跳帽，不接外部电源，不将任一端接地。
 </div>
 </section>
 <footer>主板平焊盘 → 定位压盖与弹簧探针 → 夹具转接板 → 杜邦线。TP4、TP6、TP14、TP19 相对 TP7 用高阻表复核残压。关断支路低于 0.8 V 时，不能用该支路的 PPK2 零读数证明无漏电。本页不连接或控制任何设备。</footer>
