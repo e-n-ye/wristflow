@@ -5,7 +5,9 @@
 
 本区是活动任务和下一步的唯一权威来源；历史命令和计划不构成执行授权。
 
-**唯一下一步（12/13，取代下文旧排序）**　建议下一轮核侧键实物候选、装配空间与 PA34 下拉要求，先对照 P06 和模组检查表。用户已购[不带耳 2P 2.8PH 套装](../mechanical/v1/README.md#magnetic-seat-20261213)，未验配前不定左右极性、接线、封装和位置。R04 整机建模与 B-R2 仍暂停。后续由 Codex 尝试布板，可用 KiCad。[决定与边界](BASELINE.md#structure-then-schematic-20261212)
+**唯一下一步（12/13，取代下文旧排序）**　建议对照 P06、模组检查表和 R04 的 EVQP7J01P 占位，核侧键候选、装配空间与 PA34 下拉要求。B-R2 仍暂停。后续由 Codex 尝试布板，可用 KiCad。[决定与边界](BASELINE.md#structure-then-schematic-20261212)
+
+- **[R04 整机三维评审](../mechanical/v1/README.md#r04-20261213)**　已恢复并完成名义试排，42.60 × 49.00 × 16.30。已购无耳 2P 2.8PH 套装待到货无源验配。侧壁防退、线束和公差未实测；板端候选通孔弹针与 A10 平焊盘占位不匹配。未冻结极性、接线、位置、封装或板框，不发厂。
 
 - **A10 九页评审稿**　嘉立创专业版本机工程 `WristFlow-V1` 基于 `c37235f`。新增 [P09 磁吸保护与插入检测](../hardware/v1/MAGNETIC-INPUT.md)，板端 TP20 / TP21 经 U10 供 VIN_PROT，U11 缓冲至 PA44。重开复核 133 个位号、396 脚、80 网，严格 DRC 0 错误、0 警告。未编译、未上电，首版无电芯温感，**保持禁充，禁止投板**。
 - **实物与电气待核**　磁吸适配与额定电流、入口热插拔和故障温升、D9 与 J1 焊盘差异、线序、保护板、侧键、供电与反灌、马达峰值、功放时序、IMU 轴向、屏座朝向、夹具与 ROM 救援。Hibernate 与船运均保留，实测再定默认。[图纸与 IMU](../hardware/v1/README.md) · [电池](../hardware/v1/BATTERY.md) · [马达与音频](../hardware/v1/MOTOR-AUDIO.md) · [主供电](../hardware/v1/MAIN-POWER.md) · [屏电源](../hardware/v1/DISPLAY-POWER.md)
