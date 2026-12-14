@@ -1,6 +1,24 @@
 # WristFlow V1 单主板原理图
 
-2026-12-14，原理图评审版为 A16，电气网络与无外接 NTC 的 P01 一致。板座封装和固件待统一，禁止投板。范围见[首版决定](../../docs/BASELINE.md#structure-then-schematic-20261212)和[结构输入](../../mechanical/v1/README.md#choice-20261212)。活动项见 [STATUS](../../docs/STATUS.md#current)。A07 起各版基线见本页验证记录。A06 基于 `3c2f609`，A05 基于 `006bca7`，A02–A04 基于 `1c9bbed`。
+2026-12-14，原理图评审版为 A17，马达和磁吸板座已与无外接 NTC 的 P01-JST 统一。J1 焊盘、实物互配和固件仍待核，禁止投板。范围见[首版决定](../../docs/BASELINE.md#structure-then-schematic-20261212)和[结构输入](../../mechanical/v1/README.md#choice-20261212)。活动项见 [STATUS](../../docs/STATUS.md#current)。A07 起各版基线见本页验证记录。A06 基于 `3c2f609`，A05 基于 `006bca7`，A02–A04 基于 `1c9bbed`。
+
+<a id="a17-jst"></a>
+## A17 马达与磁吸板座（2026-12-14，HOLD）
+
+基线 `f2c84b3`。主工作树本机 `artifacts/v1-a17-jst/`，完整解压 `WristFlow-V1-A17-P01-JST-HOLD.zip`。嘉立创 EDA 专业版 4.1.105 打开 `WristFlow-V1/WristFlow-V1.eprj3` 看原理图，KiCad 10.0.8 打开根目录 `P01-JST-HOLD.kicad_pcb` 看保存板，保留同名规则和工程文件。嘉立创项目内 PCB1 为空。A16 和原 P01 未覆盖。
+
+| 图页及板背位号 | JST 板座与立创料号 | 1 脚 | 2 脚 | 3 / 4 脚 |
+|---|---|---|---|---|
+| P08 马达 J2，向 −X 退出 | SM02B-SURS-TF(LF)(SN)，C566239 | MT1 → VIB_P | MT2 → VIB_N，开关节点 | 原 MT2 / MT1 固定片，无网 |
+| P09 磁吸 J3，向 +Y 退出 | SM02B-SRSS-TB(LF)(SN)，C160402 | TP20 → MAG_IN | TP21 → GND | 原 TP21 / TP20 固定片，无网 |
+
+- 按 [A15 安装面](REVIEW-A15.md#pads)从表盘正视。J2 在线库信号盘长 1.30 mm，距固定片中心约 1.80 mm。直接更新库源未生效，改用嘉立创工程内封装编辑器，保留固定片，信号盘改为 0.50 × 1.00 mm，中心差 1.95 mm。重开后确认已写入 P08，**不要直接用在线库覆盖**。J3 保留库尺寸 0.60 × 1.55 mm，中心差 3.875 mm。两个板座共八个盘按板背方向变换后逐一核中心和尺寸，图板最大差小于 0.0001 mm。
+- 原理图修改导线时发现网名被清空，重建具名导线，将 J2.3 的 NC 标记与 VIB_N 分开。用 `python session17.py reopen` 重开，再用 `python ../v1-sch/run.py export17` 和 `read17` 读九页、工程封装、网表、PDF 和 DRC。检查 P08、P09 打印图，前七页文字仅版本号变化。原理图 DRC 为空。
+- 以 KiCad 自带 Python 执行 `python -B build.py`，将两对占位各合为一个背面封装，补装配层一脚标记，写入板装件厂家、型号与料号，排除 TP1–19 和 SP1/2 的 BOM。运行 `kicad-cli pcb drc --refill-zones --save-board --severity-all --all-track-errors --exit-code-violations --format json -o p01-drc.json P01-JST-HOLD.kicad_pcb`，0 违规、0 未连、无忽略。
+- `python -B match17.py` 从保存板与新导出网表独立比对。134 位号及封装名、408 脚（含 36 NC）、80 个网络的端点一致。按上表还原旧编号后，408 盘的位置、尺寸、层、角度与网络不变，918 个走线和过孔对象不变。详见 `A17-P01.csv` 和 `match17.log`。全板封装名匹配不代表逐盘几何全部核定，J1 仍有 [A15 试改](REVIEW-A15.md#pads)。
+- `WristFlow-V1-A17-BOM.csv` 据重开网表生成，与板端逐项核料号和装配标志。保留原 49 行，新增板座各一件，共 51 行。日用版 113 件，测流版 107 件（不装 R19–23、R33）。不含线束、外部磁吸件与价格，旧版报价仅留历史。板背 J3.4 距 SP2 铜盘约 0.20 mm，实物线序、互配、拔出与焊线空间待验。
+
+包内 `SHA256SUMS.txt` 记录逐文件哈希，压缩包 SHA-256 为 `69e6a192dc0b208765e130c0b024f8236763a82777aaf6bb2b4401e664505c4a`。未编译、未操作设备。
 
 <a id="a16-u2"></a>
 ## A16 主控换脚与图板核对（2026-12-14）
@@ -56,7 +74,7 @@
 
 初排虽过 DRC，C18 与螺钉相交，U7 也侵入扩张电池区，已弃用。最终四件与装配模型无名义相交。SDA/SCL 总线长从约 4.0 增至 9.52/9.27，INT1 约 11.55。保留 [IMU 上电与休眠测项](REVIEW-A15.md#bringup)。
 
-**首板选用本版。** [XSR 对照副本](BATTERY.md#ntc-fit)单独留档。12/14 用下述 DRC 命令去掉 `--save-board`，输出 `drc-no-ntc.json`，重填后仍为 0 违规、0 未连、无忽略。重跑 `verify.py` 通过（`verify-no-ntc.log`）。另用 pcbnew 回读，J1 仍接 CELL_P / GND，R29 仍上拉 U1.B1，CHG_NTC 仅 1.57 mm，无 J2、R50，TP18 保持在 (−14.84, −2.24)。
+**首板沿用本版无外接 NTC 的选择，接口见 [A17](#a17-jst)。** [XSR 对照副本](BATTERY.md#ntc-fit)单独留档。12/14 用下述 DRC 命令去掉 `--save-board`，输出 `drc-no-ntc.json`，重填后仍为 0 违规、0 未连、无忽略。重跑 `verify.py` 通过（`verify-no-ntc.log`）。另用 pcbnew 回读，J1 仍接 CELL_P / GND，R29 仍上拉 U1.B1，CHG_NTC 仅 1.57 mm，未加试排温感座和 R50，TP18 保持在 (−14.84, −2.24)。
 
 主工作树本机 `artifacts/v1-p01/`，输入 `c8ae9a82718d` → `P01-HOLD.kicad_pcb`（SHA-256 前缀 `e113dea50820`）。KiCad 10.0.8 运行 `python -B build.py`、`kicad-cli pcb drc --refill-zones --save-board --severity-all --all-track-errors --format json --exit-code-violations -o drc.json P01-HOLD.kicad_pcb` 和 `python -B verify.py`。规则未改，0 违规、0 未连、无忽略。回读 136 位号、408 盘、80 网，逐盘网络不变，仅四件 20 盘位置或面别变化。走线与过孔共 904 → 918 项，通孔 192 → 193，含 VIB_PWM 让位。未验正式图板一致性。
 
