@@ -3,9 +3,31 @@
 <a id="current"></a>
 ## 当前阶段与接续（2026-12-14）
 
-本区是活动任务和下一步的唯一权威来源；历史命令和计划不构成执行授权。
+**活动项**　把 V1 单主板推进到 P01 工程候选。优先保住测流和串口救援，B-R2 暂停。[首版取舍](BASELINE.md#v1-review-20261214)
 
-**唯一下一步（12/14，取代下文旧排序）**　等待 JST 样件期间，建议继续 A15 的 SW1、D9、D11 封装核对，按原厂图核焊盘、方向和工艺。保留[无源验配模型候选](../hardware/v1/REVIEW-A15.md#fit)，配对件到手后另核夹持、线序与收线再决定改图。B-R2 仍暂停。[优先级和路线](BASELINE.md#v1-review-20261214)
+**唯一下一步**　在 584 副本上把 F1、U7 及去耦移出电池投影，交付 P01 首次局部布局。
+对照 [R05 限高](../mechanical/v1/README.md#r05-input)核间隙，复核电池保护回路、IMU 方向和测量空间，重填铜查 DRC 与网络变化。无需等待线束。
+
+**图板与结构**
+
+- 正式原理图仍为 [A13](../hardware/v1/README.md#review-a13)。584（G02R2）是候选，换脚、两处分立插座占位须与 A16 和分板固件统一。
+- [A15 焊盘试改](../hardware/v1/REVIEW-A15.md#pads)沿用 TP6 试移副本，SW1、D9、D11 重填后 0 违规、0 未连。侧键编号、工艺和正式图板一致性待核。
+- [RTC 与 IMU](../hardware/v1/REVIEW-A15.md#bringup)已核供电路径、固件冲突及裸板测量位置。复位保时、启动故障和触摸掉电隔离待实测。
+- [R04.1](../mechanical/v1/README.md#r041)保留穿板屏尾与可拔线束。[表带](../mechanical/v1/README.md#r042-strap)和磁吸件待量。板座及成品线仅加购，未下单。
+- 实物到手再验两处侧拔、线序、提盖收线及喇叭留板时的 TP6 可达性。[试装依据](../hardware/v1/REVIEW-A15.md#fit)
+
+**电池与授权**　沿用两线 KXW 503030，受控磁吸补电是首版必做项。[资料、独立停充和台架验证](../hardware/v1/BATTERY.md#controlled-charge)未完成。
+当前不投板、不上电、不试充、不佩戴充电。历史命令与计划不构成授权。
+
+**软件接续**　黄山派末次回读为[稳定 B 2026121007](OTA-PREPARATION.md#phone-ota-20261211)。[退出修复](OTA-PREPARATION.md#steps-hold-retry-20261212)已编译，未上板。
+本轮只做静态核对和副本 DRC，未编译、未操作设备。其余观察项见[上一阶段记录](#history-20261214)。
+
+## 历史交接（截至 2026-12-14）
+
+<a id="history"></a>
+<a id="history-20261214"></a>
+<details>
+<summary>展开首版 A13–A15、黄山派软件、功耗及 B-R2 记录。以下顺序和授权均已失效。</summary>
 
 - **[A15 局部模型验配](../hardware/v1/REVIEW-A15.md#fit)**　确认 V1 采用[独立 3.0 V](../hardware/v1/MAIN-POWER.md#logic-rail)。保留插座位置，试移 TP5、R21、TP6 后重填 DRC 零违规、零未连。保留喇叭时 TP6 扣除偏差后余 0.166 mm。直接内移两座引入电池侧冲突。中框局部让位、分段提盖待实物确认。用户暂无 JST 配对件，未代购，未改正式图板或结构。
 
@@ -144,6 +166,8 @@
 **硬件交接资料**　12/01 起，B-R2 四块板交给人类硬件工程师。12/02 起改为由黄山派 V1.2 官方原理图逐页改出 B-R2 原理图起点（Codex 在嘉立创中完成，引脚暂定），工程师在此基础上补齐并定稿。交接资料已入库：选脚页生成源与引脚表、核心外设与黄山派差异、信号说明、供电与倒灌需求、原理图起点的修改清单与回读、四板布局起点的坐标表和生成脚本。外发包放在本机 `artifacts/b-r2-handoff-pack/` 和 `artifacts/b-r2-handoff-boards/`，包括离线选脚页、PDF、嘉立创起点工程、DXF 和黄山派截图；原理图起点在 `artifacts/b-r2-handoff-schematic/2026-12-02/`。以上只做了文件生成、回读核对和嘉立创 ERC，没有任何实物验证。[交接入口](../hardware/handoff/b-r2/README.md) · [用户决定](BASELINE.md#b-handoff-20261201)
 
 **并行用户事项**　B-R2 光固化试件 12/06 已到货，沿用已提交几何。首检发现真屏四角与中框屏座唇不贴合、有缝，背面一处 T 形筋发软易晃，均记为待修；座唇本身不软。用户把这批试装定位为结构实验，屏座不一定沿用主板背面的位置，新屏屏尾回弹作为证据保留。用户决定先记录、继续按[检查表](../mechanical/b-enclosure/2026-12-01/B-fit-print-pack/CHECKLIST.md)试装，问题攒齐后一起改下一版外壳。[到货首检](../mechanical/b-enclosure/2026-12-01/B-fit-print-pack/TRIAL-LOG.md#trial-20261206) · [磁铁与喇叭实物回读](../mechanical/b-enclosure/2026-12-01/B-retainer-fastening/README.md#parts-observation-20261203)供下一版复核。
+
+</details>
 
 ## 本轮 OTA 验收历程（2026-11-18 至 2026-11-20）
 
@@ -358,7 +382,6 @@
 
 按[任务索引](../PROJECT_INDEX.md)接续；三图原始软件证据见[试点记录](evidence/2026-10-27/flash-ezip-pilot.json)，指南针末态与余项见下方历史及[证据](evidence/2026-10-27/compass-device-probe.json)。
 
-<a id="history"></a>
 ## 2026-10-27 指南针及实验工具交付（原current快照，历史）
 
 以下为切换到容量试点前的原current快照，仅作历史和设备末态追溯，不构成新执行授权。

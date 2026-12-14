@@ -1,6 +1,6 @@
-# A15 电池、马达与磁吸接口审查
+# A15 接口、封装与首板测量
 
-2026-12-14 · 基线 `e36d279` · [A13 正式图](README.md#review-a13) · [R04.1 插接方案](../../mechanical/v1/README.md#r041) · [活动项](../../docs/STATUS.md#current)
+2026-12-14 · 初审 `e36d279` · [焊盘与首板测量](#pads)复核 `fa6ee8c` · [A13 正式图](README.md#review-a13) · [R04.1 插接方案](../../mechanical/v1/README.md#r041) · [活动项](../../docs/STATUS.md#current)
 
 **保留三种不同的插座候选，暂不回写。** J1 焊盘尺寸可局部修正，马达座固定片可回到标称位置。两处侧拔在预留工具空间后都会碰框。G02R2 仍以两对分立位号模拟两只板座，不能据此生成生产 BOM。喇叭继续直焊，留板状态必须能测 TP6。
 
@@ -14,7 +14,10 @@
 | 马达，0.80 mm | [SM02B-SURS-TF](https://www.lcsc.com/product-detail/C566239.html) 配 [02SUR-32S](https://www.lcsc.com/zh-CN/product-detail/C160290.html) | [SUR 规格](https://www.jst.com/wp-content/uploads/2021/09/eSUR-new.pdf)为 32 AWG、绝缘外径 0.39 mm 的专用绝缘刺破连接，优先试 [A02SUR02SUR32W51A](https://www.digikey.cn/en/products/detail/jst-sales-america-inc/A02SUR02SUR32W51A/6009349) 原厂两芯双头线。不能直接压未知马达线。0.5 A 接口额定值不能代替马达启动、堵转和驱动回路核算 |
 | 后盖磁吸母座至主板，1.00 mm | [SM02B-SRSS-TB](https://www.lcsc.com/product-detail/C160402.html) 配[无耳 SHR-02V-S](https://item.szlcsc.com/380810.html) 和两枚 SSH-003T-P0.2-H | [SH 规格](https://www.jst.com/wp-content/uploads/2021/01/eSH.pdf)为 AWG32–28，绝缘外径 0.40–0.80 mm，1 A 对应 AWG28。[ASSHSSH28K51](https://www.digikey.cn/en/products/detail/jst-sales-america-inc/ASSHSSH28K51/6009451) 为 28 AWG 双端预压单线。按宽 3 mm 线壳留位，不能直接代用宽 5 mm 的带耳版。外部磁吸触点另核 |
 
-三条线材示例均为 50.8 mm 规格。只有 SUR 示例已装两端线壳，仍缺马达端适配。目录只证明有对应型号，未确认供货、最终长度和成品线序，未采购。
+表中三条 50.8 mm 原厂线为选型参考。12/14 无源试插改用下列组合，已核购物车，尚未下单。马达端适配、最终线长和线序未定。
+
+- 电池仍用 ACH 板座、胶壳和两根双端预压单线。三个板座均按表中原厂型号选取。
+- 马达用 0.8 mm 2P 双头反向 5 cm 一根，后盖用 SHR-02V-S 1.0 mm 2P 无耳单头 5 cm 两根。后者已带壳，无需另备空壳。商品标题和选项可能不同，先核插合、外形、夹持、导通与收线，再判断能否用于实际装机。
 
 ## 安装面和焊盘
 
@@ -92,7 +95,27 @@ TP1–19 单针扩张后逐点与留板件求交，未见正体积交叠。TP17 
 
 ### 配对样件范围
 
-建议仅备无源试插用的两套端头。每种板座可各取两只。SUR 双头线一根已有两个插头，[目录标反向](https://www.digikey.cn/zh/products/detail/jst-sales-america-inc/A02SUR02SUR32W51A/6009349)，不假定直通。SH 无耳壳和 ACH 壳各两只，各配对应的两根双端预压单线。线壳本身不含端子，预压线已带端子。已购的后盖磁吸公母件另计，无需重复采购。检查出线方向、一脚、实际握持位置及线材柔性，先用无源通断核实端点。未下单、未接电池。
+按两套端头验证。已购外部磁吸公母件无需重复采购。先在局部中框检查侧拔、分段提盖及喇叭留板时 TP6 的可达性。无源试插不接电池。
+
+<a id="pads"></a>
+### SW1、D9、D11 焊盘试改（12/14）
+
+在保留座位的 `fixed` 副本上保持封装原点、焊盘编号和网络。尺寸按表盘正视 X × Y，单位 mm。
+
+| 位号 | 试改结果 | 正式图板同步前复核 |
+|---|---|---|
+| [SW1 松下 No.1](https://mediap.industry.panasonic.eu/assets/imported/industrial.panasonic.com/ac/cdn/e/control/switch/light-touch/catalog/sw_lt_eng_3529s_side.pdf) | 单盘 1.05 × 1.40，中心距 1.45 × 3.60。1/1′ 同接 KEY_FEED，2/2′ 同接 KEY_RAW | 柱塞朝右时原厂俯视图 1/1′ 在左，副本在右。两组常开触点功能对称，仍须统一编号、贴装方向和键帽限位 |
+| [D9 MCC 双向 TVS](MAGNETIC-INPUT.md) | 0.91 × 1.22，内间隙 2.36。1 接地，2 接 MAG_IN | 核双向 CA 后缀、器件覆盖、回流及钢网 |
+| [D11 TI DPY0002A](https://www.ti.com/lit/ds/symlink/esd441.pdf#page=18) | 1 接 BAT_PACK，2 接地。沿 Y 中心距 0.70。按阻焊定义试用铜盘 0.64 × 0.44，阻焊及锡膏各内缩 0.07 | 图中 0.50 × 0.30 是旋转后的露铜尺寸。核背面一脚、阻焊对位余量、钢网厚度和实际开窗 |
+
+KiCad 10.0.8，主工作树 `artifacts/v1-a15-pads/`。运行 `python -B check.py` 后重开比对，输入 `95ab254cd033` → `A15-pads-HOLD.kicad_pcb`（SHA-256 前缀 `c8ae9a82718d`）。408 个焊盘中 8 个几何变化，904 个走线与过孔对象未改。运行 `kicad-cli pcb drc --refill-zones --severity-all --all-track-errors --format json --exit-code-violations -o drc.json A15-pads-HOLD.kicad_pcb`，0 违规、0 未连、无忽略。仅为副本检查，未做正式图板比对或制造验证。
+
+<a id="bringup"></a>
+### 投板前的 RTC 与 IMU 核对
+
+- **RTC。** 黄山派[软件重启保时、RTS 后丢时](../../docs/HARDWARE.md#2026-10-12-rtc-对照实物条件)，其[下载电路](https://wiki.sifli.com/hardware/SF32-auto-download.html)可能切断模组供电，未测该轨。V1 [没有自动 RTS 开关](DISPLAY-POWER.md)。保留 TP13/14，首板分别验证软件重启、OTA、Hibernate 保时；[船运、长按及充电器复位](MAIN-POWER.md)另录供电跌落，船运按冷启动处理。
+- **IMU。** [旧机启动传输失败](../../docs/OTA-PREPARATION.md#phone-ota-20261211)没有波形，原因未定。副本 B.Cu 上 U5 经 R30 供 U7，C18/C19 各 100 nF 到 5/8 脚，电源焊盘中心直距约 1.13/1.53 mm。可在裸板从 C18.1/2 取电源与地，R31.2/R32.2 取 SDA/SCL，两信号焊盘中心距 1.10 mm。均是元件焊盘，尚未验证探头空间。U7 移出电池下方时连带去耦，保留可同时接探头或短引线的位置。
+- **固件。** 保留 3.0 V 外拉各 10 kΩ，先以 100 kHz 核上电至首次应答、上升时间和关屏残压。[原初始化](../../apps/product/src/product_imu_diag.c#L753)开内拉、拉高 PA30 后等 10 ms，[Hibernate](../../apps/product/src/product_hibernate.c#L100)可改拉阻并拉低 PA30。V1 的 PA30 不能切断 U7。584 若把 INT1 改到 PA41，须同时移除触摸掉电对 PA41 的下拉，核休眠和恢复镜像。保留[片上计步和腕倾斜](README.md#运动检测复核)。
 
 ### 局部验配复核
 
@@ -107,4 +130,4 @@ TP1–19 单针扩张后逐点与留板件求交，未见正体积交叠。TP17 
 - 输入为 A13 网表 `1c3faa51601d`、G02R2 HOLD 板 `1b554936dc52`（SHA-256 前缀）及本地 `pcb-global-g02/G02/{sweep,wire-spans}.csv`。沿用旧扫掠假设，未重建三维实体。
 - 在本地 artifacts 下用 KiCad 10.0.8 的 `python -B v1-a15-review/check.py` 回读上述 14 个焊盘，保留原项目规则，仅在副本上试调四个焊盘。保存重开后这 14 个焊盘网络一致。运行 `kicad-cli pcb drc --refill-zones --severity-all --all-track-errors --format json --exit-code-violations -o drc.json A15-geometry-only-HOLD.kicad_pcb`，0 违规、0 未连。日志和副本留在本机 `artifacts/v1-a15-review/`，原板哈希未变。
 - KiCad Python 另读两板，首次对过孔调用无层参数的 `GetWidth()` 触发断言超时。改为逐铜层取直径后，904 个走线与过孔对象的网络、类型、层、端点、线宽或孔径及外径比对一致。408 个焊盘按 UUID 核网络、位置、尺寸和角度，仅 J1.1、J1.2、MT1.MP、MT2.MP 有预期差异。
-- [固件与电源](REVIEW-A14.md)沿用共用应用、黄山派与 V1 分目标编译的决定。板级分别处理引脚、上下电、空闲拉阻、休眠与恢复。此次未改正式原理图、候选板、结构或固件，未编译、未验证实物。SW1、D9、D11 的封装与工艺另核，三种座的样件、最终符号、焊盘与线序仍待确认。**禁止投板、上电和充电。**
+- [固件与电源](REVIEW-A14.md)沿用分板编译。SW1、D9、D11 已在[后续副本](#pads)试改。正式图板、结构、固件未改，未编译、未验证实物。**禁止投板、上电和充电。**
