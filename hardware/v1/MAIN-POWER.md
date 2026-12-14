@@ -41,6 +41,15 @@ REG07[3:0] 可调 4.20–4.95 V，步进 50 mV，默认 `1000`。锁定 SDK `421
 
 **独立逻辑电源**　[U5 TPS7A0230PDBVR](https://www.ti.com/lit/ds/symlink/tps7a02.pdf#page=5)的 IN、EN 接 VSYS_MOD，输出 3.0 V 供 R1/R2、U6、U11 及经 R30 供 U7，无需开屏。空载地电流 25 ℃ 典型 25 nA，−40 至 85 ℃ 最大 60 nA。C15、C16 各 4.7 µF，C17 为 U6 的 100 nF。核偏压后输出有效容值 0.5–22 µF、低压启动和掉电次序。[A14](REVIEW-A14.md)核到 U1 手册第 31 页支持 3.0 V 高电平，第 9–10 页的门限条件仍限于 1.8 V 上拉。保留 10 kΩ 候选，须核实际上升时间、低电平和两域不同步时的注入。
 
+<a id="logic-rail"></a>
+### 为什么把逻辑电源独立出来，为什么暂选 3.0 V（2026-12-14）
+
+[黄山派 V1.2 原图](https://oshwhub.com/li-chuang-kai-fa-ban/li-chuang-huang-shan-pai-sf32lb52-kai-fa-ban-v1-2)中 U4、U15 都是 ETA5055V330DS2F。充电通信的 R42/R43（2.2 kΩ）跟随 U4 的屏 3.3 V，IMU 和上拉由 U15 经 R52 的 GS_3V3 供电，受 PA30 和上游 VSYS_1 约束。见[原板电源路径](../handoff/b-r2/ppk2-paired-20261206.md)。V1 的 VIO_CHG 只为 U1 提供通信上拉，不决定充电电压。U7、IMU 上拉、侧键缓冲和磁吸插入检测也用这一路。它随 M2 后的供电变化，屏另有 3.3 V。
+
+**独立供电**让关屏时读 U1 或监测运动无需打开屏电源，便于分开测 M2 和 M3。**电压选择**另算。这些用途没有只能用 3.0 V 的要求。按当前 [U5 线性稳压器](https://www.ti.com/lit/ds/symlink/tps7a02.pdf#page=6)，若带载 VSYS_MOD 为 3.20 V，3.0 V 档名义尚有 200 mV 输入输出压差，3.3 V 档已无法维持标称值。该算例不是电池截止点，也未证明 200 mV 足以覆盖全部负载、温度和瞬态。
+
+保留 3.0 V 作为低压余量方案，未认定更省电。若改用独立 3.3 V，须按实际低电输出重核总线、U6/U11 分压和门限、模组输入及掉电注入。以[侧键](#key-a11)为例，VBAT 为 3.20 V 时 U6 输入最低估算 2.396 V，[正向门限上限 2.29 V](https://assets.nexperia.com/documents/data-sheet/74AUP1G17.pdf#page=10)对应 U6 供电 3.0 V，不能直接沿用至 3.3 V。另见 [U6 输出到 PA34 的独立核算](REVIEW-A14.md)。
+
 <a id="key-a11"></a>
 ## A11 板载侧键
 
