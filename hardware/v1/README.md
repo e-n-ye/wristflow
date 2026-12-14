@@ -1,6 +1,24 @@
 # WristFlow V1 单主板原理图
 
-2026-12-13，A07 起各版基线见本页验证记录。A06 基于 `3c2f609`，A05 基于 `006bca7`，A02–A04 基于 `1c9bbed`。范围见[首版决定](../../docs/BASELINE.md#structure-then-schematic-20261212)和[结构输入](../../mechanical/v1/README.md#choice-20261212)。活动项见 [STATUS](../../docs/STATUS.md#current)。无板框或布线，禁止据此投板。
+2026-12-13，A07 起各版基线见本页验证记录。A06 基于 `3c2f609`，A05 基于 `006bca7`，A02–A04 基于 `1c9bbed`。范围见[首版决定](../../docs/BASELINE.md#structure-then-schematic-20261212)和[结构输入](../../mechanical/v1/README.md#choice-20261212)。活动项见 [STATUS](../../docs/STATUS.md#current)。正式图仍为 A13，候选板未与其同步，禁止投板。
+
+<a id="p01-local"></a>
+## P01 电池周边首次试排（2026-12-14，HOLD）
+
+从 584 的 [A15 焊盘副本](REVIEW-A15.md#pads)继续，保留 TP6 试移、测流和串口端点。下表按表盘正视坐标，单位 mm。原件、板框、U7 背面一脚方向不变。
+
+| 位号 | 新中心 X, Y | 检查结果 |
+|---|---|---|
+| F1 | −16.78, 12.18 | 移到 J1 外侧，距座体 0.43。J1.1 → F1 → BAT_PACK → R22 路径保留，D11 仍在保险丝后。CELL_P 走线由 5.30 增至 6.58，宽 0.55。BAT_PACK 含测点分支总长由 4.17 增至 9.31，最小宽 0.48。须复核压降与故障电流 |
+| U7 | 16.90, −10.42 | 距螺钉头 0.62。按[原限高假设](REVIEW-A14.md#fit)，两侧各扩 0.10 后距电池包络仅 0.075，须实测定位、装配应力及板弯 |
+| C18 | 17.87, −10.34 | 转正面，电源和回流各经一孔到背面 U7.5/6。复核封装下过孔工艺、屏侧绝缘和实际瞬态 |
+| C19 | 17.485, −12.59 | 背面旋转 90°，靠近 U7.8。裸板改从 C19.1/2 取电源和地，R31.2/R32.2 取 SDA/SCL。四处 Ø0.40 直探圆柱避开相邻件，实测优先短引线 |
+
+初排虽过 DRC，C18 与螺钉相交，U7 也侵入扩张电池区，已弃用。最终四件与装配模型无名义相交。SDA/SCL 总线长从约 4.0 增至 9.52/9.27，INT1 约 11.55。保留 [IMU 上电与休眠测项](REVIEW-A15.md#bringup)。外贴温感片仅[试算](BATTERY.md#ntc-fit)，未加焊盘或改电路。
+
+主工作树本机 `artifacts/v1-p01/`，输入 `c8ae9a82718d` → `P01-HOLD.kicad_pcb`（SHA-256 前缀 `e113dea50820`）。KiCad 10.0.8 运行 `python -B build.py`、`kicad-cli pcb drc --refill-zones --save-board --severity-all --all-track-errors --format json --exit-code-violations -o drc.json P01-HOLD.kicad_pcb` 和 `python -B verify.py`。规则未改，0 违规、0 未连、无忽略。回读 136 位号、408 盘、80 网，逐盘网络不变，仅四件 20 盘位置或面别变化。走线与过孔共 904 → 918 项，通孔 192 → 193，含 VIB_PWM 让位。未验正式图板一致性。
+
+`python -B read.py P01-HOLD.kicad_pcb` 后用 CadQuery 2.6.1 执行 `python -uB fit.py`，回读联合 STEP `44087e92bf46` 的 236 项，结果见 `fit-final.log`。局部示意 `P01-local-HOLD.step`（`1c92b6f2ce73`）仅 12 件，未更新整机。未编译、未上电、未做实物验收。
 
 <a id="review-a15"></a>
 ## A15 板座与线束离线审查（2026-12-14）
