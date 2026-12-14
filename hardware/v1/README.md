@@ -1,13 +1,15 @@
 # WristFlow V1 单主板原理图
 
-2026-12-13，A07 起各版基线见本页验证记录。A06 基于 `3c2f609`，A05 基于 `006bca7`，A02–A04 基于 `1c9bbed`。范围见[首版决定](../../docs/BASELINE.md#structure-then-schematic-20261212)和[结构输入](../../mechanical/v1/README.md#choice-20261212)。活动项见 [STATUS](../../docs/STATUS.md#current)。正式图仍为 A13，候选板未与其同步，禁止投板。
+2026-12-14，原理图评审版为 A16，电气网络与无外接 NTC 的 P01 一致。板座封装和固件待统一，禁止投板。范围见[首版决定](../../docs/BASELINE.md#structure-then-schematic-20261212)和[结构输入](../../mechanical/v1/README.md#choice-20261212)。活动项见 [STATUS](../../docs/STATUS.md#current)。A07 起各版基线见本页验证记录。A06 基于 `3c2f609`，A05 基于 `006bca7`，A02–A04 基于 `1c9bbed`。
 
 <a id="a16-u2"></a>
-## A16 前置核对（2026-12-14，U2）
+## A16 主控换脚与图板核对（2026-12-14）
 
-以无外接 NTC 的 [P01](#p01-local) 为目标。**七处脚位差异来自四路信号迁移。** PA41 直接从触摸中断改接 IMU，另外三脚释放、三脚启用。P01 已按右列布线，建议只改图，不动板。正式工程仍为 A13。
+**工程入口**　主工作树本机 `artifacts/v1-a16-native/WristFlow-V1/WristFlow-V1.eprj3`，嘉立创 EDA 专业版 4.1.105 打开。原路径仍为 A13，逐文件哈希未变。工程包 `WristFlow-V1-A16-HOLD.zip` 含原生工程、打印图、网表及比对结果。比对对象是独立的 [KiCad P01 保存板](#p01-local)，未向嘉立创工程导入 PCB。
 
-| U2 脚 | GPIO | A13 | P01 / A16 目标 | 图上动作与板端核对 |
+基于 `4efc35e`，P03 将 PA41 从触摸中断改接 IMU，另外三脚释放、三脚启用。P01 板不动。原生图中同步了总览、触摸、运动检测和九页图签。
+
+| U2 脚 | GPIO | A13 | P01 / A16 实际网络 | 图上动作与板端核对 |
 |---|---|---|---|---|
 | 7 | PA41 | TP_INT | IMU_INT1 | 改网络，直连 U7.4，普通睡眠唤醒 WK17 |
 | 11 | PA37 | TP_SCL | NC | 去线，补不连接标记 |
@@ -19,6 +21,13 @@
 
 **图纸范围。** P03 改上述七脚及 PA31 旁注。P01 总览同步四行脚号和 GPIO；P04 更新 CN1.20–22 对照；P07 更新 U2.25、PA31 以及中断和掉电检查说明。保留 U2.38 PA09 → CN1.23 复位、U2.9/8 PA39/40 → U7.14/13 的 I²C3、PA18/19 串口及六组测流。注意 U2.18/19 对应 PA24/25。两处[板座占位](REVIEW-A15.md#pads)仍要独立核封装、位号和线序，不能用网络相同代替。
 
+### 原生工程重开与验收
+
+- 在上述本机目录以 `lceda-pro open --path <副本.eprj3> --headless` 打开，调用编辑器 API。改前导出与 A13 仅工程 ID 不同。普通元件的移动接口拒绝网络端口，改用 `createNetPort` 按原方向重建。为排开底边四路端口，同时调整 VBAT、LCD_3V3_EN 的图上折线，网络不变。
+- 保存后 `python session16.py reopen` 关闭自建会话并重开，运行 `python ../v1-sch/run.py export16`、`python export16.py export16 WristFlow-V1-A16` 和 `python ../v1-sch/run.py read16`。原理图严格 DRC 0 错误、0 警告。与 A13 相比只有表中七脚改网，忽略枚举顺序字段 Channel ID 后，元件属性、封装、Unique ID 和其余引脚不变。
+- KiCad 10.0.8 自带 Python 运行 `python -B match16.py`。从实际导出的 `.nets` 和板文件分别读出端点，136 位号、404 脚（含 32 个显式 NC）、80 网逐一匹配。再按网络反查端点集合，差异为零。408 个板端焊盘中仅 MT1、MT2、TP20、TP21 各多一个无网 MP。详见 `A16-P01.csv`。P01 按下述不保存方式重填，`p01-drc.json` 0 违规、0 未连、无忽略。两个板座仍各用两个位号占位，不能据此出生产 BOM。
+- PyMuPDF 2.1 运行 `python review16.py`。首次误限 P04 的 PA09 仅出现一次，核对 A13 与 A16 均为两处，修正检查后通过。模组 68 脚、总览 29 行和六组测流通过，复看 P01、P03、P04、P07。SHA-256 前缀为网表 `fccaf57bf1b5`、打印图 `1d0171ad94eb`、板 `e113dea50820`。未改固件、未编译、未投板或操作设备。
+
 ### 固件必须分板处理
 
 仓库只有[黄山派板型](../../boards/sf32lb52-lchspi-ulp/wristflow_board.h)。以下 V1 映射为移植要求，尚无独立 V1 配置或镜像。锁版 SDK 的路径均相对 `vendor/SiFli-SDK/`。
@@ -27,7 +36,7 @@
 - **触摸。** `drivers/cmsis/sf32lb52x/bf0_pin_const.c:992–995` 与 `drivers/hal/bf0_hal_pinmux.c:634–674` 支持将 I²C1 SDA/SCL 分别映射至 PA24/25。复核 PA25 的 XTAL32K_EXT、PA24/25/27 的 PBR 复用和复位输出窗口。FT6146 下降沿经 `drv_touch.c:335–350` 取 TOUCH_IRQ_PIN，Product 实际为 41，V1 应为 27。`drv_gpio.c:548–559` 会为下降沿加上拉。R11–13 已从 LCD_3V3 上拉，关屏须释放相关拉阻并查残压。仅在启用触摸 AON 唤醒时核 PBR3 输入使能。
 - **IMU。** [触摸关电包装](../../apps/product/src/product_hibernate.c#L24)仍调用 `bsp_lcd_tp.c:95–98` 下拉 PA41。V1 的触摸流程不得改写 IMU 中断脚。[抬腕 IRQ](../../apps/product/src/product_wrist_irq.c#L57)和 [Hibernate](../../apps/product/src/product_hibernate.c#L116) 同步迁移 NUMBER、PIN、PAD、GPIO 和寄存器，更新[诊断](../../apps/product/src/product_imu_diag.c#L433)。`bf0_hal_hpaon.c:136–137,324–334` 对 PA24–44 按 GPIO 号减 24，WK17 在 52x 的 WK0–20 范围内。保留查询、占用检查与退出清理，核上升沿下拉及高态电流。Hibernate 仍只用侧键和插入检测。R31/32 接 R30 后的 VDD_IMU，不能随触摸关电。
 
-### 对照证据
+### 前置试算与旧镜像证据（历史，图板结果以上述重开验收为准）
 
 基线 `5f68ec7`。主工作树本机 `artifacts/v1-a16-u2/`，KiCad 10.0.8 自带 Python 执行 `python -B audit.py`，比较 [A13](#review-a13) 网表与 P01 保存板。136 位号、404 个逻辑脚中 397 个原样一致，按表试算后 404 个全部匹配，80 网、32 个空脚。另四个无网固定片为 MT1/MT2/TP20/TP21 的 MP。首次误把 R31/32 上游写成 VIO_CHG，按两份文件确认 U5.5 → R30.2、R30.1 → VDD_IMU 后修正检查。输出 `audit.log`、`A16-U2-proposal.csv` 和 `A16-all-proposal.csv`，均为对照结果。P01 重跑[不保存的重填检查](#p01-local)，`drc.json` 为 0 违规、0 未连、无忽略。
 
