@@ -2,6 +2,37 @@
 
 2026-12-13，A07 起各版基线见本页验证记录。A06 基于 `3c2f609`，A05 基于 `006bca7`，A02–A04 基于 `1c9bbed`。范围见[首版决定](../../docs/BASELINE.md#structure-then-schematic-20261212)和[结构输入](../../mechanical/v1/README.md#choice-20261212)。活动项见 [STATUS](../../docs/STATUS.md#current)。正式图仍为 A13，候选板未与其同步，禁止投板。
 
+<a id="a16-u2"></a>
+## A16 前置核对（2026-12-14，U2）
+
+以无外接 NTC 的 [P01](#p01-local) 为目标。**七处脚位差异来自四路信号迁移。** PA41 直接从触摸中断改接 IMU，另外三脚释放、三脚启用。P01 已按右列布线，建议只改图，不动板。正式工程仍为 A13。
+
+| U2 脚 | GPIO | A13 | P01 / A16 目标 | 图上动作与板端核对 |
+|---|---|---|---|---|
+| 7 | PA41 | TP_INT | IMU_INT1 | 改网络，直连 U7.4，普通睡眠唤醒 WK17 |
+| 11 | PA37 | TP_SCL | NC | 去线，补不连接标记 |
+| 15 | PA33 | TP_SDA | NC | 去线，补不连接标记 |
+| 18 | PA24 | NC | TP_SDA | 去 NC，接 CN1.20、R11.2、D1.1 |
+| 19 | PA25 | NC | TP_SCL | 去 NC，接 CN1.21、R12.2、D2.1 |
+| 21 | PA27 | NC | TP_INT | 去 NC，接 CN1.22、R13.2、D3.1。可映射 WK3 |
+| 25 | PA31 | IMU_INT1 | NC | 去线，补不连接标记，释放原 WK7 |
+
+**图纸范围。** P03 改上述七脚及 PA31 旁注。P01 总览同步四行脚号和 GPIO；P04 更新 CN1.20–22 对照；P07 更新 U2.25、PA31 以及中断和掉电检查说明。保留 U2.38 PA09 → CN1.23 复位、U2.9/8 PA39/40 → U7.14/13 的 I²C3、PA18/19 串口及六组测流。注意 U2.18/19 对应 PA24/25。两处[板座占位](REVIEW-A15.md#pads)仍要独立核封装、位号和线序，不能用网络相同代替。
+
+### 固件必须分板处理
+
+仓库只有[黄山派板型](../../boards/sf32lb52-lchspi-ulp/wristflow_board.h)。以下 V1 映射为移植要求，尚无独立 V1 配置或镜像。锁版 SDK 的路径均相对 `vendor/SiFli-SDK/`。
+
+- **启动和恢复。** `customer/boards/sf32lb52-lchspi-ulp_base/bsp_pinmux.c:175–211,229` 在初始化中将 PA24/25 设为 SPI1、PA27 设为上拉卡检测。Product 与 OTA 接收器的现有 ELF 均有 `BSP_PIN_Init → BSP_PIN_LCD → BSP_PIN_Touch`，重新设置 PA41/33/37。[Product 开屏](../../boards/sf32lb52-lchspi-ulp/wristflow_lcd.c#L15)和接收器的 `BSP_LCD_PowerUp` 也调用 LCD 配脚。接收器未启用 TOUCHD 仍受影响。V1 必须同时替换初始和恢复配置，不能只关 TF 驱动或改 IRQ 宏。
+- **触摸。** `drivers/cmsis/sf32lb52x/bf0_pin_const.c:992–995` 与 `drivers/hal/bf0_hal_pinmux.c:634–674` 支持将 I²C1 SDA/SCL 分别映射至 PA24/25。复核 PA25 的 XTAL32K_EXT、PA24/25/27 的 PBR 复用和复位输出窗口。FT6146 下降沿经 `drv_touch.c:335–350` 取 TOUCH_IRQ_PIN，Product 实际为 41，V1 应为 27。`drv_gpio.c:548–559` 会为下降沿加上拉。R11–13 已从 LCD_3V3 上拉，关屏须释放相关拉阻并查残压。仅在启用触摸 AON 唤醒时核 PBR3 输入使能。
+- **IMU。** [触摸关电包装](../../apps/product/src/product_hibernate.c#L24)仍调用 `bsp_lcd_tp.c:95–98` 下拉 PA41。V1 的触摸流程不得改写 IMU 中断脚。[抬腕 IRQ](../../apps/product/src/product_wrist_irq.c#L57)和 [Hibernate](../../apps/product/src/product_hibernate.c#L116) 同步迁移 NUMBER、PIN、PAD、GPIO 和寄存器，更新[诊断](../../apps/product/src/product_imu_diag.c#L433)。`bf0_hal_hpaon.c:136–137,324–334` 对 PA24–44 按 GPIO 号减 24，WK17 在 52x 的 WK0–20 范围内。保留查询、占用检查与退出清理，核上升沿下拉及高态电流。Hibernate 仍只用侧键和插入检测。R31/32 接 R30 后的 VDD_IMU，不能随触摸关电。
+
+### 对照证据
+
+基线 `5f68ec7`。主工作树本机 `artifacts/v1-a16-u2/`，KiCad 10.0.8 自带 Python 执行 `python -B audit.py`，比较 [A13](#review-a13) 网表与 P01 保存板。136 位号、404 个逻辑脚中 397 个原样一致，按表试算后 404 个全部匹配，80 网、32 个空脚。另四个无网固定片为 MT1/MT2/TP20/TP21 的 MP。首次误把 R31/32 上游写成 VIO_CHG，按两份文件确认 U5.5 → R30.2、R30.1 → VDD_IMU 后修正检查。输出 `audit.log`、`A16-U2-proposal.csv` 和 `A16-all-proposal.csv`，均为对照结果。P01 重跑[不保存的重填检查](#p01-local)，`drc.json` 为 0 违规、0 未连、无忽略。
+
+在 `artifacts/v1-sch/` 用 Python 3.12、PyMuPDF 2.2 复跑 `review13.py`，DS5203 V0.3 表 3-1 的 68 个脚和 A13 总览 29 行均通过。按 [SDK 锁](../../sdk.lock.json)核对提交及两项子模块。对现有黄山派 `rtconfig.h`、`arm-none-eabi-nm` 和 `arm-none-eabi-objdump -d --disassemble=<函数>` 交叉核对，见 `product-elf.log`、`ota_loader-elf.log`。Product / 接收器 ELF 的 SHA-256 前缀为 `a28230ae7911` / `3f870a5b6711`。Product 引导镜像 `f065d686f552` 中直接调用 HAL_PIN_Set 的存储初始化未见七脚，未覆盖 ROM 或直接寄存器写入。未改正式图、板或固件，未编译、未上板。后续须从原生工程重开导出实核，不能把试算当作 A16 验收。
+
 <a id="p01-local"></a>
 ## P01 电池周边首次试排（2026-12-14，HOLD）
 
@@ -116,9 +147,9 @@
 | U7 | 模组 | 首版约束 |
 |---|---|---|
 | 14 SDA / 13 SCL | U2.9 PA39 / U2.8 PA40 | I²C3，7 位地址 0x6A，读 0x0F 也应得 0x6A。R31、R32 各 10 kΩ，先用 100 kHz。按 [TI 上拉计算](https://www.ti.com/lit/an/slva689a/slva689a.pdf#page=3)，30%–70% 上升时间约 0.8473 RC，100 pF 时约 0.85 µs，须实测。 |
-| 4 INT1 | U2.25 PA31 | 保留芯片内部 INT2 合并至 INT1 的路由。3.0 V 下 VOH 最低 2.8 V，按模组 3.3 V 时 VIH 2.31 V 估算余 0.49 V。检查中断静态电平、读源清除和 AON 唤醒。 |
+| 4 INT1 | A13 为 U2.25 PA31，[P01 为 U2.7 PA41](#a16-u2) | 保留芯片内部 INT2 合并至 INT1 的路由。3.0 V 下 VOH 最低 2.8 V，按模组 3.3 V 时 VIH 2.31 V 估算余 0.49 V。检查中断静态电平、读源清除和 AON 唤醒。 |
 
-[板级定义](../../boards/sf32lb52-lchspi-ulp/wristflow_board.h)与[现有 Product](../../apps/product/src/product_imu_diag.c)使用上述三脚，探测 0x6A 和 0x6B。黄山派已有[片上能力证据](../../docs/HARDWARE-CAPABILITIES.md)，首版不引入替代算法。现有初始化打开 PA39/40 内部上拉，移植时优先只用外部上拉，检查启动、Hibernate 和掉电时的默认上下拉。控制输入绝对上限为 VDDIO + 0.3 V，不能靠 3.3 V 上拉跨越失电状态。拆 R30 调试前先隔离总线及中断驱动，确认无反灌。板上需标出 1 脚与表带方向，避开马达和板弯区域。按安装坐标重验翻腕方向、关屏计数连续性、休眠与启动失败恢复。
+[板级定义](../../boards/sf32lb52-lchspi-ulp/wristflow_board.h)与[现有 Product](../../apps/product/src/product_imu_diag.c)使用 A13 所列的 PA39/40/31，探测 0x6A 和 0x6B。黄山派已有[片上能力证据](../../docs/HARDWARE-CAPABILITIES.md)，首版不引入替代算法。现有初始化打开 PA39/40 内部上拉，移植时优先只用外部上拉，检查启动、Hibernate 和掉电时的默认上下拉。控制输入绝对上限为 VDDIO + 0.3 V，不能靠 3.3 V 上拉跨越失电状态。拆 R30 调试前先隔离总线及中断驱动，确认无反灌。板上需标出 1 脚与表带方向，避开马达和板弯区域。按安装坐标重验翻腕方向、关屏计数连续性、休眠与启动失败恢复。
 
 ## A08 验证和采购范围（历史）
 
