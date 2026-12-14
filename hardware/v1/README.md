@@ -5,6 +5,8 @@
 <a id="h01"></a>
 ## H01 嘉立创布局起点（2026-12-14，HOLD）
 
+**交接请用新版** `artifacts/v1-h01/WristFlow-V1-H01-Guide-HOLD.zip`，SHA-256 `09d9d17eb520667847f5831122d809f72813290739aa7a670ea919817cb0c9a8`。解压后打开 `H01.html`，先看六条要求，再展开结构示意和审查细节。图按 DXF 与封装原点绘制，分区限高待 R05。基于 `266905b` 在本机交付目录运行 `py -3 quick.py`，校验 22 项哈希，原包 20 个工程及参考文件逐字节不变。Edge 验证六处展开和 390、1200 px 宽度。仅更新说明，未编译或操作设备。
+
 基线 `853a1fa`。本机 `artifacts/v1-h01/WristFlow-V1-H01-HOLD.zip`，SHA-256 `e35bace5ccb4b276534010a8809f686d41d3c46a5d972553fb223c81a1983ed6`。见[打开方法、移动权限与审图清单](H01.md)。H01 从 A17 独立副本转板，原 A17 工程的 PCB1 仍为空。P01-JST 仅作定位依据。保留原理图电路和库，SW1、J1、D9、D11 的 KiCad 试改几何未迁入。
 
 - 嘉立创 EDA 专业版 4.1.105，`lceda-pro open --path <副本.eprj3> --headless`，由 `pcb_Document.importChanges` 创建关联器件。用闭合多段线写入轮廓，原生 DXF 回读发现矩形纵坐标偏差，修正电池与天线区。原生间距检查发现 J3.4 靠近 SP2，将 SP1/2 同移 −0.40 mm，未放宽规则。
