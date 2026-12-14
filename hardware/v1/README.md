@@ -2,6 +2,16 @@
 
 2026-12-14，原理图评审版为 A17，马达和磁吸板座已与无外接 NTC 的 P01-JST 统一。J1 焊盘、实物互配和固件仍待核，禁止投板。范围见[首版决定](../../docs/BASELINE.md#structure-then-schematic-20261212)和[结构输入](../../mechanical/v1/README.md#choice-20261212)。活动项见 [STATUS](../../docs/STATUS.md#current)。A07 起各版基线见本页验证记录。A06 基于 `3c2f609`，A05 基于 `006bca7`，A02–A04 基于 `1c9bbed`。
 
+<a id="h01"></a>
+## H01 嘉立创布局起点（2026-12-14，HOLD）
+
+基线 `853a1fa`。本机 `artifacts/v1-h01/WristFlow-V1-H01-HOLD.zip`，SHA-256 `e35bace5ccb4b276534010a8809f686d41d3c46a5d972553fb223c81a1983ed6`。见[打开方法、移动权限与审图清单](H01.md)。H01 从 A17 独立副本转板，原 A17 工程的 PCB1 仍为空。P01-JST 仅作定位依据。保留原理图电路和库，SW1、J1、D9、D11 的 KiCad 试改几何未迁入。
+
+- 嘉立创 EDA 专业版 4.1.105，`lceda-pro open --path <副本.eprj3> --headless`，由 `pcb_Document.importChanges` 创建关联器件。用闭合多段线写入轮廓，原生 DXF 回读发现矩形纵坐标偏差，修正电池与天线区。原生间距检查发现 J3.4 靠近 SP2，将 SP1/2 同移 −0.40 mm，未放宽规则。
+- 首次导出回导时 U1 指向同名无封装器件。归档中恢复 A17 的器件引用和模型属性，对齐导入后的 Channel ID 和 SP1 空属性 isSwitchClose，未改电路。一次会话读取超时，关闭自建会话后重开复核。最终 `.epro` SHA-256 `3b182fdd30ea6bca3b609aaca3da65dadbf0e909db936f71a4a489ee10029932`。
+- 本机目录运行 `py -3 verify.py native/audit native/after accept/audit accept/after`。原生文件夹副本、归档独立导入均在同步前后通过。九页原理图 DRC 为空，134 个关联 ID、408 脚、36 NC、80 网与 A17 一致。六闭环 54 段和两固定件锁定，U2、CN1、J1–3 焊盘中心相对 P01 最大差 0.0017 mm。PCB 仅报 372 个待连接端点。六铜层已启用，物理叠层仍须改为目标 0.80 mm。
+- `py -3 outline.py` 从回读轮廓生成毫米 DXF，重开检查六闭环和两参考框。`py -3 deliver.py` 校验 ZIP 和逐文件内容。未编译、未投板、未操作设备。
+
 <a id="a17-jst"></a>
 ## A17 马达与磁吸板座（2026-12-14，HOLD）
 
