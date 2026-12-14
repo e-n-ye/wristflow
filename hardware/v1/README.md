@@ -14,7 +14,9 @@
 | C18 | 17.87, −10.34 | 转正面，电源和回流各经一孔到背面 U7.5/6。复核封装下过孔工艺、屏侧绝缘和实际瞬态 |
 | C19 | 17.485, −12.59 | 背面旋转 90°，靠近 U7.8。裸板改从 C19.1/2 取电源和地，R31.2/R32.2 取 SDA/SCL。四处 Ø0.40 直探圆柱避开相邻件，实测优先短引线 |
 
-初排虽过 DRC，C18 与螺钉相交，U7 也侵入扩张电池区，已弃用。最终四件与装配模型无名义相交。SDA/SCL 总线长从约 4.0 增至 9.52/9.27，INT1 约 11.55。保留 [IMU 上电与休眠测项](REVIEW-A15.md#bringup)。外贴温感片仅[试算](BATTERY.md#ntc-fit)，未加焊盘或改电路。
+初排虽过 DRC，C18 与螺钉相交，U7 也侵入扩张电池区，已弃用。最终四件与装配模型无名义相交。SDA/SCL 总线长从约 4.0 增至 9.52/9.27，INT1 约 11.55。保留 [IMU 上电与休眠测项](REVIEW-A15.md#bringup)。
+
+**首板选用本版。** [XSR 对照副本](BATTERY.md#ntc-fit)单独留档。12/14 用下述 DRC 命令去掉 `--save-board`，输出 `drc-no-ntc.json`，重填后仍为 0 违规、0 未连、无忽略。重跑 `verify.py` 通过（`verify-no-ntc.log`）。另用 pcbnew 回读，J1 仍接 CELL_P / GND，R29 仍上拉 U1.B1，CHG_NTC 仅 1.57 mm，无 J2、R50，TP18 保持在 (−14.84, −2.24)。
 
 主工作树本机 `artifacts/v1-p01/`，输入 `c8ae9a82718d` → `P01-HOLD.kicad_pcb`（SHA-256 前缀 `e113dea50820`）。KiCad 10.0.8 运行 `python -B build.py`、`kicad-cli pcb drc --refill-zones --save-board --severity-all --all-track-errors --format json --exit-code-violations -o drc.json P01-HOLD.kicad_pcb` 和 `python -B verify.py`。规则未改，0 违规、0 未连、无忽略。回读 136 位号、408 盘、80 网，逐盘网络不变，仅四件 20 盘位置或面别变化。走线与过孔共 904 → 918 项，通孔 192 → 193，含 VIB_PWM 让位。未验正式图板一致性。
 

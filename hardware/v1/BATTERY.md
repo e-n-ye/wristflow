@@ -66,7 +66,15 @@ D11 本体最大 1.10 × 0.70 × 0.45。项目库铜盘约 0.40 × 0.60、中心
 参考黄山派 V1.2 核心板第 32 页 R60（0402WGF1003TCE），R29 用 100 kΩ 把 U1.B1 的 CHG_NTC 拉至 U1.B3 的 CHG_VDD。无对地模拟温度分压，也无外接热敏电阻。此固定电平只定义输入，不提供温度读数。按 [AW32001E V1.4](https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1157/AW32001E.pdf#page=3)第 3、26–27、33–40 页，复位默认 PCB_OTP，未使用温感时应关闭 EN_NTC。内置结温保护不能代替电池温窗。
 
 <a id="ntc-fit"></a>
-### P01 外贴温感片可行性（12/14，仅试算）
+### P01 外贴温感片对照副本（12/14，留档）
+
+**首板沿用[无外接 NTC 版](README.md#p01-local)。** XSR 即使不装，CHG_NTC 铜线仍由 1.57 增至 54.42 mm，且须挪动功放测点 TP18 和调整触摸 SDA 等走线。两侧各扩 0.10 mm 时，插合包络与电池仅余 0.015 mm。若以后重做，优先比较从 J1 一侧共同出线的方案。
+
+主工作树本机 `artifacts/v1-p01-ntc/` 留存生成脚本 `p01_ntc.py`、`P01-NTC-HOLD.kicad_pcb`（SHA-256 前缀 `762c4e44cf04`）及局部 STEP。KiCad 10.0.8 重填 DRC 0 违规、0 未连。复跑 `python -B verify.py`（`verify-xsr.log`）确认新增 J2、R50 均默认不装，原 408 盘网络不变，仅 TP18 平移 0.48 mm。CadQuery 2.6.1 的 `fit-final.log` 中，10° 贴法距声道 2.57 mm，提盖 8 mm、翻至 50° 并拔出时端点最大直距约 22 mm，仅为线长下限。未验软线收纳、贴合或实物公差。
+
+12/14 货源快照：[JST XSR](https://www.jst.com/wp-content/uploads/2021/09/eXSR-new.pdf) 两针板座 SM02B-XSRS-ETB 配 02XSR-36S 绝缘刺破式线端（AWG 36）。[立创 C5223635](https://item.szlcsc.com/5924568.html) 无现货，3,500 个起订。[淘宝](https://s.taobao.com/search?q=02XSR-36S) 有深圳信容芯的兼容带线插头，未核具体规格与互配。温感片、板座和线束均暂缓采购。
+
+#### 历史试算与限制
 
 保留两线包，探头另引两线。按 [AW32001E V1.4](https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1157/AW32001E.pdf#page=41) 第 10、25–27、38–41 页，R29 作上臂，另留对地下臂，温感片与下臂并联。用 CHG_VDD 和 CHG_NTC，新增回地和可断开的两线端接。芯片提供冷热比较，不能从状态位读出电芯温度。
 

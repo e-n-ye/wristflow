@@ -5,7 +5,7 @@
 
 **活动项**　把 V1 单主板推进到 P01 工程候选。优先保住测流和串口救援，B-R2 暂停。[首版取舍](BASELINE.md#v1-review-20261214)
 
-**唯一下一步**　在 P01 副本试排[外贴 NTC](../hardware/v1/BATTERY.md#ntc-fit)的可断开端接与下臂焊位，检查开盖路径、声道间隙、网络变化和重填 DRC。先保留不装选项，不冻结阻值。
+**唯一下一步**　做 A16 前的引脚核对。将 [U2 七处换脚](../hardware/v1/REVIEW-A14.md)逐一对齐 A13、无外接 NTC 的 P01 和两板固件配置，列明冲突及待改项。
 
 **图板与结构**
 
@@ -15,7 +15,7 @@
 - [R04.1](../mechanical/v1/README.md#r041)保留穿板屏尾与可拔线束。[表带](../mechanical/v1/README.md#r042-strap)和磁吸件待量。板座及成品线仅加购，未下单。
 - 实物到手再验两处侧拔、线序、提盖收线及喇叭留板时的 TP6 可达性。[试装依据](../hardware/v1/REVIEW-A15.md#fit)
 
-**电池与授权**　沿用两线 KXW 503030，受控磁吸补电是首版必做项。[资料、独立停充和台架验证](../hardware/v1/BATTERY.md#controlled-charge)未完成。
+**电池与授权**　沿用两线 KXW 503030，首板不加 J2、R50 或温感长线。[XSR 试排](../hardware/v1/BATTERY.md#ntc-fit)已留档，暂不买温感件。受控磁吸补电仍为首版目标，[电池资料、夹具测温与独立断电验证](../hardware/v1/BATTERY.md#controlled-charge)未完成。
 当前不投板、不上电、不试充、不佩戴充电。历史命令与计划不构成授权。
 
 **软件接续**　黄山派末次回读为[稳定 B 2026121007](OTA-PREPARATION.md#phone-ota-20261211)。[退出修复](OTA-PREPARATION.md#steps-hold-retry-20261212)已编译，未上板。
