@@ -98,9 +98,9 @@ GPT-6.3-Astra 独立审查后也推荐选用的这一版，并把槽中心从 X 
 <a id="r05"></a>
 ## 2026-12-14 R05 无源结构验证候选
 
-**优先打开交互版** `artifacts/v1-r05/review/R05-motion.html`。新版包 `artifacts/v1-r05/WristFlow-R05-Motion-HOLD.zip`，SHA-256 `4161bd57a0cc3ae18e077d82d95398bce1f928a30de39f5563fc092b9f5799ff`。支持播放、拖动、分步、显隐和剖切。开盖先直提 8 mm，再翻 50°。端距是两点直线距离，拔插距框取全程包络值，进度插值未经连续碰撞验证。
+**优先打开交互版** `artifacts/v1-r05/review/R05-motion.html`。新版包 `artifacts/v1-r05/WristFlow-R05-Motion-HOLD.zip`，SHA-256 `f59ad6847e7dfc6cb9a12a4a7d307e68a7a1cf62e9ae76d6b2fbe994c9f3e16d`。支持播放、拖动、分步、显隐和剖切。线束页先直提 8 mm，再翻 50°，随后依次拔 J1 电池、J2 马达、J3 磁吸，喇叭直焊留板。三对曲线仅在查看页示意连接关系，未约束等长、折弯、受力和夹线。颜色不表示极性。端距是两点直线距离，拔插距框取全程包络值，进度插值未经连续碰撞验证。
 
-在 `0ee67ae` 的本机 R05 目录执行 `node motion.cjs`、`py -3 motion_test.py`、`py -3 package.py`。Edge 验证 12 个模式共 48 个界面位置、开盖终点四条端距、侧键止挡读数、播放暂停、图层恢复和 390 px 宽度。包内 46 项校验通过。五视角版保留，STEP、STL、几何脚本和原 61 项离散检查记录未变。未编译固件或操作设备。
+在 `0ee67ae` 的本机 R05 目录执行 `node motion.cjs`、`py -3 motion_test.py`、`py -3 package.py`。Edge 验证 13 个模式共 52 个界面位置、三路断开顺序、分路切换、开盖终点四条端距、侧键止挡读数、播放暂停、图层恢复和 390 px 宽度。包内 48 项校验通过。五视角版保留，STEP、STL、几何脚本和原 61 项离散检查记录未变。未编译固件或操作设备。
 
 本机 `artifacts/v1-r05/WristFlow-R05-HOLD.zip`，SHA-256 `24e65eb611d37a673d443a7657d7b5bbf39094f225cb841d94a089f1f69b8ad9`。完整解压，先看 README 和 `review/R05.html`。基线 `cd32311`，从 R04.1 源码副本和 H01 的 OUTLINE 层、坐标表生成。保留 H01，未改工程师的布局工程。
 
