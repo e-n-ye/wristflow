@@ -114,7 +114,7 @@ KiCad 10.0.8，主工作树 `artifacts/v1-a15-pads/`。运行 `python -B check.p
 ### 投板前的 RTC 与 IMU 核对
 
 - **RTC。** 黄山派[软件重启保时、RTS 后丢时](../../docs/HARDWARE.md#2026-10-12-rtc-对照实物条件)，其[下载电路](https://wiki.sifli.com/hardware/SF32-auto-download.html)可能切断模组供电，未测该轨。V1 [没有自动 RTS 开关](DISPLAY-POWER.md)。保留 TP13/14，首板分别验证软件重启、OTA、Hibernate 保时；[船运、长按及充电器复位](MAIN-POWER.md)另录供电跌落，船运按冷启动处理。
-- **IMU。** [旧机启动传输失败](../../docs/OTA-PREPARATION.md#phone-ota-20261211)没有波形，原因未定。副本 B.Cu 上 U5 经 R30 供 U7，C18/C19 各 100 nF 到 5/8 脚，电源焊盘中心直距约 1.13/1.53 mm。可在裸板从 C18.1/2 取电源与地，R31.2/R32.2 取 SDA/SCL，两信号焊盘中心距 1.10 mm。均是元件焊盘，尚未验证探头空间。U7 移出电池下方时连带去耦，保留可同时接探头或短引线的位置。
+- **IMU。** [旧机启动传输失败](../../docs/OTA-PREPARATION.md#phone-ota-20261211)没有波形，原因未定。副本正面 U5 经背面 R30 供背面 U7，C18/C19 各 100 nF 到 5/8 脚，电源焊盘中心直距约 1.13/1.53 mm。可在裸板从 C18.1/2 取电源与地，R31.2/R32.2 取 SDA/SCL，两信号焊盘中心距 1.10 mm。均是元件焊盘，尚未验证探头空间。U7 移出电池下方时连带去耦，保留可同时接探头或短引线的位置。
 - **固件。** 保留 3.0 V 外拉各 10 kΩ，先以 100 kHz 核上电至首次应答、上升时间和关屏残压。[原初始化](../../apps/product/src/product_imu_diag.c#L753)开内拉、拉高 PA30 后等 10 ms，[Hibernate](../../apps/product/src/product_hibernate.c#L100)可改拉阻并拉低 PA30。V1 的 PA30 不能切断 U7。584 若把 INT1 改到 PA41，须同时移除触摸掉电对 PA41 的下拉，核休眠和恢复镜像。保留[片上计步和腕倾斜](README.md#运动检测复核)。
 
 ### 局部验配复核
