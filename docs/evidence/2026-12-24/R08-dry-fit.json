@@ -1,0 +1,144 @@
+{
+  "scope": "R08 passive CAD, discrete rigid poses only, no production PCB, flexible wiring, strength or acoustic acceptance",
+  "assembly": {
+    "solids": 57,
+    "pairs": 1596,
+    "clashes": {},
+    "gaps": {
+      "duct-tail": 0.606,
+      "duct-pcb": 0.32,
+      "duct-frame": 0.35,
+      "speaker-hold": 0.73,
+      "speaker-socket": 0.81,
+      "speaker-cover": 0.17,
+      "flex-socket": 0.68,
+      "flex-chgbase": 0.57,
+      "flex-chgplug": 0.5702,
+      "flex-lead1": 1.4425,
+      "motor-frame": 0.5491,
+      "key_stop-pcb": 0.3,
+      "key_stop-key_switch": 0.2,
+      "key_stop-display": 0.9,
+      "key_stop-pcbscrew3": 2.2987,
+      "key_stop-button": 0.3,
+      "motor-hold": 2.31,
+      "j4plug-cover": 1.52,
+      "cap_to_stop_pressed": 0.0,
+      "overtravel_mm3": 0.21798
+    }
+  },
+  "poses": 111,
+  "sweep_mm": {
+    "switch_box_to_stop": 0.12,
+    "plunger_box_to_frame": 0.3,
+    "sound_rect": [
+      2.9,
+      0.8
+    ],
+    "inlet_diameter": 1.4
+  },
+  "mesh": {
+    "01-frame.stl": {
+      "triangles": 61702,
+      "vertices": 30847,
+      "non_two_edge_neighbors": 0,
+      "unbalanced_direction": 0,
+      "degenerate_triangles": 0,
+      "duplicated_triangles": 0,
+      "components": 1,
+      "sha256": "bfa13657b13842ae26a6c0d6fc73be8bb4a98ea824b82d03b33d7a232f7ff40e",
+      "rays": 166670,
+      "minimum_sampled": 0.8,
+      "dimensions": [
+        42.6,
+        56.5,
+        16.05
+      ]
+    },
+    "02-cover.stl": {
+      "triangles": 59702,
+      "vertices": 29843,
+      "non_two_edge_neighbors": 0,
+      "unbalanced_direction": 0,
+      "degenerate_triangles": 0,
+      "duplicated_triangles": 0,
+      "components": 1,
+      "sha256": "9f01c86beb7605a0c208a8df2b0c2c6e43acc9f09b2928bd74ebe52425c715a7",
+      "rays": 111616,
+      "minimum_sampled": 0.8,
+      "dimensions": [
+        42.6,
+        48.0,
+        3.8
+      ]
+    },
+    "03-button.stl": {
+      "triangles": 1808,
+      "vertices": 906,
+      "non_two_edge_neighbors": 0,
+      "unbalanced_direction": 0,
+      "degenerate_triangles": 0,
+      "duplicated_triangles": 0,
+      "components": 1,
+      "sha256": "cc7d9c7da1fb54a29bd3aaa5f9d1aa907aeab2b0cd9b4285a07442923fc64821",
+      "rays": 5711,
+      "minimum_sampled": 1.0,
+      "dimensions": [
+        5.35,
+        7.45,
+        5.45
+      ]
+    },
+    "04-key-stop.stl": {
+      "triangles": 3416,
+      "vertices": 1710,
+      "non_two_edge_neighbors": 0,
+      "unbalanced_direction": 0,
+      "degenerate_triangles": 0,
+      "duplicated_triangles": 0,
+      "components": 1,
+      "sha256": "da32e5d49dfd6f4c667616c20eeee834b78da6715270dc6d870b16d5be28ca3d",
+      "rays": 5516,
+      "minimum_sampled": 0.85,
+      "dimensions": [
+        4.15,
+        10.25,
+        3.48
+      ]
+    },
+    "05-sound-guide.stl": {
+      "triangles": 1204,
+      "vertices": 604,
+      "non_two_edge_neighbors": 0,
+      "unbalanced_direction": 0,
+      "degenerate_triangles": 0,
+      "duplicated_triangles": 0,
+      "components": 1,
+      "sha256": "571bf25445d7f183333dab3eac722c7c64e44e79cf2b492e23403192b43378ae",
+      "rays": 3546,
+      "minimum_sampled": 0.85,
+      "dimensions": [
+        6.2,
+        10.3,
+        2.09
+      ]
+    },
+    "06-rail-gauge.stl": {
+      "triangles": 68080,
+      "vertices": 34042,
+      "non_two_edge_neighbors": 0,
+      "unbalanced_direction": 0,
+      "degenerate_triangles": 0,
+      "duplicated_triangles": 0,
+      "components": 1,
+      "sha256": "aa77742c8e7579feb387a9e0f855cadec59b10c472d5fe14d96fde0dfd168660",
+      "rays": 156658,
+      "minimum_sampled": 0.9501,
+      "dimensions": [
+        45.818,
+        39.921,
+        10.05
+      ]
+    }
+  }
+}
