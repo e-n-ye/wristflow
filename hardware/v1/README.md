@@ -8,7 +8,7 @@
 <a id="j4-handoff"></a>
 ### 硬件接续材料与回传清单
 
-**转交前**　由用户自行发送上面的 J4 版 ZIP。它包含板框、固定件和结构参考，工程师首轮只需这一包。`artifacts/` 不入 Git，换机须单独保留原包及同目录源工程。2026-12-24 用 `git check-ignore`、Python `zipfile.testzip()` 和 SHA-256 核过 J4、[旧 D06](#d06) 与 [R07](../../mechanical/v1/README.md#r07) 三包。恢复时先比对 J4 包哈希，若缺失或不同，先找回原包或核清变更。旧 D06 仍用直焊，勿混发两套主板。
+**转交前**　由用户自行发送上面的 J4 版 ZIP。包内结构参考停在 R07。若沿用 [R08](../../mechanical/v1/README.md#r08)，另附同版 STEP 和[增量限制](../../mechanical/v1/R08-LOCAL-KEEPOUTS.csv)，先复核长止挡、随盖喇叭、屏尾及四路线束与实际板件。`artifacts/` 不入 Git，换机须单独保留原包及同目录源工程。2026-12-24 用 `git check-ignore`、Python `zipfile.testzip()` 和 SHA-256 核过 J4、[旧 D06](#d06) 与 [R07](../../mechanical/v1/README.md#r07) 三包。恢复时先比对 J4 包哈希，若缺失或不同，先找回原包或核清变更。旧 D06 仍用直焊，勿混发两套主板。
 
 | 包内材料 | 如何使用 |
 |---|---|
