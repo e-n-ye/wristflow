@@ -1,0 +1,17 @@
+{
+  "scope": "R07 candidate exact CAD finite pose solid overlap; wires flexible unmodelled, no full D06 PCB layout",
+  "poses": 88,
+  "hits": {},
+  "gaps": {
+    "stop_face_at_055": 0.0,
+    "overtravel_060_mm3": 0.20482800823454905,
+    "cap_stem_at_rest": 0.3500000000000014,
+    "stop_to_pcb": 0.2999999999999998,
+    "stop_to_switch_body": 0.2561249694973136,
+    "cap_pressed_to_pcb": 0.1999994200000006,
+    "stop_lift_040_to_board_mm3": 0.07169097335529262,
+    "cap_lift_040_to_board_mm3": 0.14860954259881504,
+    "cover_to_cell": 0.3000000000000007,
+    "cover_to_motor": 0.30956138663318483
+  }
+}
