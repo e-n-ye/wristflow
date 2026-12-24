@@ -1,0 +1,15 @@
+{
+  "samples": 99,
+  "step_mm": 0.0,
+  "method": "BRep exact ray intersections at sample x/y positions",
+  "minimum_nominal_floor_mm": 1.0,
+  "xy_mm": [
+    17.38,
+    -1.37
+  ],
+  "intersections_mm": [
+    1.75,
+    2.75
+  ],
+  "scope": "vertical frame solid only, not strength or print tolerance"
+}

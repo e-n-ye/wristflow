@@ -1,6 +1,6 @@
 # 主控供电、开关机与冷启动救援
 
-2026-12-13，A06 基于 `3c2f609`，A11 基于 `653acef` 更新 [P06 侧键](README.md)。保留两种关机，样板实测后再选默认。A07 已在 BAT_PACK 前加入 J1 和 F1，首版不装电池温感，详见[电池接口](BATTERY.md)。禁止投板或按图上电。活动项见 [STATUS](../../docs/STATUS.md#current)。
+2026-12-13，A06 基于 `3c2f609`，A11 基于 `653acef` 更新 [P06 侧键](README.md)。A06/A11 原决定为保留两种关机、样板后再选默认；2026-12-24 [用户更新](../../docs/BASELINE.md#v1-d06-r07-handoff)：日常默认 Hibernate 保时，船运保留为功耗对比与冷启动验证。D06 与黄山派同料同档比较见 [D06-REVIEW](D06-REVIEW.md#huangshan-d06-20261224)。A07 已在 BAT_PACK 前加入 J1 和 F1，首版不装电池温感，详见[电池接口](BATTERY.md)。禁止投板或按图上电。活动项见 [STATUS](../../docs/STATUS.md#current)。
 
 ## 电源从哪里断开
 

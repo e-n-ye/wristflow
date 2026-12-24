@@ -1,0 +1,55 @@
+{
+  "meshes": {
+    "01-frame.stl": {
+      "triangles": 60204,
+      "vertices": 30096,
+      "non_two_edge_neighbors": 0,
+      "unbalanced_direction": 0,
+      "degenerate_triangles": 0,
+      "duplicated_triangles": 0,
+      "components": 1,
+      "sha256": "f4db8d7c3753509060f152c4193052e9744460286d5c40aed7c24a2f75e63540"
+    },
+    "02-cover.stl": {
+      "triangles": 56880,
+      "vertices": 28432,
+      "non_two_edge_neighbors": 0,
+      "unbalanced_direction": 0,
+      "degenerate_triangles": 0,
+      "duplicated_triangles": 0,
+      "components": 1,
+      "sha256": "2c1cb7ffda0f3047768700e741161d11d21bd5449a33d3a0559292d8db81b62b"
+    },
+    "03-button.stl": {
+      "triangles": 1808,
+      "vertices": 906,
+      "non_two_edge_neighbors": 0,
+      "unbalanced_direction": 0,
+      "degenerate_triangles": 0,
+      "duplicated_triangles": 0,
+      "components": 1,
+      "sha256": "cc7d9c7da1fb54a29bd3aaa5f9d1aa907aeab2b0cd9b4285a07442923fc64821"
+    },
+    "04-key-stop.stl": {
+      "triangles": 2604,
+      "vertices": 1304,
+      "non_two_edge_neighbors": 0,
+      "unbalanced_direction": 0,
+      "degenerate_triangles": 0,
+      "duplicated_triangles": 0,
+      "components": 1,
+      "sha256": "19316c0a2886e79cfef38cd64628a203d7be34df8ad980c9ccf401f62e33eeec"
+    }
+  },
+  "legacy_hashes": {
+    "fit_r06.py": true,
+    "model.py": true,
+    "H01-mechanical-mm.dxf": true,
+    "inputs.py": true,
+    "print/01-frame.stl": true,
+    "print/02-cover.stl": true,
+    "print/03-button.stl": true
+  },
+  "H01-DXF-identical": true,
+  "button-STL-identical": true
+}
