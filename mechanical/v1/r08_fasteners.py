@@ -13,6 +13,9 @@ height = lid - 4.0
 row_y = 8.45
 columns = (("A", -13, 1.78), ("B", 0, 2.25), ("C", 13, 2.95))
 rows = ((1, row_y), (2, -row_y))
+side_clearance = 0.10
+insert_diameter = 2.30
+nut_flats = 2.60
 
 
 def hex_prism(x, y, z, flats, depth):
@@ -36,10 +39,12 @@ def build_base():
             elif group == "B":
                 # 胶装无头嵌件，螺钉尾部另留空腔。
                 base = base.cut(rod(x, y, height - 5.30, 0.85, 6))
-                base = base.cut(rod(x, y, height - 2.20, 1.15, 3))
+                seat_radius = insert_diameter / 2 + side_clearance
+                base = base.cut(rod(x, y, height - 2.20, seat_radius, 3))
             else:
                 # 从底部送入螺母。拧紧时螺母抵住柱口下的 1.20 厚肩面。
-                base = base.cut(hex_prism(x, y, -1, 3.20, height - 1.20 + 1))
+                slot_flats = nut_flats + 2 * side_clearance
+                base = base.cut(hex_prism(x, y, -1, slot_flats, height - 1.20 + 1))
                 base = base.cut(rod(x, y, height - 1.30, 0.85, 2))
 
     # 中央一、二、三点标出三列，侧边缺口标出第 1 排。
