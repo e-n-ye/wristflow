@@ -1,4 +1,4 @@
-"""R08 后盖紧固对照件。坐标单位 mm，柱口朝 +Z，底面 Z=0。"""
+"""R08 后盖紧固对照 S04。沿用 S03 底座，六孔共用整盖。单位 mm，柱口朝 +Z。"""
 import csv
 import math
 from pathlib import Path
@@ -16,6 +16,11 @@ rows = ((1, row_y), (2, -row_y))
 side_clearance = 0.10
 insert_diameter = 2.30
 nut_flats = 2.60
+base_width, base_length = 39, 24
+
+
+def alignment_notch():
+    return rod(-base_width / 2, 3.5, -1, 1.50, 4)
 
 
 def hex_prism(x, y, z, flats, depth):
@@ -25,10 +30,10 @@ def hex_prism(x, y, z, flats, depth):
 
 
 def build_base():
-    base = block(0, 0, 0, 39, 24, 1.8)
+    base = block(0, 0, 0, base_width, base_length, 1.8)
     for row, y in rows:
         direction = 1 if row == 1 else -1
-        base = base.fuse(block(0, direction * 11.1, 0, 39, 1.8, height))
+        base = base.fuse(block(0, direction * 11.1, 0, base_width, 1.8, height))
         for group, x, radius in columns:
             # 复用 R08 右上盖柱的靠墙方式，轴到外壁 3.55。
             post = wall_post(17.75, 0, radius, 0, height).translate((-17.75, 0, 0))
@@ -52,13 +57,17 @@ def build_base():
         for i in range(count):
             offset = (i - (count - 1) / 2) * 2.6
             base = base.cut(rod(x + offset, 0, 1.20, 0.80, 1))
-    return base.cut(rod(-19.5, 3.5, -1, 1.50, 4)).clean()
+    return base.cut(alignment_notch()).clean()
 
 
 def build_cap():
-    # 每个孔单独一片，保持 R08 后盖的通孔、头座、压紧厚度。
-    cap = block(0, 0, 0, 11, 8, total - lid, 0.8)
-    return cap.cut(rod(0, 0, -1, 0.85, 4)).cut(rod(0, 0, 15.52 - lid, 1.50, 2))
+    # 从柱轴生成六个独立头座。缺口对齐底座，测试时一次只锁一颗。
+    cap = block(0, 0, 0, base_width, base_length, total - lid, 0.8)
+    for _, y in rows:
+        for _, x, _ in columns:
+            cap = cap.cut(rod(x, y, -1, 0.85, 4))
+            cap = cap.cut(rod(x, y, 15.52 - lid, 1.50, 2))
+    return cap.cut(alignment_notch()).clean()
 
 
 def export_part(part, path):
@@ -73,7 +82,7 @@ def write_log(path):
     with path.open("x", encoding="utf-8-sig", newline="") as stream:
         writer = csv.writer(stream)
         writer.writerow(["孔号", "累计目标", "实际完成", "首次异常轮次", "材料与批次",
-                         "实测孔槽及盖片", "螺丝及金属件实测", "胶与固化条件", "工具与锁紧标准",
+                         "实测孔槽及整盖平整度", "螺丝及金属件实测", "胶与固化条件", "工具与锁紧标准",
                          "滑牙或空转", "裂纹或白化", "松动或翘缝", "转动或拔出",
                          "结果", "照片与备注"])
         for target in (0, 10, 20, 30):
@@ -86,11 +95,8 @@ def main(output):
     output.mkdir(parents=True, exist_ok=False)
     base, cap = build_base(), build_cap()
     export_part(base, output / "01-base-x1.stl")
-    export_part(cap, output / "02-cap-x6.stl")
-    parts = [base]
-    for _, y in rows:
-        for _, x, _ in columns:
-            parts.append(cap.translate((x, y, height)))
+    export_part(cap, output / "02-lid-6holes-x1.stl")
+    parts = [base, cap.translate((0, 0, height))]
     cq.exporters.export(cq.Compound.makeCompound(parts), str(output / "fit.step"))
     write_log(output / "cycles.csv")
 
